@@ -70,7 +70,7 @@
     "@astrojs/node": "11.1.13",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "3.7.4",
-    "@astrojs/vercel": "^11.0.16",
+    "@astrojs/vercel": "^11.0.22",
     "@aws-sdk/client-s3": "^3.1156.0",
     "@better-auth/passkey": "1.7.13",
     "@iconify-json/circle-flags": "^1.2.12",
@@ -136,7 +136,7 @@
     "xmllint-wasm": "^5.3.0"
   },
   "//": [
-    "pnpm.overrides @vercel/nft>glob et @sentry/bundler-plugins>glob ^14.0.3 (=> minimatch >=11.0.1) : GHSA-3g3m-2fjr-6pw4 + GHSA-g3hv-75wg-m249. A retirer quand @vercel/nft et @sentry/bundler-plugins exigeront glob >=14.0.2.",
+    "pnpm.overrides @vercel/nft>glob et @sentry/bundler-plugins>glob ^14.0.7, minimatch@11 ^11.0.10, cross-spawn@7 ^7.1.2, ws@8 ^8.23.1, @mapbox/node-pre-gyp>tar ^8.0.2 : avis dec. 2026 (voir docs/security.md §11). @astrojs/vercel ^11.0.22 (rafraichissement de lockfile, intervalle 11). A retirer quand les parents exigeront ces planchers.",
     "pnpm.auditConfig.ignoreGhsas GHSA-fc5q-39xc-vjpf (picomatch <=4.0.7, ReDoS, aucun correctif amont) : motifs définis dans le code/la config, au build ; aucune entrée utilisateur. Justification : docs/security.md §11. A retirer dès qu une version corrigée de picomatch est publiée (routine quotidienne de veille)."
   ],
   "pnpm": {
@@ -149,8 +149,8 @@
       "@vercel/routing-utils>path-to-regexp": "^6.3.0",
       "tmp": "^0.2.6",
       "@lhci/cli>uuid": "^11.1.1",
-      "@vercel/nft>glob": "^14.0.3",
-      "@sentry/bundler-plugins>glob": "^14.0.3",
+      "@vercel/nft>glob": "^14.0.7",
+      "@sentry/bundler-plugins>glob": "^14.0.7",
       "qs": "^6.16.0",
       "get-uri>basic-ftp": "^6.2.4",
       "proxy-addr": "^2.0.8",
@@ -161,7 +161,11 @@
       "follow-redirects": "^1.16.1",
       "fast-xml-parser": "^5.12.0",
       "@emnapi/runtime": "^1.11.3",
-      "@emnapi/core": "^1.11.3"
+      "@emnapi/core": "^1.11.3",
+      "cross-spawn@7": "^7.1.2",
+      "minimatch@11": "^11.0.10",
+      "ws@8": "^8.23.1",
+      "@mapbox/node-pre-gyp>tar": "^8.0.2"
     },
     "auditConfig": {
       "ignoreGhsas": [
