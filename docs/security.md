@@ -404,6 +404,25 @@ figeait esbuild 0.18.20). Résultat : `pnpm audit --prod` → aucune vulnérabil
   par lockfile ou `pnpm.overrides`), ou dès qu'Astro ne l'utilise plus. Une routine quotidienne de veille
   (jours ouvrés, ~9 h Paris) surveille la publication du correctif et l'état de l'avis.
 
+### Avis de décembre 2026 (chaîne `@astrojs/vercel`)
+
+Le 2026-12-02, `pnpm audit --prod --audit-level=moderate` a signalé de nouveaux avis, tous corrigés
+en amont, tous transitifs de `@astrojs/vercel` (et, pour une partie, de `@sentry/node` / `puppeteer-core`) :
+
+| Paquet | Plancher | Avis (exemples) |
+|:--|:--|:--|
+| `cross-spawn@7` | `^7.1.2` | GHSA-ghv9-86vm-4v8m (critique, injection de commande Windows) |
+| `minimatch@11` | `^11.0.10` | GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4, GHSA-hqmv-qgp3-jx75 |
+| `glob@14` | `^14.0.7` (`@vercel/nft>glob`, `@sentry/bundler-plugins>glob`) | GHSA-qxr8-q827-836c |
+| `ws@8` | `^8.23.1` | GHSA-37g9-w4hg-h9qr (épuisement mémoire) |
+| `tar` (sous `@mapbox/node-pre-gyp`) | `^8.0.2` (résolu en 8.0.5) | notamment GHSA-25mm-r35j-6hgm, GHSA-mhqm-9wj8-w7r4, GHSA-jmj2-9c5q-vw73, GHSA-7c32-79xj-j3jp |
+
+- **D'abord** : rafraîchissement de lockfile dans l'intervalle déjà déclaré (`@astrojs/vercel` `^11.0.16` → 11.0.22, `@vercel/nft` 1.11.18, `glob` 14.0.7). Cela a fait disparaître l'avis critique sur `cross-spawn` et une partie des chemins, mais `ws@8.22`, `minimatch@11.0.3` (via Sentry), `glob@14.0.3` et `tar@7` restaient.
+- **Overrides** (même approche que les correctifs antérieurs) : planchers ci-dessus, portés étroits (`cross-spawn@7`, `minimatch@11`, `ws@8`, `@mapbox/node-pre-gyp>tar` plutôt qu'un écrasement global de `tar`). `@mapbox/node-pre-gyp` 2.0.3 déclare `tar` `^7.4.0` ; le passage à `tar` 8 est donc un dépassement de plage, vérifié par `pnpm build` et `pnpm build:vercel` (traçage `@vercel/nft`).
+- **État au 2026-12-02** : `pnpm audit --prod --audit-level=moderate` → aucune vulnérabilité connue.
+- **Retrait** : supprimer chaque override dès que le paquet parent exigera le plancher (ou un successeur).
+
+
 ---
 
 ## 12. Hôtes autorisés (`security.allowedDomains`, `ALLOWED_HOSTS`)
@@ -422,3 +441,11 @@ Le contrôle CSRF par Origin (`src/lib/security/origin-check.ts`) accepte une re
 servi sur un hôte non listé reste utilisable, et une requête forgée depuis un autre site (Origin de
 l'attaquant, Host de la cible) reste refusée. Lister les domaines dans `ALLOWED_HOSTS` reste
 recommandé pour que `Astro.url` reflète le domaine réellement servi.
+
+## 13. Banque : identifiants d'agrégateur, fichiers et exports
+
+- **Identifiants GoCardless par organisation** : scellés par `core/secrets` (chiffrement authentifié, finalité `banking.feed.gocardless`), jamais renvoyés au navigateur (`publicFeedView` n'expose qu'un indice masqué et `hasCredentials`), jamais journalisés ni audités en clair. Flux désactivés par défaut. GoCardless n'accepte plus de nouvelles inscriptions Bank Account Data depuis juillet 2025 (comptes existants seulement).
+- **Fichiers de relevé** : taille et nombre de lignes plafonnés par organisation, XML sans DTD ni entité (XXE, « billion laughs »), stockage privé `banking/{org}/imports/…` (`cache-control: private, no-store`), purge après la durée de conservation.
+- **Export CSV du grand livre** : cellules commençant par `=`, `+`, `-`, `@`, tabulation ou retour chariot préfixées d'une apostrophe (injection de formules, OWASP).
+- **Cloisonnement** : chaque action vérifie la permission `banking:*` / `accounting:*` **et** l'organisation ; toutes les requêtes filtrent par `organization_id`. Séparation des tâches : l'auteur d'un rapprochement avec perte/profit soumis à approbation ne peut pas l'approuver (sauf administrateur plateforme). Voir [banque](./banking.md).
+

@@ -170,6 +170,8 @@ test('axe: /fr/admin/logistics (expéditions, entrepôts, articles, stock) sans 
 
 test('axe: /fr/admin/purchasing (commandes, fournisseurs, réceptions) sans violation grave, titres et cibles', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'Parcours admin : Chromium');
+  // 15 pages analysées par axe : le budget par défaut (30 s) est trop juste sur une machine chargée.
+  test.setTimeout(180_000);
   const { getDrizzle } = await import('../../src/database/drizzle');
   const { logisticsItems, logisticsWarehouses, purchasing, purchasingOrderLines, purchasingSuppliers } = await import('../../src/database/schemas');
   const { eq } = await import('drizzle-orm');

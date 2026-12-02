@@ -1,12 +1,12 @@
 
-> polyweb@0.0.1 check /workspace/b5-purchasing
+> polyweb@0.0.1 check /workspace/b6-banking
 > astro check
 
-13:34:38 [@astrojs/node] Enabling sessions with filesystem storage
-13:34:38 [content] Syncing content
-13:34:38 [content] Synced content
-13:34:38 [types] Generated 319ms
-13:34:38 [check] Getting diagnostics for Astro files in /workspace/b5-purchasing...
+13:42:52 [@astrojs/node] Enabling sessions with filesystem storage
+13:42:53 [content] Syncing content
+13:42:53 [content] Synced content
+13:42:53 [types] Generated 164ms
+13:42:53 [check] Getting diagnostics for Astro files in /workspace/b6-banking...
 [96msrc/actions/admin/pages.ts[0m:[93m4[0m:[93m38[0m - [93mwarning[0m[90m ts(6133): [0m'isNotNull' is declared but its value is never read.
 
 [7m4[0m import { eq, and, asc, desc, isNull, isNotNull, inArray, max } from "drizzle-orm";
@@ -373,7 +373,7 @@
 [7m23[0m import { bookings, bookingsResources } from '@/modules/bookings/schema';
 [7m  [0m [93m                   ~~~~~~~~~~~~~~~~~[0m
 
-Result (2029 files): 
+Result (2120 files): 
 - 0 errors
 - 0 warnings
 - 82 hints
