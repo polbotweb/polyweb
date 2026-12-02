@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-25 14:28:58",
-  "overall": "red",
+  "generatedAt": "2026-12-02 12:32:54",
+  "overall": "green",
   "reportsAvailable": 6,
   "sections": [
     {
@@ -39,12 +39,12 @@
     {
       "key": "playwright",
       "title": "End-to-End Tests (Playwright)",
-      "ok": false,
-      "summary": "309/402 passed, 92 skipped, 1 failed",
+      "ok": true,
+      "summary": "310/402 passed, 92 skipped",
       "metrics": {
         "total": 402,
-        "passed": 309,
-        "failed": 1,
+        "passed": 310,
+        "failed": 0,
         "skipped": 92
       }
     },
@@ -52,10 +52,10 @@
       "key": "pa11y",
       "title": "Accessibility Audit (Pa11y — WCAG 2.1 AAA)",
       "ok": true,
-      "summary": "308/308 URLs clean",
+      "summary": "340/340 URLs clean",
       "metrics": {
-        "urls": 308,
-        "passes": 308,
+        "urls": 340,
+        "passes": 340,
         "errors": 0,
         "notAudited": 0,
         "rules": 0
@@ -65,9 +65,9 @@
       "key": "lighthouse",
       "title": "Performance & Quality Audit (Lighthouse CI)",
       "ok": true,
-      "summary": "294 page(s) audited, all ≥90",
+      "summary": "308 page(s) audited, all ≥90",
       "metrics": {
-        "pages": 294,
+        "pages": 308,
         "belowThreshold": 0
       }
     }
