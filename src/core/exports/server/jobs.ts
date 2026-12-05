@@ -42,7 +42,6 @@ import { EXPORT_FORMATS, EXPORT_LOCALES, labelOf, type ExportFormat, type Export
 import { EXPORTS_NOTIFICATION_TYPES, EXPORT_READY_TEMPLATE } from "../notifications";
 import { userCan, type AccessUser } from "./access";
 import { exportsAudit, settingsService, storageKeyOf, tenant } from "./shared";
-import { ensureExportsRegistered } from "@/modules/exports";
 
 export class ExportDisabledError extends Data.TaggedError("ExportDisabledError")<{ readonly exportId: string }> {}
 
@@ -116,7 +115,7 @@ const definitionsOf = (exportIds: readonly string[], settings: ExportSettings) =
     for (const id of new Set(exportIds)) {
       const definition = getExport(id);
       if (!definition) return yield* new NotFoundError({ entity: "export", id });
-      if (settings.disabledExports.includes(id)) return yield* new ExportDisabledError({ exportId: id });
+      if (settings.disabledExports.includes(id)) return yield* new ForbiddenError({ reason: `export ${id} désactivé` });
       out.push(definition);
     }
     return out;
@@ -138,7 +137,7 @@ export const plansFromParams = (params: FrozenParams, format: RequestedFormat, s
   });
 };
 
-const pseudonymKeyOf = (organizationId: string | null) => `${organizationId ?? "platform"}:${signingSecret()}`;
+export const pseudonymKeyOf = (organizationId: string | null) => `${organizationId ?? "platform"}:${signingSecret()}`;
 
 const dedupeKeyOf = (organizationId: string | null, userId: string, format: string, params: FrozenParams) =>
   createHash("sha256").update(JSON.stringify([organizationId, userId, format, params])).digest("hex");
@@ -149,7 +148,6 @@ const dedupeKeyOf = (organizationId: string | null, userId: string, format: stri
  */
 export const prepareExport = (request: ExportRequest) =>
   Effect.gen(function* () {
-    ensureExportsRegistered();
     const { organizationId, user } = request;
     const locale = asLocale(request.locale);
     const settings = yield* settingsService.get(organizationId);
@@ -365,7 +363,6 @@ export const claimExportJobs = (limit: number) =>
 /** Worker (cron chaque minute) : jobs simultanés plafonnés par organisation. */
 export const processExportJobs = (limit = 4) =>
   Effect.gen(function* () {
-    ensureExportsRegistered();
     const ids = yield* claimExportJobs(limit);
     let completed = 0;
     let failed = 0;
@@ -428,7 +425,6 @@ export interface DownloadResult {
 /** Téléchargement : jeton signé + session du même utilisateur + re-contrôle de permission. */
 export const downloadExport = (jobId: string, token: string, sessionUser: AccessUser | null | undefined) =>
   Effect.gen(function* () {
-    ensureExportsRegistered();
     if (!sessionUser) return yield* new UnauthorizedError({ reason: "session required" });
     yield* verifyDownloadToken(signingSecret(), token, { jobId, userId: sessionUser.id, nowSeconds: Math.floor(Date.now() / 1000) });
     const [job] = yield* dbTry("exports.download.get", () => getDrizzle().select().from(exportJobs).where(eq(exportJobs.id, jobId)).limit(1));

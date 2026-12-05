@@ -44,11 +44,13 @@ import { logisticsApi } from "@/modules/logistics/api/public-api";
 import { salesApi } from "@/modules/sales/api/public-api";
 import { shopApi } from "@/modules/shop/api/public-api";
 import { subscriptionsApi } from "@/modules/subscriptions/api/public-api";
+import { ensureExportsRegistered } from "@/modules/exports";
 
 let bootstrapped = false;
 
 export function bootstrapModules(): void {
   if (bootstrapped) return;
+  ensureExportsRegistered();
   registerModule(blogModule);
   registerModule(servicesModule);
   registerModule(contentModule);
