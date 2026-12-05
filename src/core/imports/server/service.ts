@@ -117,7 +117,7 @@ export const importsService = {
       const sha256 = createHash("sha256").update(input.bytes).digest("hex");
       const [saved] = yield* dbTry("imports.mapping.saved", () => getDrizzle().select().from(importMappings).where(and(tenant(importMappings.organizationId, organizationId), eq(importMappings.exportId, input.exportId))).orderBy(desc(importMappings.updatedAt)).limit(1));
       const mapping = suggestMapping(definition, table.headers, saved?.mapping);
-      const [job] = yield* dbTry("imports.job.insert", () => getDrizzle().insert(importJobs).values({ organizationId, userId: actor.id, exportId: input.exportId, fileName: input.fileName.slice(0, 200), sha256, mapping, totalRows: table.rows.length }).returning());
+      const [job] = yield* dbTry("imports.job.insert", () => getDrizzle().insert(importJobs).values({ organizationId, userId: actor.id, exportId: input.exportId, fileName: input.fileName.slice(0, 200), sha256, mapping, options: { headers: table.headers.slice(0, 200).map((h) => String(h).slice(0, 120)) }, totalRows: table.rows.length }).returning());
       const fileKey = storageKeyOf("imports", organizationId, job!.id, input.fileName);
       yield* privateStorage().put(fileKey, input.bytes, { contentType: "application/octet-stream", cacheControl: "private, no-store" });
       yield* dbTry("imports.job.file", () => getDrizzle().update(importJobs).set({ fileKey }).where(eq(importJobs.id, job!.id)));

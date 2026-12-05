@@ -107,3 +107,29 @@ export const streamSyncResponse = (input: { readonly jobId: string; readonly pla
   });
   return new Response(stream, { status: 200, headers: downloadHeaders(fileNameOf(input.plan), MIME[input.plan.format as ExportFormat]) });
 };
+
+/** Réponse d'une action de formulaire : JSON si demandé, sinon 303 vers `returnTo` (chemin local). */
+export const actionResponse = (request: Request, form: FormData | null, fallback: string, body: Record<string, unknown>, query: Record<string, string> = {}) => {
+  if ((request.headers.get("accept") ?? "").includes("application/json")) return new Response(JSON.stringify({ ok: true, ...body }), { status: 200, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  const target = safeReturnTo((form?.get("returnTo") as string | null) || null, fallback);
+  const qs = new URLSearchParams(query).toString();
+  return new Response(null, { status: 303, headers: { location: qs ? `${target}${target.includes("?") ? "&" : "?"}${qs}` : target, "cache-control": "no-store" } });
+};
+
+/** Lecture tolérante du formulaire (multipart ou urlencoded) ; JSON converti en FormData. */
+export const readForm = (request: Request) =>
+  Effect.tryPromise({
+    try: async () => {
+      if ((request.headers.get("content-type") ?? "").includes("application/json")) {
+        const body = (await request.json()) as Record<string, unknown>;
+        const form = new FormData();
+        for (const [k, v] of Object.entries(body)) form.set(k, typeof v === "string" ? v : JSON.stringify(v));
+        return form;
+      }
+      return await request.formData();
+    },
+    catch: () => new ValidationError({ issues: [{ path: "body", message: "corps illisible" }] }),
+  });
+
+/** Base des pages exports/imports pour un tenant : `/fr/admin` ou `/fr/organizations/<slug>`. */
+export const pagesBase = (locale: string, orgSlug: string | null) => (orgSlug ? `/${locale}/organizations/${orgSlug}` : `/${locale}/admin`);

@@ -76,3 +76,12 @@ export const maskPii = (text: string | null | undefined): string | null => {
     .replace(/\+?\d[\d .-]{6,}\d/g, (m) => m.slice(0, 3) + "•••" + m.slice(-2))
     .replace(/\b[A-Z]{2}\d{2}[A-Z0-9 ]{10,30}\b/g, (m) => m.slice(0, 4) + " •••• " + m.replace(/\s/g, "").slice(-4));
 };
+
+const UNESC: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'" };
+/** Découpe un extrait surligné (sortie de `highlight`/`snippet`) en segments texte, sans HTML. */
+export const markParts = (html: string): { readonly text: string; readonly mark: boolean }[] =>
+  html.split(/(<mark>[\s\S]*?<\/mark>)/).filter(Boolean).map((part) => {
+    const mark = part.startsWith("<mark>");
+    const raw = mark ? part.slice(6, -7) : part;
+    return { text: raw.replace(/<[^>]*>/g, "").replace(/&(amp|lt|gt|quot|#39);/g, (m) => UNESC[m]!), mark };
+  });

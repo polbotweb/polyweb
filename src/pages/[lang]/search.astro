@@ -12,6 +12,7 @@ import { runApp } from '@/lib/effect/http';
 import { publicSearch } from '@/lib/search/public';
 import { searchI18n } from '@/lib/search/i18n';
 import { checkRateLimit } from '@/lib/rate-limit';
+import { markParts } from '@/core/search/highlight';
 
 export const prerender = false;
 const locale = toLocale(Astro.params.lang);
@@ -45,9 +46,9 @@ Astro.response.headers.set('cache-control', 'private, no-store');
       {kind && <input type="hidden" name="kind" value={kind} />}
       <button type="submit" class="bg-primary text-primary-foreground min-h-11 rounded-md px-4 font-medium">{t.submit}</button>
     </form>
-    <p id="public-search-status" class="text-muted-foreground mt-3 text-sm" role="status" aria-live="polite">
+    <output id="public-search-status" class="text-muted-foreground mt-3 block text-sm" aria-live="polite">
       {q.length > 0 && q.length < 2 ? t.tooShort : result ? t.results(result.total) : ''}
-    </p>
+    </output>
     {result && (result.facets?.length ?? 0) > 1 && (
       <nav aria-label={t.kinds.content} class="mt-4 flex flex-wrap gap-2">
         <a href={link({ kind: null, page: null })} class="rounded-full border px-3 py-1 text-sm" aria-current={!kind ? 'page' : undefined}>{t.all}</a>
@@ -63,7 +64,7 @@ Astro.response.headers.set('cache-control', 'private, no-store');
           <li>
             <a href={hit.url} class="text-lg font-medium underline-offset-4 hover:underline" data-search-result={hit.id} data-position={String((page - 1) * result.perPage + i + 1)}>{hit.title}</a>
             <p class="text-muted-foreground text-xs">{t.kinds[hit.kind] ?? hit.kind}</p>
-            <p class="mt-1 text-sm [&_mark]:bg-yellow-200 [&_mark]:text-inherit dark:[&_mark]:bg-yellow-700" set:html={hit.highlight} />
+            <p class="mt-1 text-sm">{markParts(hit.highlight).map((part) => (part.mark ? <mark class="bg-yellow-200 text-inherit dark:bg-yellow-700">{part.text}</mark> : part.text))}</p>
           </li>
         ))}
       </ol>

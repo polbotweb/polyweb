@@ -5,7 +5,8 @@
  * chaque facette est comptée avec les autres filtres actifs mais sans le sien,
  * toujours dans le tenant.
  */
-import { and, count, eq, ilike, isNull, type SQL } from "drizzle-orm";
+import { and, count, eq, isNull, type SQL } from "drizzle-orm";
+import { textMatch } from "@/core/search/match";
 import { getDrizzle } from "@database/drizzle";
 import { computeFacets, parseListUrlState } from "@/core/filters";
 import { categoryFilterFromUrl } from "@/core/taxonomy";
@@ -37,7 +38,7 @@ const escapeLike = (value: string) => value.replace(/[\\%_]/g, (c) => "\\" + c);
 /** Conditions SQL (tenant + filtres) partagées par la liste, le total et les facettes. */
 export function shopAdminConditions(organizationId: string | null, filters: ShopAdminFilters): SQL[] {
   const conditions: SQL[] = [organizationId === null ? isNull(products.organizationId) : eq(products.organizationId, organizationId)];
-  if (filters.search) conditions.push(ilike(products.title, "%" + escapeLike(filters.search) + "%"));
+  if (filters.search) conditions.push(textMatch([products.title, products.slug], filters.search)!);
   if (filters.status) conditions.push(eq(products.status, filters.status));
   if (filters.categoryId) conditions.push(shopCategoryTaxonomy.filterCondition(organizationId, filters.categoryId));
   return conditions;

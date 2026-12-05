@@ -3,7 +3,8 @@
  * d'automatisation), lignes de relevé filtrées, détail d'un relevé, rapprochements récents.
  * Toutes les lectures sont cloisonnées par organisation et bornées.
  */
-import { and, desc, eq, gte, ilike, inArray, lte, or, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lte, or, sql } from "drizzle-orm";
+import { textMatch } from "@/core/search/match";
 import { Effect } from "effect";
 import { getDrizzle } from "@database/drizzle";
 import { fail } from "@/lib/effect/failure";
@@ -37,7 +38,7 @@ const transactionWhere = (organizationId: string | null, filters: TransactionFil
     filters.from && DATE.test(filters.from) ? gte(bankTransactions.bookingDate, filters.from) : undefined,
     filters.to && DATE.test(filters.to) ? lte(bankTransactions.bookingDate, filters.to) : undefined,
     filters.direction === "in" ? sql`${bankTransactions.amountMinor} > 0` : filters.direction === "out" ? sql`${bankTransactions.amountMinor} < 0` : undefined,
-    q ? or(ilike(bankTransactions.label, `%${escapeLike(q)}%`), ilike(bankTransactions.counterpartyName, `%${escapeLike(q)}%`), eq(bankTransactions.endToEndId, q)) : undefined,
+    q ? or(textMatch([bankTransactions.label, bankTransactions.counterpartyName, bankTransactions.bankReference], q), eq(bankTransactions.endToEndId, q)) : undefined,
   );
 };
 

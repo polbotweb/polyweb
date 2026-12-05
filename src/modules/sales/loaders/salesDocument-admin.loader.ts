@@ -4,7 +4,8 @@
  * la liste et les comptes, facettes calculées par `computeFacets` — chaque facette est
  * comptée avec les autres filtres actifs mais sans le sien, toujours dans le tenant.
  */
-import { and, asc, count, desc, eq, ilike, isNull, or, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNull, type SQL } from "drizzle-orm";
+import { textMatch } from "@/core/search/match";
 import type { PgColumn } from "drizzle-orm/pg-core";
 import { getDrizzle } from "@database/drizzle";
 import { computeFacets, parseListUrlState } from "@/core/filters";
@@ -35,8 +36,7 @@ const escapeLike = (value: string) => value.replace(/[\\%_]/g, (c) => "\\" + c);
 export function salesAdminConditions(organizationId: string | null, filters: SalesAdminFilters): SQL[] {
   const conditions: SQL[] = [organizationId === null ? isNull(sales.organizationId) : eq(sales.organizationId, organizationId)];
   if (filters.search) {
-    const pattern = "%" + escapeLike(filters.search) + "%";
-    conditions.push(or(ilike(sales.title, pattern), ilike(sales.customerName, pattern), ilike(sales.number, pattern))!);
+    conditions.push(textMatch([sales.title, sales.customerName, sales.number], filters.search)!);
   }
   if (filters.kind) conditions.push(eq(sales.kind, filters.kind));
   if (filters.status) conditions.push(eq(sales.status, filters.status));
