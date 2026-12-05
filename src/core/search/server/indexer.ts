@@ -32,9 +32,9 @@ const projection = (d: SearchableDefinition, filter: SQL) => {
       from ${d.table} where ${where} order by ${order} limit ${BATCH}
     ), ins as (
       insert into search_entries (id, organization_id, module, entity, entity_id, locale, title, subtitle, body, url, status, keys, facets, permission, visibility, sensitive, norm, tsv, source_updated_at, indexed_at)
-      select ${d.entity} || ':' || entity_id, organization_id, ${d.module}, ${d.entity}, entity_id, left(locale, 8), left(title, 500), left(subtitle, 500), left(body, 20000), url, left(status, 40),
+      select ${d.entity}::text || ':' || entity_id, organization_id, ${d.module}::text, ${d.entity}::text, entity_id, left(locale, 8), left(title, 500), left(subtitle, 500), left(body, 20000), url, left(status, 40),
         array(select search_norm(k) from unnest(raw_keys) k where k is not null and k <> ''),
-        jsonb_build_object('module', ${d.module}), ${d.permission.key}, 'org', ${d.sensitive},
+        jsonb_build_object('module', ${d.module}::text), ${d.permission.key}::text, 'org', ${d.sensitive}::boolean,
         search_norm(title || ' ' || coalesce(subtitle, '') || ' ' || array_to_string(raw_keys, ' ')),
         search_tsv(search_regconfig(locale), title, coalesce(subtitle, '') || ' ' || array_to_string(raw_keys, ' '), left(body, 20000), coalesce(tags, '')),
         updated_at, now()
