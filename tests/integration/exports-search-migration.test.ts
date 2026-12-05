@@ -3,6 +3,7 @@
  * puis ré-application dans une transaction annulée (tables, colonnes et fonctions recréées).
  */
 import { describe, it, expect } from 'vitest';
+import { preferDeadlockVictim, pgErrorCode, TRANSIENT_PG_CODES } from '../helpers/ddl-victim';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { sql } from 'drizzle-orm';
@@ -22,19 +23,19 @@ const columns = (tx: Tx) => rows(tx, sql`select column_name from information_sch
 const functions = (tx: Tx) => rows(tx, sql`select proname from pg_proc where proname in ('immutable_unaccent', 'search_norm', 'search_regconfig', 'search_tsv') order by 1`);
 
 const LOCKED = ['"user"', 'organization', 'search_documents', 'export_jobs', 'export_schedules', 'export_templates', 'export_settings', 'import_jobs', 'import_mappings', 'search_entries', 'search_synonyms', 'search_curations', 'search_queries', 'search_index_state', 'search_settings'];
-const pgCode = (e: unknown): string | undefined => { for (let c: unknown = e; c && typeof c === 'object'; c = (c as { cause?: unknown }).cause) { const code = (c as { code?: unknown }).code; if (typeof code === 'string') return code; } return undefined; };
 async function exclusive(body: (tx: Tx) => Promise<void>) {
   for (let attempt = 1; ; attempt++) {
     try {
       await getDrizzle().transaction(async (tx) => {
-        await tx.execute(sql.raw(`SET LOCAL lock_timeout = '10s'`));
+        await preferDeadlockVictim(tx);
+        await tx.execute(sql.raw(`SET LOCAL lock_timeout = '5s'`));
         await tx.execute(sql.raw(`LOCK TABLE ${LOCKED.join(', ')} IN ACCESS EXCLUSIVE MODE`));
         await body(tx);
         throw new Rollback();
       });
     } catch (error) {
       if (error instanceof Rollback) return;
-      if (attempt < 5 && ['40P01', '55P03'].includes(pgCode(error) ?? '')) continue;
+      if (attempt < 8 && TRANSIENT_PG_CODES.has(pgErrorCode(error) ?? '')) { await new Promise((r) => setTimeout(r, 200 * attempt)); continue; }
       throw error;
     }
   }
