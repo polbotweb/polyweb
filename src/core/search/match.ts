@@ -13,7 +13,7 @@ export const DEFAULT_TYPO_THRESHOLD = 0.45;
 
 /** Normalisation JS équivalente à `search_norm` pour l'affichage / la comparaison côté serveur. */
 export const normalizeQuery = (q: string): string =>
-  q.normalize("NFKD").replace(/\p{M}+/gu, "").replace(/[\u0640]/g, "").toLowerCase().replace(/\s+/g, " ").trim().slice(0, MAX_QUERY_LENGTH);
+  q.normalize("NFKD").replace(/\p{M}+/gu, "").replace(/[\u0640]/g, "").replace(/[\u0671]/g, "\u0627").replace(/\u0649/g, "\u064A").replace(/\u0629/g, "\u0647").toLowerCase().replace(/\s+/g, " ").trim().slice(0, MAX_QUERY_LENGTH);
 
 export const escapeLike = (value: string): string => value.replace(/[\\%_]/g, (c) => `\\${c}`);
 

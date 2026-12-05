@@ -10,9 +10,7 @@ export interface SearchSettings {
   readonly disabledEntities: readonly string[];
   /** Boost multiplicatif par entité (1 = neutre, 0,1–5). */
   readonly boosts: Readonly<Record<string, number>>;
-  /** Configuration Postgres par langue (`french`, `english`, `spanish`, `arabic`, `simple`). */
-  readonly regconfig: Readonly<Record<SearchLocale, string>>;
-  /** Lemmatisation par langue (false → `simple` + normalisation). */
+  /** Lemmatisation par langue (false → correspondance littérale sans accents + tolérance aux fautes). */
   readonly stemming: Readonly<Record<SearchLocale, boolean>>;
   readonly snippetLength: number;
   readonly minQueryLength: number;
@@ -28,7 +26,6 @@ export interface SearchSettings {
 export const DEFAULT_SEARCH_SETTINGS: SearchSettings = {
   disabledEntities: [],
   boosts: {},
-  regconfig: { fr: "french", en: "english", es: "spanish", ar: "arabic" },
   stemming: { fr: true, en: true, es: true, ar: true },
   snippetLength: 160,
   minQueryLength: 2,
@@ -39,18 +36,14 @@ export const DEFAULT_SEARCH_SETTINGS: SearchSettings = {
   paletteActions: true,
 };
 
-const REGCONFIGS = new Set(["french", "english", "spanish", "arabic", "simple"]);
 const clamp = (n: unknown, min: number, max: number, fallback: number) => (typeof n === "number" && Number.isFinite(n) ? Math.min(Math.max(n, min), max) : fallback);
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 
 export const resolveSearchSettings = (raw: unknown): SearchSettings => {
   const r = obj(raw);
   const d = DEFAULT_SEARCH_SETTINGS;
-  const regconfig = { ...d.regconfig };
   const stemming = { ...d.stemming };
   for (const locale of SEARCH_LOCALES) {
-    const c = obj(r.regconfig)[locale];
-    if (typeof c === "string" && REGCONFIGS.has(c)) regconfig[locale] = c;
     const s = obj(r.stemming)[locale];
     if (typeof s === "boolean") stemming[locale] = s;
   }
@@ -60,7 +53,6 @@ export const resolveSearchSettings = (raw: unknown): SearchSettings => {
   return {
     disabledEntities: Array.isArray(r.disabledEntities) ? r.disabledEntities.filter((e): e is string => typeof e === "string").slice(0, 200) : d.disabledEntities,
     boosts,
-    regconfig,
     stemming,
     snippetLength: clamp(r.snippetLength, 60, 400, d.snippetLength),
     minQueryLength: clamp(r.minQueryLength, 1, 5, d.minQueryLength),

@@ -7,9 +7,9 @@ CREATE EXTENSION IF NOT EXISTS pg_trgm;--> statement-breakpoint
 CREATE OR REPLACE FUNCTION immutable_unaccent(input text) RETURNS text AS $$
   SELECT public.unaccent('public.unaccent'::regdictionary, input)
 $$ LANGUAGE sql IMMUTABLE PARALLEL SAFE STRICT;--> statement-breakpoint
--- Texte normalisé pour pg_trgm (minuscules, sans accents) ; l'arabe est normalisé côté application.
+-- Texte normalisé pour pg_trgm : minuscules, sans accents ; arabe : alifs unifiés, ى→ي, ة→ه, sans tachkil ni tatwil.
 CREATE OR REPLACE FUNCTION search_norm(input text) RETURNS text AS $$
-  SELECT lower(immutable_unaccent(coalesce(input, '')))
+  SELECT translate(lower(immutable_unaccent(coalesce(input, ''))), 'أإآٱىةًٌٍَُِّْـ', 'اااايه')
 $$ LANGUAGE sql IMMUTABLE PARALLEL SAFE;--> statement-breakpoint
 -- Configuration plein texte par langue : fr/en/es lemmatisés ; arabe si le serveur fournit `arabic`.
 DO $$
