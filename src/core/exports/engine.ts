@@ -150,7 +150,7 @@ const runSource = <A>(effect: Effect.Effect<A, unknown>, exportId: string): Prom
 export async function* planRows(plan: ExportPlan, ctx: ExportContext, stats: RunStats, pseudonymKey: string, onPage?: (rows: number) => Promise<void> | void): AsyncGenerator<readonly CellValue[]> {
   let cursor: string | null = null;
   do {
-    const page = await runSource(plan.definition.source(ctx, plan.filters, cursor, plan.pageSize), plan.definition.id);
+    const page: { readonly rows: readonly unknown[]; readonly next: string | null } = await runSource(plan.definition.source(ctx, plan.filters, cursor, plan.pageSize), plan.definition.id);
     for (const row of page.rows) {
       if (stats.rows >= plan.maxRows) throw new ExportLimitError({ limit: "rows", max: plan.maxRows });
       stats.rows++;

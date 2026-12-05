@@ -108,7 +108,7 @@ const zipXml = (bytes: Uint8Array, name: string, limits: ReadLimits) =>
     if (!entry) return null;
     const data = yield* readZipEntry(bytes, entry, limits.zip);
     return yield* parseXml(Buffer.from(data).toString("utf8"), XML_LIMITS);
-  }).pipe(Effect.mapError((e) => (e._tag === "SheetReadError" ? e : new SheetReadError({ reason: e._tag === "ZipReadError" && e.reason === "limits" ? "limits" : "format", detail: e.message }))));
+  }).pipe(Effect.mapError((e) => new SheetReadError({ reason: e._tag === "ZipReadError" && e.reason === "limits" ? "limits" : "format", detail: e.message })));
 
 const columnIndex = (ref: string): number => {
   const letters = /^[A-Z]+/.exec(ref)?.[0] ?? "A";
