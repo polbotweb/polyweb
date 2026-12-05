@@ -1,4 +1,5 @@
 import { pgTable, text, varchar, timestamp, index, customType } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { sites } from "./content.schema";
 
 const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
@@ -24,11 +25,19 @@ export const searchDocuments = pgTable(
     url: text("url").notNull(),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     tsv: tsvector("tsv"),
+    /** Titre + résumé normalisés (minuscules, sans accents, arabe normalisé) pour pg_trgm (0059). */
+    norm: text("norm").default("").notNull(),
+    /** Identifiants exacts normalisés (slug, SKU…) (0059). */
+    keys: text("keys").array().default(sql`'{}'::text[]`).notNull(),
+    /** Facettes publiques (catégorie, type…) (0059). */
+    facets: text("facets").array().default(sql`'{}'::text[]`).notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [
     index("search_documents_tsv_gin_idx").using("gin", t.tsv),
     index("search_documents_site_locale_idx").on(t.siteId, t.locale),
     index("search_documents_entity_idx").on(t.kind, t.entityId),
+    index("search_documents_norm_trgm_idx").using("gin", sql`${t.norm} gin_trgm_ops`),
+    index("search_documents_keys_gin_idx").using("gin", t.keys),
   ],
 );

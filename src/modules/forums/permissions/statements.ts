@@ -2,7 +2,7 @@
 import { defineModulePermissions } from "@/core/permissions/registry";
 
 /** `moderate` : signalements, verrouillage/épinglage/déplacement ; `configure` : catégories, étiquettes, sanctions. */
-const all = { forums: ["create", "read", "update", "publish", "delete", "moderate", "configure"] } as const;
+const all = { forums: ["create", "read", "update", "publish", "delete", "moderate", "configure", "export"] } as const;
 const moderator = { forums: ["read", "moderate"] } as const;
 const readOnly = { forums: ["read"] } as const;
 

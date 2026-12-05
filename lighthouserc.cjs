@@ -167,6 +167,8 @@ for (const lang of locales) {
   adminUrls.push(`${BASE}/${lang}/admin/banking`);
   adminUrls.push(`${BASE}/${lang}/admin/banking/settings`);
   adminUrls.push(`${BASE}/${lang}/admin/accounting`);
+  // Exports, imports, recherche globale et réglages de recherche (lot 4).
+  for (const sub of ['exports', 'imports', 'search?q=a11y', 'settings/search']) adminUrls.push(`${BASE}/${lang}/admin/${sub}`);
 
   adminUrls.push(`${BASE}/${lang}/admin/subscriptions`);
   if (subscriptionsSeed) {
@@ -174,7 +176,7 @@ for (const lang of locales) {
     adminUrls.push(`${BASE}/${lang}/admin/subscriptions/${encodeURIComponent(subscriptionsSeed.subscriptionId)}`);
   }
   // Organisation : rôles (grille des modules), accès par site et journal d'audit.
-  if (rolesOrg) for (const sub of ['roles', 'sites', 'audit', 'moderation']) adminUrls.push(`${BASE}/${lang}/organizations/${encodeURIComponent(rolesOrg.slug)}/${sub}`);
+  if (rolesOrg) for (const sub of ['roles', 'sites', 'audit', 'moderation', 'exports', 'imports', 'search?q=a11y', 'search-settings']) adminUrls.push(`${BASE}/${lang}/organizations/${encodeURIComponent(rolesOrg.slug)}/${sub}`);
   // Forums : catégories / étiquettes et politique de sanctions.
   adminUrls.push(`${BASE}/${lang}/admin/forums`, `${BASE}/${lang}/admin/forums/sanctions`);
   adminUrls.push(`${BASE}/${lang}/admin/classifieds`, `${BASE}/${lang}/admin/classifieds/categories`, `${BASE}/${lang}/admin/classifieds/attributes`, `${BASE}/${lang}/admin/classifieds/ads`);

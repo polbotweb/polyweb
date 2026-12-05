@@ -6,6 +6,7 @@
  * validation des soumissions est donc identique à celle des entrées.
  */
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { FORMS_CSV, legacyCsv, legacyCsvCell } from '@/core/exports/legacy-csv';
 import { and, asc, count, desc, eq } from 'drizzle-orm';
 import { Clock, Effect, Schema } from 'effect';
 import { schema } from '@database/drizzle';
@@ -243,18 +244,15 @@ export const deleteSubmission = (formId: string, id: string) =>
     if (!rows[0]) return yield* new NotFoundError({ entity: 'FormSubmission', id });
   });
 
-/** Cellule CSV sûre : guillemets doublés + neutralisation des formules tableur (=, +, -, @). */
+/** Cellule CSV sûre : guillemets doublés + anti-injection centralisée (core/exports, dialecte formulaires). */
 export function csvCell(v: unknown): string {
-  let s = v === undefined || v === null ? '' : Array.isArray(v) ? v.join('; ') : typeof v === 'object' ? JSON.stringify(v) : String(v);
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-  return `"${s.replace(/"/g, '""')}"`;
+  return legacyCsvCell(v, FORMS_CSV);
 }
 
 export const exportSubmissionsCsv = (form: Form, locale: string) =>
   Effect.gen(function* () {
     const rows = yield* query('forms.export', (db) => db.select().from(schema.formSubmissions).where(eq(schema.formSubmissions.formId, form.id)).orderBy(asc(schema.formSubmissions.createdAt)));
     const header = ['id', 'date', 'statut', 'langue', ...form.fields.map((f) => labelFor(f.label, locale))];
-    const lines = rows.map((r) => [r.id, r.createdAt.toISOString(), r.status, r.locale ?? '', ...form.fields.map((f) => r.data[f.name])].map(csvCell).join(','));
-    // BOM UTF-8 pour Excel.
-    return `\uFEFF${[header.map(csvCell).join(','), ...lines].join('\r\n')}\r\n`;
+    // BOM UTF-8 pour Excel (dialecte FORMS_CSV).
+    return legacyCsv(header, rows.map((r) => [r.id, r.createdAt.toISOString(), r.status, r.locale ?? '', ...form.fields.map((f) => r.data[f.name])]), FORMS_CSV);
   });

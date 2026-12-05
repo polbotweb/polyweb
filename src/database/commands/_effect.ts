@@ -20,13 +20,17 @@ export const step = <A>(name: string, f: () => Promise<A>) => Effect.tryPromise(
  * Lance le programme puis termine le processus (0 succès, 1 échec).
  * `dispose` est toujours appelé (fermeture pool/runtime), même en cas d'échec.
  */
+/** Attend que stdout/stderr soient vidés : `process.exit` tronque une sortie longue écrite dans un tube. */
+const flushStdio = () => Promise.all([process.stdout, process.stderr].map((stream) => new Promise<void>((resolve) => stream.write('', () => resolve()))));
+
 export function runScript<E>(name: string, program: Effect.Effect<void, E>, options: { dispose?: () => Promise<unknown> } = {}): void {
   void Effect.runPromiseExit(program).then(async (exit) => {
     await options.dispose?.().catch(() => undefined);
-    if (Exit.isSuccess(exit)) process.exit(0);
+    if (Exit.isSuccess(exit)) { await flushStdio(); process.exit(0); }
     const fail = exit.cause.reasons.find((r) => r._tag === 'Fail');
     const error = fail && fail._tag === 'Fail' ? fail.error : undefined;
     console.error(c.red(`[${name}] échec :`), error instanceof Error ? error.message : error ?? Cause.pretty(exit.cause));
+    await flushStdio();
     process.exit(1);
   });
 }

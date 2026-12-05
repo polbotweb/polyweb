@@ -115,6 +115,8 @@ for (const lang of locales) {
   if (shopReturn) {
     publicUrls.push(`${BASE}/${lang}/shop/order/${encodeURIComponent(shopReturn.orderId)}?t=${encodeURIComponent(shopReturn.token)}`);
   }  // Forums : index, forum par défaut et sujet seedé (sondage, réponse, étiquette).
+  // Recherche publique (résultats, facettes, surlignage) — S11.
+  publicUrls.push(`${BASE}/${lang}/search?q=a11y`);
   publicUrls.push(`${BASE}/${lang}/forums`);
   if (forumsSeed) {
     publicUrls.push(`${BASE}/${lang}/forums/${encodeURIComponent(forumsSeed.forumSlug)}`);
@@ -208,6 +210,8 @@ for (const lang of locales) {
   adminUrls.push({ url: `${BASE}/${lang}/admin/banking/ledger`, headers: { Cookie: adminCookie } });
   adminUrls.push({ url: `${BASE}/${lang}/admin/banking/settings`, headers: { Cookie: adminCookie } });
   adminUrls.push({ url: `${BASE}/${lang}/admin/accounting`, headers: { Cookie: adminCookie } });
+  // Exports, imports, recherche globale et réglages de recherche (lot 4).
+  for (const sub of ['exports', 'imports', 'search?q=a11y', 'settings/search']) adminUrls.push({ url: `${BASE}/${lang}/admin/${sub}`, headers: { Cookie: adminCookie } });
 
   // Abonnements : liste (formules + abonnements), fiche formule (tarifs) et fiche abonnement.
   adminUrls.push({ url: `${BASE}/${lang}/admin/subscriptions`, headers: { Cookie: adminCookie } });
@@ -217,7 +221,7 @@ for (const lang of locales) {
   }
   // Organisation : rôles (grille des modules), accès par site et journal d'audit.
   if (rolesOrg) {
-    for (const sub of ['roles', 'sites', 'audit', 'moderation']) adminUrls.push({ url: `${BASE}/${lang}/organizations/${encodeURIComponent(rolesOrg.slug)}/${sub}`, headers: { Cookie: adminCookie } });
+    for (const sub of ['roles', 'sites', 'audit', 'moderation', 'exports', 'imports', 'search?q=a11y', 'search-settings']) adminUrls.push({ url: `${BASE}/${lang}/organizations/${encodeURIComponent(rolesOrg.slug)}/${sub}`, headers: { Cookie: adminCookie } });
   }  // Forums : administration (catégories, étiquettes, sanctions) et outils de modération d'un sujet.
   adminUrls.push({ url: `${BASE}/${lang}/admin/forums`, headers: { Cookie: adminCookie } });
   adminUrls.push({ url: `${BASE}/${lang}/admin/forums/sanctions`, headers: { Cookie: adminCookie } });

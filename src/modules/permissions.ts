@@ -2,6 +2,7 @@
  * Agrégat des permissions déclarées par les modules (registre core `permissions/registry`).
  * `pnpm module:new` ajoute automatiquement le module généré entre les marqueurs.
  */
+import { exportsSearchPermissions } from "@/core/exports/permissions";
 import { messagingPermissions } from "@/modules/messaging/permissions/statements";
 import { blogPermissions } from "@/modules/blog/permissions/statements";
 import { servicesPermissions } from "@/modules/services/permissions/statements";
@@ -22,6 +23,8 @@ import { bankingPermissions } from "@/modules/banking/permissions/statements";
 // @module-permissions:imports
 
 export const MODULE_PERMISSIONS = [
+  // Briques core transverses (exports / imports / recherche), déclarées comme un module pour la grille des rôles.
+  exportsSearchPermissions,
   messagingPermissions,
   blogPermissions,
   servicesPermissions,

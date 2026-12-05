@@ -10,6 +10,7 @@ import { resolve } from 'node:path';
 import { sql } from 'drizzle-orm';
 import { getDrizzle } from '@/database/drizzle';
 import { splitSqlStatements } from '@database/commands/_migration-sql';
+import { preferDeadlockVictim, pgErrorCode, TRANSIENT_PG_CODES } from '../helpers/ddl-victim';
 
 const dir = resolve(process.cwd(), 'src/database/migrations');
 const up = splitSqlStatements(readFileSync(resolve(dir, '0053_moderation_core.sql'), 'utf8'));
@@ -76,8 +77,17 @@ const legacySnapshot = async (tx: Tx) => ({
   history: await rows(tx, `select * from blog_comment_moderations where id like '${tag}%' order by id`),
 });
 
+// Les DDL (ALTER TABLE) prennent un verrou exclusif : en suite complète, des fichiers parallèles
+// lisent les mêmes tables et Postgres peut lever un interblocage. On rejoue alors toute la
+// transaction annulée (aucun effet de bord), au plus 8 fois, en étant la victime désignée (voir helpers/ddl-victim).
+
 async function inRollback(fn: (tx: Tx) => Promise<void>) {
-  await expect(getDrizzle().transaction(async (tx) => { await fn(tx); throw new Rollback(); })).rejects.toBeInstanceOf(Rollback);
+  for (let attempt = 1; ; attempt++) {
+    const error = await getDrizzle().transaction(async (tx) => { await preferDeadlockVictim(tx); await fn(tx); throw new Rollback(); }).then(() => undefined, (e: unknown) => e);
+    if (!(error instanceof Rollback) && attempt < 8 && TRANSIENT_PG_CODES.has(pgErrorCode(error) ?? '')) { await new Promise((r) => setTimeout(r, 200 * attempt)); continue; }
+    expect(error).toBeInstanceOf(Rollback);
+    return;
+  }
 }
 
 describe('migration 0053 modération générique', () => {

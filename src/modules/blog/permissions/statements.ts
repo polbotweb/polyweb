@@ -2,7 +2,7 @@
 import { defineModulePermissions } from "@/core/permissions/registry";
 
 const admin = {
-  blog: ["create", "read", "update", "delete", "publish", "moderate"],
+  blog: ["create", "read", "update", "delete", "publish", "moderate", "export"],
   blogCategory: ["create", "read", "update", "delete"],
   blogTag: ["create", "read", "update", "delete"],
   blogComment: ["read", "update", "delete", "moderate"],

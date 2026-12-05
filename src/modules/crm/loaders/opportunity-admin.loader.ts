@@ -3,7 +3,8 @@
  * conditions SQL partagées par la liste, le total et les facettes, toujours dans le tenant.
  * Synthèse du pipeline (montants ouverts, prévision pondérée, gagné, taux) par devise.
  */
-import { and, asc, count, desc, eq, ilike, isNull, or, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNull, type SQL } from "drizzle-orm";
+import { textMatch } from "@/core/search/match";
 import { Effect } from "effect";
 import { getDrizzle } from "@database/drizzle";
 import { computeFacets, parseListUrlState } from "@/core/filters";
@@ -32,8 +33,7 @@ const inTenant = (organizationId: string | null) => (organizationId === null ? i
 export function crmAdminConditions(organizationId: string | null, filters: CrmAdminFilters): SQL[] {
   const conditions: SQL[] = [inTenant(organizationId)];
   if (filters.search) {
-    const pattern = "%" + escapeLike(filters.search) + "%";
-    conditions.push(or(ilike(crm.title, pattern), ilike(crmCompanies.name, pattern))!);
+    conditions.push(textMatch([crm.title, crmCompanies.name], filters.search)!);
   }
   if (filters.status) conditions.push(eq(crm.status, filters.status));
   return conditions;

@@ -4,11 +4,11 @@ import { defineModulePermissions } from "@/core/permissions/registry";
 export const bookingsPermissions = defineModulePermissions({
   module: "bookings",
   label: "Réservations",
-  statements: { bookings: ["create", "read", "update", "delete"] },
+  statements: { bookings: ["create", "read", "update", "delete", "export"] },
   grants: {
-    admin: { bookings: ["create", "read", "update", "delete"] },
-    orgOwner: { bookings: ["create", "read", "update", "delete"] },
-    orgAdmin: { bookings: ["create", "read", "update", "delete"] },
+    admin: { bookings: ["create", "read", "update", "delete", "export"] },
+    orgOwner: { bookings: ["create", "read", "update", "delete", "export"] },
+    orgAdmin: { bookings: ["create", "read", "update", "delete", "export"] },
     orgMember: { bookings: ["read"] },
   },
 });

@@ -6,6 +6,8 @@ import { isValidLocale } from "@i18n/utils";
 import { apiRoute } from "@/lib/effect/http";
 import { attempt, legacyJson, rateLimit, retryAfterSeconds } from "@/lib/effect/route";
 import { DEFAULT_LOCALE } from "@i18n/config";
+import { DEFAULT_SITE_ID } from "@database/schemas/content.schema";
+import { publicSearch } from "@/lib/search/public";
 import { buildBlogPostUrl } from "@/lib/blog/utils";
 import { buildServiceUrl } from "@/modules/services/utils";
 import { publicBlogPostColumnsScope } from "@/lib/blog/public-visibility";
@@ -15,8 +17,8 @@ export { buildTsQuery, getRegconfig };
 export const prerender = false;
 const ERROR_CODES = { QUERY_TOO_SHORT: "QUERY_TOO_SHORT", INVALID_LOCALE: "INVALID_LOCALE", RATE_LIMITED: "RATE_LIMITED" } as const;
 
-/** Recherche FTS historique (pages, blog, services). Le moteur unifié est `/api/v1/search`. */
-export const GET = apiRoute(({ url, clientAddress }) => Effect.gen(function* () {
+/** Recherche publique historique (format conservé) : moteur unifié pour le site par défaut, SQL historique pour `org`. */
+export const GET = apiRoute(({ url, clientAddress, locals }) => Effect.gen(function* () {
   const q = url.searchParams.get("q")?.trim();
   const locale = url.searchParams.get("locale") ?? DEFAULT_LOCALE;
   const orgSlug = url.searchParams.get("org")?.trim() || null;
@@ -28,6 +30,26 @@ export const GET = apiRoute(({ url, clientAddress }) => Effect.gen(function* () 
 
   const tsQuery = buildTsQuery(q);
   if (!tsQuery) return legacyJson({ error: ERROR_CODES.QUERY_TOO_SHORT }, 400);
+
+  // Sans organisation : moteur unifié (S15 — accents, fautes, synonymes, meilleurs résultats),
+  // réponse au format historique inchangé. Avec `org` : requête historique (les contenus des
+  // organisations ne sont pas encore projetés dans `search_documents`).
+  if (!orgSlug) {
+    const site = locals.site ?? { id: DEFAULT_SITE_ID, organizationId: null };
+    const unified = yield* publicSearch({ site, q, locale, perPage: limit }).pipe(Effect.option);
+    if (unified._tag === "Some") {
+      const kindToType = (kind: string) => (kind === "blog_post" || kind === "service" || kind === "page" ? kind : "content");
+      return legacyJson({
+        query: q,
+        locale,
+        count: unified.value.hits.length,
+        results: unified.value.hits.map((hit) => ({
+          id: hit.entityId, type: kindToType(hit.kind), slug: hit.url.split("/").filter(Boolean).pop() ?? "", title: hit.title, excerpt: hit.excerpt ?? null,
+          highlight: hit.highlight, rank: hit.score, publishedAt: hit.publishedAt, url: hit.url,
+        })),
+      }, 200, { "Cache-Control": "public, max-age=60" });
+    }
+  }
 
   const db = getDrizzle();
   const regconfig = getRegconfig(locale);

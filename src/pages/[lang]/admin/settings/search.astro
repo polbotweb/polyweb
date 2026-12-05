@@ -1,0 +1,20 @@
+---
+import { requirePermission } from '@/lib/auth-guards';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import AuthLayout from '@organisms/AuthLayout/AuthLayout.astro';
+import AdminSidebar from '@organisms/AdminSidebar/AdminSidebar.astro';
+import View from '@/components/pages/exports/SearchSettingsView.astro';
+import { exportsI18n } from '@/core/exports/i18n';
+
+export const prerender = false;
+const result = await requirePermission(Astro, { search: ['settings'] });
+if ('redirect' in result) return result.redirect;
+const { user, locale, authT } = result;
+const title = exportsI18n(locale).nav.search;
+---
+<BaseLayout title={title} description={title}>
+  <AuthLayout title={title}>
+    <AdminSidebar slot="sidebar" t={authT} locale={locale} activeItem="search" />
+    <View locale={locale} user={user} organizationId={null} orgSlug={null} />
+  </AuthLayout>
+</BaseLayout>

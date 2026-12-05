@@ -31,7 +31,7 @@ describe('scripts/new-module.ts', () => {
     run(['perm-probes']);
     const st = readFileSync(join(dir, 'modules/perm-probes/permissions/statements.ts'), 'utf8');
     expect(st).toContain('export const permProbesPermissions = defineModulePermissions(');
-    expect(st).toContain('"perm-probes": ["create", "read", "update", "publish", "delete"]');
+    expect(st).toContain('"perm-probes": ["create", "read", "update", "publish", "delete", "export"]');
     expect(st).not.toContain('astro:actions');
     const index = readFileSync(join(dir, 'modules/permissions.ts'), 'utf8');
     expect(index).toContain('import { permProbesPermissions } from "@/modules/perm-probes/permissions/statements";\n// @module-permissions:imports');
@@ -50,6 +50,28 @@ describe('scripts/new-module.ts', () => {
     expect(index).toContain('import { notifProbesNotifications } from "@/modules/notif-probes/notifications/definitions";');
     expect(index).toContain('  notifProbesNotifications,\n  notifProbesTwoNotifications,\n  // @module-notifications:list');
     expect(index.match(/notifProbesNotifications,/g)).toHaveLength(1);
+  });
+
+  it('scaffolds exports.ts and searchables.ts and registers them in modules/{exports,search}.ts between the markers (idempotent)', () => {
+    mkdirSync(join(dir, 'modules'), { recursive: true });
+    writeFileSync(join(dir, 'modules/exports.ts'), 'import { a } from "x";\n// @module-exports:imports\nexport const MODULE_EXPORTS = [\n  a,\n  // @module-exports:list\n];\n');
+    writeFileSync(join(dir, 'modules/search.ts'), 'import { a } from "x";\n// @module-search:imports\nexport const MODULE_SEARCHABLES = [\n  a,\n  // @module-search:list\n];\n');
+    run(['exp-probes']);
+    run(['exp-probes-two']);
+    const exp = readFileSync(join(dir, 'modules/exp-probes/exports.ts'), 'utf8');
+    expect(exp).toContain('export const expProbesExports = [');
+    expect(exp).toContain('id: "exp-probes.expProbe"');
+    expect(exp).toContain('action: "export"');
+    const searchables = readFileSync(join(dir, 'modules/exp-probes/searchables.ts'), 'utf8');
+    expect(searchables).toContain('export const expProbesSearchables = [');
+    expect(searchables).toContain('permission: "exp-probes:read"');
+    expect(readFileSync(join(dir, 'modules/exp-probes/loaders/exp-probe-admin.loader.ts'), 'utf8')).toContain('textMatch([expProbes.title, expProbes.slug], filters.search)');
+    const exportsIndex = readFileSync(join(dir, 'modules/exports.ts'), 'utf8');
+    expect(exportsIndex).toContain('import { expProbesExports } from "@/modules/exp-probes/exports";');
+    expect(exportsIndex.match(/expProbesExports,/g)).toHaveLength(1);
+    const searchIndex = readFileSync(join(dir, 'modules/search.ts'), 'utf8');
+    expect(searchIndex).toContain('  expProbesSearchables,\n  expProbesTwoSearchables,\n  // @module-search:list');
+    expect(searchIndex.match(/expProbesSearchables,/g)).toHaveLength(1);
   });
 
   it('scaffolds the module moderation adapters and registers them in modules/moderation.ts between the markers (idempotent)', () => {

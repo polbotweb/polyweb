@@ -2,7 +2,8 @@
 import { timingSafeEqual } from 'node:crypto';
 import { access, constants } from 'node:fs/promises';
 import { Effect } from 'effect';
-import { checkConnection } from '@database/drizzle';
+import { sql } from 'drizzle-orm';
+import { checkConnection, getDrizzle } from '@database/drizzle';
 import { getCacheStats } from '@database/cache';
 import { checkSmtpConfig } from '@/smtp/env';
 import { apiRoute } from '@/lib/effect/http';
@@ -25,6 +26,17 @@ function isAuthorized(request: Request): boolean {
   return timingSafeEqual(Buffer.from(token), Buffer.from(HEALTH_TOKEN));
 }
 
+/** Extensions requises par la recherche (migration 0059) : absence = recherche dégradée. */
+const REQUIRED_EXTENSIONS = ['unaccent', 'pg_trgm'] as const;
+const checkExtensions = () =>
+  getDrizzle()
+    .execute(sql`select extname from pg_extension where extname in ('unaccent', 'pg_trgm')`)
+    .then((r) => {
+      const rows = (Array.isArray(r) ? r : ((r as { rows?: unknown[] }).rows ?? [])) as { extname: string }[];
+      const present = new Set(rows.map((x) => x.extname));
+      return { ok: REQUIRED_EXTENSIONS.every((e) => present.has(e)), missing: REQUIRED_EXTENSIONS.filter((e) => !present.has(e)) };
+    }, () => ({ ok: false, missing: [...REQUIRED_EXTENSIONS] as string[] }));
+
 const uptime = () => Math.floor((Date.now() - startedAt) / 1000);
 
 const checks = Effect.gen(function* () {
@@ -38,9 +50,12 @@ const checks = Effect.gen(function* () {
     ],
     { concurrency: 2 },
   );
+  const extensions = db.ok
+    ? yield* Effect.promise(checkExtensions).pipe(Effect.timeoutOrElse({ duration: '5 seconds', orElse: () => Effect.succeed({ ok: false, missing: [...REQUIRED_EXTENSIONS] as string[] }) }))
+    : { ok: false, missing: [...REQUIRED_EXTENSIONS] as string[] };
   const smtp = checkSmtpConfig();
   const cache = getCacheStats();
-  const allOk = db.ok && smtp.ok && uploadsOk;
+  const allOk = db.ok && smtp.ok && uploadsOk && extensions.ok;
   return legacyJson(
     {
       status: allOk ? 'ok' : 'degraded',
@@ -51,7 +66,7 @@ const checks = Effect.gen(function* () {
       smtp: { ok: smtp.ok, provider: smtp.provider },
       disk: { uploadsWritable: uploadsOk },
       storage: { driver: storage.driver },
-      search: { driver: search.driver },
+      search: { driver: search.driver, extensions: { ok: extensions.ok, missing: extensions.missing } },
       cache: { size: cache.size, hits: cache.hits, misses: cache.misses },
     },
     allOk ? 200 : 503,

@@ -5,8 +5,8 @@
  */
 import { defineModulePermissions } from "@/core/permissions/registry";
 
-export const BANKING_ACTIONS = ["read", "import", "reconcile", "unreconcile", "approve", "rules", "accounts", "settings"] as const;
-export const ACCOUNTING_ACTIONS = ["read", "manage"] as const;
+export const BANKING_ACTIONS = ["read", "import", "reconcile", "unreconcile", "approve", "rules", "accounts", "settings", "export"] as const;
+export const ACCOUNTING_ACTIONS = ["read", "manage", "export"] as const;
 
 const all = { banking: BANKING_ACTIONS, accounting: ACCOUNTING_ACTIONS } as const;
 

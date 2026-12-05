@@ -5,7 +5,8 @@
  * chaque facette est comptée avec les autres filtres actifs mais sans le sien,
  * toujours dans le tenant.
  */
-import { and, asc, count, desc, eq, ilike, isNull, or, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNull, type SQL } from "drizzle-orm";
+import { textMatch } from "@/core/search/match";
 import { getDrizzle } from "@database/drizzle";
 import { computeFacets, parseListUrlState } from "@/core/filters";
 import { Effect } from "effect";
@@ -39,8 +40,7 @@ const escapeLike = (value: string) => value.replace(/[\\%_]/g, (c) => "\\" + c);
 export function taxAdminConditions(organizationId: string | null, filters: TaxAdminFilters): SQL[] {
   const conditions: SQL[] = [organizationId === null ? isNull(tax.organizationId) : eq(tax.organizationId, organizationId)];
   if (filters.search) {
-    const pattern = "%" + escapeLike(filters.search) + "%";
-    conditions.push(or(ilike(tax.title, pattern), ilike(tax.countryCode, pattern))!);
+    conditions.push(textMatch([tax.title, tax.countryCode], filters.search)!);
   }
   if (filters.status) conditions.push(eq(tax.status, filters.status));
   if (filters.country) conditions.push(eq(tax.countryCode, filters.country));

@@ -1,0 +1,166 @@
+---
+/**
+ * Palette de recherche globale admin (S5) : Cmd/Ctrl-K ou « / », combobox ARIA (listbox,
+ * aria-activedescendant), navigation clavier, résultats groupés par type, actions de navigation
+ * filtrées localement, lien « Voir tous les résultats » vers /admin/search. Dialogue natif (focus
+ * piégé, Échap). Les résultats viennent de /api/admin/search (permissions vérifiées côté serveur,
+ * HTML de surlignage déjà échappé).
+ */
+import SearchIcon from '@tabler/icons/outline/search.svg';
+import { searchI18n } from '@/lib/search/i18n';
+
+interface Props {
+  locale: string;
+  /** Slug d'organisation (pages d'organisation) ; absent → plateforme. */
+  org?: string | null;
+  /** Actions de navigation proposées (titres et liens de la barre latérale). */
+  actions?: readonly { title: string; url: string }[];
+}
+const { locale, org = null, actions = [] } = Astro.props;
+const t = searchI18n(locale);
+// Identifiant propre à chaque rendu : la barre latérale peut être rendue deux fois (bureau +
+// tiroir mobile) et les id ARIA doivent rester uniques dans la page.
+const uid = `search-palette-${crypto.randomUUID().slice(0, 8)}`;
+const allUrl = org ? `/${locale}/organizations/${org}/search` : `/${locale}/admin/search`;
+---
+<div data-search-palette data-uid={uid} data-locale={locale} data-org={org ?? ''} data-all-url={allUrl} data-actions={JSON.stringify(actions.slice(0, 80))}
+  data-i18n={JSON.stringify({ empty: t.palette.empty, loading: t.palette.loading, all: t.palette.all, actions: t.palette.actions, pinned: t.palette.pinned })}>
+  <button type="button" data-palette-open class="border-sidebar-border text-sidebar-foreground/80 hover:bg-sidebar-accent flex min-h-10 w-full items-center gap-2 rounded-md border px-2 text-sm group-data-[collapsible=icon]:justify-center" aria-keyshortcuts="Control+K Meta+K" aria-haspopup="dialog">
+    <SearchIcon class="size-4 shrink-0" aria-hidden="true" />
+    <span class="truncate group-data-[collapsible=icon]:sr-only">{t.palette.open}</span>
+    <kbd class="ms-auto rounded border px-1 text-[10px] group-data-[collapsible=icon]:hidden" aria-hidden="true">Ctrl K</kbd>
+  </button>
+  <dialog data-palette-dialog class="bg-background text-foreground m-auto mt-[10vh] w-[min(42rem,calc(100vw-2rem))] rounded-xl border p-0 shadow-2xl backdrop:bg-black/40" aria-label={t.palette.open}>
+    <div class="flex items-center gap-2 border-b px-3">
+      <SearchIcon class="text-muted-foreground size-4" aria-hidden="true" />
+      <input data-palette-input type="text" role="combobox" aria-expanded="false" aria-controls={`${uid}-list`} aria-autocomplete="list" autocomplete="off" spellcheck="false" maxlength="200"
+        placeholder={t.palette.placeholder} aria-label={t.palette.placeholder} aria-describedby={`${uid}-hint`} class="min-h-12 flex-1 bg-transparent outline-none" />
+    </div>
+    {/* eslint-disable-next-line astro/jsx-a11y/prefer-tag-over-role, astro/jsx-a11y/no-noninteractive-element-to-interactive-role -- motif WAI-ARIA « combobox + listbox » : résultats riches (titre, sous-titre surligné, groupes) qu'un <select>/<datalist> natif ne peut pas présenter */}
+    <ul id={`${uid}-list`} role="listbox" data-palette-list class="max-h-[60vh] overflow-y-auto p-2 [&_mark]:bg-yellow-200 [&_mark]:text-inherit dark:[&_mark]:bg-yellow-700" aria-label={t.palette.open}></ul>
+    <output data-palette-status aria-live="polite" class="text-muted-foreground block px-3 pb-2 text-sm"></output>
+    <p id={`${uid}-hint`} class="text-muted-foreground border-t px-3 py-2 text-xs">{t.palette.hint}</p>
+  </dialog>
+</div>
+<script>
+  type Hit = { id: string; entity: string; entityLabel: string; titleHtml: string; subtitleHtml: string | null; url: string; status: string | null; pinned: boolean };
+  type Option = { id: string; url: string; html: string; group: string };
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  const fold = (s: string) => s.normalize('NFKD').replace(/\p{M}+/gu, '').toLowerCase();
+
+  // La barre latérale peut être rendue deux fois (bureau + tiroir mobile) : un seul écouteur
+  // global ouvre une seule palette, la première visible.
+  type Palette = { root: HTMLElement; dialog: HTMLDialogElement; open: () => void };
+  const w = window as Window & { __palettes?: Palette[] };
+  const firstListener = !w.__palettes;
+  const palettes: Palette[] = (w.__palettes ??= []);
+  if (firstListener) {
+    document.addEventListener('keydown', (e) => {
+      const live = palettes.filter((p) => p.root.isConnected);
+      if (!live.length) return;
+      const target = e.target as HTMLElement | null;
+      const typing = target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+      const anyOpen = live.some((p) => p.dialog.open);
+      const pick = () => (live.find((p) => p.dialog.open) ?? live.find((p) => p.root.getClientRects().length > 0) ?? live[0]!).open();
+      if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); pick(); }
+      else if (e.key === '/' && !typing && !anyOpen) { e.preventDefault(); pick(); }
+    });
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-search-palette]')) {
+    if (root.dataset.ready) continue;
+    root.dataset.ready = '1';
+    const dialog = root.querySelector<HTMLDialogElement>('[data-palette-dialog]')!;
+    const input = root.querySelector<HTMLInputElement>('[data-palette-input]')!;
+    const list = root.querySelector<HTMLUListElement>('[data-palette-list]')!;
+    const status = root.querySelector<HTMLElement>('[data-palette-status]')!;
+    const i18n = JSON.parse(root.dataset.i18n ?? '{}') as Record<string, string>;
+    const actions = JSON.parse(root.dataset.actions ?? '[]') as { title: string; url: string }[];
+    let options: Option[] = [];
+    let active = -1;
+    let timer: number | undefined;
+    let controller: AbortController | null = null;
+
+    const setActive = (index: number) => {
+      active = options.length ? (index + options.length) % options.length : -1;
+      list.querySelectorAll<HTMLElement>('[role=option]').forEach((el, i) => {
+        el.setAttribute('aria-selected', String(i === active));
+        if (i === active) el.scrollIntoView({ block: 'nearest' });
+      });
+      if (active >= 0) input.setAttribute('aria-activedescendant', `${root.dataset.uid}-opt-${active}`);
+      else input.removeAttribute('aria-activedescendant');
+    };
+    const render = () => {
+      list.replaceChildren();
+      let group = '';
+      options.forEach((o, i) => {
+        if (o.group !== group) {
+          group = o.group;
+          const h = document.createElement('li');
+          h.setAttribute('role', 'presentation');
+          h.className = 'text-muted-foreground px-2 pt-2 pb-1 text-xs font-medium';
+          h.textContent = group;
+          list.append(h);
+        }
+        const li = document.createElement('li');
+        li.id = `${root.dataset.uid}-opt-${i}`;
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', 'false');
+        li.className = 'aria-selected:bg-accent flex cursor-pointer flex-col rounded-md px-2 py-2';
+        li.innerHTML = o.html;
+        li.addEventListener('mousedown', (e) => { e.preventDefault(); go(i); });
+        li.addEventListener('mousemove', () => { if (active !== i) setActive(i); });
+        list.append(li);
+      });
+      input.setAttribute('aria-expanded', String(options.length > 0));
+      setActive(options.length ? 0 : -1);
+    };
+    const go = (index: number) => {
+      const o = options[index];
+      if (o) window.location.assign(o.url);
+    };
+    const search = async (q: string) => {
+      controller?.abort();
+      const matching = actions.filter((a) => fold(a.title).includes(fold(q))).slice(0, 5)
+        .map((a, i) => ({ id: `action-${i}`, url: a.url, group: i18n.actions ?? '', html: `<span>${esc(a.title)}</span>` }));
+      if (q.length < 2) { options = q ? matching : []; render(); status.textContent = ''; return; }
+      controller = new AbortController();
+      status.textContent = i18n.loading ?? '';
+      const params = new URLSearchParams({ q, lang: root.dataset.locale ?? 'fr', compact: '1', limit: '12' });
+      if (root.dataset.org) params.set('org', root.dataset.org);
+      try {
+        const res = await fetch(`/api/admin/search?${params}`, { signal: controller.signal, headers: { accept: 'application/json' } });
+        const data = res.ok ? ((await res.json()) as { hits: Hit[]; total: number }) : { hits: [], total: 0 };
+        const hits: Option[] = data.hits.map((h) => ({
+          id: h.id, url: h.url, group: h.entityLabel,
+          html: `<span class="font-medium">${h.titleHtml}</span>${h.subtitleHtml ? `<span class="text-muted-foreground text-xs">${h.subtitleHtml}</span>` : ''}${h.pinned ? `<span class="text-xs">${esc(i18n.pinned ?? '')}</span>` : ''}`,
+        }));
+        hits.sort((a, b) => a.group.localeCompare(b.group));
+        const all: Option = { id: 'all', url: `${root.dataset.allUrl}?q=${encodeURIComponent(q)}`, group: '', html: `<span class="text-sm underline">${esc(i18n.all ?? '')} (${data.total})</span>` };
+        options = [...matching, ...hits, all];
+        render();
+        status.textContent = data.hits.length || matching.length ? '' : (i18n.empty ?? '');
+      } catch (error) {
+        if ((error as Error).name !== 'AbortError') status.textContent = i18n.empty ?? '';
+      }
+    };
+    const open = () => {
+      if (!dialog.open) dialog.showModal();
+      input.select();
+    };
+    root.querySelector('[data-palette-open]')?.addEventListener('click', open);
+    palettes.push({ root, dialog, open });
+    input.addEventListener('input', () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => void search(input.value.trim()), 150);
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); setActive(active + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
+      else if (e.key === 'Home' && options.length) { e.preventDefault(); setActive(0); }
+      else if (e.key === 'End' && options.length) { e.preventDefault(); setActive(options.length - 1); }
+      else if (e.key === 'Enter') { e.preventDefault(); if (active >= 0) go(active); else if (input.value.trim()) window.location.assign(`${root.dataset.allUrl}?q=${encodeURIComponent(input.value.trim())}`); }
+    });
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  }
+</script>

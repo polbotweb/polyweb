@@ -1,0 +1,30 @@
+---
+import { Effect } from 'effect';
+import { requireAuth } from '@/lib/auth-guards';
+import { fetchOrgData, getUserOrgRole } from '@/lib/auth-data';
+import { tenantPermission } from '@/core/permissions/tenant';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import AuthLayout from '@organisms/AuthLayout/AuthLayout.astro';
+import OrgSidebar from '@organisms/OrgSidebar/OrgSidebar.astro';
+import View from '@/components/pages/exports/ExportsView.astro';
+import { exportsI18n } from '@/core/exports/i18n';
+
+export const prerender = false;
+const result = await requireAuth(Astro);
+if ('redirect' in result) return result.redirect;
+const { user, locale, authT } = result;
+const orgSlug = Astro.params.slug;
+if (!orgSlug) return Astro.redirect(`/${locale}/auth/${authT.routes['dashboard']}`);
+const orgData = await fetchOrgData(Astro.request.headers, orgSlug);
+if (!orgData) return Astro.redirect(`/${locale}/auth/${authT.routes['dashboard']}`);
+const { org, members } = orgData;
+const decision = await Effect.runPromise(tenantPermission(user, org.id, { exports: ['run'] }));
+if (!decision.allowed) return Astro.redirect(`/${locale}/organizations/${orgSlug}/members`);
+const title = exportsI18n(locale).nav.exports;
+---
+<BaseLayout title={`${title} — ${org.name}`} description={title}>
+  <AuthLayout title={org.name}>
+    <OrgSidebar slot="sidebar" t={authT} locale={locale} org={org} activeItem="exports" orgRole={getUserOrgRole(members, user.id)} />
+    <View locale={locale} user={user} organizationId={org.id} orgSlug={org.slug} />
+  </AuthLayout>
+</BaseLayout>
