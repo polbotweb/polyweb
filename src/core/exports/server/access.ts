@@ -7,6 +7,7 @@
  */
 import { Effect } from "effect";
 import { isGlobalAdmin, tenantPermission, type PermissionSet } from "@/core/permissions/tenant";
+import { ForbiddenError, UnauthorizedError } from "@/lib/effect/errors";
 
 export interface AccessUser {
   readonly id: string;
@@ -51,3 +52,11 @@ export const userCanCached = (user: AccessUser | null | undefined, organizationI
   })));
 };
 export const clearAccessCacheForTests = () => cache.clear();
+
+/** Exige une session et `permissions` dans le tenant ; sinon 401 / 403. */
+export const requirePermission = (user: AccessUser | null | undefined, organizationId: string | null, permissions: PermissionSet) =>
+  Effect.gen(function* () {
+    if (!user) return yield* new UnauthorizedError({ reason: "session required" });
+    if (!(yield* userCan(user, organizationId, permissions))) return yield* new ForbiddenError({ reason: `missing ${JSON.stringify(permissions)}` });
+    return user;
+  });
