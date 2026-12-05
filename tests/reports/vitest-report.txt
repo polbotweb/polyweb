@@ -1,6 +1,6 @@
 ════════════════════════════════════════════════════════════════════════════════
   VITEST UNIT & INTEGRATION TEST REPORT
-  Generated: 2026-11-25 13:44:59
+  Generated: 2026-12-05 10:10:39
 ════════════════════════════════════════════════════════════════════════════════
 
   ✅ tests/integration/audit-append-only.test.ts  (4/4 passed)
@@ -37,6 +37,8 @@
   ✅ tests/integration/events-module.test.ts  (4/4 passed)
   ✅ tests/integration/exchange-rates.test.ts  (5/5 passed)
   ✅ tests/integration/export.test.ts  (3/3 passed)
+  ✅ tests/integration/exports-search-migration.test.ts  (3/3 passed)
+  ✅ tests/integration/exports-search.test.ts  (11/11 passed)
   ✅ tests/integration/formations-module.test.ts  (4/4 passed)
   ✅ tests/integration/forums-migration.test.ts  (3/3 passed)
   ✅ tests/integration/forums-module.test.ts  (17/17 passed)
@@ -178,7 +180,7 @@
   ✅ tests/unit/request-context.test.ts  (6/6 passed)
   ✅ tests/unit/sanitize.test.ts  (44/44 passed)
   ✅ tests/unit/schema-validation.test.ts  (12/12 passed)
-  ✅ tests/unit/search-fts.test.ts  (20/20 passed)
+  ✅ tests/unit/search-fts.test.ts  (21/21 passed)
   ✅ tests/unit/section-content-xss.test.ts  (18/18 passed)
   ✅ tests/unit/section-schemas.test.ts  (48/48 passed)
   ✅ tests/unit/sections-sanitize.test.ts  (10/10 passed)
@@ -204,7 +206,6 @@
   ✅ tests/integration/loaders/page-loader-effect.test.ts  (4/4 passed)
   ✅ tests/integration/loaders/site-media-admin-effect.test.ts  (3/3 passed)
   ✅ tests/integration/locks/core-locks-pg.test.ts  (8/8 passed)
-  ✅ tests/integration/observability/observability.test.ts  (5/5 passed)
   ✅ tests/integration/platform/api-resources.test.ts  (7/7 passed)
   ✅ tests/integration/platform/api-v1.test.ts  (8/8 passed)
   ✅ tests/integration/platform/blocks-media.test.ts  (2/2 passed)
@@ -214,20 +215,21 @@
   ✅ tests/integration/platform/preview.test.ts  (3/3 passed)
   ✅ tests/integration/platform/sites.test.ts  (5/5 passed)
   ✅ tests/integration/platform/webhooks.test.ts  (6/6 passed)
+  ✅ tests/integration/observability/observability.test.ts  (5/5 passed)
   ✅ tests/integration/search/search.test.ts  (4/5 passed, 1 skipped)
   ✅ tests/integration/storage/s3.test.ts  (5/5 passed)
+  ✅ tests/unit/approvals/policy.test.ts  (8/8 passed)
+  ✅ tests/unit/attributes/validation.test.ts  (2/2 passed)
   ✅ tests/unit/banking/domain.test.ts  (18/18 passed)
   ✅ tests/unit/banking/fec-ledger.test.ts  (6/6 passed)
   ✅ tests/unit/banking/parsers.test.ts  (31/31 passed)
-  ✅ tests/unit/approvals/policy.test.ts  (8/8 passed)
   ✅ tests/unit/blog/status-transitions.test.ts  (17/17 passed)
-  ✅ tests/unit/attributes/validation.test.ts  (2/2 passed)
+  ✅ tests/unit/classifieds/i18n.test.ts  (1/1 passed)
+  ✅ tests/unit/classifieds/rules.test.ts  (7/7 passed)
   ✅ tests/unit/bookings/admin-resource.test.ts  (3/3 passed)
   ✅ tests/unit/bookings/domain.test.ts  (5/5 passed)
   ✅ tests/unit/bookings/guest.test.ts  (7/7 passed)
   ✅ tests/unit/bookings/scheduling.test.ts  (5/5 passed)
-  ✅ tests/unit/classifieds/i18n.test.ts  (1/1 passed)
-  ✅ tests/unit/classifieds/rules.test.ts  (7/7 passed)
   ✅ tests/unit/cms/admin-filter-contract.test.ts  (2/2 passed)
   ✅ tests/unit/cms/admin-module-contract.test.ts  (3/3 passed)
   ✅ tests/unit/cms/capabilities.test.ts  (2/2 passed)
@@ -253,9 +255,13 @@
   ✅ tests/unit/database/services-data-invariants.test.ts  (5/5 passed)
   ✅ tests/unit/database/services-data-shape.test.ts  (1/1 passed)
   ✅ tests/unit/effect/foundation.test.ts  (4/4 passed)
-  ✅ tests/unit/fx/fx.test.ts  (6/6 passed)
+  ✅ tests/unit/exports/dates-token.test.ts  (8/8 passed)
+  ✅ tests/unit/exports/legacy-csv.test.ts  (6/6 passed)
+  ✅ tests/unit/exports/registry-contract.test.ts  (165/165 passed)
+  ✅ tests/unit/exports/writers.test.ts  (18/18 passed)
   ✅ tests/unit/forums/i18n.test.ts  (1/1 passed)
   ✅ tests/unit/forums/rules.test.ts  (11/11 passed)
+  ✅ tests/unit/fx/fx.test.ts  (6/6 passed)
   ✅ tests/unit/logistics/admin-resource.test.ts  (3/3 passed)
   ✅ tests/unit/logistics/domain.test.ts  (9/9 passed)
   ✅ tests/unit/logistics/inventory-ledger.test.ts  (11/11 passed)
@@ -264,9 +270,6 @@
   ✅ tests/unit/modules/sales-fec.test.ts  (18/18 passed)
   ✅ tests/unit/modules/tax-domain.test.ts  (16/16 passed)
   ✅ tests/unit/payments/providers.test.ts  (4/4 passed)
-  ✅ tests/unit/platform/blocks.test.ts  (5/5 passed)
-  ✅ tests/unit/platform/fields.test.ts  (5/5 passed)
-  ✅ tests/unit/platform/revisions-diff.test.ts  (4/4 passed)
   ✅ tests/unit/purchasing/admin-resource.test.ts  (3/3 passed)
   ✅ tests/unit/purchasing/domain.test.ts  (6/6 passed)
   ✅ tests/unit/purchasing/einvoice-import.test.ts  (3/3 passed)
@@ -274,11 +277,15 @@
   ✅ tests/unit/purchasing/po-send-email.test.ts  (2/2 passed)
   ✅ tests/unit/readme-builder/node-requirement.test.ts  (3/3 passed)
   ✅ tests/unit/routing/content-routes.test.ts  (4/4 passed)
+  ✅ tests/unit/platform/blocks.test.ts  (5/5 passed)
+  ✅ tests/unit/platform/fields.test.ts  (5/5 passed)
+  ✅ tests/unit/platform/revisions-diff.test.ts  (4/4 passed)
   ✅ tests/unit/sales/domain.test.ts  (12/12 passed)
   ✅ tests/unit/sales/einvoice.test.ts  (8/8 passed)
   ✅ tests/unit/sales/pay-link.test.ts  (4/4 passed)
   ✅ tests/unit/sales/pdf-template.test.ts  (7/7 passed)
-  ✅ tests/unit/scripts/new-module.test.ts  (10/10 passed)
+  ✅ tests/unit/search/searchables-contract.test.ts  (9/9 passed)
+  ✅ tests/unit/scripts/new-module.test.ts  (11/11 passed)
   ✅ tests/unit/sepa/pain001.test.ts  (4/4 passed)
   ✅ tests/unit/services/admin-actions.test.ts  (4/4 passed)
   ✅ tests/unit/services/admin-contract.test.ts  (2/2 passed)
@@ -296,12 +303,12 @@
   SUMMARY
 ════════════════════════════════════════════════════════════════════════════════
 
-  Total tests:   2396
-  Passed:        2395  ✅
+  Total tests:   2618
+  Passed:        2617  ✅
   Failed:        0  
   Skipped:       1
-  Duration:      58s
+  Duration:      50s
 
 ════════════════════════════════════════════════════════════════════════════════
-  END OF REPORT — 2395/2396 passed
+  END OF REPORT — 2617/2618 passed
 ════════════════════════════════════════════════════════════════════════════════

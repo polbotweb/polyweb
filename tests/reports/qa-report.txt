@@ -1,25 +1,25 @@
 ══════════════════════════════════════════════════════════════════════════════════
   POLYWEB — GLOBAL QA REPORT
-  Generated: 2026-12-02 12:32:54
+  Generated: 2026-12-05 13:04:15
 ══════════════════════════════════════════════════════════════════════════════════
 
   ✅ Type & Template Check (astro check)
-     0 errors, 0 warnings, 82 hints
+     0 errors, 0 warnings, 94 hints
 
   ✅ Lint (ESLint)
      0 errors, 0 warnings
 
   ✅ Unit & Integration Tests (Vitest)
-     2395/2396 passed, 1 skipped
+     2617/2618 passed, 1 skipped
 
   ✅ End-to-End Tests (Playwright)
-     310/402 passed, 92 skipped
+     315/417 passed, 102 skipped
 
   ✅ Accessibility Audit (Pa11y — WCAG 2.1 AAA)
-     340/340 URLs clean
+     376/376 URLs clean
 
   ✅ Performance & Quality Audit (Lighthouse CI)
-     308 page(s) audited, all ≥90
+     340 page(s) audited, all ≥90
 
 ══════════════════════════════════════════════════════════════════════════════════
   GLOBAL STATUS
@@ -33,10 +33,10 @@
   ├─────────────────────────────────────────────┼──────────────┼─────────┤
   │ Astro check                                 │ GREEN        │ 0 error │
   │ ESLint                                      │ GREEN        │ 0 error │
-  │ Vitest (unit/integration)                   │ GREEN        │ 2395/23 │
-  │ Playwright (e2e)                            │ GREEN        │ 310/402 │
-  │ Pa11y (a11y)                                │ GREEN        │ 340/340 │
-  │ Lighthouse (perf)                           │ GREEN        │ 308 pag │
+  │ Vitest (unit/integration)                   │ GREEN        │ 2617/26 │
+  │ Playwright (e2e)                            │ GREEN        │ 315/417 │
+  │ Pa11y (a11y)                                │ GREEN        │ 376/376 │
+  │ Lighthouse (perf)                           │ GREEN        │ 340 pag │
   └─────────────────────────────────────────────┴──────────────┴─────────┘
 
 ══════════════════════════════════════════════════════════════════════════════════
