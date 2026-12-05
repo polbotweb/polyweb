@@ -1,6 +1,7 @@
 ---
 /** Liste des retours clients : filtres (GET, sans JS), tableau, accès à la fiche. */
 import type { Locale } from "@i18n/config";
+import ExportButton from "@/components/molecules/ExportButton/ExportButton.astro";
 import type { Effect } from "effect";
 import type { returnService } from "@/modules/shop/services/return.service";
 import type { RETURN_STATUSES } from "@/modules/shop/domain/returns";
@@ -32,6 +33,7 @@ const t = getReturnTranslations(locale);
   </div>
   <div class="flex items-end"><Button type="submit">{t.admin.apply}</Button></div>
 </form>
+<div class="mt-4"><ExportButton exportIds={["shop.returns", "shop.refunds"]} locale={locale} baseUrl={Astro.url} /></div>
 {rows.length === 0 ? (
   <p data-testid="returns-empty">{t.admin.empty}</p>
 ) : (

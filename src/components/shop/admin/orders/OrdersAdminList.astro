@@ -1,6 +1,7 @@
 ---
 /** Liste des commandes : filtres (GET, sans JS), tableau, accès à la fiche. */
 import type { Locale } from "@i18n/config";
+import ExportButton from "@/components/molecules/ExportButton/ExportButton.astro";
 import type { OrderRow } from "@/modules/shop/services/order.service";
 import { fill, getCheckoutTranslations } from "@/modules/shop/i18n/checkout";
 import { getOrdersAdminTranslations } from "@/modules/shop/i18n/orders-admin";
@@ -48,6 +49,7 @@ const statusLabel = getCheckoutTranslations(locale).statuses;
   </div>
   {invalidDate && <p id="of-date-error" class="font-medium sm:col-span-5" role="alert">⚠ {t.errors.invalidDate}</p>}
 </form>
+<div class="mt-4"><ExportButton exportIds={["shop.orders", "shop.orderLines", "shop.refunds"]} locale={locale} baseUrl={Astro.url} /></div>
 <p data-testid="orders-count" aria-live="polite">{fill(t.count, { n: String(total) })}</p>
 {rows.length === 0 ? (
   <p data-testid="orders-empty">{t.empty}</p>

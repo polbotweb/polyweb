@@ -1,0 +1,73 @@
+---
+/**
+ * Bouton unique « Exporter (N) » des listes admin (E6, core/exports).
+ *
+ * - Affiché seulement si l'utilisateur a la permission d'export d'au moins un des jeux proposés
+ *   (`<ns>:export` de la définition, tenant-aware) ; sinon rien n'est rendu.
+ * - Envoie les filtres **courants de l'URL** (sans pagination) : le serveur les revalide contre la
+ *   définition de liste (valeurs inconnues ignorées) puis les fige dans le job — jamais l'URL brute.
+ * - Petit volume : téléchargement immédiat ; gros volume : job asynchrone + notification (retour ici).
+ * - Organisation : déduite du chemin `/organizations/<slug>/…` (vérifiée côté serveur par adhésion).
+ */
+import { Effect } from "effect";
+import { getExport } from "@/core/exports/registry";
+import { userCan } from "@/core/exports/server/access";
+import { exportsI18n } from "@/core/exports/i18n";
+import { labelOf, type ExportLocale } from "@/core/exports/types";
+import { ensureExportsRegistered } from "@/modules/exports";
+import type { Locale } from "@i18n/config";
+
+interface Props {
+  /** Jeux de données proposés (ids du registre) ; le premier est sélectionné. */
+  exportIds: readonly string[];
+  locale: Locale;
+  /** URL courante (filtres et retour). */
+  baseUrl: URL;
+  organizationId?: string | null;
+  /** Nombre de résultats filtrés, si connu (affiché « Exporter (N) »). */
+  count?: number;
+}
+
+const { exportIds, locale, baseUrl, organizationId = null, count = 0 } = Astro.props as Props;
+ensureExportsRegistered();
+const user = Astro.locals.user;
+const t = exportsI18n(locale).exports;
+const definitions = exportIds.map((id) => getExport(id)).filter((d) => !!d);
+const allowed = [] as typeof definitions;
+for (const d of definitions) {
+  if (await Effect.runPromise(userCan(user, organizationId, { [d!.permission.namespace]: [d!.permission.action] }))) allowed.push(d);
+}
+const orgSlug = baseUrl.pathname.match(/\/organizations\/([^/]+)\//)?.[1] ?? null;
+const filters = new URLSearchParams(baseUrl.searchParams);
+filters.delete("page");
+const returnTo = `${baseUrl.pathname}${baseUrl.search}`;
+const uid = `export-${(exportIds[0] ?? "x").replace(/[^a-z0-9]/gi, "-")}`;
+---
+
+{allowed.length > 0 && (
+  <form method="post" action="/api/exports" class="flex flex-wrap items-end gap-2" data-export-button>
+    <input type="hidden" name="filters" value={filters.toString()} />
+    <input type="hidden" name="returnTo" value={returnTo} />
+    <input type="hidden" name="locale" value={locale} />
+    {orgSlug && <input type="hidden" name="organization" value={orgSlug} />}
+    {allowed.length === 1 ? (
+      <input type="hidden" name="exportId" value={allowed[0]!.id} />
+    ) : (
+      <label class="grid gap-1 text-sm" for={`${uid}-dataset`}>
+        <span>{t.dataset}</span>
+        <select id={`${uid}-dataset`} name="exportId" class="min-h-11 rounded-md border border-input bg-background px-2">
+          {allowed.map((d) => <option value={d!.id}>{labelOf(d!.label, locale as ExportLocale)}</option>)}
+        </select>
+      </label>
+    )}
+    <label class="grid gap-1 text-sm" for={`${uid}-format`}>
+      <span>{t.format}</span>
+      <select id={`${uid}-format`} name="format" class="min-h-11 rounded-md border border-input bg-background px-2">
+        <option value="csv">CSV</option>
+        <option value="xlsx">Excel (XLSX)</option>
+        <option value="ods">OpenDocument (ODS)</option>
+      </select>
+    </label>
+    <button type="submit" class="min-h-11 rounded-md border-2 border-border px-4 font-medium hover:bg-muted">{t.exportButton(count)}</button>
+  </form>
+)}
