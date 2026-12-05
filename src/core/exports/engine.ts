@@ -155,7 +155,7 @@ export async function* planRows(plan: ExportPlan, ctx: ExportContext, stats: Run
       if (stats.rows >= plan.maxRows) throw new ExportLimitError({ limit: "rows", max: plan.maxRows });
       stats.rows++;
       yield plan.columns.map((column) => {
-        const value = column.source.value(row);
+        const value = column.source.value(row as Record<string, unknown>);
         return column.transform === "mask" ? maskValue(value) : column.transform === "pseudonymize" ? pseudonymize(value, pseudonymKey) : value;
       });
     }
