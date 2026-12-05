@@ -4,6 +4,7 @@
  * et export CSV générique. Montants en unités mineures (core/money), sans flottants.
  */
 import { Data, Effect } from "effect";
+import { accountingCsvDialect, legacyCsv } from "@/core/exports/legacy-csv";
 import { toDecimalString, zero, type CurrencyCode, type Money, type TaxTotals } from "@/core/money";
 
 export interface JournalLine {
@@ -158,19 +159,17 @@ export const toFec = (entries: readonly JournalEntry[], options: { readonly sire
     return { filename: `${options.siren}FEC${closing}.txt`, content: `${rows.join("\r\n")}\r\n` };
   });
 
-const csvCell = (value: string) => (/[",;\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value);
-
 /** Export CSV générique (séparateur « ; » par défaut, montants à point décimal, une ligne par mouvement). */
 export const toAccountingCsv = (entries: readonly JournalEntry[], options: { readonly separator?: string } = {}) =>
   Effect.gen(function* () {
-    const separator = options.separator ?? ";";
     const header = ["journal", "entry", "date", "account", "account_label", "aux_account", "piece", "label", "debit", "credit", "currency"];
-    const rows = [header.join(separator)];
+    const rows: string[][] = [];
     for (const entry of entries) {
       yield* assertBalanced(entry);
       for (const line of entry.lines) {
-        rows.push([entry.journalCode, entry.entryNumber, entry.entryDate, line.account, line.accountLabel, line.auxAccount ?? "", entry.pieceRef, line.label, toDecimalString(line.debit), toDecimalString(line.credit), line.debit.currency].map(csvCell).join(separator));
+        rows.push([entry.journalCode, entry.entryNumber, entry.entryDate, line.account, line.accountLabel, line.auxAccount ?? "", entry.pieceRef, line.label, toDecimalString(line.debit), toDecimalString(line.credit), line.debit.currency]);
       }
     }
-    return `${rows.join("\r\n")}\r\n`;
+    // Dialecte comptable de core/exports : sortie inchangée, anti-injection désormais appliquée.
+    return legacyCsv(header, rows, accountingCsvDialect(options.separator));
   });
