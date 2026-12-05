@@ -48,3 +48,5 @@ export * from "../core/attributes/schema";
 export * from "../modules/classifieds/schema";
 export * from "../core/accounting/schema";
 export * from "../modules/banking/schema";
+export * from "../core/exports/schema";
+export * from "../core/search/schema";
