@@ -42,6 +42,7 @@ import { EXPORT_FORMATS, EXPORT_LOCALES, labelOf, type ExportFormat, type Export
 import { EXPORTS_NOTIFICATION_TYPES, EXPORT_READY_TEMPLATE } from "../notifications";
 import { userCan, type AccessUser } from "./access";
 import { exportsAudit, settingsService, storageKeyOf, tenant } from "./shared";
+import { ensureExportsRegistered } from "@/modules/exports";
 
 export class ExportDisabledError extends Data.TaggedError("ExportDisabledError")<{ readonly exportId: string }> {}
 
@@ -121,7 +122,7 @@ const definitionsOf = (exportIds: readonly string[], settings: ExportSettings) =
     return out;
   });
 
-const contextOf = (organizationId: string | null, userId: string, locale: string): ExportContext => ({ organizationId, userId, locale });
+const contextOf = (organizationId: string | null, userId: string, locale: string, timeZone?: string): ExportContext => ({ organizationId, userId, locale, ...(timeZone ? { timeZone } : {}) });
 
 /** Plans reconstruits depuis des paramètres figés (création ou worker). */
 export const plansFromParams = (params: FrozenParams, format: RequestedFormat, settings: ExportSettings, fileBase?: string): ExportPlan[] => {
@@ -148,6 +149,7 @@ const dedupeKeyOf = (organizationId: string | null, userId: string, format: stri
  */
 export const prepareExport = (request: ExportRequest) =>
   Effect.gen(function* () {
+    ensureExportsRegistered();
     const { organizationId, user } = request;
     const locale = asLocale(request.locale);
     const settings = yield* settingsService.get(organizationId);
@@ -183,7 +185,7 @@ export const prepareExport = (request: ExportRequest) =>
       .where(and(eq(exportJobs.dedupeKey, dedupeKey), gte(exportJobs.createdAt, new Date(Date.now() - 60_000)), inArray(exportJobs.status, ["queued", "running", "completed"]), sql`${exportJobs.mode} <> 'sync'`)).limit(1));
     if (dup) return { kind: "async" as const, job: dup, deduplicated: true };
 
-    const ctx = contextOf(organizationId, user.id, locale);
+    const ctx = contextOf(organizationId, user.id, locale, settings.timeZone);
     const plans = plansFromParams(params, request.format, settings);
     let estimate = 0;
     for (const plan of plans) estimate += yield* plan.definition.count(ctx, plan.filters, settings.syncMaxRows + 1).pipe(Effect.orElseSucceed(() => settings.syncMaxRows + 1));
@@ -282,7 +284,7 @@ export const runExportJob = (job: JobRow) =>
     yield* assertCanExport(owner, job.organizationId, definitions);
     const piiAllowed = params.piiAllowed && (yield* userCan(owner, job.organizationId, { exports: ["pii"] }));
     const plans = plansFromParams({ ...params, piiAllowed }, job.format as RequestedFormat, settings);
-    const ctx = contextOf(job.organizationId, owner.id, params.locale);
+    const ctx = contextOf(job.organizationId, owner.id, params.locale, settings.timeZone);
     const pseudonymKey = pseudonymKeyOf(job.organizationId);
     const onPage = async (rows: number) => {
       if (await Effect.runPromise(isCancelled(job.id).pipe(Effect.orElseSucceed(() => false)))) throw new Cancelled();
@@ -363,6 +365,7 @@ export const claimExportJobs = (limit: number) =>
 /** Worker (cron chaque minute) : jobs simultanés plafonnés par organisation. */
 export const processExportJobs = (limit = 4) =>
   Effect.gen(function* () {
+    ensureExportsRegistered();
     const ids = yield* claimExportJobs(limit);
     let completed = 0;
     let failed = 0;
@@ -425,6 +428,7 @@ export interface DownloadResult {
 /** Téléchargement : jeton signé + session du même utilisateur + re-contrôle de permission. */
 export const downloadExport = (jobId: string, token: string, sessionUser: AccessUser | null | undefined) =>
   Effect.gen(function* () {
+    ensureExportsRegistered();
     if (!sessionUser) return yield* new UnauthorizedError({ reason: "session required" });
     yield* verifyDownloadToken(signingSecret(), token, { jobId, userId: sessionUser.id, nowSeconds: Math.floor(Date.now() / 1000) });
     const [job] = yield* dbTry("exports.download.get", () => getDrizzle().select().from(exportJobs).where(eq(exportJobs.id, jobId)).limit(1));

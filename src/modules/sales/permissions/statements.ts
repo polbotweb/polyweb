@@ -4,11 +4,11 @@ import { defineModulePermissions } from "@/core/permissions/registry";
 export const salesPermissions = defineModulePermissions({
   module: "sales",
   label: "Ventes",
-  statements: { sales: ["create", "read", "update", "delete", "issue", "payment"] },
+  statements: { sales: ["create", "read", "update", "delete", "issue", "payment", "export"] },
   grants: {
-    admin: { sales: ["create", "read", "update", "delete", "issue", "payment"] },
-    orgOwner: { sales: ["create", "read", "update", "delete", "issue", "payment"] },
-    orgAdmin: { sales: ["create", "read", "update", "delete", "issue", "payment"] },
+    admin: { sales: ["create", "read", "update", "delete", "issue", "payment", "export"] },
+    orgOwner: { sales: ["create", "read", "update", "delete", "issue", "payment", "export"] },
+    orgAdmin: { sales: ["create", "read", "update", "delete", "issue", "payment", "export"] },
     orgMember: { sales: ["read"] },
   },
 });

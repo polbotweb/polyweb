@@ -16,6 +16,8 @@ export interface ExportContext {
   readonly organizationId: string | null;
   readonly userId: string;
   readonly locale: string;
+  /** Fuseau IANA de l'org (plages `from`/`to` en jours locaux). */
+  readonly timeZone?: string;
 }
 
 /** Page d'une lecture keyset : `next` = curseur opaque de la page suivante (null = fin). */
@@ -84,6 +86,8 @@ export interface ExportDefinition<Row = any> {
   readonly import?: ImportDefinition;
   /** Organisation propriétaire d'une ligne (test d'isolation généré depuis le registre). */
   readonly tenantOf?: (row: Row) => string | null | undefined;
+  /** SQL de la lecture (sans exécution) : test d'isolation tenant généré depuis le registre. */
+  readonly inspect?: (ctx: ExportContext, filters: ValidFilters) => { readonly sql: string; readonly params: readonly unknown[] };
 }
 
 const definitions = new Map<string, ExportDefinition>();

@@ -4,11 +4,11 @@ import { defineModulePermissions } from "@/core/permissions/registry";
 export const subscriptionsPermissions = defineModulePermissions({
   module: "subscriptions",
   label: "Abonnements",
-  statements: { subscriptions: ["create", "read", "update", "delete"] },
+  statements: { subscriptions: ["create", "read", "update", "delete", "export"] },
   grants: {
-    admin: { subscriptions: ["create", "read", "update", "delete"] },
-    orgOwner: { subscriptions: ["create", "read", "update", "delete"] },
-    orgAdmin: { subscriptions: ["create", "read", "update", "delete"] },
+    admin: { subscriptions: ["create", "read", "update", "delete", "export"] },
+    orgOwner: { subscriptions: ["create", "read", "update", "delete", "export"] },
+    orgAdmin: { subscriptions: ["create", "read", "update", "delete", "export"] },
     orgMember: { subscriptions: ["read"] },
   },
 });
