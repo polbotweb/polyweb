@@ -37,7 +37,7 @@ test.describe("exports + recherche", () => {
     await signInAsAdmin(page);
     await page.goto("/fr/admin/stats", { waitUntil: "networkidle" });
     await page.keyboard.press("Control+k");
-    const dialog = page.locator("dialog[data-palette-dialog]");
+    const dialog = page.locator("dialog[data-palette-dialog][open]");
     await expect(dialog).toBeVisible();
     const input = dialog.locator("[data-palette-input]");
     await expect(input).toBeFocused();

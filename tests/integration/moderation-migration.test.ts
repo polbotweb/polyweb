@@ -76,8 +76,22 @@ const legacySnapshot = async (tx: Tx) => ({
   history: await rows(tx, `select * from blog_comment_moderations where id like '${tag}%' order by id`),
 });
 
+// Les DDL (ALTER TABLE) prennent un verrou exclusif : en suite complète, des fichiers parallèles
+// lisent les mêmes tables et Postgres peut lever un interblocage. On rejoue alors toute la
+// transaction annulée (aucun effet de bord), au plus 4 fois.
+const TRANSIENT = new Set(['40P01', '55P03', '40001']);
+const pgCode = (error: unknown): string | undefined => {
+  for (let e = error as { code?: string; cause?: unknown } | undefined, i = 0; e && i < 5; e = e.cause as typeof e, i++) if (typeof e.code === 'string') return e.code;
+  return undefined;
+};
+
 async function inRollback(fn: (tx: Tx) => Promise<void>) {
-  await expect(getDrizzle().transaction(async (tx) => { await fn(tx); throw new Rollback(); })).rejects.toBeInstanceOf(Rollback);
+  for (let attempt = 1; ; attempt++) {
+    const error = await getDrizzle().transaction(async (tx) => { await fn(tx); throw new Rollback(); }).then(() => undefined, (e: unknown) => e);
+    if (!(error instanceof Rollback) && attempt < 4 && TRANSIENT.has(pgCode(error) ?? '')) continue;
+    expect(error).toBeInstanceOf(Rollback);
+    return;
+  }
 }
 
 describe('migration 0053 modération générique', () => {

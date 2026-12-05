@@ -45,6 +45,25 @@ const allUrl = org ? `/${locale}/organizations/${org}/search` : `/${locale}/admi
   const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
   const fold = (s: string) => s.normalize('NFKD').replace(/\p{M}+/gu, '').toLowerCase();
 
+  // La barre latérale peut être rendue deux fois (bureau + tiroir mobile) : un seul écouteur
+  // global ouvre une seule palette, la première visible.
+  type Palette = { root: HTMLElement; dialog: HTMLDialogElement; open: () => void };
+  const w = window as Window & { __palettes?: Palette[] };
+  const firstListener = !w.__palettes;
+  const palettes: Palette[] = (w.__palettes ??= []);
+  if (firstListener) {
+    document.addEventListener('keydown', (e) => {
+      const live = palettes.filter((p) => p.root.isConnected);
+      if (!live.length) return;
+      const target = e.target as HTMLElement | null;
+      const typing = target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+      const anyOpen = live.some((p) => p.dialog.open);
+      const pick = () => (live.find((p) => p.dialog.open) ?? live.find((p) => p.root.getClientRects().length > 0) ?? live[0]!).open();
+      if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); pick(); }
+      else if (e.key === '/' && !typing && !anyOpen) { e.preventDefault(); pick(); }
+    });
+  }
+
   for (const root of document.querySelectorAll<HTMLElement>('[data-search-palette]')) {
     if (root.dataset.ready) continue;
     root.dataset.ready = '1';
@@ -127,12 +146,7 @@ const allUrl = org ? `/${locale}/organizations/${org}/search` : `/${locale}/admi
       input.select();
     };
     root.querySelector('[data-palette-open]')?.addEventListener('click', open);
-    document.addEventListener('keydown', (e) => {
-      const target = e.target as HTMLElement | null;
-      const typing = target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
-      if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); open(); }
-      else if (e.key === '/' && !typing && !dialog.open) { e.preventDefault(); open(); }
-    });
+    palettes.push({ root, dialog, open });
     input.addEventListener('input', () => {
       window.clearTimeout(timer);
       timer = window.setTimeout(() => void search(input.value.trim()), 150);
