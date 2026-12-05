@@ -18,9 +18,12 @@ interface Props {
 }
 const { locale, org = null, actions = [] } = Astro.props;
 const t = searchI18n(locale);
+// Identifiant propre à chaque rendu : la barre latérale peut être rendue deux fois (bureau +
+// tiroir mobile) et les id ARIA doivent rester uniques dans la page.
+const uid = `search-palette-${crypto.randomUUID().slice(0, 8)}`;
 const allUrl = org ? `/${locale}/organizations/${org}/search` : `/${locale}/admin/search`;
 ---
-<div data-search-palette data-locale={locale} data-org={org ?? ''} data-all-url={allUrl} data-actions={JSON.stringify(actions.slice(0, 80))}
+<div data-search-palette data-uid={uid} data-locale={locale} data-org={org ?? ''} data-all-url={allUrl} data-actions={JSON.stringify(actions.slice(0, 80))}
   data-i18n={JSON.stringify({ empty: t.palette.empty, loading: t.palette.loading, all: t.palette.all, actions: t.palette.actions, pinned: t.palette.pinned })}>
   <button type="button" data-palette-open class="border-sidebar-border text-sidebar-foreground/80 hover:bg-sidebar-accent flex min-h-10 w-full items-center gap-2 rounded-md border px-2 text-sm group-data-[collapsible=icon]:justify-center" aria-keyshortcuts="Control+K Meta+K" aria-haspopup="dialog">
     <SearchIcon class="size-4 shrink-0" aria-hidden="true" />
@@ -30,13 +33,13 @@ const allUrl = org ? `/${locale}/organizations/${org}/search` : `/${locale}/admi
   <dialog data-palette-dialog class="bg-background text-foreground m-auto mt-[10vh] w-[min(42rem,calc(100vw-2rem))] rounded-xl border p-0 shadow-2xl backdrop:bg-black/40" aria-label={t.palette.open}>
     <div class="flex items-center gap-2 border-b px-3">
       <SearchIcon class="text-muted-foreground size-4" aria-hidden="true" />
-      <input data-palette-input type="text" role="combobox" aria-expanded="false" aria-controls="search-palette-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" maxlength="200"
-        placeholder={t.palette.placeholder} aria-label={t.palette.placeholder} aria-describedby="search-palette-hint" class="min-h-12 flex-1 bg-transparent outline-none" />
+      <input data-palette-input type="text" role="combobox" aria-expanded="false" aria-controls={`${uid}-list`} aria-autocomplete="list" autocomplete="off" spellcheck="false" maxlength="200"
+        placeholder={t.palette.placeholder} aria-label={t.palette.placeholder} aria-describedby={`${uid}-hint`} class="min-h-12 flex-1 bg-transparent outline-none" />
     </div>
     {/* eslint-disable-next-line astro/jsx-a11y/prefer-tag-over-role, astro/jsx-a11y/no-noninteractive-element-to-interactive-role -- motif WAI-ARIA « combobox + listbox » : résultats riches (titre, sous-titre surligné, groupes) qu'un <select>/<datalist> natif ne peut pas présenter */}
-    <ul id="search-palette-list" role="listbox" data-palette-list class="max-h-[60vh] overflow-y-auto p-2 [&_mark]:bg-yellow-200 [&_mark]:text-inherit dark:[&_mark]:bg-yellow-700" aria-label={t.palette.open}></ul>
+    <ul id={`${uid}-list`} role="listbox" data-palette-list class="max-h-[60vh] overflow-y-auto p-2 [&_mark]:bg-yellow-200 [&_mark]:text-inherit dark:[&_mark]:bg-yellow-700" aria-label={t.palette.open}></ul>
     <output data-palette-status aria-live="polite" class="text-muted-foreground block px-3 pb-2 text-sm"></output>
-    <p id="search-palette-hint" class="text-muted-foreground border-t px-3 py-2 text-xs">{t.palette.hint}</p>
+    <p id={`${uid}-hint`} class="text-muted-foreground border-t px-3 py-2 text-xs">{t.palette.hint}</p>
   </dialog>
 </div>
 <script>
@@ -84,7 +87,7 @@ const allUrl = org ? `/${locale}/organizations/${org}/search` : `/${locale}/admi
         el.setAttribute('aria-selected', String(i === active));
         if (i === active) el.scrollIntoView({ block: 'nearest' });
       });
-      if (active >= 0) input.setAttribute('aria-activedescendant', `search-palette-opt-${active}`);
+      if (active >= 0) input.setAttribute('aria-activedescendant', `${root.dataset.uid}-opt-${active}`);
       else input.removeAttribute('aria-activedescendant');
     };
     const render = () => {
@@ -100,7 +103,7 @@ const allUrl = org ? `/${locale}/organizations/${org}/search` : `/${locale}/admi
           list.append(h);
         }
         const li = document.createElement('li');
-        li.id = `search-palette-opt-${i}`;
+        li.id = `${root.dataset.uid}-opt-${i}`;
         li.setAttribute('role', 'option');
         li.setAttribute('aria-selected', 'false');
         li.className = 'aria-selected:bg-accent flex cursor-pointer flex-col rounded-md px-2 py-2';
