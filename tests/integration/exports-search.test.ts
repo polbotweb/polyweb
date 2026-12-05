@@ -122,7 +122,7 @@ describe('imports — simulation, application, annulation', () => {
   it('CSV de contacts : simulation à blanc, application idempotente par e-mail, annulation du dernier import', async () => {
     const csv = `Nom;Prénom;Courriel\nDubreuil;Héloïse;heloise-${t}@a.test\nNouveau;Né;nouveau-${t}@a.test\n;SansNom;x@y.z\n`;
     const uploaded = await run(importsService.upload(orgA, admin, { exportId: 'crm.contacts', fileName: 'contacts.csv', bytes: new TextEncoder().encode(csv) }));
-    const jobId = (uploaded as { job?: { id: string }; id?: string }).job?.id ?? (uploaded as { id: string }).id;
+    const jobId = uploaded.job.id;
     expect(await failTag(importsService.simulate(orgA, plain, jobId, { Nom: 'lastName' }))).toBe('ForbiddenError');
     const sim = await run(importsService.simulate(orgA, admin, jobId, { Nom: 'lastName', 'Prénom': 'firstName', Courriel: 'email' }));
     expect(sim.counts).toMatchObject({ created: 1 });
@@ -144,7 +144,7 @@ describe('imports — simulation, application, annulation', () => {
 
   it('un import de A est invisible depuis B', async () => {
     const uploaded = await run(importsService.upload(orgA, admin, { exportId: 'crm.contacts', fileName: 'c.csv', bytes: new TextEncoder().encode('lastName\nZ\n') }));
-    const jobId = (uploaded as { job?: { id: string }; id?: string }).job?.id ?? (uploaded as { id: string }).id;
+    const jobId = uploaded.job.id;
     expect(await failTag(importsService.simulate(orgB, admin, jobId, { lastName: 'lastName' }))).toBe('NotFoundError');
     await run(importsService.cancel(orgA, admin, jobId));
   });
