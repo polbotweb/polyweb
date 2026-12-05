@@ -25,7 +25,7 @@ const fr: ApiTokensLabels = {
   core: {
     "content:read": "Lire tous les contenus (y compris types non publics)",
     "content:write": "Créer / modifier / supprimer des contenus, lire les brouillons",
-    "forms:read": "Lire les soumissions de formulaires", "search:read": "Interroger la recherche",
+    "forms:read": "Lire les soumissions de formulaires", "search:read": "Interroger la recherche", "exports:read": "Lister et télécharger les exports (API)", "exports:run": "Lancer des exports (API)",
   },
 };
 const en: ApiTokensLabels = {
@@ -42,7 +42,7 @@ const en: ApiTokensLabels = {
   core: {
     "content:read": "Read all content (including non-public types)",
     "content:write": "Create / edit / delete content, read drafts",
-    "forms:read": "Read form submissions", "search:read": "Query search",
+    "forms:read": "Read form submissions", "search:read": "Query search", "exports:read": "List and download exports (API)", "exports:run": "Run exports (API)",
   },
 };
 const es: ApiTokensLabels = {
@@ -59,7 +59,7 @@ const es: ApiTokensLabels = {
   core: {
     "content:read": "Leer todos los contenidos (incluidos tipos no públicos)",
     "content:write": "Crear / editar / eliminar contenidos, leer borradores",
-    "forms:read": "Leer envíos de formularios", "search:read": "Consultar la búsqueda",
+    "forms:read": "Leer envíos de formularios", "search:read": "Consultar la búsqueda", "exports:read": "Listar y descargar exportaciones (API)", "exports:run": "Lanzar exportaciones (API)",
   },
 };
 const ar: ApiTokensLabels = {
@@ -76,7 +76,7 @@ const ar: ApiTokensLabels = {
   core: {
     "content:read": "قراءة كل المحتويات (بما فيها الأنواع غير العامة)",
     "content:write": "إنشاء المحتويات وتعديلها وحذفها، وقراءة المسودات",
-    "forms:read": "قراءة إرسالات النماذج", "search:read": "الاستعلام في البحث",
+    "forms:read": "قراءة إرسالات النماذج", "search:read": "الاستعلام في البحث", "exports:read": "عرض وتنزيل عمليات التصدير (API)", "exports:run": "تشغيل عمليات التصدير (API)",
   },
 };
 

@@ -427,7 +427,20 @@ export const downloadExport = (jobId: string, token: string, sessionUser: Access
   Effect.gen(function* () {
     if (!sessionUser) return yield* new UnauthorizedError({ reason: "session required" });
     yield* verifyDownloadToken(signingSecret(), token, { jobId, userId: sessionUser.id, nowSeconds: Math.floor(Date.now() / 1000) });
+    return yield* deliverJob(jobId, sessionUser, null);
+  });
+
+/**
+ * Téléchargement par l'API v1 (E15) : le jeton d'API (portée `exports:read`) tient lieu de session ;
+ * seuls les jobs `api` créés pour le compte du créateur du jeton, dans l'organisation du site, sont
+ * servis — mêmes re-contrôles de permission, PII, expiration, plafond et audit qu'en session.
+ */
+export const downloadApiExport = (jobId: string, organizationId: string, user: AccessUser) => deliverJob(jobId, user, { organizationId });
+
+const deliverJob = (jobId: string, sessionUser: AccessUser, api: { readonly organizationId: string } | null) =>
+  Effect.gen(function* () {
     const [job] = yield* dbTry("exports.download.get", () => getDrizzle().select().from(exportJobs).where(eq(exportJobs.id, jobId)).limit(1));
+    if (job && api && (job.mode !== "api" || job.organizationId !== api.organizationId || job.userId !== sessionUser.id)) return yield* new NotFoundError({ entity: "export_job", id: jobId });
     if (!job || job.status !== "completed" || !job.storageKey || job.purgedAt) return yield* new NotFoundError({ entity: "export_job", id: jobId });
     if (job.expiresAt && job.expiresAt.getTime() < Date.now()) return yield* new NotFoundError({ entity: "export_job", id: jobId });
     const definitions = job.exportIds.map((id) => getExport(id)).filter((d): d is ExportDefinition => !!d);
