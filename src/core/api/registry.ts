@@ -5,7 +5,7 @@ import { assertApiResourceDefinition, type ApiResourceDefinition, type ModuleApi
 
 const resources = new Map<string, ApiResourceDefinition<unknown>>();
 /** Segments déjà servis par des routes statiques de `/api/v1`. */
-const RESERVED = new Set(["content", "content-types", "forms", "search", "openapi.json"]);
+const RESERVED = new Set(["content", "content-types", "forms", "search", "exports", "openapi.json"]);
 
 export function registerApiResource(definition: ApiResourceDefinition<unknown>): void {
   assertApiResourceDefinition(definition);

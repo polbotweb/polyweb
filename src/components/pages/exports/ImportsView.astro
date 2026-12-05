@@ -1,0 +1,110 @@
+---
+/**
+ * Page Imports (E14/E15) : dépôt (données de référence autorisées seulement), correspondance des
+ * colonnes, simulation (rapport d'erreurs), application (avec approbation au-delà du seuil),
+ * annulation du dernier import. Fonctionne sans JavaScript.
+ */
+import { Effect } from 'effect';
+import { runApp } from '@/lib/effect/http';
+import { listImports } from '@/core/exports/registry';
+import { labelOf } from '@/core/exports/types';
+import { userCan } from '@/core/exports/server/access';
+import { importsService } from '@/core/imports/server/service';
+import { settingsService } from '@/core/exports/server/shared';
+import { exportsI18n } from '@/core/exports/i18n';
+import { ensureExportsRegistered } from '@/modules/exports';
+
+interface Props { locale: string; user: { id: string; role?: string | null; banned?: boolean | null }; organizationId: string | null; orgSlug: string | null }
+const { locale, user, organizationId, orgSlug } = Astro.props;
+ensureExportsRegistered();
+const t = exportsI18n(locale).imports;
+const self = Astro.url.pathname;
+const settings = await runApp(settingsService.get(organizationId));
+const canRun = await runApp(userCan(user, organizationId, { imports: ['run'] }));
+const canApprove = await runApp(userCan(user, organizationId, { imports: ['approve'] }));
+const candidates = await runApp(Effect.forEach(listImports(), (d) => userCan(user, organizationId, { [d.import!.permission.namespace]: [d.import!.permission.action] }).pipe(Effect.map((ok) => (ok ? d : null)))));
+const definitions = candidates.filter((d): d is NonNullable<typeof d> => d !== null);
+const jobs = await runApp(importsService.list(organizationId, user).pipe(Effect.orElseSucceed(() => [])));
+const focus = Astro.url.searchParams.get('importJob');
+const labelFor = (id: string) => { const d = listImports().find((x) => x.id === id); return d ? labelOf(d.label, locale) : id; };
+const columnsFor = (id: string) => { const d = listImports().find((x) => x.id === id); return d ? d.columns.filter((c) => d.import!.columns.includes(c.key)).map((c) => ({ key: c.key, label: labelOf(c.label, locale), required: d.import!.required.includes(c.key) })) : []; };
+const fmtDate = (d: Date | string | null | undefined) => (d ? new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Paris' }).format(new Date(d)) : '—');
+const hidden = { returnTo: self, locale, ...(orgSlug ? { organization: orgSlug } : {}) };
+---
+<section class="mx-auto grid max-w-6xl gap-8" data-imports-page>
+  <header class="grid gap-2">
+    <h1 class="text-2xl font-semibold">{t.title}</h1>
+    <p class="text-muted-foreground max-w-3xl text-sm">{t.intro}</p>
+  </header>
+  {!settings.imports.enabled ? <p role="alert">{t.disabled}</p> : canRun && definitions.length > 0 && (
+    <form method="post" action="/api/imports" enctype="multipart/form-data" class="grid gap-4 rounded-xl border p-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
+      <h2 class="text-lg font-medium md:col-span-3">{t.upload}</h2>
+      <label class="grid gap-1 text-sm">{t.dataset}
+        <select name="exportId" required class="border-input bg-background min-h-10 rounded-md border px-2">{definitions.map((d) => <option value={d.id}>{labelOf(d.label, locale)}</option>)}</select>
+      </label>
+      <label class="grid gap-1 text-sm">{t.file}<input type="file" name="file" required accept=".csv,.txt,.xlsx,.ods,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.oasis.opendocument.spreadsheet" class="text-sm" /></label>
+      {Object.entries(hidden).map(([k, v]) => <input type="hidden" name={k} value={v} />)}
+      <button type="submit" class="bg-primary text-primary-foreground min-h-10 rounded-md px-4 font-medium">{t.send}</button>
+    </form>
+  )}
+  {jobs.length === 0 ? <p class="text-muted-foreground text-sm">{t.none}</p> : (
+    <ol class="grid gap-4">
+      {jobs.map((job) => {
+        const headers = Array.isArray((job.options as { headers?: unknown }).headers) ? ((job.options as { headers: string[] }).headers) : Object.keys(job.mapping);
+        const columns = columnsFor(job.exportId);
+        const own = job.userId === user.id;
+        return (
+          <li id={`import-${job.id}`} class:list={['grid gap-3 rounded-xl border p-4', focus === job.id && 'ring-primary ring-2']}>
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 class="font-medium">{labelFor(job.exportId)} · <span class="font-normal">{job.fileName}</span></h2>
+              <span class="text-sm">{t.status[job.status] ?? job.status} · {fmtDate(job.createdAt)}</span>
+            </div>
+            <dl class="grid grid-cols-3 gap-2 text-sm sm:max-w-md">
+              <div><dt class="text-muted-foreground">{t.columns.rows}</dt><dd class="tabular-nums">{job.totalRows}</dd></div>
+              <div><dt class="text-muted-foreground">{t.columns.valid}</dt><dd class="tabular-nums">{job.validRows}</dd></div>
+              <div><dt class="text-muted-foreground">{t.columns.errors}</dt><dd class="tabular-nums">{job.errorRows}</dd></div>
+            </dl>
+            {job.error && <p role="alert" class="text-destructive text-sm">{job.error}</p>}
+            {own && (job.status === 'uploaded' || job.status === 'simulated') && (
+              <form method="post" action={`/api/imports/${job.id}/simulate`} class="grid gap-2">
+                <fieldset class="grid gap-2 sm:grid-cols-2">
+                  <legend class="mb-1 text-sm font-medium">{t.mapping}</legend>
+                  {headers.map((h) => (
+                    <label class="grid gap-1 text-sm"><span dir="auto">{h}</span>
+                      <select name={`map.${h}`} class="border-input bg-background min-h-10 rounded-md border px-2">
+                        <option value="">{t.ignore}</option>
+                        {columns.map((c) => <option value={c.key} selected={job.mapping[h] === c.key}>{c.label}{c.required ? ' *' : ''}</option>)}
+                      </select>
+                    </label>
+                  ))}
+                </fieldset>
+                <label class="grid gap-1 text-sm sm:max-w-md">{t.saveMapping}<input name="saveMappingAs" maxlength="120" class="border-input bg-background min-h-10 rounded-md border px-2" /></label>
+                {Object.entries(hidden).map(([k, v]) => <input type="hidden" name={k} value={v} />)}
+                <button type="submit" class="bg-primary text-primary-foreground min-h-10 justify-self-start rounded-md px-4 font-medium">{t.simulate}</button>
+              </form>
+            )}
+            <div class="flex flex-wrap items-center gap-3 text-sm">
+              {job.reportKey && <a class="underline" href={`/api/imports/${job.id}/report${orgSlug ? `?organization=${orgSlug}` : ''}`}>{t.report}</a>}
+              {own && job.status === 'simulated' && (
+                <form method="post" action={`/api/imports/${job.id}/apply`} class="flex items-center gap-2">
+                  {job.errorRows > 0 && <label class="flex items-center gap-1"><input type="checkbox" name="skipInvalid" />{t.skipInvalid}</label>}
+                  {Object.entries(hidden).map(([k, v]) => <input type="hidden" name={k} value={v} />)}
+                  <button type="submit" class="bg-primary text-primary-foreground min-h-10 rounded-md px-4 font-medium">{t.apply}</button>
+                </form>
+              )}
+              {canApprove && !own && job.status === 'pending_approval' && ['approve', 'reject'].map((a) => (
+                <form method="post" action={`/api/imports/${job.id}/${a}`}>{Object.entries(hidden).map(([k, v]) => <input type="hidden" name={k} value={v} />)}<button type="submit" class="underline">{a === 'approve' ? t.approve : t.reject}</button></form>
+              ))}
+              {job.status === 'applied' && (
+                <form method="post" action={`/api/imports/${job.id}/revert`}>{Object.entries(hidden).map(([k, v]) => <input type="hidden" name={k} value={v} />)}<button type="submit" class="underline">{t.revert}</button></form>
+              )}
+              {own && ['uploaded', 'simulated', 'pending_approval'].includes(job.status) && (
+                <form method="post" action={`/api/imports/${job.id}/cancel`}>{Object.entries(hidden).map(([k, v]) => <input type="hidden" name={k} value={v} />)}<button type="submit" class="underline">{t.cancel}</button></form>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  )}
+</section>

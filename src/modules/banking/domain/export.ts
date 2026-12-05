@@ -2,19 +2,14 @@
  * Export CSV des lignes et écritures (B14) : RFC 4180, séparateur `;` (Excel FR), BOM UTF-8, et
  * neutralisation des formules (OWASP « CSV injection ») : toute cellule commençant par `=`, `+`,
  * `-`, `@`, tabulation ou retour chariot est préfixée d'une apostrophe — sauf un nombre signé pur.
+ * Implémentation : dialecte `BANKING_CSV` de `core/exports/legacy-csv` (sortie inchangée).
  */
-const DANGEROUS = /^[=+\-@\t\r]/;
-const NUMBER = /^-?\d+([.,]\d+)?$/;
+import { BANKING_CSV, legacyCsv, legacyCsvCell } from "@/core/exports/legacy-csv";
 
-export const csvCell = (value: string | number | null | undefined): string => {
-  if (value === null || value === undefined) return "";
-  let text = String(value);
-  if (typeof value !== "number" && DANGEROUS.test(text) && !NUMBER.test(text)) text = `'${text}`;
-  return /[";\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-};
+/** Cellule sûre (dialecte banque, anti-injection centralisée de core/exports). */
+export const csvCell = (value: string | number | null | undefined): string => legacyCsvCell(value, BANKING_CSV);
 
-export const toCsv = (header: readonly string[], rows: readonly (readonly (string | number | null | undefined)[])[]): string =>
-  `\uFEFF${[header, ...rows].map((row) => row.map(csvCell).join(";")).join("\r\n")}\r\n`;
+export const toCsv = (header: readonly string[], rows: readonly (readonly (string | number | null | undefined)[])[]): string => legacyCsv(header, rows, BANKING_CSV);
 
 /** Montant en unités mineures → décimal à virgule (export FR). */
 export const minorToDecimal = (minor: number, exponent = 2): string => {

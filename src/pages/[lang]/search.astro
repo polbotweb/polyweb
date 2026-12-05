@@ -1,0 +1,104 @@
+---
+/**
+ * /{lang}/search — recherche publique du site courant (S15) : rendu serveur (fonctionne sans JS),
+ * facettes par type, pagination, surlignage sûr, suggestions progressives, RTL pour l'arabe.
+ * Seuls les documents PUBLIÉS du site sont interrogés (aucune donnée admin).
+ */
+import { Effect } from 'effect';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { toLocale } from '@i18n/utils';
+import { DEFAULT_SITE_ID } from '@database/schemas/content.schema';
+import { runApp } from '@/lib/effect/http';
+import { publicSearch } from '@/lib/search/public';
+import { searchI18n } from '@/lib/search/i18n';
+import { checkRateLimit } from '@/lib/rate-limit';
+import { markParts } from '@/core/search/highlight';
+
+export const prerender = false;
+const locale = toLocale(Astro.params.lang);
+const t = searchI18n(locale);
+const params = Astro.url.searchParams;
+const q = (params.get('q') ?? '').trim().slice(0, 200);
+const kind = params.get('kind');
+const page = Number(params.get('page') ?? 1) || 1;
+const site = Astro.locals.site ?? { id: DEFAULT_SITE_ID, organizationId: null };
+const limited = q.length >= 2 && !checkRateLimit(`search:public:${Astro.clientAddress}`, { window: 60, max: 60 }).allowed;
+if (limited) Astro.response.status = 429;
+const result = q.length >= 2 && !limited
+  ? await runApp(publicSearch({ site, q, locale, kind, page, track: true, headers: Astro.request.headers }).pipe(Effect.orElseSucceed(() => null)))
+  : null;
+const link = (overrides: Record<string, string | null>) => {
+  const u = new URLSearchParams();
+  const next = { q, kind, page: String(page), ...overrides };
+  for (const [k, v] of Object.entries(next)) if (v && !(k === 'page' && v === '1')) u.set(k, v);
+  return `/${locale}/search?${u}`;
+};
+Astro.response.headers.set('cache-control', 'private, no-store');
+// Pages de résultats jamais indexées par les moteurs (S11), liens suivis.
+Astro.response.headers.set('x-robots-tag', 'noindex, follow');
+---
+<BaseLayout title={q ? `${q} — ${t.title}` : t.title}>
+  <main id="main-content" class="mx-auto w-full max-w-3xl px-4 py-10" data-public-search data-locale={locale} data-query-id={result?.queryId ?? ''}>
+    <h1 class="mb-6 text-3xl font-semibold">{t.title}</h1>
+    <form role="search" method="get" action={`/${locale}/search`} class="flex gap-2" aria-label={t.title}>
+      <label for="public-search-q" class="sr-only">{t.placeholder}</label>
+      <input id="public-search-q" name="q" type="search" value={q} placeholder={t.placeholder} minlength="2" maxlength="200" autocomplete="off"
+        class="border-input bg-background min-h-11 flex-1 rounded-md border px-3" aria-describedby="public-search-status" list="public-search-suggestions" />
+      <datalist id="public-search-suggestions"></datalist>
+      {kind && <input type="hidden" name="kind" value={kind} />}
+      <button type="submit" class="bg-primary text-primary-foreground min-h-11 rounded-md px-4 font-medium">{t.submit}</button>
+    </form>
+    <output id="public-search-status" class="text-muted-foreground mt-3 block text-sm" aria-live="polite">
+      {q.length > 0 && q.length < 2 ? t.tooShort : result ? t.results(result.total) : ''}
+    </output>
+    {result && (result.facets?.length ?? 0) > 1 && (
+      <nav aria-label={t.kinds.content} class="mt-4 flex flex-wrap gap-2">
+        <a href={link({ kind: null, page: null })} class="rounded-full border px-3 py-1 text-sm" aria-current={!kind ? 'page' : undefined}>{t.all}</a>
+        {result.facets!.map((f) => (
+          <a href={link({ kind: f.kind, page: null })} class="rounded-full border px-3 py-1 text-sm" aria-current={kind === f.kind ? 'page' : undefined}>{t.kinds[f.kind] ?? f.kind} ({f.count})</a>
+        ))}
+      </nav>
+    )}
+    {result && result.hits.length === 0 && <p class="mt-8">{t.noResults}</p>}
+    {result && result.hits.length > 0 && (
+      <ol class="mt-6 space-y-6">
+        {result.hits.map((hit, i) => (
+          <li>
+            <a href={hit.url} class="text-lg font-medium underline-offset-4 hover:underline" data-search-result={hit.id} data-position={String((page - 1) * result.perPage + i + 1)}>{hit.title}</a>
+            <p class="text-muted-foreground text-xs">{t.kinds[hit.kind] ?? hit.kind}</p>
+            <p class="mt-1 text-sm">{markParts(hit.highlight).map((part) => (part.mark ? <mark class="bg-yellow-200 text-inherit dark:bg-yellow-700">{part.text}</mark> : part.text))}</p>
+          </li>
+        ))}
+      </ol>
+    )}
+    {result && result.pages > 1 && (
+      <nav aria-label={t.page(page, result.pages)} class="mt-8 flex items-center justify-between">
+        {page > 1 ? <a rel="prev" href={link({ page: String(page - 1) })} class="underline">{t.previous}</a> : <span />}
+        <span class="text-sm">{t.page(page, result.pages)}</span>
+        {page < result.pages ? <a rel="next" href={link({ page: String(page + 1) })} class="underline">{t.next}</a> : <span />}
+      </nav>
+    )}
+  </main>
+</BaseLayout>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-public-search]');
+  const input = document.querySelector<HTMLInputElement>('#public-search-q');
+  const list = document.querySelector<HTMLDataListElement>('#public-search-suggestions');
+  let timer: number | undefined;
+  input?.addEventListener('input', () => {
+    window.clearTimeout(timer);
+    const q = input.value.trim();
+    if (q.length < 2 || !list || !root) return;
+    timer = window.setTimeout(async () => {
+      const res = await fetch(`/api/search/suggest?q=${encodeURIComponent(q)}&locale=${root.dataset.locale}`).catch(() => null);
+      if (!res?.ok) return;
+      const data = (await res.json()) as { suggestions: string[] };
+      list.replaceChildren(...data.suggestions.map((s) => Object.assign(document.createElement('option'), { value: s })));
+    }, 200);
+  });
+  root?.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('[data-search-result]');
+    if (!a || !root.dataset.queryId) return;
+    navigator.sendBeacon?.('/api/search/click', new Blob([JSON.stringify({ queryId: root.dataset.queryId, resultId: a.dataset.searchResult, position: Number(a.dataset.position) })], { type: 'application/json' }));
+  });
+</script>

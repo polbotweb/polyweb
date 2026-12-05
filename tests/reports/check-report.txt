@@ -1,12 +1,12 @@
 
-> polyweb@0.0.1 check /workspace/b6-banking
+> polyweb@0.0.1 check /workspace/b7-exports-search
 > astro check
 
-13:42:52 [@astrojs/node] Enabling sessions with filesystem storage
-13:42:53 [content] Syncing content
-13:42:53 [content] Synced content
-13:42:53 [types] Generated 164ms
-13:42:53 [check] Getting diagnostics for Astro files in /workspace/b6-banking...
+10:08:49 [@astrojs/node] Enabling sessions with filesystem storage
+10:08:50 [content] Syncing content
+10:08:50 [content] Synced content
+10:08:50 [types] Generated 132ms
+10:08:50 [check] Getting diagnostics for Astro files in /workspace/b7-exports-search...
 [96msrc/actions/admin/pages.ts[0m:[93m4[0m:[93m38[0m - [93mwarning[0m[90m ts(6133): [0m'isNotNull' is declared but its value is never read.
 
 [7m4[0m import { eq, and, asc, desc, isNull, isNotNull, inArray, max } from "drizzle-orm";
@@ -116,6 +116,11 @@
 [7m50[0m function columnSchema(column: CrudColumn): z.ZodTypeAny {
 [7m  [0m [93m                                             ~~~~~~~~~~[0m
 
+[96msrc/database/loaders/pages-admin.loader.ts[0m:[93m38[0m:[93m7[0m - [93mwarning[0m[90m ts(6133): [0m'escapeLike' is declared but its value is never read.
+
+[7m38[0m const escapeLike = (v: string) => v.replace(/[\\%_]/g, (c) => `\\${c}`);
+[7m  [0m [93m      ~~~~~~~~~~[0m
+
 [96msrc/database/schemas/services-engagement.schema.ts[0m:[93m4[0m:[93m20[0m - [93mwarning[0m[90m ts(6133): [0m'serviceComments' is declared but its value is never read.
 
 [7m4[0m import { services, serviceComments, serviceReviews } from "./services.schema";
@@ -143,6 +148,16 @@
 
 [7m61[0m   if (data.status !== undefined) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["status"], message: "Le statut doit être modifié via une action de lifecycle explicite." });
 [7m  [0m [93m                                                        ~~~~~~~~~~~~[0m
+
+[96msrc/modules/banking/services/queries.service.ts[0m:[93m28[0m:[93m7[0m - [93mwarning[0m[90m ts(6133): [0m'escapeLike' is declared but its value is never read.
+
+[7m28[0m const escapeLike = (value: string) => value.replace(/[%_\\]/g, (c) => `\\${c}`);
+[7m  [0m [93m      ~~~~~~~~~~[0m
+
+[96msrc/modules/bookings/loaders/booking-admin.loader.ts[0m:[93m27[0m:[93m7[0m - [93mwarning[0m[90m ts(6133): [0m'escapeLike' is declared but its value is never read.
+
+[7m27[0m const escapeLike = (value: string) => value.replace(/[\\%_]/g, (c) => "\\" + c);
+[7m  [0m [93m      ~~~~~~~~~~[0m
 
 [96msrc/modules/classifieds/services/access.ts[0m:[93m4[0m:[93m10[0m - [93mwarning[0m[90m ts(6133): [0m'and' is declared but its value is never read.
 
@@ -176,6 +191,31 @@
 [7m8[0m import { CLASSIFIED_CONDITIONS, CLASSIFIED_KINDS, CLASSIFIED_PRICE_KINDS, type ClassifiedCondition, type ClassifiedKind, type ClassifiedPriceKind } from "../domain/workflow";
 [7m [0m [93m                                                                               ~~~~~~~~~~~~~~~~~~~[0m
 
+[96msrc/modules/courses/loaders/course-admin.loader.ts[0m:[93m36[0m:[93m7[0m - [93mwarning[0m[90m ts(6133): [0m'escapeLike' is declared but its value is never read.
+
+[7m36[0m const escapeLike = (value: string) => value.replace(/[\\%_]/g, (c) => "\\" + c);
+[7m  [0m [93m      ~~~~~~~~~~[0m
+
+[96msrc/modules/crm/loaders/opportunity-admin.loader.ts[0m:[93m30[0m:[93m7[0m - [93mwarning[0m[90m ts(6133): [0m'escapeLike' is declared but its value is never read.
+
+[7m30[0m const escapeLike = (value: string) => value.replace(/[\\%_]/g, (c) => "\\" + c);
+[7m  [0m [93m      ~~~~~~~~~~[0m
+
+[96msrc/modules/events/loaders/event-admin.loader.ts[0m:[93m36[0m:[93m7[0m - [93mwarning[0m[90m ts(6133): [0m'escapeLike' is declared but its value is never read.
+
+[7m36[0m const escapeLike = (value: string) => value.replace(/[\\%_]/g, (c) => "\\" + c);
+[7m  [0m [93m      ~~~~~~~~~~[0m
+
+[96msrc/modules/formations/loaders/formation-admin.loader.ts[0m:[93m36[0m:[93m7[0m - [93mwarning[0m[90m ts(6133): [0m'escapeLike' is declared but its value is never read.
+
+[7m36[0m const escapeLike = (value: string) => value.replace(/[\\%_]/g, (c) => "\\" + c);
+[7m  [0m [93m      ~~~~~~~~~~[0m
+
+[96msrc/modules/logistics/loaders/shipment-admin.loader.ts[0m:[93m27[0m:[93m7[0m - [93mwarning[0m[90m ts(6133): [0m'escapeLike' is declared but its value is never read.
+
+[7m27[0m const escapeLike = (value: string) => value.replace(/[\\%_]/g, (c) => "\\" + c);
+[7m  [0m [93m      ~~~~~~~~~~[0m
+
 [96msrc/modules/purchasing/actions/index.ts[0m:[93m394[0m:[93m27[0m - [93mwarning[0m[90m ts(6385): [0m'(params?: string | { normalize?: boolean | undefined; hostname?: RegExp | undefined; protocol?: RegExp | undefined; abort?: boolean | undefined; pattern?: RegExp | undefined; error?: string | ... 1 more ... | undefined; message?: string | undefined; } | undefined): ZodString' is deprecated.
 
 [7m394[0m       hookUrl: z.string().url(),
@@ -192,6 +232,11 @@
 
 [7m40[0m   crmCompanyId: z.string().uuid().nullable().default(null),
 [7m  [0m [93m                           ~~~~[0m
+
+[96msrc/modules/purchasing/loaders/order-admin.loader.ts[0m:[93m27[0m:[93m7[0m - [93mwarning[0m[90m ts(6133): [0m'escapeLike' is declared but its value is never read.
+
+[7m27[0m const escapeLike = (value: string) => value.replace(/[\\%_]/g, (c) => "\\" + c);
+[7m  [0m [93m      ~~~~~~~~~~[0m
 
 [96msrc/modules/purchasing/schema/extended.ts[0m:[93m11[0m:[93m1[0m - [93mwarning[0m[90m ts(6133): [0m'approvalRequests' is declared but its value is never read.
 
@@ -220,6 +265,11 @@
 
 [7m11[0m import { DEFAULT_APPROVAL_POLICY, validatePolicy, type ApprovalBand, type ApprovalMode, type ApprovalPolicy } from "@/core/approvals";
 [7m  [0m [93m                                                                          ~~~~~~~~~~~~[0m
+
+[96msrc/modules/sales/loaders/salesDocument-admin.loader.ts[0m:[93m33[0m:[93m7[0m - [93mwarning[0m[90m ts(6133): [0m'escapeLike' is declared but its value is never read.
+
+[7m33[0m const escapeLike = (value: string) => value.replace(/[\\%_]/g, (c) => "\\" + c);
+[7m  [0m [93m      ~~~~~~~~~~[0m
 
 [96msrc/modules/services/admin/loader.ts[0m:[93m42[0m:[93m24[0m - [93mwarning[0m[90m ts(6133): [0m'tagRows' is declared but its value is never read.
 
@@ -321,6 +371,16 @@
 [7m19[0m import { orders } from "./schema/orders";
 [7m  [0m [93m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
 
+[96msrc/modules/shop/loaders/product-admin.loader.ts[0m:[93m36[0m:[93m7[0m - [93mwarning[0m[90m ts(6133): [0m'escapeLike' is declared but its value is never read.
+
+[7m36[0m const escapeLike = (value: string) => value.replace(/[\\%_]/g, (c) => "\\" + c);
+[7m  [0m [93m      ~~~~~~~~~~[0m
+
+[96msrc/modules/tax/loaders/tax-rate-admin.loader.ts[0m:[93m37[0m:[93m7[0m - [93mwarning[0m[90m ts(6133): [0m'escapeLike' is declared but its value is never read.
+
+[7m37[0m const escapeLike = (value: string) => value.replace(/[\\%_]/g, (c) => "\\" + c);
+[7m  [0m [93m      ~~~~~~~~~~[0m
+
 [96msrc/pages/[lang]/admin/purchasing/settings.astro[0m:[93m104[0m:[93m40[0m - [93mwarning[0m[90m ts(6133): [0m'index' is declared but its value is never read.
 
 [7m104[0m             {approval.bands.map((band, index) => (
@@ -373,8 +433,8 @@
 [7m23[0m import { bookings, bookingsResources } from '@/modules/bookings/schema';
 [7m  [0m [93m                   ~~~~~~~~~~~~~~~~~[0m
 
-Result (2120 files): 
+Result (2248 files): 
 - 0 errors
 - 0 warnings
-- 82 hints
+- 94 hints
 

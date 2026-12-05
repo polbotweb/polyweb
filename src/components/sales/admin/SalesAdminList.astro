@@ -15,6 +15,7 @@
  */
 import AdminFacets from "@organisms/AdminFacets.astro";
 import AdminSavedViews from "@organisms/AdminSavedViews.astro";
+import ExportButton from "@/components/molecules/ExportButton/ExportButton.astro";
 import { canonicalListQuery, facetLinks, type FacetBucket } from "@/core/filters";
 import { salesDocumentAdminResource } from "@/modules/sales/admin/resource";
 import ForceReleaseLockButton from "@/components/admin/ForceReleaseLockButton.astro";
@@ -65,6 +66,7 @@ const hasFilters = [...new URLSearchParams(currentQuery).keys()].some((key) => k
   <>
     <AdminFacets locale={locale} groups={facetGroups} clearHref={hasFilters ? listBaseUrl : null} />
     <AdminSavedViews locale={locale} resource="sales-document" organizationId={organizationId} views={savedViews} baseUrl={listBaseUrl} currentQuery={currentQuery} />
+    {baseUrl && <ExportButton exportIds={["sales.invoices", "sales.quotes", "sales.creditNotes", "sales.lines", "sales.payments", "sales.customers"]} locale={locale} baseUrl={baseUrl} organizationId={organizationId} />}
   </>
 )}
 

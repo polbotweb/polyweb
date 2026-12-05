@@ -5,6 +5,7 @@
  */
 import AdminFacets from "@organisms/AdminFacets.astro";
 import AdminSavedViews from "@organisms/AdminSavedViews.astro";
+import ExportButton from "@/components/molecules/ExportButton/ExportButton.astro";
 import AdminBulkBar from "@organisms/AdminBulkBar.astro";
 import { canonicalListQuery, facetLinks, type FacetBucket } from "@/core/filters";
 import type { AdminBulkBarOperation } from "@/core/bulk/ui";
@@ -41,6 +42,7 @@ const hasFilters = [...new URLSearchParams(currentQuery).keys()].some((key) => k
   <>
     <AdminFacets locale={locale} groups={facetGroups} clearHref={hasFilters ? listBaseUrl : null} />
     <AdminSavedViews locale={locale} resource="logistics-shipment" organizationId={organizationId} views={savedViews} baseUrl={listBaseUrl} currentQuery={currentQuery} />
+    {baseUrl && <ExportButton exportIds={["logistics.shipments", "logistics.items", "logistics.movements"]} locale={locale} baseUrl={baseUrl} organizationId={organizationId} />}
   </>
 )}
 

@@ -4,13 +4,13 @@ import { defineModulePermissions } from "@/core/permissions/registry";
 export const shopPermissions = defineModulePermissions({
   module: "shop",
   label: "Boutique",
-  statements: { shop: ["create", "read", "update", "delete", "publish"] },
+  statements: { shop: ["create", "read", "update", "delete", "publish", "export"] },
   grants: {
-    admin: { shop: ["create", "read", "update", "delete", "publish"] },
+    admin: { shop: ["create", "read", "update", "delete", "publish", "export"] },
     editor: { shop: ["create", "read", "update", "delete", "publish"] },
     user: { shop: ["read"] },
-    orgOwner: { shop: ["create", "read", "update", "delete", "publish"] },
-    orgAdmin: { shop: ["create", "read", "update", "delete", "publish"] },
+    orgOwner: { shop: ["create", "read", "update", "delete", "publish", "export"] },
+    orgAdmin: { shop: ["create", "read", "update", "delete", "publish", "export"] },
     orgMember: { shop: ["read"] },
   },
 });

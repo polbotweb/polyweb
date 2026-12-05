@@ -11,7 +11,8 @@
  *   (`markReturnRefunded`, appelée par `refunds.ts`) : appel synchrone ou webhook, même chemin.
  */
 import { Effect } from "effect";
-import { and, asc, desc, eq, ilike, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
+import { textMatch } from "@/core/search/match";
+import { and, asc, desc, eq, inArray, isNull, or, sql, type SQL } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 import { getDrizzle } from "@database/drizzle";
 import { refunds } from "@database/schemas/refunds.schema";
@@ -245,8 +246,7 @@ export const returnService = {
       if (filters.status) conditions.push(eq(orderReturns.status, filters.status));
       const search = filters.search?.trim().slice(0, 100);
       if (search) {
-        const pattern = `%${search.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
-        conditions.push(or(ilike(orderReturns.number, pattern), ilike(orders.number, pattern), ilike(orders.email, pattern)));
+        conditions.push(textMatch([orderReturns.number, orders.number, orders.email], search));
       }
       const where = and(...conditions);
       const offset = (Math.max(1, Math.floor(page)) - 1) * RETURNS_PAGE_SIZE;

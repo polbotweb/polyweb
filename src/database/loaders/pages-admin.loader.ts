@@ -3,7 +3,8 @@
  * (`pagesListDefinition`) et comptes de facettes statut / modèle / langue — chaque facette
  * est comptée avec les autres filtres actifs mais sans le sien (computeFacets, Effect).
  */
-import { and, count, eq, ilike, isNotNull, isNull, or, type SQL } from "drizzle-orm";
+import { and, count, eq, isNotNull, isNull, type SQL } from "drizzle-orm";
+import { textMatch } from "@/core/search/match";
 import { Effect } from "effect";
 import { getDrizzle } from "@database/drizzle";
 import { pages } from "@database/schemas";
@@ -40,8 +41,7 @@ const escapeLike = (v: string) => v.replace(/[\\%_]/g, (c) => `\\${c}`);
 export function pagesAdminConditions(filters: PagesAdminFilters): SQL[] {
   const conditions: SQL[] = [filters.trash ? isNotNull(pages.deletedAt) : isNull(pages.deletedAt)];
   if (filters.q) {
-    const term = `%${escapeLike(filters.q)}%`;
-    conditions.push(or(ilike(pages.title, term), ilike(pages.slug, term))!);
+    conditions.push(textMatch([pages.title, pages.slug], filters.q)!);
   }
   if (filters.status) conditions.push(eq(pages.isPublished, filters.status === "published"));
   if (filters.template) conditions.push(eq(pages.template, filters.template));

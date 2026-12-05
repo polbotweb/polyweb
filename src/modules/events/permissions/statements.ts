@@ -4,13 +4,13 @@ import { defineModulePermissions } from "@/core/permissions/registry";
 export const eventsPermissions = defineModulePermissions({
   module: "events",
   label: "Événements",
-  statements: { events: ["create", "read", "update", "delete", "publish"] },
+  statements: { events: ["create", "read", "update", "delete", "publish", "export"] },
   grants: {
-    admin: { events: ["create", "read", "update", "delete", "publish"] },
+    admin: { events: ["create", "read", "update", "delete", "publish", "export"] },
     editor: { events: ["create", "read", "update", "delete", "publish"] },
     user: { events: ["read"] },
-    orgOwner: { events: ["create", "read", "update", "delete", "publish"] },
-    orgAdmin: { events: ["create", "read", "update", "delete", "publish"] },
+    orgOwner: { events: ["create", "read", "update", "delete", "publish", "export"] },
+    orgAdmin: { events: ["create", "read", "update", "delete", "publish", "export"] },
     orgMember: { events: ["read"] },
   },
 });

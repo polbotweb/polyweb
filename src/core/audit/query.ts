@@ -4,6 +4,7 @@
  * le journal d'une autre organisation.
  */
 import { Effect } from 'effect';
+import { ORG_AUDIT_CSV, legacyCsv, legacyCsvCell } from '@/core/exports/legacy-csv';
 import { and, count, desc, eq, gte, like, lt, type SQL } from 'drizzle-orm';
 import { getDrizzle } from '@/database/drizzle';
 import { auditLog, user } from '@/database/schemas';
@@ -98,19 +99,15 @@ export const queryOrganizationAudit = (organizationId: string, f: AuditFilters, 
     return { rows, page: current, pages, total: total?.n ?? 0 };
   });
 
-/** Cellule CSV sûre : guillemets doublés et neutralisation des formules de tableur (pur). */
+/** Cellule CSV sûre : guillemets doublés et anti-injection centralisée (core/exports, pur). */
 export function csvCell(value: unknown): string {
-  let s = value instanceof Date ? value.toISOString() : value == null ? '' : String(value);
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-  return `"${s.replace(/"/g, '""')}"`;
+  return legacyCsvCell(value, ORG_AUDIT_CSV);
 }
 
 export const AUDIT_CSV_HEADER = ['created_at', 'action', 'module', 'outcome', 'user', 'site_id', 'resource', 'resource_id'] as const;
 
 export function auditCsv(rows: readonly AuditRow[]): string {
-  const lines = [AUDIT_CSV_HEADER.join(',')];
-  for (const r of rows) lines.push([r.createdAt, r.action, r.module, r.outcome, r.userName, r.siteId, r.resource, r.resourceId].map(csvCell).join(','));
-  return `\uFEFF${lines.join('\r\n')}\r\n`;
+  return legacyCsv(AUDIT_CSV_HEADER, rows.map((r) => [r.createdAt, r.action, r.module, r.outcome, r.userName, r.siteId, r.resource, r.resourceId]), ORG_AUDIT_CSV);
 }
 
 export const exportOrganizationAudit = (organizationId: string, f: AuditFilters) => selectRows(organizationId, f, AUDIT_EXPORT_LIMIT, 0).pipe(Effect.map(auditCsv));

@@ -1,6 +1,7 @@
 /**
  * Lecture publique et compte : listes filtrées (FTS + attributs), fiches, favoris, recherches.
  */
+import { textMatch } from "@/core/search/match";
 import { and, desc, eq, gte, ilike, inArray, isNull, lte, or, sql, type SQL } from "drizzle-orm";
 import { Effect } from "effect";
 import { getDrizzle } from "@database/drizzle";
@@ -243,7 +244,8 @@ export const listAdminAds = (siteId: string, viewer: ClassifiedViewer, input: { 
     if (!access.manager) return yield* notFound();
     const parts: SQL[] = [eq(classifiedAds.siteId, siteId)];
     if (input.lifecycle) parts.push(eq(classifiedAds.lifecycle, input.lifecycle));
-    if (input.q?.trim()) parts.push(sql`${classifiedAds.searchVector} @@ websearch_to_tsquery('simple', ${input.q.trim()})`);
+    const match = textMatch([classifiedAds.title, classifiedAds.slug, classifiedAds.city], input.q);
+    if (match) parts.push(match);
     const where = and(...parts);
     const [{ total }] = yield* dbTry("classifieds.admin.count", () => getDrizzle().select({ total: sql<number>`cast(count(*) as int)` }).from(classifiedAds).where(where));
     const size = ADS_PAGE_SIZE;
