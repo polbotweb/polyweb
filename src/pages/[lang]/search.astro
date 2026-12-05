@@ -34,6 +34,8 @@ const link = (overrides: Record<string, string | null>) => {
   return `/${locale}/search?${u}`;
 };
 Astro.response.headers.set('cache-control', 'private, no-store');
+// Pages de résultats jamais indexées par les moteurs (S11), liens suivis.
+Astro.response.headers.set('x-robots-tag', 'noindex, follow');
 ---
 <BaseLayout title={q ? `${q} — ${t.title}` : t.title}>
   <main id="main-content" class="mx-auto w-full max-w-3xl px-4 py-10" data-public-search data-locale={locale} data-query-id={result?.queryId ?? ''}>
