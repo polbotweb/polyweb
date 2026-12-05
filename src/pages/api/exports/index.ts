@@ -11,7 +11,10 @@ import { prepareExport, pseudonymKeyOf, type RequestedFormat } from "@/core/expo
 import { parseExportBody, resolveTenant, safeReturnTo, streamSyncResponse } from "@/core/exports/server/http";
 import type { ExportFormat } from "@/core/exports/types";
 
+import { ensureExportsRegistered } from "@/modules/exports";
+
 export const prerender = false;
+ensureExportsRegistered();
 
 export const POST = apiRoute(({ request, locals }) =>
   Effect.gen(function* () {

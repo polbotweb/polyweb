@@ -4,6 +4,7 @@
  */
 import { coreSearchables } from "@/core/search/core-searchables";
 import { listSearchables, registerSearchables, type SearchableDefinition } from "@/core/search/searchable";
+import { installSearchSubscriber } from "@/core/search/server/indexer";
 import { bankingSearchables } from "@/modules/banking/searchables";
 import { blogSearchables } from "@/modules/blog/searchables";
 import { bookingsSearchables } from "@/modules/bookings/searchables";
@@ -35,8 +36,8 @@ export const MODULE_SEARCHABLES: readonly (readonly SearchableDefinition[])[] = 
   // @module-search:list
 ];
 
-/** Inscrit toutes les entités (idempotent). */
+/** Inscrit toutes les entités et l'abonné temps réel (idempotent, appelé par les routes). */
 export function ensureSearchRegistered(): void {
-  if (listSearchables().length) return;
-  registerSearchables(MODULE_SEARCHABLES.flat());
+  if (!listSearchables().length) registerSearchables(MODULE_SEARCHABLES.flat());
+  installSearchSubscriber();
 }

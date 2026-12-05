@@ -8,7 +8,10 @@ import { apiRoute, json } from "@/lib/effect/http";
 import { requireCron } from "@/lib/effect/cron";
 import { runExportsCron } from "@/core/exports/server/cron";
 
+import { ensureExportsRegistered } from "@/modules/exports";
+
 export const prerender = false;
+ensureExportsRegistered();
 export const POST = apiRoute(({ request }) =>
   Effect.gen(function* () {
     yield* requireCron(request);

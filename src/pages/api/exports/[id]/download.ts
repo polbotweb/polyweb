@@ -10,7 +10,10 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { downloadExport } from "@/core/exports/server/jobs";
 import { downloadHeaders } from "@/core/exports/server/http";
 
+import { ensureExportsRegistered } from "@/modules/exports";
+
 export const prerender = false;
+ensureExportsRegistered();
 
 export const GET = apiRoute(({ params, url, locals }) =>
   Effect.gen(function* () {

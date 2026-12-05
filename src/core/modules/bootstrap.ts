@@ -44,17 +44,11 @@ import { logisticsApi } from "@/modules/logistics/api/public-api";
 import { salesApi } from "@/modules/sales/api/public-api";
 import { shopApi } from "@/modules/shop/api/public-api";
 import { subscriptionsApi } from "@/modules/subscriptions/api/public-api";
-import { ensureExportsRegistered } from "@/modules/exports";
-import { ensureSearchRegistered } from "@/modules/search";
-import { installSearchSubscriber } from "@/core/search/server/indexer";
 
 let bootstrapped = false;
 
 export function bootstrapModules(): void {
   if (bootstrapped) return;
-  ensureExportsRegistered();
-  ensureSearchRegistered();
-  installSearchSubscriber();
   registerModule(blogModule);
   registerModule(servicesModule);
   registerModule(contentModule);

@@ -5,7 +5,10 @@ import { NotFoundError, UnauthorizedError } from "@/lib/effect/errors";
 import { cancelExportJob, retryExportJob } from "@/core/exports/server/jobs";
 import { resolveTenant, safeReturnTo } from "@/core/exports/server/http";
 
+import { ensureExportsRegistered } from "@/modules/exports";
+
 export const prerender = false;
+ensureExportsRegistered();
 
 export const POST = apiRoute(({ params, request, locals }) =>
   Effect.gen(function* () {
