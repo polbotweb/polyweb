@@ -23,6 +23,8 @@ const haystack = (fields: readonly Field[]): SQL =>
 
 /**
  * Condition de correspondance : sous-chaîne sans accents OU mot proche (fautes de frappe) dès 3 car.
+ * Une requête contenant un chiffre est traitée comme un identifiant (n° de commande, de facture,
+ * code, e-mail…) : sous-chaîne exacte seulement — « CMD-0012 » ne doit pas ramener « CMD-0013 ».
  * Renvoie `undefined` pour une requête vide (aucun filtre).
  */
 export const textMatch = (fields: readonly Field[], raw: string | null | undefined, options: { readonly typos?: boolean; readonly threshold?: number } = {}): SQL | undefined => {
@@ -30,7 +32,7 @@ export const textMatch = (fields: readonly Field[], raw: string | null | undefin
   if (!q || !fields.length) return undefined;
   const text = haystack(fields);
   const like = sql`${text} like '%' || ${escapeLike(normalizeQuery(q))} || '%' escape '\\'`;
-  if (options.typos === false || q.length < 3) return like;
+  if (options.typos === false || q.length < 3 || /\p{N}/u.test(q)) return like;
   const threshold = options.threshold ?? DEFAULT_TYPO_THRESHOLD;
   return sql`(${like} or word_similarity(search_norm(${q}), ${text}) >= ${threshold})`;
 };
