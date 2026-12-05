@@ -20,6 +20,10 @@ vi.mock('@/lib/rate-limit', () => ({
   })),
 }));
 
+const mockPublicSearch = vi.fn();
+vi.mock('@/lib/search/public', () => ({ publicSearch: (...args: unknown[]) => mockPublicSearch(...args) }));
+
+import { Effect } from 'effect';
 import { GET, buildTsQuery, getRegconfig } from '@/pages/api/search';
 
 function makeOrganizationQuery(rows: Array<{ id: string }>) {
@@ -34,6 +38,8 @@ function makeOrganizationQuery(rows: Array<{ id: string }>) {
 beforeEach(() => {
   mockExecute.mockReset().mockResolvedValue({ rows: [] });
   mockSelect.mockReset();
+  // Par défaut le moteur unifié échoue → repli sur la requête historique (comportement testé ci-dessous).
+  mockPublicSearch.mockReset().mockReturnValue(Effect.fail(new Error('unavailable')));
 });
 
 // ─── Tests ──────────────────────────────────────────────────────────
@@ -119,7 +125,7 @@ describe('GET blog publication scope', () => {
     const response = await GET({
       url: new URL('https://polyweb.test/api/search?q=polyweb&locale=fr'),
       request: new Request('https://polyweb.test/api/search?q=polyweb&locale=fr'),
-      clientAddress: '203.0.113.1',
+      clientAddress: '203.0.113.1', locals: {},
     } as any);
 
     expect(response.status).toBe(200);
@@ -146,5 +152,24 @@ describe('GET blog publication scope', () => {
     expect(query.params).toContain('org-1');
     expect(query.params).toContain('PUBLISHED');
     expect(query.sql).toContain('bp.published_at <= now()');
+  });
+});
+
+describe('GET unified engine (S15)', () => {
+  it('maps unified hits to the historical response shape when no org is given', async () => {
+    mockPublicSearch.mockReturnValueOnce(Effect.succeed({
+      total: 1, q: 'cafe', page: 1, perPage: 20, pages: 1, queryId: null,
+      hits: [{ id: 'blog_post_p1_fr', kind: 'blog_post', type: null, entityId: 'p1', title: 'Café', excerpt: 'Un café', highlight: '<mark>Café</mark>', url: '/fr/blog/news/cafe', publishedAt: null, score: 1.5 }],
+    }));
+    const response = await GET({
+      url: new URL('https://polyweb.test/api/search?q=cafe&locale=fr'),
+      request: new Request('https://polyweb.test/api/search?q=cafe&locale=fr'),
+      clientAddress: '203.0.113.3', locals: {},
+    } as any);
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.count).toBe(1);
+    expect(body.results[0]).toMatchObject({ id: 'p1', type: 'blog_post', slug: 'cafe', title: 'Café', url: '/fr/blog/news/cafe', rank: 1.5 });
+    expect(mockExecute).not.toHaveBeenCalled();
   });
 });
