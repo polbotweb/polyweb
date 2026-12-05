@@ -83,5 +83,6 @@ export const markParts = (html: string): { readonly text: string; readonly mark:
   html.split(/(<mark>[\s\S]*?<\/mark>)/).filter(Boolean).map((part) => {
     const mark = part.startsWith("<mark>");
     const raw = mark ? part.slice(6, -7) : part;
-    return { text: raw.replace(/<[^>]*>/g, "").replace(/&(amp|lt|gt|quot|#39);/g, (m) => UNESC[m]!), mark };
+    // `highlight`/`snippet` échappent tout le texte : les seules balises possibles sont <mark>.
+    return { text: raw.replace(/<\/?mark>/g, "").replace(/&(amp|lt|gt|quot|#39);/g, (m) => UNESC[m]!), mark };
   });

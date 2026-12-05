@@ -1,7 +1,7 @@
 /** core/exports — écrivains CSV / XLSX / ODS / JSON / ZIP, encodages, anti-injection, relecture. */
 import { describe, it, expect } from "vitest";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, existsSync } from "node:fs";
+import { mkdtempSync, writeFileSync, existsSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect } from "effect";
@@ -203,7 +203,7 @@ describe("ODS", () => {
     } catch {
       return;
     }
-    if (existsSync(join(tmp, "lo.csv"))) expect(execFileSync("cat", [join(tmp, "lo.csv")]).toString()).toContain("Quantité");
+    if (existsSync(join(tmp, "lo.csv"))) expect(readFileSync(join(tmp, "lo.csv"), "utf8")).toContain("Quantité");
   }, 90_000);
 });
 
