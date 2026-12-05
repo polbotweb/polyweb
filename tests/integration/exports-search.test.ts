@@ -11,7 +11,8 @@ import { getDrizzle } from '@database/drizzle';
 import { organization, user, member } from '@database/schemas';
 import { crmContacts } from '@/modules/crm/schema';
 import { listExports } from '@/core/exports/registry';
-import { exportJobs, exportSettings } from '@/core/exports/schema';
+import { exportJobs, exportSettings, importJobs } from '@/core/exports/schema';
+import { importsService, processImportJobs } from '@/core/imports/server/service';
 import { downloadExport, downloadPath, prepareExport, processExportJobs } from '@/core/exports/server/jobs';
 import { resolveApiActor } from '@/core/exports/server/api';
 import { settingsService } from '@/core/exports/server/shared';
@@ -58,6 +59,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await db.delete(exportJobs).where(inArray(exportJobs.organizationId, [orgA, orgB]));
+  await db.delete(importJobs).where(inArray(importJobs.organizationId, [orgA, orgB]));
   await db.delete(exportSettings).where(inArray(exportSettings.organizationId, [orgA, orgB]));
   await db.execute(sql`delete from search_entries where organization_id in (${orgA}, ${orgB})`);
   await db.delete(crmContacts).where(inArray(crmContacts.organizationId, [orgA, orgB]));
@@ -113,6 +115,38 @@ describe('exports — registre exécuté sur Postgres', () => {
     expect(file.contentType).toBe('application/zip');
     const bytes = Buffer.from(file.bytes);
     expect(bytes.subarray(0, 2).toString()).toBe('PK');
+  });
+});
+
+describe('imports — simulation, application, annulation', () => {
+  it('CSV de contacts : simulation à blanc, application idempotente par e-mail, annulation du dernier import', async () => {
+    const csv = `Nom;Prénom;Courriel\nDubreuil;Héloïse;heloise-${t}@a.test\nNouveau;Né;nouveau-${t}@a.test\n;SansNom;x@y.z\n`;
+    const uploaded = await run(importsService.upload(orgA, admin, { exportId: 'crm.contacts', fileName: 'contacts.csv', bytes: new TextEncoder().encode(csv) }));
+    const jobId = (uploaded as { job?: { id: string }; id?: string }).job?.id ?? (uploaded as { id: string }).id;
+    expect(await failTag(importsService.simulate(orgA, plain, jobId, { Nom: 'lastName' }))).toBe('ForbiddenError');
+    const sim = await run(importsService.simulate(orgA, admin, jobId, { Nom: 'lastName', 'Prénom': 'firstName', Courriel: 'email' }));
+    expect(sim.counts).toMatchObject({ created: 1 });
+    expect(sim.errors.length).toBe(1);
+    // simulation à blanc : rien d'écrit
+    expect((await db.select().from(crmContacts).where(eq(crmContacts.email, `nouveau-${t}@a.test`))).length).toBe(0);
+    expect(await failTag(importsService.requestApply(orgA, admin, jobId))).toBe('ValidationError');
+    expect((await run(importsService.requestApply(orgA, admin, jobId, { skipInvalid: true }))).status).toBe('applying');
+    await run(processImportJobs(5));
+    const [applied] = await db.select().from(importJobs).where(eq(importJobs.id, jobId));
+    expect(applied!.status).toBe('applied');
+    const created = await db.select().from(crmContacts).where(eq(crmContacts.email, `nouveau-${t}@a.test`));
+    expect(created).toHaveLength(1);
+    expect(created[0]!.organizationId).toBe(orgA);
+    await run(importsService.revert(orgA, admin, jobId));
+    expect((await db.select().from(crmContacts).where(eq(crmContacts.email, `nouveau-${t}@a.test`))).length).toBe(0);
+    expect((await db.select().from(crmContacts).where(eq(crmContacts.email, `heloise-${t}@a.test`))).length).toBe(1);
+  });
+
+  it('un import de A est invisible depuis B', async () => {
+    const uploaded = await run(importsService.upload(orgA, admin, { exportId: 'crm.contacts', fileName: 'c.csv', bytes: new TextEncoder().encode('lastName\nZ\n') }));
+    const jobId = (uploaded as { job?: { id: string }; id?: string }).job?.id ?? (uploaded as { id: string }).id;
+    expect(await failTag(importsService.simulate(orgB, admin, jobId, { lastName: 'lastName' }))).toBe('NotFoundError');
+    await run(importsService.cancel(orgA, admin, jobId));
   });
 });
 
