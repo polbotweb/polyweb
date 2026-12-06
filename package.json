@@ -26,6 +26,8 @@
     "db:sync": "npx tsx src/database/commands/db.sync.ts",
     "db:cleanup-audit": "npx tsx src/database/commands/db.cleanup-audit.ts",
     "smtp:check": "npx tsx src/smtp/commands/smtp.check.ts",
+    "env:check": "npx tsx src/database/commands/env.check.ts",
+    "cron:generate": "npx tsx src/core/scheduling/commands/cron.generate.ts",
     "logs:rotate": "npx tsx src/smtp/commands/logs.rotate.ts",
     "test": "vitest run",
     "test:watch": "vitest",

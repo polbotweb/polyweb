@@ -32,3 +32,24 @@ describe('cron registry (H10)', () => {
     }
   });
 });
+
+describe('cron artifacts (H10)', () => {
+  it('generated files are up to date (pnpm cron:generate)', async () => {
+    const { readFileSync, existsSync } = await import('node:fs');
+    const { cronArtifacts } = await import('@/core/scheduling/artifacts');
+    for (const [rel, content] of Object.entries(cronArtifacts())) {
+      const abs = join(process.cwd(), rel);
+      expect(existsSync(abs) ? readFileSync(abs, 'utf8') : null, `${rel} — lancer pnpm cron:generate`).toBe(content);
+    }
+  });
+  it('converts cron expressions to systemd OnCalendar', async () => {
+    const { toOnCalendar, describeSchedule } = await import('@/core/scheduling/artifacts');
+    expect(toOnCalendar('* * * * *')).toBe('*-*-* *:*:00 UTC');
+    expect(toOnCalendar('*/10 * * * *')).toBe('*-*-* *:00/10:00 UTC');
+    expect(toOnCalendar('17 * * * *')).toBe('*-*-* *:17:00 UTC');
+    expect(toOnCalendar('30 15 * * 1-5')).toBe('Mon..Fri *-*-* 15:30:00 UTC');
+    expect(toOnCalendar('0 3 * * 0')).toBe('Sun *-*-* 03:00:00 UTC');
+    expect(() => toOnCalendar('0 3 1 * *')).toThrow();
+    expect(describeSchedule('0 7 * * *')).toBe('chaque jour à 07:00 UTC');
+  });
+});
