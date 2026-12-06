@@ -35,6 +35,10 @@ vi.mock('@database/schemas', () => ({
 }));
 
 vi.mock('@database/cache', () => ({ invalidateCache: vi.fn() }));
+vi.mock('@/core/ops/server/media', async () => {
+  const { Effect } = await import('effect');
+  return { mediaUploadMaxBytes: () => Effect.succeed(2 * 1024 * 1024) };
+});
 vi.mock('@/lib/audit', () => ({
   logAuditEvent: vi.fn(() => Promise.resolve()),
   extractIp: vi.fn(() => '127.0.0.1'),

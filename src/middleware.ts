@@ -9,6 +9,7 @@ import { requestHost, resolveSession, resolveSite, serviceUnavailable } from "@/
 import { defineMiddleware } from "astro:middleware";
 import { isForbiddenCrossOriginRequest } from "@/lib/security/origin-check";
 import { assertBootEnv } from "@/lib/effect/boot";
+import { declaredBodyTooLarge, isMediaUploadPath, MEDIA_HARD_LIMIT_BYTES } from "@/core/ops/server/media";
 import { classifyRoute, maintenanceFor, revokeSessionById, sessionExpiredFor, twoFactorFor } from "@/core/ops/server/guards";
 import { getOpsSettings, isFlagEnabled } from "@/core/ops/server/settings";
 import { applySecurityHeaders, publicCacheControl } from "@/lib/security/headers";
@@ -32,6 +33,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // CSRF : contrôle d'Origin (remplace security.checkOrigin, cf. origin-check.ts)
   if (!context.isPrerendered && isForbiddenCrossOriginRequest(context.request, context.url)) {
     return tag(new Response(`Cross-site ${context.request.method} requests are forbidden`, { status: 403 }));
+  }
+  // H13 : upload média dont le corps annoncé dépasse le plafond absolu → 413 avant toute lecture.
+  if (!context.isPrerendered && context.request.method === "POST" && isMediaUploadPath(context.url.pathname) && declaredBodyTooLarge(context.request.headers, MEDIA_HARD_LIMIT_BYTES)) {
+    return tag(Response.json({ error: "Fichier trop volumineux.", code: "FILE_TOO_LARGE" }, { status: 413, headers: { "Cache-Control": "no-store" } }));
   }
 
   bootstrapModules();

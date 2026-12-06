@@ -112,7 +112,7 @@ export const processPersonalDataRequests = (limit = 2) =>
           );
           const { notify } = yield* Effect.promise(() => import("@/core/notifications/service"));
           const url = privacyDownloadPath(row.id, account.id, expiresAt);
-          const sent = yield* notify({ userId: account.id, organizationId: null, module: "core", type: "PERSONAL_DATA_READY", category: "system", actorId: null, resourceType: "personal_data_request", resourceId: row.id, data: { url, rows: document.rows }, dedupeKey: `privacy:ready:${row.id}` }).pipe(Effect.orElseSucceed(() => null));
+          const sent = yield* notify({ userId: account.id, organizationId: null, module: "core", type: "PERSONAL_DATA_READY", category: "system", actorId: null, resourceType: "personal_data_request", resourceId: row.id, data: { url, rows: document.rows, expiresAt: expiresAt.toISOString().slice(0, 16).replace("T", " ") + " UTC" }, dedupeKey: `privacy:ready:${row.id}` }).pipe(Effect.orElseSucceed(() => null));
           if (sent) yield* dbTry("privacy.request.emailed", () => getDrizzle().update(personalDataRequests).set({ emailed: true }).where(eq(personalDataRequests.id, row.id))).pipe(Effect.orElseSucceed(() => undefined));
         }),
       );
