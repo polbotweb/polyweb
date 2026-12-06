@@ -1,7 +1,10 @@
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { Pool, type PoolClient } from 'pg';
 import * as schema from './schemas';
-import { getDbUrl, getPoolConfig } from './env';
+import { getDbEnv, getDbUrl, getPoolConfig } from './env';
+
+/** TLS exigé par l'URL (`sslmode=require|verify-ca|verify-full`). */
+export const urlRequiresTls = (url: string) => /[?&]sslmode=(require|verify-ca|verify-full)\b/.test(url);
 
 export type DrizzleDB = NodePgDatabase<typeof schema>;
 export interface DbActorContext {
@@ -29,6 +32,10 @@ function buildPgStartupOptions(statementTimeout?: number, idleInTransactionTimeo
 function createPool(): { pool: Pool; db: DrizzleDB; isHealthy: boolean } {
   const url = getDbUrl();
   const poolConfig = getPoolConfig();
+  // H8 : jamais de base de production sans TLS (l'URL doit porter sslmode=require).
+  if (getDbEnv() === 'PROD' && !urlRequiresTls(url)) {
+    throw new Error('DATABASE_URL_PROD doit imposer TLS (?sslmode=require, et DATABASE_CA_CERT si l’autorité n’est pas publique)');
+  }
 
   // Extract non-standard pool options before passing to pg.
   // Session timeouts are applied at connection startup to avoid racing the
@@ -37,7 +44,7 @@ function createPool(): { pool: Pool; db: DrizzleDB; isHealthy: boolean } {
 
   const p = new Pool({
     connectionString: url,
-    ssl: url.includes('sslmode=require')
+    ssl: urlRequiresTls(url)
       ? { rejectUnauthorized: true, ...(process.env.DATABASE_CA_CERT ? { ca: process.env.DATABASE_CA_CERT } : {}) }
       : undefined,
     options: buildPgStartupOptions(statement_timeout, idle_in_transaction_session_timeout),
@@ -134,6 +141,13 @@ export async function withDbActorContext<T>(
   } finally {
     client.release();
   }
+}
+
+/** Occupation du pool (H7 : exposée par /api/health/ready). */
+export function getPoolStats(): { total: number; idle: number; waiting: number; max: number } {
+  const max = getPoolConfig().max;
+  if (!instance) return { total: 0, idle: 0, waiting: 0, max };
+  return { total: instance.pool.totalCount, idle: instance.pool.idleCount, waiting: instance.pool.waitingCount, max };
 }
 
 export async function checkConnection(): Promise<{ ok: boolean; latency: number; error?: unknown }> {

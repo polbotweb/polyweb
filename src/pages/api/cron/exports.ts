@@ -4,18 +4,18 @@
  * métadonnées au-delà de la rétention, rétention de l'analytique de recherche.
  */
 import { Effect } from "effect";
-import { apiRoute, json } from "@/lib/effect/http";
-import { requireCron } from "@/lib/effect/cron";
+import { json } from "@/lib/effect/http";
 import { runExportsCron } from "@/core/exports/server/cron";
 
 import { ensureExportsRegistered } from "@/modules/exports";
+import { cronRoute } from "@/core/scheduling/server/run";
 
 export const prerender = false;
 ensureExportsRegistered();
-export const POST = apiRoute(({ request }) =>
+export const POST = cronRoute("exports", () =>
   Effect.gen(function* () {
-    yield* requireCron(request);
     const result = yield* runExportsCron();
     return json({ ok: true, ...result }, { headers: { "cache-control": "no-store" } });
   }),
 );
+export const GET = POST;

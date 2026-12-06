@@ -25,7 +25,7 @@ const contactSchema = z.object({
 });
 
 describe('/api/contact — validation', () => {
-  it('accepts valid contact form data', () => {
+  it('accepts valid contact form data', async () => {
     const result = contactSchema.safeParse({
       firstName: 'Jean',
       lastName: 'Dupont',
@@ -39,7 +39,7 @@ describe('/api/contact — validation', () => {
     expect(result.success).toBe(true);
   });
 
-  it('rejects missing required fields', () => {
+  it('rejects missing required fields', async () => {
     const result = contactSchema.safeParse({});
     expect(result.success).toBe(false);
     if (!result.success) {
@@ -50,7 +50,7 @@ describe('/api/contact — validation', () => {
     }
   });
 
-  it('rejects invalid email', () => {
+  it('rejects invalid email', async () => {
     const result = contactSchema.safeParse({
       firstName: 'A',
       lastName: 'B',
@@ -62,7 +62,7 @@ describe('/api/contact — validation', () => {
     expect(result.success).toBe(false);
   });
 
-  it('rejects message shorter than 10 chars', () => {
+  it('rejects message shorter than 10 chars', async () => {
     const result = contactSchema.safeParse({
       firstName: 'A',
       lastName: 'B',
@@ -74,7 +74,7 @@ describe('/api/contact — validation', () => {
     expect(result.success).toBe(false);
   });
 
-  it('rejects message longer than 5000 chars', () => {
+  it('rejects message longer than 5000 chars', async () => {
     const result = contactSchema.safeParse({
       firstName: 'A',
       lastName: 'B',
@@ -86,7 +86,7 @@ describe('/api/contact — validation', () => {
     expect(result.success).toBe(false);
   });
 
-  it('sanitizes XSS in firstName', () => {
+  it('sanitizes XSS in firstName', async () => {
     const result = contactSchema.safeParse({
       firstName: '<script>alert(1)</script>Jean',
       lastName: 'Dupont',
@@ -102,7 +102,7 @@ describe('/api/contact — validation', () => {
     }
   });
 
-  it('defaults urgent to false', () => {
+  it('defaults urgent to false', async () => {
     const result = contactSchema.safeParse({
       firstName: 'A',
       lastName: 'B',
@@ -117,7 +117,7 @@ describe('/api/contact — validation', () => {
     }
   });
 
-  it('defaults locale to fr', () => {
+  it('defaults locale to fr', async () => {
     const result = contactSchema.safeParse({
       firstName: 'A',
       lastName: 'B',
@@ -132,7 +132,7 @@ describe('/api/contact — validation', () => {
     }
   });
 
-  it('rejects invalid locale', () => {
+  it('rejects invalid locale', async () => {
     const result = contactSchema.safeParse({
       firstName: 'A',
       lastName: 'B',
@@ -145,7 +145,7 @@ describe('/api/contact — validation', () => {
     expect(result.success).toBe(false);
   });
 
-  it('rejects firstName longer than 100 chars', () => {
+  it('rejects firstName longer than 100 chars', async () => {
     const result = contactSchema.safeParse({
       firstName: 'A'.repeat(101),
       lastName: 'B',
@@ -163,18 +163,18 @@ describe('/api/contact — rate limiting', () => {
     resetRateLimiter();
   });
 
-  it('allows requests within the limit', () => {
+  it('allows requests within the limit', async () => {
     for (let i = 0; i < 3; i++) {
-      const rl = checkRateLimit('contact:test-ip', { window: 300, max: 3 });
+      const rl = await checkRateLimit('contact:test-ip', { window: 300, max: 3 });
       expect(rl.allowed).toBe(true);
     }
   });
 
-  it('blocks requests exceeding the limit', () => {
+  it('blocks requests exceeding the limit', async () => {
     for (let i = 0; i < 3; i++) {
-      checkRateLimit('contact:test-ip-2', { window: 300, max: 3 });
+      await checkRateLimit('contact:test-ip-2', { window: 300, max: 3 });
     }
-    const rl = checkRateLimit('contact:test-ip-2', { window: 300, max: 3 });
+    const rl = await checkRateLimit('contact:test-ip-2', { window: 300, max: 3 });
     expect(rl.allowed).toBe(false);
     expect(rl.resetAt).toBeGreaterThan(Date.now());
   });

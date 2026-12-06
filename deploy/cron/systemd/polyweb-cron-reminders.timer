@@ -1,0 +1,11 @@
+# Généré par `pnpm cron:generate` depuis src/core/scheduling/jobs.ts — ne pas éditer à la main.
+[Unit]
+Description=Polyweb — reminders (chaque jour à 07:00 UTC)
+
+[Timer]
+OnCalendar=*-*-* 07:00:00 UTC
+Unit=polyweb-cron@reminders.service
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

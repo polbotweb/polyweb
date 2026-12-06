@@ -1,0 +1,11 @@
+# Généré par `pnpm cron:generate` depuis src/core/scheduling/jobs.ts — ne pas éditer à la main.
+[Unit]
+Description=Polyweb — publish (toutes les 5 minutes)
+
+[Timer]
+OnCalendar=*-*-* *:00/05:00 UTC
+Unit=polyweb-cron@publish.service
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

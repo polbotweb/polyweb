@@ -175,7 +175,7 @@ export const purchasingInvoiceLines = pgTable("purchasing_invoice_lines", {
 export const purchasingInvoiceRevisions = pgTable("purchasing_invoice_revisions", {
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
   resourceId: text("resource_id").notNull().references(() => purchasingInvoices.id, { onDelete: "cascade" }),
-  authorId: text("author_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  authorId: text("author_id").references(() => user.id, { onDelete: "set null" }),
   title: text("title").notNull(),
   slug: text("slug").notNull(),
   status: text("status", { enum: SUPPLIER_INVOICE_STATUSES }).notNull(),

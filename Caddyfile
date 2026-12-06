@@ -5,7 +5,7 @@
 
 	header {
 		-Server
-		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"
 	}
@@ -13,6 +13,13 @@
 	# Fichiers uploadés servis directement (driver de stockage local)
 	@uploads path /uploads/*
 	header @uploads Cache-Control "public, max-age=31536000, immutable"
+
+	# H13 : corps des uploads média plafonné avant d'atteindre l'application (plafond absolu 20 Mo + marge ;
+	# le plafond de chaque organisation, plus bas, est appliqué par l'application).
+	@mediaUpload path /api/upload /_actions/uploadMediaFile
+	request_body @mediaUpload {
+		max_size 21MB
+	}
 
 	reverse_proxy app:4321
 }

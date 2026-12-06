@@ -17,7 +17,7 @@ import { query } from '@/lib/effect/db';
 import { AppConfig } from '@/lib/effect/config';
 import { ConflictError, NotFoundError, RateLimitedError, ValidationError } from '@/lib/effect/errors';
 import { decode } from '@/lib/effect/schema';
-import { checkRateLimit } from '@/lib/rate-limit';
+import { checkRateLimitEffect } from '@/lib/rate-limit';
 import { Mailer } from '@/smtp/mailer';
 
 export type Form = typeof schema.forms.$inferSelect;
@@ -162,7 +162,7 @@ export const submitForm = (siteId: string, slug: string, raw: Record<string, unk
     if (form.status !== 'active') return yield* new ConflictError({ reason: 'Ce formulaire est fermé' });
 
     const ipHash = meta.ip ? createHash('sha256').update(`polyweb:${meta.ip}`).digest('hex').slice(0, 32) : null;
-    const rl = checkRateLimit(`form:${form.id}:${ipHash ?? 'anon'}`, SUBMIT_LIMIT);
+    const rl = yield* checkRateLimitEffect(`form:${form.id}:${ipHash ?? 'anon'}`, SUBMIT_LIMIT);
     if (!rl.allowed) return yield* new RateLimitedError({ retryAfterSeconds: Math.max(1, Math.ceil((rl.resetAt - Date.now()) / 1000)) });
 
     const message = successMessage(form, meta.locale);

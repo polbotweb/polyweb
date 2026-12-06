@@ -54,7 +54,7 @@ export const forums = pgTable("forums", {
 export const forumRevisions = pgTable("forum_revisions", {
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
   resourceId: text("resource_id").notNull().references(() => forums.id, { onDelete: "cascade" }),
-  authorId: text("author_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  authorId: text("author_id").references(() => user.id, { onDelete: "set null" }),
   title: text("title").notNull(),
   slug: text("slug").notNull(),
   status: text("status", { enum: FORUMS_STATUSES }).notNull(),

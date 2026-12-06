@@ -22,7 +22,7 @@ const q = (params.get('q') ?? '').trim().slice(0, 200);
 const kind = params.get('kind');
 const page = Number(params.get('page') ?? 1) || 1;
 const site = Astro.locals.site ?? { id: DEFAULT_SITE_ID, organizationId: null };
-const limited = q.length >= 2 && !checkRateLimit(`search:public:${Astro.clientAddress}`, { window: 60, max: 60 }).allowed;
+const limited = q.length >= 2 && !(await checkRateLimit(`search:public:${Astro.clientAddress}`, { window: 60, max: 60 })).allowed;
 if (limited) Astro.response.status = 429;
 const result = q.length >= 2 && !limited
   ? await runApp(publicSearch({ site, q, locale, kind, page, track: true, headers: Astro.request.headers }).pipe(Effect.orElseSucceed(() => null)))

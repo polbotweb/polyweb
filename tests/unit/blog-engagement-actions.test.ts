@@ -51,9 +51,11 @@ vi.mock('@/lib/audit', () => ({
   logAuditEvent: vi.fn(() => Promise.resolve()),
   extractIp: vi.fn(() => '203.0.113.7'),
 }));
-vi.mock('@/lib/rate-limit', () => ({
-  checkRateLimit: vi.fn(() => ({ allowed: true, remaining: 10 })),
-}));
+vi.mock('@/lib/rate-limit', async () => {
+  const { Effect } = await import('effect');
+  const checkRateLimit = vi.fn(() => ({ allowed: true, remaining: 10 }));
+  return { checkRateLimit, checkRateLimitEffect: (...args: unknown[]) => Effect.promise(async () => (checkRateLimit as unknown as (...a: unknown[]) => unknown)(...args)) };
+});
 vi.mock('@i18n/config', () => ({ LOCALES: ['fr', 'en', 'es', 'ar'] as const }));
 const mockUserHasPermission = vi.fn(() => Promise.resolve({ success: true }));
 vi.mock('@/lib/auth', () => ({
@@ -155,7 +157,7 @@ beforeEach(() => {
   );
   mockUserHasPermission.mockReset().mockResolvedValue({ success: true });
   mockReportTarget.mockClear();
-  vi.mocked(checkRateLimit).mockReset().mockReturnValue({ allowed: true, remaining: 10, resetAt: Date.now() + 60_000 });
+  vi.mocked(checkRateLimit).mockReset().mockResolvedValue({ allowed: true, remaining: 10, resetAt: Date.now() + 60_000 });
 });
 
 describe('createBlogComment', () => {
@@ -228,7 +230,7 @@ describe('createBlogComment', () => {
   });
 
   it('is rate-limited per IP for guests', async () => {
-    vi.mocked(checkRateLimit).mockReturnValueOnce({ allowed: false, remaining: 0, resetAt: Date.now() + 1000 });
+    vi.mocked(checkRateLimit).mockResolvedValueOnce({ allowed: false, remaining: 0, resetAt: Date.now() + 1000 });
 
     await expect(
       createComment.handler({ postId: 'post-1', content: 'spam' }, guestCtx()),
@@ -357,7 +359,7 @@ describe('createBlogReview', () => {
   });
 
   it('is rate-limited per user', async () => {
-    vi.mocked(checkRateLimit).mockReturnValueOnce({ allowed: false, remaining: 0, resetAt: Date.now() + 1000 });
+    vi.mocked(checkRateLimit).mockResolvedValueOnce({ allowed: false, remaining: 0, resetAt: Date.now() + 1000 });
     mockSelect.mockReturnValueOnce(makeChain([{ id: 'post-1', allowReviews: true }]));
 
     await expect(
@@ -422,7 +424,7 @@ describe('toggleBlogReaction', () => {
   });
 
   it('is rate-limited per user', async () => {
-    vi.mocked(checkRateLimit).mockReturnValueOnce({ allowed: false, remaining: 0, resetAt: Date.now() + 1000 });
+    vi.mocked(checkRateLimit).mockResolvedValueOnce({ allowed: false, remaining: 0, resetAt: Date.now() + 1000 });
 
     await expect(
       toggleReaction.handler({ postId: 'post-1', reactionType: 'LIKE' }, userCtx()),
@@ -446,7 +448,7 @@ describe('toggleBlogFavorite', () => {
   });
 
   it('is rate-limited per user', async () => {
-    vi.mocked(checkRateLimit).mockReturnValueOnce({ allowed: false, remaining: 0, resetAt: Date.now() + 1000 });
+    vi.mocked(checkRateLimit).mockResolvedValueOnce({ allowed: false, remaining: 0, resetAt: Date.now() + 1000 });
 
     await expect(
       toggleFavorite.handler({ postId: 'post-1' }, userCtx()),
@@ -499,7 +501,7 @@ describe('createBlogReport', () => {
   });
 
   it('rejects when rate-limited', async () => {
-    vi.mocked(checkRateLimit).mockReturnValueOnce({ allowed: false, remaining: 0, resetAt: Date.now() + 1000 });
+    vi.mocked(checkRateLimit).mockResolvedValueOnce({ allowed: false, remaining: 0, resetAt: Date.now() + 1000 });
 
     await expect(
       createReport.handler({ postId: 'post-1', reason: 'SPAM' }, guestCtx()),
@@ -525,7 +527,7 @@ describe('recordBlogPostView', () => {
 
   it('de-duplicates repeat views from the same IP within the cooldown window', async () => {
     mockSelect.mockReturnValueOnce(makeChain([{ id: 'post-1' }]));
-    vi.mocked(checkRateLimit).mockReturnValueOnce({ allowed: false, remaining: 0, resetAt: Date.now() + 1000 });
+    vi.mocked(checkRateLimit).mockResolvedValueOnce({ allowed: false, remaining: 0, resetAt: Date.now() + 1000 });
 
     const result = await recordView.handler({ postId: 'post-1' }, guestCtx());
 

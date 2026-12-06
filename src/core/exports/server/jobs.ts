@@ -30,7 +30,7 @@ import { appConfigFrom } from "@/lib/effect/config";
 import { ForbiddenError, NotFoundError, RateLimitedError, UnauthorizedError, ValidationError } from "@/lib/effect/errors";
 import { dbTry } from "@/lib/effect/run";
 import { dbTransaction } from "@/lib/effect/transaction";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimitEffect } from "@/lib/rate-limit";
 import { privateStorage } from "@/lib/storage/private";
 import { exportJobs, exportSchedules, exportTemplates } from "../schema";
 import { MIME, fileNameOf, planExport, streamExport, streamPack, type ExportPlan } from "../engine";
@@ -157,7 +157,7 @@ export const prepareExport = (request: ExportRequest) =>
     if (!([...EXPORT_FORMATS, "zip"] as readonly string[]).includes(request.format)) return yield* new ValidationError({ issues: [{ path: "format", message: "format inconnu" }] });
 
     // Débit : par utilisateur (rafale) et par organisation (créations / heure).
-    const rl = checkRateLimit(`exports:${user.id}`, { window: 60, max: 20 });
+    const rl = yield* checkRateLimitEffect(`exports:${user.id}`, { window: 60, max: 20 });
     if (!rl.allowed) return yield* new RateLimitedError({ retryAfterSeconds: Math.max(1, Math.ceil((rl.resetAt - Date.now()) / 1000)) });
     const [hourly] = yield* dbTry("exports.jobs.hourly", () => getDrizzle().select({ n: count() }).from(exportJobs)
       .where(and(tenant(exportJobs.organizationId, organizationId), gte(exportJobs.createdAt, new Date(Date.now() - 3_600_000)))));

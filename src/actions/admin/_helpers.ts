@@ -83,7 +83,7 @@ export async function assertPermission(
  * Applique un rate-limit par IP (ou userId en fallback).
  * Lance une ActionError TOO_MANY_REQUESTS si le seuil est dépassé.
  */
-export function adminRateLimit(
+export async function adminRateLimit(
   _context: ActionAPIContext,
   userId: string,
   scope: string,
@@ -92,7 +92,7 @@ export function adminRateLimit(
   // Key on userId (always available after assertAdmin) to avoid NAT/shared-IP collisions.
   // Encode scope to prevent key collision if scope contains ':'.
   const safeScope = scope.replace(/:/g, '_');
-  const rl = checkRateLimit(`admin-${safeScope}:${userId}`, opts);
+  const rl = await checkRateLimit(`admin-${safeScope}:${userId}`, opts);
   if (!rl.allowed) {
     throw new ActionError({
       code: "TOO_MANY_REQUESTS",

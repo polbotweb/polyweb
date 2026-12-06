@@ -139,7 +139,7 @@ export const logisticsStockReservations = pgTable("logistics_stock_reservations"
 export const logisticsShipmentRevisions = pgTable("logistics_shipment_revisions", {
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
   resourceId: text("resource_id").notNull().references(() => logistics.id, { onDelete: "cascade" }),
-  authorId: text("author_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  authorId: text("author_id").references(() => user.id, { onDelete: "set null" }),
   title: text("title").notNull(),
   slug: text("slug").notNull(),
   status: text("status", { enum: SHIPMENT_STATUSES }).notNull(),

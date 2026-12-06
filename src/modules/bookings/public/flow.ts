@@ -14,7 +14,7 @@ import { organization } from "@database/schemas/auth.schema";
 import { AppConfig } from "@/lib/effect/config";
 import { RateLimitedError } from "@/lib/effect/errors";
 import { dbTry } from "@/lib/effect/run";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimitEffect } from "@/lib/rate-limit";
 import { logAuditEventEffect } from "@/lib/audit";
 import { localDate } from "@/core/scheduling";
 import { Mailer } from "@smtp/mailer";
@@ -87,7 +87,7 @@ export const submitGuestBooking = (tenant: PublicTenant, resource: Resource, raw
   Effect.gen(function* () {
     const now = meta.now ?? new Date();
     const ipHash = ipHashOf(meta.ip);
-    const rl = checkRateLimit(`booking:${tenant.organizationId ?? "platform"}:${ipHash ?? "anon"}`, RATE_LIMIT);
+    const rl = yield* checkRateLimitEffect(`booking:${tenant.organizationId ?? "platform"}:${ipHash ?? "anon"}`, RATE_LIMIT, { organizationId: tenant.organizationId });
     if (!rl.allowed) return yield* new RateLimitedError({ retryAfterSeconds: Math.max(1, Math.ceil((rl.resetAt - Date.now()) / 1000)) });
     // Robots : pot de miel rempli ou formulaire soumis trop vite / jeton absent → succès simulé, rien n'est écrit.
     if ((raw._hp ?? "").trim() !== "" || !(yield* checkTimestampToken(raw._ts))) return { kind: "discarded" } satisfies SubmitOutcome as SubmitOutcome;

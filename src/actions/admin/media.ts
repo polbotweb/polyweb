@@ -7,6 +7,7 @@ import { getDrizzle } from "@database/drizzle";
 import { mediaFolders, mediaFiles, mediaFileAlts } from "@database/schemas";
 import { invalidateCache } from "@database/cache";
 import { processUpload } from "@/media/upload";
+import { mediaUploadMaxBytes } from "@/core/ops/server/media";
 import { serializeVariants } from "@/media/variants";
 import { deleteUpload } from "@/media/delete";
 import { UPLOAD_DIRS } from "@/media/types";
@@ -285,11 +286,13 @@ export const uploadMediaFile = defineAction({
     yield* actionRateLimit(user.id, "media");
     // Validate folder exists if provided
     if (input.folderId) yield* folderInTenant(input.folderId, tenant);
+    // H13 : plafond média de l'organisation (défaut 2 Mo, réglable 1–20 Mo).
+    const maxSize = yield* mediaUploadMaxBytes(tenant.organizationId);
     return yield* actionTry("admin/media.uploadMediaFile", async () => {
     const db = getDrizzle();
 
     // Upload file to disk via the existing media pipeline
-    const result = await processUpload(input.file, { subDir: UPLOAD_DIRS.media });
+    const result = await processUpload(input.file, { subDir: UPLOAD_DIRS.media, maxSize });
 
     // Dimensions vérifiées par décodage réel dans processUpload (voir src/media/variants.ts)
     const width: number | null = result.dimensions?.width ?? null;

@@ -12,6 +12,7 @@
  *
  * Montants : `Money` (core/money). Secrets : environnement uniquement (`PaymentGateway`).
  */
+import { isFlagEnabled } from '@/core/ops/server/settings';
 import { randomUUID } from 'node:crypto';
 import { and, eq, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 import { Effect } from 'effect';
@@ -81,6 +82,10 @@ export interface StartCheckoutInput {
 const ensureEnabled = (settings: TenantPaymentSettings) =>
   settings.enabled ? Effect.void : Effect.fail(new PaymentsUnavailableError({ reason: 'désactivé pour ce tenant' }));
 
+/** Interrupteur d'exploitation `payments` (H17) : coupe les NOUVEAUX paiements ; webhooks et remboursements continuent. */
+const ensureOpsSwitch = (organizationId: string | null) =>
+  isFlagEnabled('payments', organizationId).pipe(Effect.flatMap((on) => (on ? Effect.void : Effect.fail(new PaymentsUnavailableError({ reason: "suspendu par l'exploitation" })))));
+
 const ensurePositive = (amount: Money) =>
   Number.isSafeInteger(amount.amountMinor) && amount.amountMinor > 0 && isCurrencyCode(amount.currency)
     ? Effect.void
@@ -112,6 +117,7 @@ export const startCheckout = (input: StartCheckoutInput) =>
     const provider = yield* (yield* PaymentGateway).provider;
     const settings = yield* tenantPaymentSettings(input.organizationId);
     yield* ensureEnabled(settings);
+    yield* ensureOpsSwitch(input.organizationId);
     const reused = yield* reusablePending(reference, input.amount, provider.name, now);
     if (reused) return reused;
 
@@ -140,6 +146,7 @@ export const startPaymentIntent = (input: Omit<StartCheckoutInput, 'successUrl' 
     const provider = yield* (yield* PaymentGateway).provider;
     const settings = yield* tenantPaymentSettings(input.organizationId);
     yield* ensureEnabled(settings);
+    yield* ensureOpsSwitch(input.organizationId);
     const id = randomUUID();
     yield* insertPayment({
       id, organizationId: input.organizationId, reference, description: input.description, provider: provider.name,

@@ -339,6 +339,10 @@
       "settings",
       "reindex",
       "analytics"
+    ],
+    "ops": [
+      "read",
+      "update"
     ]
   },
   "adminRole": {
@@ -656,6 +660,10 @@
       "settings",
       "reindex",
       "analytics"
+    ],
+    "ops": [
+      "read",
+      "update"
     ]
   },
   "editorRole": {
@@ -1219,6 +1227,10 @@
       "settings",
       "reindex",
       "analytics"
+    ],
+    "ops": [
+      "read",
+      "update"
     ]
   },
   "orgAdminRole": {
@@ -1512,6 +1524,9 @@
       "settings",
       "reindex",
       "analytics"
+    ],
+    "ops": [
+      "read"
     ]
   },
   "orgMemberRole": {

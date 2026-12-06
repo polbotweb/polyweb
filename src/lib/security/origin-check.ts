@@ -3,9 +3,15 @@
  * `security.checkOrigin` d'Astro, que l'on remplace pour pouvoir exempter
  * l'API à jetons).
  *
- * Règle Astro reprise telle quelle : une requête non sûre (POST/PUT/PATCH/
- * DELETE) est refusée si son Origin diffère de celle du site ET qu'elle est
- * « formulaire » (content-type form/multipart/text) ou sans content-type.
+ * Règle (H5, durcie par rapport à Astro) : une requête non sûre (POST/PUT/PATCH/DELETE) est refusée
+ * - si elle porte un en-tête `Origin` différent de celui du site, **quel que soit** son Content-Type
+ *   (un `fetch` JSON cross-site avec cookies n'est plus seulement protégé par le preflight CORS) ;
+ * - si le navigateur la déclare `Sec-Fetch-Site: cross-site` ;
+ * - si elle est « formulaire » (content-type form/multipart/text) ou sans content-type ET sans
+ *   Origin de même origine (règle historique d'Astro).
+ * Une requête serveur à serveur sans Origin ni Sec-Fetch-Site et au corps non « formulaire »
+ * (webhooks de paiement JSON, appels d'outils) reste acceptée : elle ne porte pas de cookie
+ * ambiant d'un navigateur et l'endpoint l'authentifie lui-même (signature, jeton).
  *
  * Même origine : Origin === origine de `url` (Astro.url), OU hôte d'Origin === en-tête Host
  * reçu. Depuis @astrojs/node 11.1.8, un Host absent de `security.allowedDomains` n'alimente
@@ -27,6 +33,9 @@
  */
 import { ONE_CLICK_UNSUBSCRIBE_PATH } from '@/core/notifications/unsubscribe';
 
+/** Rapports CSP du navigateur (aucun effet autre qu'un compteur agrégé, sans cookie ni session). */
+export const CSP_REPORT_ENDPOINT = '/api/csp-report';
+
 const FORM_CONTENT_TYPES = ['application/x-www-form-urlencoded', 'multipart/form-data', 'text/plain'];
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
@@ -43,7 +52,11 @@ export function isForbiddenCrossOriginRequest(request: Request, url: URL): boole
   if (SAFE_METHODS.has(request.method)) return false;
   if (isBearerApiRequest(request, url)) return false;
   if (isOneClickUnsubscribeRequest(request, url)) return false;
-  const sameOrigin = isSameOrigin(request.headers.get('origin'), url, request.headers.get('host'));
+  if (request.method === 'POST' && url.pathname === CSP_REPORT_ENDPOINT) return false;
+  const origin = request.headers.get('origin');
+  const sameOrigin = isSameOrigin(origin, url, request.headers.get('host'));
+  if (origin !== null && !sameOrigin) return true;
+  if ((request.headers.get('sec-fetch-site') ?? '').toLowerCase() === 'cross-site') return true;
   const contentType = request.headers.get('content-type');
   if (contentType !== null) {
     const formLike = FORM_CONTENT_TYPES.some((t) => contentType.toLowerCase().includes(t));

@@ -1,0 +1,20 @@
+---
+import { requirePermission } from '@/lib/auth-guards';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import AuthLayout from '@organisms/AuthLayout/AuthLayout.astro';
+import AdminSidebar from '@organisms/AdminSidebar/AdminSidebar.astro';
+import View from '@/components/pages/ops/OperationsView.astro';
+import { opsI18n } from '@/core/ops/i18n';
+
+export const prerender = false;
+const result = await requirePermission(Astro, { ops: ['read'] });
+if ('redirect' in result) return result.redirect;
+const { user, locale, authT } = result;
+const title = opsI18n(locale).admin.title;
+---
+<BaseLayout title={title} description={title}>
+  <AuthLayout title={title}>
+    <AdminSidebar slot="sidebar" t={authT} locale={locale} activeItem="operations" />
+    <View locale={locale} user={user} organizationId={null} orgSlug={null} />
+  </AuthLayout>
+</BaseLayout>

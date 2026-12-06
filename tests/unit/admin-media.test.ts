@@ -35,13 +35,19 @@ vi.mock('@database/schemas', () => ({
 }));
 
 vi.mock('@database/cache', () => ({ invalidateCache: vi.fn() }));
+vi.mock('@/core/ops/server/media', async () => {
+  const { Effect } = await import('effect');
+  return { mediaUploadMaxBytes: () => Effect.succeed(2 * 1024 * 1024) };
+});
 vi.mock('@/lib/audit', () => ({
   logAuditEvent: vi.fn(() => Promise.resolve()),
   extractIp: vi.fn(() => '127.0.0.1'),
 }));
-vi.mock('@/lib/rate-limit', () => ({
-  checkRateLimit: vi.fn(() => ({ allowed: true, remaining: 10 })),
-}));
+vi.mock('@/lib/rate-limit', async () => {
+  const { Effect } = await import('effect');
+  const checkRateLimit = vi.fn(() => ({ allowed: true, remaining: 10 }));
+  return { checkRateLimit, checkRateLimitEffect: (...args: unknown[]) => Effect.promise(async () => (checkRateLimit as unknown as (...a: unknown[]) => unknown)(...args)) };
+});
 vi.mock('@i18n/config', () => ({ LOCALES: ['fr', 'en', 'es', 'ar'] as const }));
 vi.mock('@/media/upload', () => ({
   processUpload: vi.fn(() => Promise.resolve({ url: '/uploads/media/test.jpg', path: '/tmp/test.jpg' })),

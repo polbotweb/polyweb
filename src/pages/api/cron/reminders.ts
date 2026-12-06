@@ -4,15 +4,15 @@
  * Les e-mails produits passent par `email_outbox`, envoyée par `/api/cron/notifications`.
  */
 import { Effect } from 'effect';
-import { apiRoute, json } from '@/lib/effect/http';
-import { requireCron } from '@/lib/effect/cron';
+import { json } from '@/lib/effect/http';
 import { runReminders } from '@/core/notifications/reminders';
+import { cronRoute } from "@/core/scheduling/server/run";
 
 export const prerender = false;
-export const POST = apiRoute(({ request }) =>
+export const POST = cronRoute("reminders", () =>
   Effect.gen(function* () {
-    yield* requireCron(request);
     const reminders = yield* runReminders();
     return json({ ok: true, reminders }, { headers: { 'cache-control': 'no-store' } });
   }),
 );
+export const GET = POST;
