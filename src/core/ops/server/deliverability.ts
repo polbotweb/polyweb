@@ -23,7 +23,10 @@ export const checkDeliverability = (settings: OpsSettings["deliverability"], opt
   Effect.gen(function* () {
     const env = options.env ?? process.env;
     const domain = senderDomain(settings, env);
-    if (!domain) return { domain: null, level: "error", checks: [{ id: "spf", level: "error", code: "no-domain" }], checkedAt: new Date().toISOString() } satisfies DeliverabilityReport;
+    if (!domain) {
+      const report: DeliverabilityReport = { domain: null, level: "error", checks: [{ id: "spf", level: "error", code: "no-domain" }], checkedAt: new Date().toISOString() };
+      return report;
+    }
     const selectors = settings.dkimSelectors.length ? settings.dkimSelectors : defaultDkimSelectors(env.SMTP_PROVIDER);
     const [spf, dmarc, dkim] = yield* Effect.all([
       txt(domain).pipe(Effect.map((r) => checkSpf(r ?? []))),
@@ -35,5 +38,6 @@ export const checkDeliverability = (settings: OpsSettings["deliverability"], opt
     const checks: DeliverabilityCheck[] = [spf, dkimCheck, dmarc];
     if (options.rawHeaders?.trim()) checks.push(checkListUnsubscribeCoverage(options.rawHeaders, domain));
     else if (settings.requireListUnsubscribeSigned) checks.push({ id: "list-unsubscribe", level: "warn", code: "unverified" });
-    return { domain, level: worstLevel(checks), checks, checkedAt: new Date().toISOString() } satisfies DeliverabilityReport;
+    const report: DeliverabilityReport = { domain, level: worstLevel(checks), checks, checkedAt: new Date().toISOString() };
+    return report;
   });
