@@ -421,7 +421,7 @@ export const ${camel} = pgTable("${table}", {
 export const ${entityCamel}Revisions = pgTable("${entitySnake}_revisions", {
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
   resourceId: text("resource_id").notNull().references(() => ${camel}.id, { onDelete: "cascade" }),
-  authorId: text("author_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  authorId: text("author_id").references(() => user.id, { onDelete: "set null" }),
   title: text("title").notNull(),
   slug: text("slug").notNull(),
   status: text("status", { enum: ${upper}_STATUSES }).notNull(),

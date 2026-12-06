@@ -51,7 +51,7 @@ export const createBlogReview = defineAction({
         })
         .returning();
 
-      if (post.authorId !== user.id) {
+      if (post.authorId && post.authorId !== user.id) {
         await tx.insert(notifications).values(notificationRow({
           userId: post.authorId,
           organizationId: post.organizationId,

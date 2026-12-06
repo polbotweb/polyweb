@@ -25,7 +25,7 @@ export const services = pgTable(
   {
     id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
     organizationId: text("organization_id").references(() => organization.id, { onDelete: "cascade" }),
-    providerId: text("provider_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+    providerId: text("provider_id").references(() => user.id, { onDelete: "set null" }),
     slug: text("slug").notNull(),
     status: text("status", { enum: ["DRAFT", "PUBLISHED", "ARCHIVED", "DELETED"] }).default("DRAFT").notNull(),
     coverImageId: text("cover_image_id").references(() => mediaFiles.id, { onDelete: "set null" }),

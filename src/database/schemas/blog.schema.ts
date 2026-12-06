@@ -27,7 +27,7 @@ export const blogPosts = pgTable(
   {
     id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
     organizationId: text("organization_id").references(() => organization.id, { onDelete: "cascade" }),
-    authorId: text("author_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+    authorId: text("author_id").references(() => user.id, { onDelete: "set null" }),
     slug: text("slug").notNull(),
     status: text("status", { enum: ["DRAFT", "PUBLISHED", "ARCHIVED", "DELETED"] }).default("DRAFT").notNull(),
     featuredImageId: text("featured_image_id").references(() => mediaFiles.id, { onDelete: "set null" }),
@@ -221,7 +221,7 @@ export const blogPostRevisions = pgTable(
   {
     id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
     postId: text("post_id").notNull().references(() => blogPosts.id, { onDelete: "cascade" }),
-    authorId: text("author_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+    authorId: text("author_id").references(() => user.id, { onDelete: "set null" }),
     locale: localeEnum,
     title: text("title").notNull(),
     slug: text("slug").notNull(),

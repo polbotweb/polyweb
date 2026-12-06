@@ -130,7 +130,7 @@ export const purchasingReceiptLines = pgTable("purchasing_receipt_lines", {
 export const purchasingOrderRevisions = pgTable("purchasing_order_revisions", {
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
   resourceId: text("resource_id").notNull().references(() => purchasing.id, { onDelete: "cascade" }),
-  authorId: text("author_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  authorId: text("author_id").references(() => user.id, { onDelete: "set null" }),
   title: text("title").notNull(),
   slug: text("slug").notNull(),
   status: text("status", { enum: PURCHASE_ORDER_STATUSES }).notNull(),
