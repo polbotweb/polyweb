@@ -11,6 +11,8 @@ import { inTransaction, runScript, ScriptError, sqlStep, step, withPgClient } fr
 type MigrationRecord = { id: string; sql: string };
 
 const MIGRATIONS_DIR = path.resolve(process.cwd(), 'src/database/migrations');
+/** Clé du verrou consultatif des migrations (constante partagée avec la documentation). */
+const MIGRATION_LOCK_KEY = 72_610_060;
 
 const banner = (text: string) => Effect.sync(() => {
   console.log(c.cyan(c.bold(`\n═══════════════════════════════════════════════════════`)));
@@ -63,6 +65,15 @@ const program = Effect.gen(function* () {
       yield* step('reset des tables', () => resetAllTables(client));
     }
 
+    // H8 : un seul migrateur à la fois (réplicas, pipelines concurrents) — verrou consultatif de
+    // session ; un second migrateur attend, puis relit l'historique et n'a plus rien à appliquer.
+    yield* step('verrou de migration', async () => {
+      const got = await client.query<{ ok: boolean }>('SELECT pg_try_advisory_lock($1) AS ok', [MIGRATION_LOCK_KEY]);
+      if (!got.rows[0]?.ok) {
+        console.log(c.yellow('[migrate] Une autre migration est en cours : attente du verrou…'));
+        await client.query('SELECT pg_advisory_lock($1)', [MIGRATION_LOCK_KEY]);
+      }
+    });
     yield* step('table __drizzle_migrations', () => ensureMigrationsTable(client));
     const applied = yield* step('lecture de l’historique', () => loadAppliedMigrations(client));
     const pending = yield* step('lecture des migrations', async () => collectMigrations(applied));
@@ -84,7 +95,7 @@ const program = Effect.gen(function* () {
     yield* Effect.forEach(pending, (migration) => applyMigration(client, migration), { discard: true });
     console.log(c.green(c.bold('\n✔️  Toutes les migrations appliquées.')));
     yield* footer;
-  }));
+  }).pipe(Effect.ensuring(Effect.promise(() => client.query('SELECT pg_advisory_unlock($1)', [MIGRATION_LOCK_KEY]).then(() => undefined, () => undefined)))));
 });
 
 function collectMigrations(applied: Set<string>): MigrationRecord[] {

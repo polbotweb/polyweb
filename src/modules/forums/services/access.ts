@@ -11,7 +11,7 @@ import { sites } from "@database/schemas/content.schema";
 import { forumSanctions, forumTopicParticipants, forumTopics, forums, type ForumContentStatus, type ForumVisibility } from "../schema";
 import { dbTry } from "@/lib/effect/run";
 import { fail } from "@/lib/effect/failure";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimitEffect } from "@/lib/rate-limit";
 import { isGlobalAdmin, organizationRoleOf, tenantPermission, type TenantActor } from "@/core/permissions/tenant";
 import type { ModerationExecutor } from "@/core/moderation/registry";
 import { canViewForum, canViewTopic, FORUM_RATE_LIMITS, NOT_FOUND_MESSAGE, sanctionBlocks, type ForumRateLimitKind } from "../domain/rules";
@@ -125,8 +125,8 @@ export const requireParticipant = (viewer: ForumViewer, siteId: string, activity
 
 /** Limite de débit par utilisateur et par type d'écriture. */
 export const forumRateLimit = (userId: string, kind: ForumRateLimitKind) =>
-  Effect.suspend(() =>
-    checkRateLimit(`forums-${kind}:${userId}`, FORUM_RATE_LIMITS[kind]).allowed ? Effect.void : fail("TOO_MANY_REQUESTS", "Trop de requêtes. Veuillez réessayer dans quelques instants."),
+  Effect.flatMap(checkRateLimitEffect(`forums-${kind}:${userId}`, FORUM_RATE_LIMITS[kind]), (rl) =>
+    rl.allowed ? Effect.void : fail("TOO_MANY_REQUESTS", "Trop de requêtes. Veuillez réessayer dans quelques instants."),
   );
 
 /** Portée d'administration d'un site : son organisation (null = plateforme). Inconnu → NOT_FOUND. */

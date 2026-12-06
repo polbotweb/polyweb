@@ -21,6 +21,17 @@ import { deleteAccountTemplate } from "@smtp/templates/delete-account";
 import { organizationInvitationTemplate } from "@smtp/templates/organization-invitation";
 import { deleteUpload } from "@/media/delete";
 import { logAuditEvent, extractIp, type AuditAction } from "@/lib/audit";
+import { authSecurityConfig, emailFailureCode } from "@/lib/auth-security";
+
+/**
+ * H6 : échec d'envoi d'un e-mail d'authentification — on n'écrit ni l'adresse ni le message
+ * d'erreur brut (souvent porteur de l'adresse) : seulement le modèle, un code et l'utilisateur.
+ */
+function reportEmailFailure(template: string, userId: string | null, err: unknown): void {
+  const code = emailFailureCode(err);
+  console.error(`[SMTP] ${template} email failed (${code})`);
+  void logAuditEvent({ userId, action: "EMAIL_SEND_FAILED", resource: "email", resourceId: userId, metadata: { template, code } });
+}
 
 /** Extract locale from a callback URL like https://…/{locale}/auth/… */
 function extractLocale(url: string): Locale {
@@ -35,6 +46,8 @@ function extractLocale(url: string): Locale {
 }
 
 export const auth = betterAuth({
+  // H4 : cookies explicites (httpOnly, Secure en https, SameSite=Lax), durée de session, origines de confiance.
+  ...authSecurityConfig(process.env),
   database: drizzleAdapter(getLazyDrizzle(), {
     provider: "pg",
     schema,
@@ -68,10 +81,7 @@ export const auth = betterAuth({
         userName: user.name,
         resetUrl: url,
       });
-      if (!isTest) import("@smtp/send").then(m => m.sendEmail({ to: user.email, subject, html, text })).catch(err => {
-        console.error('[SMTP] Reset password email failed:', err);
-        void logAuditEvent({ action: 'EMAIL_SEND_FAILED', resource: 'email', metadata: { template: 'reset-password', to: user.email, error: String(err) } });
-      });
+      if (!isTest) import("@smtp/send").then(m => m.sendEmail({ to: user.email, subject, html, text })).catch(err => reportEmailFailure('reset-password', user.id, err));
     },
   },
   emailVerification: {
@@ -84,10 +94,7 @@ export const auth = betterAuth({
         userName: user.name,
         verificationUrl: url,
       });
-      if (!isTest) import("@smtp/send").then(m => m.sendEmail({ to: user.email, subject, html, text })).catch(err => {
-        console.error('[SMTP] Verification email failed:', err);
-        void logAuditEvent({ action: 'EMAIL_SEND_FAILED', resource: 'email', metadata: { template: 'verify-email', to: user.email, error: String(err) } });
-      });
+      if (!isTest) import("@smtp/send").then(m => m.sendEmail({ to: user.email, subject, html, text })).catch(err => reportEmailFailure('verify-email', user.id, err));
     },
     // Portail client : e-mail vérifié (inscription ou changement) → rattachement des documents invités à ce compte.
     afterEmailVerification: async (user) => {
@@ -106,10 +113,7 @@ export const auth = betterAuth({
           userName: user.name,
           deleteUrl: url,
         });
-        if (!isTest) import("@smtp/send").then(m => m.sendEmail({ to: user.email, subject, html, text })).catch(err => {
-          console.error('[SMTP] Delete account email failed:', err);
-          void logAuditEvent({ action: 'EMAIL_SEND_FAILED', resource: 'email', metadata: { template: 'delete-account', to: user.email, error: String(err) } });
-        });
+        if (!isTest) import("@smtp/send").then(m => m.sendEmail({ to: user.email, subject, html, text })).catch(err => reportEmailFailure('delete-account', user.id, err));
       },
       beforeDelete: async (user) => {
         if (user.image?.startsWith('/uploads/')) {
@@ -147,6 +151,11 @@ export const auth = betterAuth({
         "/organization/cancel-invitation": { action: "ORG_INVITATION_CANCEL", resource: "invitation" },
         "/organization/remove-member": { action: "ORG_MEMBER_REMOVE", resource: "member" },
         "/organization/update-member-role": { action: "ORG_MEMBER_ROLE_CHANGE", resource: "member" },
+        "/revoke-session": { action: "SESSION_REVOKED", resource: "session" },
+        "/revoke-sessions": { action: "SESSION_REVOKED", resource: "session" },
+        "/revoke-other-sessions": { action: "SESSION_REVOKED", resource: "session" },
+        "/admin/revoke-user-session": { action: "SESSION_REVOKED", resource: "session" },
+        "/admin/revoke-user-sessions": { action: "SESSION_REVOKED", resource: "session" },
       };
 
       const mapping = pathActionMap[ctx.path];
@@ -261,10 +270,7 @@ export const auth = betterAuth({
           role: data.role ?? 'member',
           inviteUrl,
         });
-        if (!isTest) import("@smtp/send").then(m => m.sendEmail({ to: data.email, subject, html, text })).catch(err => {
-          console.error('[SMTP] Organization invitation email failed:', err);
-          void logAuditEvent({ action: 'EMAIL_SEND_FAILED', resource: 'email', metadata: { template: 'org-invitation', to: data.email, error: String(err) } });
-        });
+        if (!isTest) import("@smtp/send").then(m => m.sendEmail({ to: data.email, subject, html, text })).catch(err => reportEmailFailure('org-invitation', data.inviter.user.id, err));
       },
       organizationHooks: {
         beforeDeleteOrganization: async (data) => {
@@ -300,10 +306,7 @@ export const auth = betterAuth({
               signInUrl: `${base}/${locale}/auth/${locale === "fr" ? "connexion" : "sign-in"}`,
               expiresInMinutes: Math.round(EMAIL_OTP_EXPIRES_IN_SECONDS / 60),
             });
-            if (!isTest) import("@smtp/send").then(m => m.sendEmail({ to: email, subject, html, text })).catch(err => {
-              console.error("[SMTP] OTP email failed:", err);
-              void logAuditEvent({ action: "EMAIL_SEND_FAILED", resource: "email", metadata: { template: "sign-in-otp", to: email, error: String(err) } });
-            });
+            if (!isTest) import("@smtp/send").then(m => m.sendEmail({ to: email, subject, html, text })).catch(err => reportEmailFailure('sign-in-otp', null, err));
           },
         })]
       : []),

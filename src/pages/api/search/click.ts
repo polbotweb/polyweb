@@ -5,14 +5,14 @@
 import { Effect } from "effect";
 import { apiRoute } from "@/lib/effect/http";
 import { RateLimitedError } from "@/lib/effect/errors";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimitEffect } from "@/lib/rate-limit";
 import { recordClick } from "@/core/search/server/analytics";
 import { noStoreJson } from "@/core/search/server/http";
 
 export const prerender = false;
 export const POST = apiRoute(({ request, clientAddress }) =>
   Effect.gen(function* () {
-    const rl = checkRateLimit(`search:click:${clientAddress}`, { window: 60, max: 60 });
+    const rl = yield* checkRateLimitEffect(`search:click:${clientAddress}`, { window: 60, max: 60 });
     if (!rl.allowed) return yield* new RateLimitedError({ retryAfterSeconds: 60 });
     const body = yield* Effect.tryPromise(() => request.json() as Promise<Record<string, unknown>>).pipe(Effect.orElseSucceed(() => ({} as Record<string, unknown>)));
     const queryId = typeof body.queryId === "string" && /^[0-9a-f-]{36}$/.test(body.queryId) ? body.queryId : null;

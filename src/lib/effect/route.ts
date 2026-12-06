@@ -4,7 +4,7 @@
  * code Promise encapsulés (`attempt`), limitation de débit en Effect.
  */
 import { Effect } from 'effect';
-import { checkRateLimit, type RateLimitResult } from '@/lib/rate-limit';
+import { checkRateLimitEffect, type RateLimitResult } from '@/lib/rate-limit';
 import { OperationError } from './errors';
 
 /** Réponse JSON historique (`Content-Type: application/json`). */
@@ -15,7 +15,7 @@ export function legacyJson(body: unknown, status = 200, headers: Record<string, 
 /** Encapsule un appel Promise : un rejet devient `OperationError` (→ 500 + Sentry via apiRoute). */
 export const attempt = <A>(operation: string, f: () => Promise<A>) => Effect.tryPromise({ try: f, catch: (cause) => new OperationError({ operation, cause }) });
 
-/** Limitation de débit (store mémoire/Redis existant) en Effect. */
-export const rateLimit = (key: string, opts: { window: number; max: number }): Effect.Effect<RateLimitResult> => Effect.sync(() => checkRateLimit(key, opts));
+/** Limitation de débit (store partagé PostgreSQL, repli mémoire) en Effect. */
+export const rateLimit = (key: string, opts: { window: number; max: number }, ctx?: { organizationId?: string | null }): Effect.Effect<RateLimitResult> => checkRateLimitEffect(key, opts, ctx);
 
 export const retryAfterSeconds = (rl: RateLimitResult) => String(Math.max(1, Math.ceil((rl.resetAt - Date.now()) / 1000)));

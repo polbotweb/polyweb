@@ -7,7 +7,7 @@
 import { Effect } from "effect";
 import { apiRoute } from "@/lib/effect/http";
 import { RateLimitedError, UnauthorizedError, ValidationError } from "@/lib/effect/errors";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimitEffect } from "@/lib/rate-limit";
 import { actionResponse, pagesBase, readForm, resolveTenant } from "@/core/exports/server/http";
 import { importsService } from "@/core/imports/server/service";
 import { ensureExportsRegistered } from "@/modules/exports";
@@ -19,7 +19,7 @@ export const POST = apiRoute(({ request, locals }) =>
   Effect.gen(function* () {
     const user = locals.user;
     if (!user) return yield* new UnauthorizedError({ reason: "session required" });
-    const rl = checkRateLimit(`imports:upload:${user.id}`, { window: 60, max: 10 });
+    const rl = yield* checkRateLimitEffect(`imports:upload:${user.id}`, { window: 60, max: 10 });
     if (!rl.allowed) return yield* new RateLimitedError({ retryAfterSeconds: 60 });
     const form = yield* readForm(request);
     const slug = (form.get("organization") as string | null) || null;

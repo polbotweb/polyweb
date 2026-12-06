@@ -14,9 +14,11 @@ vi.mock('@/lib/auth', () => ({
   },
 }));
 
-vi.mock('@/lib/rate-limit', () => ({
-  checkRateLimit: vi.fn(() => ({ allowed: true, remaining: 4, resetAt: Date.now() + 60_000 })),
-}));
+vi.mock('@/lib/rate-limit', async () => {
+  const { Effect } = await import('effect');
+  const checkRateLimit = vi.fn(() => ({ allowed: true, remaining: 4, resetAt: Date.now() + 60_000 }));
+  return { checkRateLimit, checkRateLimitEffect: (...args: unknown[]) => Effect.promise(async () => (checkRateLimit as unknown as (...a: unknown[]) => unknown)(...args)) };
+});
 
 vi.mock('@/lib/audit', () => ({
   logAuditEvent: vi.fn(() => Promise.resolve()),
@@ -74,7 +76,7 @@ describe('/api/export-data', () => {
       user: { id: 'u1', role: 'user' },
       session: { id: 's1' },
     } as any);
-    vi.mocked(checkRateLimit).mockReturnValue({
+    vi.mocked(checkRateLimit).mockResolvedValue({
       allowed: false,
       remaining: 0,
       resetAt: Date.now() + 30_000,
@@ -94,7 +96,7 @@ describe('/api/export-data', () => {
       user: { id: 'u1', role: 'user' },
       session: { id: 's1' },
     } as any);
-    vi.mocked(checkRateLimit).mockReturnValue({
+    vi.mocked(checkRateLimit).mockResolvedValue({
       allowed: true,
       remaining: 4,
       resetAt: Date.now() + 60_000,
@@ -116,7 +118,7 @@ describe('/api/export-data', () => {
       user: { id: 'u1', role: 'user' },
       session: { id: 's1' },
     } as any);
-    vi.mocked(checkRateLimit).mockReturnValue({
+    vi.mocked(checkRateLimit).mockResolvedValue({
       allowed: true,
       remaining: 4,
       resetAt: Date.now() + 60_000,

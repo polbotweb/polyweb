@@ -12,13 +12,15 @@ vi.mock('@database/drizzle', () => ({
   })),
 }));
 
-vi.mock('@/lib/rate-limit', () => ({
-  checkRateLimit: vi.fn(() => ({
+vi.mock('@/lib/rate-limit', async () => {
+  const { Effect } = await import('effect');
+  const checkRateLimit = vi.fn(() => ({
     allowed: true,
     remaining: 59,
     resetAt: Date.now() + 60_000,
-  })),
-}));
+  }));
+  return { checkRateLimit, checkRateLimitEffect: (...args: unknown[]) => Effect.promise(async () => (checkRateLimit as unknown as (...a: unknown[]) => unknown)(...args)) };
+});
 
 const mockPublicSearch = vi.fn();
 vi.mock('@/lib/search/public', () => ({ publicSearch: (...args: unknown[]) => mockPublicSearch(...args) }));
