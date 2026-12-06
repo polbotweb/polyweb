@@ -124,6 +124,19 @@ export const auth = betterAuth({
       },
     },
   },
+  // H18 / D2 : toute suppression de compte (utilisateur ou admin) efface les données privées et
+  // détache le contenu public et les pièces légales avant la cascade.
+  databaseHooks: {
+    user: {
+      delete: {
+        before: async (user) => {
+          const { erasePersonalData } = await import("@/core/privacy/server/data");
+          const report = await erasePersonalData({ id: user.id, email: user.email });
+          void logAuditEvent({ userId: null, action: "USER_DATA_ERASE", resource: "user", resourceId: user.id, metadata: { deleted: report.deleted, anonymized: report.anonymized, retained: report.retained } });
+        },
+      },
+    },
+  },
   hooks: {
     after: createAuthMiddleware(async (ctx) => {
       // Map better-auth paths to audit actions
