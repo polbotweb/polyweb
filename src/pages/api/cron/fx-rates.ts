@@ -4,14 +4,13 @@
  * Les forçages manuels (admin « Taux de change ») restent prioritaires à date égale.
  */
 import { Effect } from 'effect';
-import { apiRoute, json } from '@/lib/effect/http';
-import { requireCron } from '@/lib/effect/cron';
+import { json } from '@/lib/effect/http';
 import { fetchEcbRates } from '@/core/fx/service';
+import { cronRoute } from "@/core/scheduling/server/run";
 
 export const prerender = false;
-export const POST = apiRoute(({ request }) =>
+export const POST = cronRoute("fx-rates", () =>
   Effect.gen(function* () {
-    yield* requireCron(request);
     const result = yield* fetchEcbRates().pipe(
       Effect.map((r) => ({ ok: true as const, ...r })),
       Effect.catchTags({
@@ -22,3 +21,4 @@ export const POST = apiRoute(({ request }) =>
     return json(result, { status: result.ok ? 200 : 502, headers: { 'cache-control': 'no-store' } });
   }),
 );
+export const GET = POST;

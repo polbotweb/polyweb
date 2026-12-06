@@ -3,8 +3,7 @@ import { and, lte, eq, isNull, isNotNull, lt } from "drizzle-orm";
 import { getDrizzle } from "@database/drizzle";
 import { pages } from "@database/schemas";
 import { invalidateCache } from "@database/cache";
-import { apiRoute } from "@/lib/effect/http";
-import { isCronAuthorized } from "@/lib/effect/cron";
+import { cronRoute } from "@/core/scheduling/server/run";
 import { attempt, legacyJson } from "@/lib/effect/route";
 import { logAuditEventEffect } from "@/lib/audit";
 import { fecExportService } from "@/modules/sales/services/fecExport.service";
@@ -20,9 +19,8 @@ export const prerender = false;
  * 3. purge des pages en corbeille depuis plus de 30 jours
  * 4. exports FEC du mois précédent par tenant (sales, lot borné ; échecs relancés après 1 h)
  */
-export const POST = apiRoute(({ request }) =>
+export const POST = cronRoute("publish", () =>
   Effect.gen(function* () {
-    if (!isCronAuthorized(request, process.env)) return legacyJson({ error: "Unauthorized" }, 401);
 
     const now = new Date();
     const db = getDrizzle();
@@ -62,3 +60,4 @@ export const POST = apiRoute(({ request }) =>
     return legacyJson({ ok: true, published, unpublished, purged, fec }, 200, { "Cache-Control": "no-store" });
   }),
 );
+export const GET = POST;

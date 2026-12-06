@@ -79,6 +79,8 @@ CREATE TABLE "rate_limit_buckets" (
 --> statement-breakpoint
 ALTER TABLE "blog_post_revisions" DROP CONSTRAINT "blog_post_revisions_author_id_user_id_fk";
 --> statement-breakpoint
+ALTER TABLE "service_revisions" DROP CONSTRAINT "service_revisions_author_id_user_id_fk";
+--> statement-breakpoint
 ALTER TABLE "blog_posts" DROP CONSTRAINT "blog_posts_author_id_user_id_fk";
 --> statement-breakpoint
 ALTER TABLE "services" DROP CONSTRAINT "services_provider_id_user_id_fk";
@@ -108,6 +110,7 @@ ALTER TABLE "bookings_revisions" DROP CONSTRAINT "bookings_revisions_author_id_u
 ALTER TABLE "forum_revisions" DROP CONSTRAINT "forum_revisions_author_id_user_id_fk";
 --> statement-breakpoint
 ALTER TABLE "blog_post_revisions" ALTER COLUMN "author_id" DROP NOT NULL;--> statement-breakpoint
+ALTER TABLE "service_revisions" ALTER COLUMN "author_id" DROP NOT NULL;--> statement-breakpoint
 ALTER TABLE "blog_posts" ALTER COLUMN "author_id" DROP NOT NULL;--> statement-breakpoint
 ALTER TABLE "services" ALTER COLUMN "provider_id" DROP NOT NULL;--> statement-breakpoint
 ALTER TABLE "event_revisions" ALTER COLUMN "author_id" DROP NOT NULL;--> statement-breakpoint
@@ -142,6 +145,7 @@ CREATE INDEX "personal_data_requests_user_idx" ON "personal_data_requests" USING
 CREATE INDEX "personal_data_requests_status_idx" ON "personal_data_requests" USING btree ("status","created_at");--> statement-breakpoint
 CREATE INDEX "rate_limit_buckets_reset_idx" ON "rate_limit_buckets" USING btree ("reset_at");--> statement-breakpoint
 ALTER TABLE "blog_post_revisions" ADD CONSTRAINT "blog_post_revisions_author_id_user_id_fk" FOREIGN KEY ("author_id") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "service_revisions" ADD CONSTRAINT "service_revisions_author_id_user_id_fk" FOREIGN KEY ("author_id") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "blog_posts" ADD CONSTRAINT "blog_posts_author_id_user_id_fk" FOREIGN KEY ("author_id") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "services" ADD CONSTRAINT "services_provider_id_user_id_fk" FOREIGN KEY ("provider_id") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "event_revisions" ADD CONSTRAINT "event_revisions_author_id_user_id_fk" FOREIGN KEY ("author_id") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint

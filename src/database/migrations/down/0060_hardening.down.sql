@@ -12,6 +12,9 @@ DROP INDEX IF EXISTS "event_outbox_status_next_idx";--> statement-breakpoint
 ALTER TABLE "event_outbox" DROP COLUMN IF EXISTS "dead_at";--> statement-breakpoint
 ALTER TABLE "event_outbox" DROP COLUMN IF EXISTS "next_attempt_at";--> statement-breakpoint
 ALTER TABLE "event_outbox" DROP COLUMN IF EXISTS "status";--> statement-breakpoint
+ALTER TABLE "service_revisions" DROP CONSTRAINT IF EXISTS "service_revisions_author_id_user_id_fk";--> statement-breakpoint
+ALTER TABLE "service_revisions" ADD CONSTRAINT "service_revisions_author_id_user_id_fk" FOREIGN KEY ("author_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM "service_revisions" WHERE "author_id" IS NULL) THEN ALTER TABLE "service_revisions" ALTER COLUMN "author_id" SET NOT NULL; END IF; END $$;--> statement-breakpoint
 ALTER TABLE "blog_post_revisions" DROP CONSTRAINT IF EXISTS "blog_post_revisions_author_id_user_id_fk";--> statement-breakpoint
 ALTER TABLE "blog_post_revisions" ADD CONSTRAINT "blog_post_revisions_author_id_user_id_fk" FOREIGN KEY ("author_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM "blog_post_revisions" WHERE "author_id" IS NULL) THEN ALTER TABLE "blog_post_revisions" ALTER COLUMN "author_id" SET NOT NULL; END IF; END $$;--> statement-breakpoint
