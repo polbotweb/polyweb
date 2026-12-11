@@ -11,6 +11,8 @@ import Separator from '@atoms/separator/Separator.astro';
 import Button from '@atoms/button/Button.astro';
 import { safeUrl } from '@lib/sanitize';
 import SecuritySettings from '@/components/auth/SecuritySettings.astro';
+import ActiveSessions from '@/components/auth/ActiveSessions.astro';
+import { opsI18n } from '@/core/ops/i18n';
 
 interface Props {
   t: AuthTranslations;
@@ -19,6 +21,9 @@ interface Props {
 }
 
 const { t, locale, user } = Astro.props;
+const opsT = opsI18n(locale).account;
+const twoFactorRequired = Astro.url.searchParams.get('twoFactor') === 'required';
+const currentSessionId = Astro.locals.session?.id ?? null;
 const dashboardUrl = getAuthUrl(locale, 'dashboard', t);
 const signInUrl = getAuthUrl(locale, 'sign-in', t);
 const initials = user?.name
@@ -34,6 +39,7 @@ const initials = user?.name
     </a>
   </div>
 
+  {twoFactorRequired && <p role="alert" class="mb-6 rounded-md border border-amber-600/50 bg-amber-50 p-3 text-sm dark:bg-amber-950" data-two-factor-required>{opsT.twoFactorRequired} <a href="#security" class="underline">{opsT.twoFactorSetup}</a></p>}
   <div class="grid gap-6">
     <!-- ═══ Identity Card ═══ -->
     <Card>
@@ -156,7 +162,8 @@ const initials = user?.name
         </div>
       </CardContent>
     </Card>
-    {user && <SecuritySettings locale={locale} userId={user.id} />}
+    {user && <div id="security"><SecuritySettings locale={locale} userId={user.id} /></div>}
+    {user && <ActiveSessions locale={locale} userId={user.id} currentSessionId={currentSessionId} />}
   </div>
 </section>
 
