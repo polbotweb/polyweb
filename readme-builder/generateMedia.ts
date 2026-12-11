@@ -1,5 +1,16 @@
 import { PATHS, listTree, getScriptsByPrefix, claimTestsByPattern } from './utils';
 import { i18n, type Lang } from './i18n';
+import { ALLOWED_MIME_TYPES, DEFAULT_MAX_SIZE } from '../src/media/types';
+
+// H13 : types acceptés et plafond, lus depuis le code (src/media/types.ts, core/ops/settings.ts).
+const TYPES = ALLOWED_MIME_TYPES.map((t) => `\`${t}\``).join(', ');
+const MB = DEFAULT_MAX_SIZE / (1024 * 1024);
+const LIMITS_DESC: Record<Lang, string> = {
+  en: `- Accepted types (checked by magic bytes, SVG sanitised): ${TYPES}\n- Size limit: ${MB} MB by default, configurable per organisation up to 20 MB (Operations → Media), rejected before buffering`,
+  fr: `- Types acceptés (contrôlés par octets magiques, SVG assainis) : ${TYPES}\n- Plafond : ${MB} Mo par défaut, réglable par organisation jusqu’à 20 Mo (Exploitation → Médias), refus avant mise en mémoire`,
+  ar: `- الأنواع المقبولة (فحص البايتات السحرية، تنقية SVG): ${TYPES}\n- الحد الأقصى: ${MB} ميغابايت افتراضيًا، قابل للضبط لكل منظمة حتى 20 ميغابايت (التشغيل ← الوسائط)، ويُرفض قبل التحميل في الذاكرة`,
+  es: `- Tipos aceptados (verificados por bytes mágicos, SVG saneados): ${TYPES}\n- Límite: ${MB} MB por defecto, configurable por organización hasta 20 MB (Operaciones → Medios), rechazo antes de cargar en memoria`,
+};
 
 const UPLOAD_DESC: Record<Lang, string> = {
   en: '- Secure upload with MIME type and size validation\n- Image processing with **sharp** (resize, optimisation)\n- Storage in `public/uploads/`\n- Delete and list uploaded files',
@@ -24,7 +35,7 @@ export async function generateMedia(lang: Lang, assigned: Set<string> = new Set(
   out += '```\n\n';
 
   // ── Upload & Processing ──────────────────────────────────────────────────
-  out += `### ${sub.upload[lang]}\n\n${UPLOAD_DESC[lang]}\n\n`;
+  out += `### ${sub.upload[lang]}\n\n${UPLOAD_DESC[lang]}\n${LIMITS_DESC[lang]}\n\n`;
 
   // Only seed-media is a media-specific command
   const commands = await getScriptsByPrefix(['db:seed-media']);

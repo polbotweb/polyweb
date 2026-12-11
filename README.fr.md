@@ -2397,6 +2397,8 @@ uploads/
 - Traitement des images avec **sharp** (resize, optimisation)
 - Stockage dans `public/uploads/`
 - Suppression et liste des fichiers uploadés
+- Types acceptés (contrôlés par octets magiques, SVG assainis) : `image/jpeg`, `image/png`, `image/webp`, `image/avif`, `image/x-icon`, `image/svg+xml`
+- Plafond : 2 Mo par défaut, réglable par organisation jusqu’à 20 Mo (Exploitation → Médias), refus avant mise en mémoire
 
 ### Commandes
 

@@ -2397,6 +2397,8 @@ uploads/
 - Procesamiento de imágenes con **sharp**
 - Almacenamiento en `public/uploads/`
 - Eliminación y listado de archivos subidos
+- Tipos aceptados (verificados por bytes mágicos, SVG saneados): `image/jpeg`, `image/png`, `image/webp`, `image/avif`, `image/x-icon`, `image/svg+xml`
+- Límite: 2 MB por defecto, configurable por organización hasta 20 MB (Operaciones → Medios), rechazo antes de cargar en memoria
 
 ### Comandos
 

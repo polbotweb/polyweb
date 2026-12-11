@@ -2397,6 +2397,8 @@ uploads/
 - Image processing with **sharp** (resize, optimisation)
 - Storage in `public/uploads/`
 - Delete and list uploaded files
+- Accepted types (checked by magic bytes, SVG sanitised): `image/jpeg`, `image/png`, `image/webp`, `image/avif`, `image/x-icon`, `image/svg+xml`
+- Size limit: 2 MB by default, configurable per organisation up to 20 MB (Operations → Media), rejected before buffering
 
 ### Commands
 
