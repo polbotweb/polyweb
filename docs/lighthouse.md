@@ -38,8 +38,39 @@ assertions: {
   'categories:accessibility':  ['error', { minScore: 0.9 }],
   'categories:best-practices': ['error', { minScore: 0.9 }],
   'categories:seo':            ['error', { minScore: 0.9 }],
+  // + budgets de poids, voir « Budgets de performance (H15) »
 }
 ```
+
+### Budgets de performance (H15)
+
+Budgets de poids (octets transférés, par page, tous lots), fixés avec ~25 % de marge sur le maximum
+mesuré sur les 364 rapports de décembre 2026 :
+
+| Ressource | Budget | Mesuré (max / médiane) |
+|:--|--:|--:|
+| JavaScript (`resource-summary:script:size`) | 250 000 | 198 679 / 111 257 |
+| CSS (`resource-summary:stylesheet:size`) | 250 000 | 194 508 / 180 437 |
+| Document HTML (`resource-summary:document:size`) | 1 100 000 | 864 425 / 368 088 |
+| Images (`resource-summary:image:size`) | 1 200 000 | 925 678 / 144 224 |
+| Total (`resource-summary:total:size`) | 2 000 000 | 1 464 668 / 824 902 |
+| Ressources tierces (`resource-summary:third-party:count`) | 0 | 0 |
+
+Un dépassement fait échouer le lot comme un score < 90 : alléger la page (îlot, image, liste
+paginée) plutôt que relever le budget ; un relèvement se justifie ici avec la mesure.
+
+**Latence (sonde, sans APM)** : `/api/health/ready` publie p50 / p95 des 500 dernières requêtes de
+l'instance par groupe (`public`, `api`, `admin`, `ready`). Cibles hors démarrage à froid :
+
+| Mesure | Cible |
+|:--|--:|
+| TTFB p95, pages publiques (cache public froid) | < 800 ms |
+| p95 `/api/health/ready` | < 200 ms |
+| p95 API (`/api/*`) | < 500 ms |
+| p95 administration | < 1 000 ms |
+
+Une dérive durable (deux relevés consécutifs) se traite comme un incident de performance : voir
+[runbook indisponibilité](./runbooks/outage.md).
 
 ### Détection Chrome
 

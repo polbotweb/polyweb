@@ -117,6 +117,8 @@ for (const lang of locales) {
   }  // Forums : index, forum par défaut et sujet seedé (sondage, réponse, étiquette).
   // Recherche publique (résultats, facettes, surlignage) — S11.
   publicUrls.push(`${BASE}/${lang}/search?q=a11y`);
+  // Page de maintenance (H17), rendue hors maintenance avec le message par défaut.
+  publicUrls.push(`${BASE}/${lang}/maintenance`);
   publicUrls.push(`${BASE}/${lang}/forums`);
   if (forumsSeed) {
     publicUrls.push(`${BASE}/${lang}/forums/${encodeURIComponent(forumsSeed.forumSlug)}`);
@@ -139,6 +141,8 @@ for (const lang of locales) {
       headers: { Cookie: userCookie },
     });
   }
+  // Profil (H4) : avis « 2FA exigée » et confirmation de révocation des sessions (rendu <output>).
+  authedUrls.push({ url: `${BASE}/${lang}/auth/${authRoutes.profile[lang]}?twoFactor=required&sessionsRevoked=1`, headers: { Cookie: userCookie } });
   // Portail client (factures, commandes, réservations du compte seedé).
   authedUrls.push({ url: `${BASE}/${lang}/account`, headers: { Cookie: userCookie } });
   // Notifications (liste seedée, préférences) et désinscription par lien signé.
@@ -220,6 +224,9 @@ for (const lang of locales) {
     adminUrls.push({ url: `${BASE}/${lang}/admin/subscriptions/${encodeURIComponent(subscriptionsSeed.subscriptionId)}`, headers: { Cookie: adminCookie } });
   }
   // Organisation : rôles (grille des modules), accès par site et journal d'audit.
+  // Exploitation (H17) : écrans plateforme et organisation.
+  adminUrls.push({ url: `${BASE}/${lang}/admin/operations`, headers: { Cookie: adminCookie } });
+  if (rolesOrg) adminUrls.push({ url: `${BASE}/${lang}/organizations/${encodeURIComponent(rolesOrg.slug)}/operations`, headers: { Cookie: adminCookie } });
   if (rolesOrg) {
     for (const sub of ['roles', 'sites', 'audit', 'moderation', 'exports', 'imports', 'search?q=a11y', 'search-settings']) adminUrls.push({ url: `${BASE}/${lang}/organizations/${encodeURIComponent(rolesOrg.slug)}/${sub}`, headers: { Cookie: adminCookie } });
   }  // Forums : administration (catégories, étiquettes, sanctions) et outils de modération d'un sujet.

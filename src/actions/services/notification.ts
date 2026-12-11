@@ -13,10 +13,11 @@ import { requireServicePermission } from "@/modules/services/permissions";
 
 export type ServiceNotificationType = "NEW_COMMENT" | "REPLY_TO_COMMENT" | "NEW_REVIEW" | "REVIEW_APPROVED" | "REVIEW_REJECTED" | "SERVICE_PUBLISHED" | "SERVICE_MENTION";
 
-export async function createServiceNotification(input: { recipientId: string; serviceId: string; actorId?: string | null; type: ServiceNotificationType; title?: string; message?: string; commentId?: string | null; reviewId?: string | null; locale?: Locale }) {
+export async function createServiceNotification(input: { recipientId: string | null; serviceId: string; actorId?: string | null; type: ServiceNotificationType; title?: string; message?: string; commentId?: string | null; reviewId?: string | null; locale?: Locale }) {
   const db = getDrizzle();
   const [service] = await db.select({ id: services.id, organizationId: services.organizationId, providerId: services.providerId }).from(services).where(eq(services.id, input.serviceId)).limit(1);
-  if (!service || (input.actorId && input.actorId === input.recipientId)) return null;
+  // Prestataire anonymisé (compte supprimé, D2) : aucun destinataire.
+  if (!service || !input.recipientId || (input.actorId && input.actorId === input.recipientId)) return null;
   let expectedRecipientId: string | null = null;
   switch (input.type) {
     case "NEW_COMMENT": {

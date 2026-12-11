@@ -421,7 +421,7 @@ export const ${camel} = pgTable("${table}", {
 export const ${entityCamel}Revisions = pgTable("${entitySnake}_revisions", {
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
   resourceId: text("resource_id").notNull().references(() => ${camel}.id, { onDelete: "cascade" }),
-  authorId: text("author_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  authorId: text("author_id").references(() => user.id, { onDelete: "set null" }),
   title: text("title").notNull(),
   slug: text("slug").notNull(),
   status: text("status", { enum: ${upper}_STATUSES }).notNull(),
@@ -585,6 +585,22 @@ const permission = { namespace: "${name}", action: "export" } as const;
 
 export const ${camel}Exports = [
   tableExport({ id: "${name}.${entityCamel}", label: L("${pascal}", "${pascal}", "${pascal}", "${pascal}"), permission, table: ${camel}, searchColumns: ["title", "slug"] }),
+];
+`,
+
+  [`${moduleDir}/privacy.ts`]: `/**
+ * Données personnelles du module ${name} (registre core \`privacy/registry\`, docs/gdpr.md) — export
+ * RGPD et effacement à la suppression du compte. Inscrit dans \`src/modules/privacy.ts\` (marqueurs).
+ * Toute table liée à \`user.id\` doit être déclarée (test de contrat) : \`delete\` (donnée privée),
+ * \`anonymize\` (contenu / attribution conservé, lien mis à NULL) ou \`retain\` (obligation légale).
+ */
+import type { PersonalDataDeclaration } from "@/core/privacy/registry";
+import { ${camel}, ${entityCamel}Locks, ${entityCamel}Revisions } from "@/modules/${name}/schema";
+
+export const ${camel}PersonalData: readonly PersonalDataDeclaration[] = [
+  { module: "${name}", table: ${camel}, erase: "anonymize" },
+  { module: "${name}", table: ${entityCamel}Revisions, erase: "anonymize" },
+  { module: "${name}", table: ${entityCamel}Locks, erase: "delete", export: false },
 ];
 `,
 
@@ -1187,6 +1203,7 @@ if (currentNotifications !== null && !currentNotifications.includes(`${camel}Not
 for (const [file, kind, symbol, from] of [
   [join(root, "modules", "exports.ts"), "exports", `${camel}Exports`, `@/modules/${name}/exports`],
   [join(root, "modules", "search.ts"), "search", `${camel}Searchables`, `@/modules/${name}/searchables`],
+  [join(root, "modules", "privacy.ts"), "privacy", `${camel}PersonalData`, `@/modules/${name}/privacy`],
 ] as const) {
   const currentIndex = (() => {
     try {
@@ -1237,6 +1254,7 @@ Module « ${name} » généré.
      permissions : ajuster les rôles prédéfinis (permissions/statements.ts, inscrit dans src/modules/permissions.ts)
      notifications : types et libellés (notifications/definitions.ts, inscrit dans src/modules/notifications.ts, docs/notifications.md)
      exports / recherche : exports.ts et searchables.ts (inscrits dans src/modules/{exports,search}.ts, docs/exports.md, docs/search.md)
+     données personnelles : privacy.ts (inscrit dans src/modules/privacy.ts, docs/gdpr.md)
      modération : cibles signalables (moderation/adapters.ts, inscrit dans src/modules/moderation.ts, docs/moderation.md)
      si le domaine encaisse : register${pascal}Refunds() dans src/core/modules/bootstrap.ts (refunds.ts, docs/refunds.md)
      compléter ${camel}Loader / load${pascal}()      (src/modules/${name}/loaders/${entity}.loader.ts)

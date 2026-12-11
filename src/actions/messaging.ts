@@ -11,7 +11,7 @@ import { reportModerationTarget } from "@/actions/moderation";
 import { isMessagingParticipant } from "@/modules/messaging/moderation/adapters";
 import { registerModerationTargets } from "@/modules/moderation";
 import { getDrizzle } from "@/database/drizzle";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimitEffect } from "@/lib/rate-limit";
 import { ActionFailure, actionRateLimit, effectHandler, fail, requireUser } from "@/lib/effect/action";
 
 const toFail = (error: unknown) => {
@@ -25,14 +25,14 @@ export const messaging = {
   preferenceSet: defineAction({ input: z.object({ whoCanMessage: z.enum(MESSAGING_WHO_CAN) }), handler: effectHandler((input, c) => Effect.gen(function* () { const u = yield* requireUser(c); yield* actionRateLimit(u.id, "messaging-pref", { window: 60, max: 20 }); yield* setMessagingPreference(u.id, input.whoCanMessage); return { ok: true as const }; })) }),
   start: defineAction({ input: z.object({ userId: z.string().min(1).max(64), body: z.string().min(1).max(MESSAGING_BODY_MAX) }), handler: effectHandler((input, c) => Effect.gen(function* () {
     const u = yield* requireUser(c); yield* actionRateLimit(u.id, "messaging", { window: 60, max: 30 });
-    if (!checkRateLimit(`messaging-new:${u.id}`, { window: 3600, max: 5 }).allowed) return yield* fail("TOO_MANY_REQUESTS", "Trop de nouvelles conversations. Réessayez plus tard.");
-    if (!checkRateLimit(`messaging-send:${u.id}`, { window: 600, max: 20 }).allowed) return yield* fail("TOO_MANY_REQUESTS", "Trop de messages. Réessayez plus tard.");
+    if (!(yield* checkRateLimitEffect(`messaging-new:${u.id}`, { window: 3600, max: 5 })).allowed) return yield* fail("TOO_MANY_REQUESTS", "Trop de nouvelles conversations. Réessayez plus tard.");
+    if (!(yield* checkRateLimitEffect(`messaging-send:${u.id}`, { window: 600, max: 20 })).allowed) return yield* fail("TOO_MANY_REQUESTS", "Trop de messages. Réessayez plus tard.");
     const { conversation } = yield* getOrCreateConversation(u.id, input.userId);
     return yield* sendMessage({ actorId: u.id, conversationId: conversation.id, body: input.body });
   }).pipe(Effect.mapError(toFail))) }),
   send: defineAction({ input: z.object({ conversationId: z.string().min(1).max(64), body: z.string().min(1).max(MESSAGING_BODY_MAX) }), handler: effectHandler((input, c) => Effect.gen(function* () {
     const u = yield* requireUser(c); yield* actionRateLimit(u.id, "messaging", { window: 60, max: 30 });
-    if (!checkRateLimit(`messaging-send:${u.id}`, { window: 600, max: 20 }).allowed) return yield* fail("TOO_MANY_REQUESTS", "Trop de messages. Réessayez plus tard.");
+    if (!(yield* checkRateLimitEffect(`messaging-send:${u.id}`, { window: 600, max: 20 })).allowed) return yield* fail("TOO_MANY_REQUESTS", "Trop de messages. Réessayez plus tard.");
     return yield* sendMessage({ actorId: u.id, conversationId: input.conversationId, body: input.body });
   }).pipe(Effect.mapError(toFail))) }),
   list: defineAction({ handler: effectHandler((_i, c) => Effect.gen(function* () { const u = yield* requireUser(c); return { items: yield* listConversations(u.id) }; })) }),

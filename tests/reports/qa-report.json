@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05 13:04:15",
+  "generatedAt": "2026-12-11 09:00:10",
   "overall": "green",
   "reportsAvailable": 6,
   "sections": [
@@ -28,10 +28,10 @@
       "key": "vitest",
       "title": "Unit & Integration Tests (Vitest)",
       "ok": true,
-      "summary": "2617/2618 passed, 1 skipped",
+      "summary": "2747/2748 passed, 1 skipped",
       "metrics": {
-        "total": 2618,
-        "passed": 2617,
+        "total": 2748,
+        "passed": 2747,
         "failed": 0,
         "skipped": 1
       }
@@ -40,22 +40,22 @@
       "key": "playwright",
       "title": "End-to-End Tests (Playwright)",
       "ok": true,
-      "summary": "315/417 passed, 102 skipped",
+      "summary": "318/426 passed, 108 skipped",
       "metrics": {
-        "total": 417,
-        "passed": 315,
+        "total": 426,
+        "passed": 318,
         "failed": 0,
-        "skipped": 102
+        "skipped": 108
       }
     },
     {
       "key": "pa11y",
       "title": "Accessibility Audit (Pa11y — WCAG 2.1 AAA)",
       "ok": true,
-      "summary": "376/376 URLs clean",
+      "summary": "392/392 URLs clean",
       "metrics": {
-        "urls": 376,
-        "passes": 376,
+        "urls": 392,
+        "passes": 392,
         "errors": 0,
         "notAudited": 0,
         "rules": 0
@@ -65,9 +65,9 @@
       "key": "lighthouse",
       "title": "Performance & Quality Audit (Lighthouse CI)",
       "ok": true,
-      "summary": "340 page(s) audited, all ≥90",
+      "summary": "348 page(s) audited, all ≥90",
       "metrics": {
-        "pages": 340,
+        "pages": 348,
         "belowThreshold": 0
       }
     }

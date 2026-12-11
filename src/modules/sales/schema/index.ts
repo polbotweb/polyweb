@@ -131,7 +131,7 @@ export const salesReminders = pgTable("sales_reminders", {
 export const salesDocumentRevisions = pgTable("sales_document_revisions", {
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
   resourceId: text("resource_id").notNull().references(() => sales.id, { onDelete: "cascade" }),
-  authorId: text("author_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  authorId: text("author_id").references(() => user.id, { onDelete: "set null" }),
   title: text("title").notNull(),
   slug: text("slug").notNull(),
   status: text("status", { enum: SALES_STATUSES }).notNull(),

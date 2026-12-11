@@ -6,7 +6,7 @@
 import { Effect } from "effect";
 import { apiRoute } from "@/lib/effect/http";
 import { RateLimitedError } from "@/lib/effect/errors";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimitEffect } from "@/lib/rate-limit";
 import { downloadExport } from "@/core/exports/server/jobs";
 import { downloadHeaders } from "@/core/exports/server/http";
 
@@ -17,7 +17,7 @@ ensureExportsRegistered();
 
 export const GET = apiRoute(({ params, url, locals }) =>
   Effect.gen(function* () {
-    const rl = checkRateLimit(`exports:download:${locals.user?.id ?? "anon"}`, { window: 60, max: 30 });
+    const rl = yield* checkRateLimitEffect(`exports:download:${locals.user?.id ?? "anon"}`, { window: 60, max: 30 });
     if (!rl.allowed) return yield* new RateLimitedError({ retryAfterSeconds: 60 });
     const result = yield* downloadExport(String(params.id ?? ""), url.searchParams.get("token") ?? "", locals.user);
     return new Response(result.bytes as unknown as BodyInit, { status: 200, headers: downloadHeaders(result.fileName, result.contentType) });

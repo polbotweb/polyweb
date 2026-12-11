@@ -68,9 +68,11 @@ vi.mock('@/lib/audit', () => ({
   extractIp: vi.fn(() => '127.0.0.1'),
 }));
 
-vi.mock('@/lib/rate-limit', () => ({
-  checkRateLimit: vi.fn(() => ({ allowed: true, remaining: 10 })),
-}));
+vi.mock('@/lib/rate-limit', async () => {
+  const { Effect } = await import('effect');
+  const checkRateLimit = vi.fn(() => ({ allowed: true, remaining: 10 }));
+  return { checkRateLimit, checkRateLimitEffect: (...args: unknown[]) => Effect.promise(async () => (checkRateLimit as unknown as (...a: unknown[]) => unknown)(...args)) };
+});
 
 const mockUserHasPermission = vi.fn().mockResolvedValue({ success: true });
 vi.mock('@/lib/auth', () => ({

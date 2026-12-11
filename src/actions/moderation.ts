@@ -17,7 +17,7 @@ import { reporterKey } from "@/core/moderation/reporter-key";
 import { appConfigFrom } from "@/lib/effect/config";
 import { registerModerationTargets } from "@/modules/moderation";
 import { extractIp } from "@/lib/audit";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimitEffect } from "@/lib/rate-limit";
 import { ActionFailure, actionRateLimit, effectHandler, fail, requireTenantPermission, requireUser } from "@/lib/effect/action";
 
 const NOT_FOUND = "Élément introuvable.";
@@ -51,7 +51,7 @@ export const reportModerationTarget = (input: z.infer<typeof reportInput>, conte
     if (target.reporters === "authenticated" && !user) return yield* fail("UNAUTHORIZED", "Vous devez être connecté pour effectuer cette action.");
     const key = reporterKey(user ? { userId: user.id } : { ip: extractIp(context.request.headers, context.clientAddress) }, appConfigFrom(process.env).signingSecret);
     // Clé de débit = empreinte (ni IP ni identifiant en clair dans le limiteur).
-    if (!checkRateLimit(`moderation-report:${key}`, { window: 600, max: 10 }).allowed) return yield* fail("TOO_MANY_REQUESTS", "Trop de signalements. Veuillez réessayer plus tard.");
+    if (!(yield* checkRateLimitEffect(`moderation-report:${key}`, { window: 600, max: 10 })).allowed) return yield* fail("TOO_MANY_REQUESTS", "Trop de signalements. Veuillez réessayer plus tard.");
     return yield* submitReport({ key: input.target, targetId: input.id, reason: input.reason, description: input.description ?? null, reporterId: user?.id ?? null, reporterKey: key });
   }).pipe(Effect.mapError(toActionFailure));
 

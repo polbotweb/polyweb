@@ -8,7 +8,7 @@ import { sites } from "@database/schemas/content.schema";
 import { fail } from "@/lib/effect/failure";
 import { dbTry } from "@/lib/effect/run";
 import { isGlobalAdmin, organizationRoleOf, tenantPermission, type TenantActor } from "@/core/permissions/tenant";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimitEffect } from "@/lib/rate-limit";
 import { classifiedAds, classifiedSiteSettings } from "../schema";
 import { canViewAd, canViewBoard, CLASSIFIED_RATE_LIMITS, NOT_FOUND_MESSAGE, type ClassifiedRateLimitKind } from "../domain/rules";
 import type { ClassifiedVisibility } from "../domain/workflow";
@@ -76,8 +76,8 @@ export const requireUser = (viewer: ClassifiedViewer) =>
   });
 
 export const classifiedRateLimit = (userId: string, kind: ClassifiedRateLimitKind, extra = "") =>
-  Effect.suspend(() =>
-    checkRateLimit(`classifieds-${kind}:${userId}${extra ? `:${extra}` : ""}`, CLASSIFIED_RATE_LIMITS[kind]).allowed
+  Effect.flatMap(checkRateLimitEffect(`classifieds-${kind}:${userId}${extra ? `:${extra}` : ""}`, CLASSIFIED_RATE_LIMITS[kind]), (rl) =>
+    rl.allowed
       ? Effect.void
       : fail("TOO_MANY_REQUESTS", "Trop de requêtes. Veuillez réessayer dans quelques instants."),
   );

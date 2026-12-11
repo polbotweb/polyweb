@@ -4,7 +4,7 @@ import { eq, sql } from "drizzle-orm";
 import { z } from "astro/zod";
 import { getDrizzle } from "@database/drizzle";
 import { services, serviceViewStats } from "@database/schemas";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimitEffect } from "@/lib/rate-limit";
 import { extractIp } from "@/lib/audit";
 import { resolveServiceTenant, assertServiceInTenant, serviceOrganizationIdSchema } from "./_helpers";
 import { actionTry, effectHandler } from "@/lib/effect/action";
@@ -22,7 +22,7 @@ export const recordServiceView = defineAction({
     if (service.status !== "PUBLISHED") return { success: false };
 
     const ip = extractIp(context.request.headers, context.clientAddress);
-    const rate = checkRateLimit(`service-view:${input.serviceId}:${ip ?? "global"}`, { window: 60, max: 30 });
+    const rate = yield* checkRateLimitEffect(`service-view:${input.serviceId}:${ip ?? "global"}`, { window: 60, max: 30 });
     if (!rate.allowed) return { success: false };
 
     const now = new Date();

@@ -7,7 +7,7 @@
 import { Effect } from "effect";
 import { apiRoute } from "@/lib/effect/http";
 import { RateLimitedError } from "@/lib/effect/errors";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimitEffect } from "@/lib/rate-limit";
 import { requirePermission } from "@/core/exports/server/access";
 import { resolveTenant } from "@/core/exports/server/http";
 import { adminSearch } from "@/core/search/server/query";
@@ -23,7 +23,7 @@ export const GET = apiRoute(({ url, locals, request }) =>
     const orgSlug = url.searchParams.get("org") || null;
     const organizationId = yield* resolveTenant(orgSlug);
     const user = yield* requirePermission(locals.user, organizationId, { search: ["read"] });
-    const rl = checkRateLimit(`search:admin:${user.id}`, { window: 60, max: 120 });
+    const rl = yield* checkRateLimitEffect(`search:admin:${user.id}`, { window: 60, max: 120 });
     if (!rl.allowed) return yield* new RateLimitedError({ retryAfterSeconds: 60 });
     const input = searchParamsInput(url.searchParams);
     const result = yield* adminSearch({ ...input, user, organizationId, basePath: basePathOf(input.locale, orgSlug) });

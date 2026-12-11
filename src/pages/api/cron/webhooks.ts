@@ -4,17 +4,17 @@
  * À appeler chaque minute.
  */
 import { Effect } from 'effect';
-import { apiRoute, json } from '@/lib/effect/http';
-import { requireCron } from '@/lib/effect/cron';
+import { json } from '@/lib/effect/http';
 import { processOutbox } from '@/core/events/outbox';
 import { processDueDeliveries } from '@/modules/webhooks/domain/dispatcher';
+import { cronRoute } from "@/core/scheduling/server/run";
 
 export const prerender = false;
-export const POST = apiRoute(({ request }) =>
+export const POST = cronRoute("webhooks", () =>
   Effect.gen(function* () {
-    yield* requireCron(request);
     const outbox = yield* processOutbox(100);
     const result = yield* processDueDeliveries(100);
     return json({ ok: true, ...outbox, ...result }, { headers: { 'cache-control': 'no-store' } });
   }),
 );
+export const GET = POST;

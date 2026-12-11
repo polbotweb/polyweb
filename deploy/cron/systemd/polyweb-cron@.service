@@ -1,0 +1,9 @@
+# Généré par `pnpm cron:generate` depuis src/core/scheduling/jobs.ts — ne pas éditer à la main.
+[Unit]
+Description=Polyweb — tâche planifiée %i
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=polyweb
+ExecStart=/usr/local/bin/polyweb-cron %i

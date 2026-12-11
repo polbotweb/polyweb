@@ -5,7 +5,7 @@
 import { Effect } from 'effect';
 import { apiRoute, json } from '@/lib/effect/http';
 import { RateLimitedError } from '@/lib/effect/errors';
-import { checkRateLimit } from '@/lib/rate-limit';
+import { checkRateLimitEffect } from '@/lib/rate-limit';
 import { DEFAULT_SITE_ID } from '@database/schemas/content.schema';
 import { isValidLocale } from '@i18n/utils';
 import { publicSearch } from '@/lib/search/public';
@@ -13,7 +13,7 @@ import { publicSearch } from '@/lib/search/public';
 export const prerender = false;
 export const GET = apiRoute(({ url, locals, clientAddress }) =>
   Effect.gen(function* () {
-    const rl = checkRateLimit(`search:suggest:${clientAddress}`, { window: 60, max: 120 });
+    const rl = yield* checkRateLimitEffect(`search:suggest:${clientAddress}`, { window: 60, max: 120 });
     if (!rl.allowed) return yield* new RateLimitedError({ retryAfterSeconds: 60 });
     const q = (url.searchParams.get('q') ?? '').trim().slice(0, 100);
     const raw = url.searchParams.get('locale') ?? 'fr';

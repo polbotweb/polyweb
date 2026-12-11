@@ -1,12 +1,14 @@
 
-> polyweb@0.0.1 check /workspace/b7-exports-search
+> polyweb@0.0.1 check /workspace/b8-hardening
 > astro check
 
-10:08:49 [@astrojs/node] Enabling sessions with filesystem storage
-10:08:50 [content] Syncing content
-10:08:50 [content] Synced content
-10:08:50 [types] Generated 132ms
-10:08:50 [check] Getting diagnostics for Astro files in /workspace/b7-exports-search...
+[ASTRO] SITE_URL is not set — using http://localhost:4321 fallback. Set SITE_URL for production builds.
+08:59:21 [@astrojs/node] Enabling sessions with filesystem storage
+08:59:21 [vite] Re-optimizing dependencies because vite config has changed
+08:59:21 [content] Syncing content
+08:59:21 [content] Synced content
+08:59:21 [types] Generated 411ms
+08:59:21 [check] Getting diagnostics for Astro files in /workspace/b8-hardening...
 [96msrc/actions/admin/pages.ts[0m:[93m4[0m:[93m38[0m - [93mwarning[0m[90m ts(6133): [0m'isNotNull' is declared but its value is never read.
 
 [7m4[0m import { eq, and, asc, desc, isNull, isNotNull, inArray, max } from "drizzle-orm";
@@ -433,7 +435,7 @@
 [7m23[0m import { bookings, bookingsResources } from '@/modules/bookings/schema';
 [7m  [0m [93m                   ~~~~~~~~~~~~~~~~~[0m
 
-Result (2248 files): 
+Result (2331 files): 
 - 0 errors
 - 0 warnings
 - 94 hints

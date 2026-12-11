@@ -30,7 +30,34 @@ corps, query string. L'envoi a un délai de 3 s et n'échoue jamais pour l'appel
 
 Dans du code Effect : `yield* captureError(err, { tags: { … } })`.
 
+## Corrélation des requêtes et journaux (H6)
+
+- **`X-Request-Id`** : en-tête entrant accepté s'il est valide (`[A-Za-z0-9._:-]{8,64}`), sinon UUID
+  généré ; renvoyé au client, posé sur `Astro.locals.requestId`, annoté sur la span
+  (`polyweb.request_id`), les logs Effect, le reporter d'erreurs et le journal des crons (`cron_runs`).
+- **`traceparent`** W3C entrant validé, annoté sur la span (`w3c.traceparent`) ; les webhooks sortants
+  portent un `traceparent` issu de la span courante (requête ou cron) pour corréler côté récepteur.
+- **Journaux JSON** en production (`LOG_FORMAT=json|text`, défaut `json` si production) : une ligne
+  par requête — niveau, message, `requestId`, motif de route, statut, durée. Jamais de query string,
+  cookie, corps, e-mail ni jeton. Les échecs d'envoi d'e-mail d'authentification ne journalisent qu'un
+  code et l'identifiant utilisateur.
+- Au démarrage en production, un avertissement signale l'absence d'OTLP ou de reporter d'erreurs
+  (`pnpm env:check --production` liste aussi ces avertissements).
+
+## Sondes (H7)
+
+| Route | Rôle | Statut |
+|:--|:--|:--|
+| `GET /api/health/live` | liveness (processus vivant, sans dépendance) | toujours 200 |
+| `GET /api/health/ready` | readiness : base, migrations appliquées, extensions, stockage inscriptible, maintenance, SMTP si exigé (`health.smtpRequired`) | 200 (`ok` / `degraded` si SMTP absent non exigé) ou 503 |
+| `GET /api/health` | compatibilité (équivaut à `ready`) | idem |
+
+`ready` est protégée par `HEALTH_TOKEN` (`Authorization: Bearer …`) ; elle renvoie version
+(`POLYWEB_RELEASE`), uptime, état du cache et **latences p50 / p95** par groupe (`public`, `api`,
+`admin`, `ready`) sur les 500 dernières requêtes de l'instance (mémoire, sans service tiers). Le
+`HEALTHCHECK` Docker utilise `live` : un SMTP absent ne redémarre plus le conteneur.
+
 ## Limites
 
-- Pas de propagation de contexte de trace entrante (`traceparent`) ni sortante (webhooks).
+- Le `traceparent` entrant est annoté mais ne devient pas le parent de la span serveur (pas de SDK OpenTelemetry).
 - Pas de source maps envoyées à Sentry ; pas de breadcrumbs ni de suivi des performances côté Sentry.

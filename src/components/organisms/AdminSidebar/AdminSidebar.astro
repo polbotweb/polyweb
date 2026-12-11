@@ -39,6 +39,8 @@ import MessagesIcon from '@tabler/icons/outline/messages.svg';
 import MegaphoneIcon from '@tabler/icons/outline/speakerphone.svg';
 import SearchPalette from '@organisms/SearchPalette/SearchPalette.astro';
 import { exportsI18n } from '@/core/exports/i18n';
+import { opsI18n } from '@/core/ops/i18n';
+import ServerCogIcon from '@tabler/icons/outline/server-cog.svg';
 import SearchIcon from '@tabler/icons/outline/search.svg';
 import FileExportIcon from '@tabler/icons/outline/file-export.svg';
 import FileImportIcon from '@tabler/icons/outline/file-import.svg';
@@ -59,6 +61,7 @@ const navItems: { id: AdminSubpage; title: string; url: string; icon: typeof Cha
   { id: 'search', title: exportsI18n(locale).nav.search, url: getAdminUrl(locale, 'search'), icon: SearchIcon },
   { id: 'exports', title: exportsI18n(locale).nav.exports, url: getAdminUrl(locale, 'exports'), icon: FileExportIcon },
   { id: 'imports', title: exportsI18n(locale).nav.imports, url: getAdminUrl(locale, 'imports'), icon: FileImportIcon },
+  { id: 'operations', title: opsI18n(locale).admin.title, url: getAdminUrl(locale, 'operations'), icon: ServerCogIcon },
 ];
 const cmsItems: { id: AdminSubpage; title: string; url: string; icon: typeof SettingsIcon }[] = [
   { id: 'blog', title: t.admin.tabs.blog, url: getAdminUrl(locale, 'blog'), icon: FileTextIcon },

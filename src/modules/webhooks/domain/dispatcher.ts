@@ -103,7 +103,13 @@ export const attemptDelivery = (deliveryId: string, opts: { force?: boolean } = 
     const body = JSON.stringify(delivery.payload);
     const timestamp = Math.floor(Date.now() / 1000);
     const secret = decryptSecret(hook.secretEncrypted, config.signingSecret);
-    const headers = {
+    // H6 : contexte de trace W3C sortant (span courante : requête ou cron) pour corréler côté récepteur.
+    const span = yield* Effect.option(Effect.currentSpan);
+    const traceparent: Record<string, string> = span._tag === 'Some' && /^[0-9a-f]{32}$/.test(span.value.traceId) && /^[0-9a-f]{16}$/.test(span.value.spanId)
+      ? { traceparent: `00-${span.value.traceId}-${span.value.spanId}-${span.value.sampled ? '01' : '00'}` }
+      : {};
+    const headers: Record<string, string> = {
+      ...traceparent,
       'content-type': 'application/json',
       'user-agent': 'Polyweb-Webhooks/1',
       [SIGNATURE_HEADER]: signatureHeader(secret, timestamp, body),

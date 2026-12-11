@@ -50,3 +50,4 @@ export * from "../core/accounting/schema";
 export * from "../modules/banking/schema";
 export * from "../core/exports/schema";
 export * from "../core/search/schema";
+export * from "../core/ops/schema";

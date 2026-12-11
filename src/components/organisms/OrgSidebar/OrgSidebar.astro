@@ -17,6 +17,8 @@ import FlagIcon from '@tabler/icons/outline/flag.svg';
 import BriefcaseIcon from '@tabler/icons/outline/briefcase.svg';
 import SearchPalette from '@organisms/SearchPalette/SearchPalette.astro';
 import { exportsI18n } from '@/core/exports/i18n';
+import { opsI18n } from '@/core/ops/i18n';
+import ServerCogIcon from '@tabler/icons/outline/server-cog.svg';
 import SearchIcon from '@tabler/icons/outline/search.svg';
 import FileExportIcon from '@tabler/icons/outline/file-export.svg';
 import FileImportIcon from '@tabler/icons/outline/file-import.svg';
@@ -41,6 +43,7 @@ const navItems: { id: OrgSubpage; title: string; url: string; icon: typeof Users
   { id: 'search', title: exportsI18n(locale).nav.search, url: getOrgUrl(locale, org.slug, 'search'), icon: SearchIcon, show: true },
   { id: 'exports', title: exportsI18n(locale).nav.exports, url: getOrgUrl(locale, org.slug, 'exports'), icon: FileExportIcon, show: true },
   { id: 'imports', title: exportsI18n(locale).nav.imports, url: getOrgUrl(locale, org.slug, 'imports'), icon: FileImportIcon, show: canManage },
+  { id: 'operations', title: opsI18n(locale).admin.title, url: getOrgUrl(locale, org.slug, 'operations'), icon: ServerCogIcon, show: canManage },
 ];
 const paletteActions = navItems.filter((i) => i.show).map((i) => ({ title: i.title, url: i.url }));
 ---

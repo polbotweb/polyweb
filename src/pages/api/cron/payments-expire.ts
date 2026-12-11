@@ -4,15 +4,14 @@
  * remboursements restés sans réponse du fournisseur (core/refunds). Toutes les 5 min.
  */
 import { Effect } from 'effect';
-import { apiRoute, json } from '@/lib/effect/http';
-import { requireCron } from '@/lib/effect/cron';
+import { json } from '@/lib/effect/http';
 import { expireDuePayments, isPaymentsEnabled } from '@/core/payments';
 import { resumeStaleRefunds } from '@/core/refunds';
+import { cronRoute } from "@/core/scheduling/server/run";
 
 export const prerender = false;
-export const POST = apiRoute(({ request }) =>
+export const POST = cronRoute("payments-expire", () =>
   Effect.gen(function* () {
-    yield* requireCron(request);
     if (!isPaymentsEnabled()) return json({ ok: true, expired: 0, skipped: 'disabled' }, { headers: { 'cache-control': 'no-store' } });
     const now = new Date();
     const result = yield* expireDuePayments(now, 100);
@@ -20,3 +19,4 @@ export const POST = apiRoute(({ request }) =>
     return json({ ok: true, ...result, refunds }, { headers: { 'cache-control': 'no-store' } });
   }),
 );
+export const GET = POST;

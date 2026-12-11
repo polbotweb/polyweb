@@ -3,18 +3,17 @@
  * (heure configurable). Authentifié par `CRON_SECRET`.
  */
 import { Effect } from "effect";
-import { apiRoute, json } from "@/lib/effect/http";
-import { requireCron } from "@/lib/effect/cron";
+import { json } from "@/lib/effect/http";
 import { getDrizzle } from "@database/drizzle";
 import { purchasingSettings } from "@/modules/purchasing/schema/extended";
 import { purchasingOpsService } from "@/modules/purchasing/services/ops.service";
 import { purchasingSettingsService } from "@/modules/purchasing/services/settings.service";
+import { cronRoute } from "@/core/scheduling/server/run";
 
 export const prerender = false;
 
-export const POST = apiRoute(({ request }) =>
+export const POST = cronRoute("purchasing", () =>
   Effect.gen(function* () {
-    yield* requireCron(request);
     const hour = new Date().getHours();
     const rows = yield* Effect.promise(() => getDrizzle().select().from(purchasingSettings));
     const tenants = new Set(rows.map((row) => row.organizationId));
@@ -29,3 +28,4 @@ export const POST = apiRoute(({ request }) =>
     return json({ ok: true, results }, { headers: { "cache-control": "no-store" } });
   }),
 );
+export const GET = POST;

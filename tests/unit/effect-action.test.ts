@@ -11,7 +11,11 @@ vi.mock('astro:actions', () => {
   }
   return { ActionError };
 });
-vi.mock('@/lib/rate-limit', () => ({ checkRateLimit: vi.fn(() => ({ allowed: false, remaining: 0, resetAt: Date.now() + 1000 })) }));
+vi.mock('@/lib/rate-limit', async () => {
+  const { Effect } = await import('effect');
+  const checkRateLimit = vi.fn(() => ({ allowed: false, remaining: 0, resetAt: Date.now() + 1000 }));
+  return { checkRateLimit, checkRateLimitEffect: (...args: unknown[]) => Effect.promise(async () => (checkRateLimit as unknown as (...a: unknown[]) => unknown)(...args)) };
+});
 
 const { effectHandler, fail, actionTry, actionRateLimit } = await import('@/lib/effect/action');
 const { NotFoundError, DbError } = await import('@/lib/effect/errors');
