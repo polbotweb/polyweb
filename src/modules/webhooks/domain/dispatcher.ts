@@ -105,10 +105,10 @@ export const attemptDelivery = (deliveryId: string, opts: { force?: boolean } = 
     const secret = decryptSecret(hook.secretEncrypted, config.signingSecret);
     // H6 : contexte de trace W3C sortant (span courante : requête ou cron) pour corréler côté récepteur.
     const span = yield* Effect.option(Effect.currentSpan);
-    const traceparent = span._tag === 'Some' && /^[0-9a-f]{32}$/.test(span.value.traceId) && /^[0-9a-f]{16}$/.test(span.value.spanId)
+    const traceparent: Record<string, string> = span._tag === 'Some' && /^[0-9a-f]{32}$/.test(span.value.traceId) && /^[0-9a-f]{16}$/.test(span.value.spanId)
       ? { traceparent: `00-${span.value.traceId}-${span.value.spanId}-${span.value.sampled ? '01' : '00'}` }
       : {};
-    const headers = {
+    const headers: Record<string, string> = {
       ...traceparent,
       'content-type': 'application/json',
       'user-agent': 'Polyweb-Webhooks/1',
