@@ -32,6 +32,7 @@ _يتم إنشاء هذا الملف تلقائيًا لتوفير سياق شا
 - 🏦 **البنوك** — استيراد كشوف الحساب (CAMT.053، OFX، MT940، CSV)، قواعد المطابقة، التسوية البنكية مع الترصيد، دفتر البنك المغذي لملف FEC، دفعات Stripe، ربط GoCardless اختياري (انظر `docs/banking.md`، `docs/accounting.md`)
 - 📤 **التصدير والاستيراد** — CSV وXLSX وODS وJSON وNDJSON وZIP (كاتبات داخلية، بالتدفق)، تنسيقات لكل منظمة، قوالب، جدولة، تنزيلات موقّعة، حماية من حقن الصيغ، استيراد البيانات المرجعية مع المحاكاة والتراجع، API v1 (انظر `docs/exports.md`، `docs/imports.md`)
 - 🔎 **البحث الشامل** — لوحة إدارة Ctrl/Cmd-K وصفحات، يتسامح مع التشكيل والأخطاء الإملائية (PostgreSQL `unaccent` + `pg_trgm`)، مُصفّى حسب الصلاحيات والمنظمة، مرادفات، تثبيت، تحليلات؛ بحث عام منفصل `/{lang}/search` (انظر `docs/search.md`)
+- 🚦 **الإنتاج والتشغيل** — فحص المتغيرات عند الإقلاع، `/api/health/live` و`/ready`، معرّفات الطلبات، وضع الصيانة والمفاتيح، مهام cron بقفل Postgres وسجل `cron_runs`، نسخ احتياطية مشفرة خارج الخادم، سجل RGPD للتصدير والمحو، فرض 2FA لكل منظمة وسقف لمدة الجلسة، شاشات «التشغيل»؛ أدلة الحوادث في `docs/runbooks/`، انظر `docs/ops.md` و`docs/gdpr.md`. تنبيه أمني جديد: `pnpm audit --prod`، ترقية أو إدخال محدد في `pnpm.overrides`، توثيقه في `docs/security.md` §11، ثم `pnpm qa`
 - 📋 **CMS** — صفحات، أقسام JSON مكتوبة، تنقل، جدولة، نسخ، استيراد/تصدير
 - 📁 **الوسائط** — رفع، معالجة Sharp، تنظيم المجلدات
 - 📧 **SMTP** — Brevo / Resend / Nodemailer + قائمة انتظار الرسائل الميتة
@@ -170,6 +171,7 @@ atoms/
   tooltip/
   video/
 auth/
+  ActiveSessions.astro
   SecuritySettings.astro
   SignInAlternatives.astro
 banking/
@@ -290,6 +292,7 @@ pages/
   blog/
   cms/
   exports/
+  ops/
   org/
 platform/
   EntryView.astro
@@ -349,7 +352,7 @@ images/
 - **atoms/** — 48 components
 - **molecules/** — 6 components
 - **organisms/** — 17 components
-- **pages/** — 11 components
+- **pages/** — 12 components
 - **wow/** — 9 components
 
 ### الأنماط والرموز
@@ -405,6 +408,7 @@ commands/
   db.seed.ts
   db.sync.ts
   db.wait.ts
+  env.check.ts
   search.pagefind.ts
   search.reindex.ts
   storage.push.ts
@@ -489,6 +493,7 @@ loaders/
   page.loader.ts
   pages-admin.loader.ts
   site.loader.ts
+migration-status.ts
 migrations/
   0000_plain_old_lace.sql
   0001_numerous_ken_ellis.sql
@@ -550,6 +555,7 @@ migrations/
   0057_purchasing_invoices_reorder.sql
   0058_banking_reconciliation.sql
   0059_exports_search.sql
+  0060_hardening.sql
   down/
     0052_notifications_core.down.sql
     0053_moderation_core.down.sql
@@ -559,6 +565,7 @@ migrations/
     0057_purchasing_invoices_reorder.down.sql
     0058_banking_reconciliation.down.sql
     0059_exports_search.down.sql
+    0060_hardening.down.sql
   meta/
     0000_snapshot.json
     0001_snapshot.json
@@ -616,6 +623,7 @@ migrations/
     0057_snapshot.json
     0058_snapshot.json
     0059_snapshot.json
+    0060_snapshot.json
     _journal.json
 schemas/
   api.schema.ts
@@ -773,7 +781,7 @@ schemas.ts
 - `webhook_deliveries`: `id`, `webhookId`, `eventId`, `event`, `payload`, `status`, `attempts`, `nextAttemptAt`, `lockedUntil`, `lastStatusCode`, `lastError`, `responseSnippet`, `durationMs`, `createdAt`, `deliveredAt`
 
 **event-outbox.schema.ts**
-- `event_outbox`: `id`, `name`, `organizationId`, `payload`, `occurredAt`, `dispatchedAt`, `lockedUntil`, `attempts`, `lastError`
+- `event_outbox`: `id`, `name`, `organizationId`, `payload`, `occurredAt`, `dispatchedAt`, `lockedUntil`, `attempts`, `lastError`, `status`, `nextAttemptAt`, `deadAt`
 
 **notifications.schema.ts**
 - `notifications`: `id`, `userId`, `organizationId`, `module`, `type`, `category`, `actorId`, `resourceType`, `resourceId`, `data`, `title`, `message`, `readAt`, `createdAt`, `dedupeKey`
@@ -872,6 +880,7 @@ schemas.ts
 - `0057_purchasing_invoices_reorder.sql`
 - `0058_banking_reconciliation.sql`
 - `0059_exports_search.sql`
+- `0060_hardening.sql`
 
 ### الأوامر
 
@@ -1175,6 +1184,25 @@ numbering/
   format.ts
   index.ts
   service.ts
+ops/
+  deliverability.ts
+  flags.ts
+  i18n.ts
+  notifications.ts
+  schema.ts
+  server/
+    alerts.ts
+    backup.ts
+    csp.ts
+    deliverability.ts
+    guards.ts
+    housekeeping.ts
+    manage.ts
+    media.ts
+    privacy.ts
+    queues.ts
+    settings.ts
+  settings.ts
 payments/
   errors.ts
   gateway.ts
@@ -1200,6 +1228,18 @@ presentation/
 preview/
   draft-preview.ts
   index.ts
+privacy/
+  consent.ts
+  declarations/
+    accounting.ts
+    approvals.ts
+    core.ts
+    exports.ts
+    ops.ts
+    search.ts
+  registry.ts
+  server/
+    data.ts
 reconciliation/
   candidates.ts
   index.ts
@@ -1219,7 +1259,14 @@ refunds/
 revision/
   index.ts
 scheduling/
+  artifacts.ts
+  commands/
+    cron.generate.ts
   index.ts
+  jobs.ts
+  registry.ts
+  server/
+    run.ts
 search/
   contract.ts
   core-searchables.ts
@@ -1307,6 +1354,7 @@ banking/
   permissions/
     index.ts
     statements.ts
+  privacy.ts
   reconciliation.ts
   schema/
     index.ts
@@ -1363,6 +1411,7 @@ blog/
   permissions/
     index.ts
     statements.ts
+  privacy.ts
   schema/
     index.ts
   search/
@@ -1410,6 +1459,7 @@ bookings/
   permissions/
     index.ts
     statements.ts
+  privacy.ts
   public/
     email.ts
     flow.ts
@@ -1449,6 +1499,7 @@ classifieds/
   permissions/
     index.ts
     statements.ts
+  privacy.ts
   schema/
     index.ts
   search/
@@ -1503,6 +1554,7 @@ courses/
   permissions/
     index.ts
     statements.ts
+  privacy.ts
   schema/
     index.ts
   services/
@@ -1540,6 +1592,7 @@ crm/
   permissions/
     index.ts
     statements.ts
+  privacy.ts
   schema/
     index.ts
   searchables.ts
@@ -1578,6 +1631,7 @@ events/
   permissions/
     index.ts
     statements.ts
+  privacy.ts
   schema/
     index.ts
   services/
@@ -1607,6 +1661,7 @@ formations/
   permissions/
     index.ts
     statements.ts
+  privacy.ts
   schema/
     index.ts
   services/
@@ -1642,6 +1697,7 @@ forums/
   permissions/
     index.ts
     statements.ts
+  privacy.ts
   schema/
     index.ts
   services/
@@ -1690,6 +1746,7 @@ logistics/
   permissions/
     index.ts
     statements.ts
+  privacy.ts
   schema/
     index.ts
   searchables.ts
@@ -1704,6 +1761,7 @@ messaging/
     definitions.ts
   permissions/
     statements.ts
+  privacy.ts
 moderation.ts
 notifications.ts
 payments/
@@ -1725,6 +1783,7 @@ portal/
     routes.ts
   services/
     portal.service.ts
+privacy.ts
 purchasing/
   actions/
     bulk.ts
@@ -1772,6 +1831,7 @@ purchasing/
   permissions/
     index.ts
     statements.ts
+  privacy.ts
   reconciliation.ts
   schema/
     extended.ts
@@ -1835,6 +1895,7 @@ sales/
   permissions/
     index.ts
     statements.ts
+  privacy.ts
   public/
     pay-page.ts
   reconciliation.ts
@@ -1894,6 +1955,7 @@ services/
   permissions/
     index.ts
     statements.ts
+  privacy.ts
   schema/
     index.ts
   search/
@@ -1946,6 +2008,7 @@ shop/
   permissions/
     index.ts
     statements.ts
+  privacy.ts
   public/
     flow.ts
     format.ts
@@ -1988,6 +2051,7 @@ subscriptions/
   permissions/
     index.ts
     statements.ts
+  privacy.ts
   public/
     routes.ts
   register.ts
@@ -2027,6 +2091,7 @@ tax/
   permissions/
     index.ts
     statements.ts
+  privacy.ts
   schema/
     index.ts
   searchables.ts
@@ -2074,6 +2139,7 @@ src/pages/
     media.astro
     moderation.astro
     navigation.astro
+    operations.astro
     orders/
     organizations.astro
     pages.astro
@@ -2129,6 +2195,7 @@ src/pages/
     [forum]/
     index.astro
   index.astro
+  maintenance.astro
   messages/
     [id].astro
     index.astro
@@ -2158,6 +2225,8 @@ src/pages/
     checkout.ts
     index.astro
 api/
+  account/
+    sessions.ts
   admin/
     forms/
     search/
@@ -2166,17 +2235,21 @@ api/
     [...all].ts
   blog/
     newsletter/
+  consent.ts
   contact.ts
   content-export.ts
   content-import.ts
   cron/
     audit-retention.ts
+    backup.ts
     banking.ts
     classifieds.ts
     exports.ts
     fx-rates.ts
+    housekeeping.ts
     notifications.ts
     payments-expire.ts
+    privacy.ts
     publish.ts
     purchasing.ts
     reminders.ts
@@ -2185,6 +2258,7 @@ api/
     webhooks.ts
   crud/
     [...path].ts
+  csp-report.ts
   export-data.ts
   exports/
     [id]/
@@ -2192,18 +2266,25 @@ api/
     manage.ts
   forms/
     [slug].ts
-  health.ts
+  health/
+    index.ts
+    live.ts
+    ready.ts
   imports/
     [id]/
     index.ts
   media.ts
   notifications/
     unsubscribe/
+  ops/
+    manage.ts
   organizations/
     audit-export.ts
   payments/
     webhook.ts
   preview.ts
+  privacy/
+    exports/
   purchasing/
     punchout/
   search/
@@ -2285,7 +2366,6 @@ BaseLayout.astro
 - `tests/unit/content-locking.test.ts`
 - `tests/unit/database/services-data-invariants.test.ts`
 - `tests/unit/database/services-data-shape.test.ts`
-- `tests/unit/export-data.test.ts`
 - `tests/unit/media-loader.test.ts`
 - `tests/unit/navigation-menus.test.ts`
 - `tests/unit/navigation-tree.test.ts`
@@ -2308,6 +2388,7 @@ public/
 favicon.ico
 favicon.svg
 uploads/
+  images/
 ```
 
 ### الرفع والمعالجة

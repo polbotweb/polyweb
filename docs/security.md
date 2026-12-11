@@ -92,7 +92,7 @@ Définis dans `src/middleware.ts` et appliqués à **toutes les réponses** :
 | `Referrer-Policy` | `strict-origin-when-cross-origin` | Fuite de referer |
 | `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` | API device |
 | `X-XSS-Protection` | `0` | Désactive filtre XSS legacy (peut causer des bugs) |
-| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains; preload` | Force HTTPS |
+| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains; preload` (2 ans ; jamais sur la boucle locale) | Force HTTPS |
 
 ### CSP stricte et styles dynamiques (aucun `style=`)
 
@@ -154,41 +154,36 @@ Les fichiers SVG uploadés (`/uploads/*.svg`) sont servis avec :
 
 ## 4. Protection CSRF
 
-### Astro `security.checkOrigin` (framework-level)
+### Contrôle d'Origin maison (`src/lib/security/origin-check.ts`, H5)
 
-Astro v5+ enables `checkOrigin: true` by default. This is explicitly set in `astro.config.mjs` for clarity:
+`security.checkOrigin` d'Astro est désactivé et remplacé par `isForbiddenCrossOriginRequest`
+(appelé en tête du middleware) pour pouvoir exempter l'API à jetons. Une requête non sûre
+(POST, PUT, PATCH, DELETE) est refusée en **403** :
 
-```javascript
-security: {
-  checkOrigin: true,
-}
-```
+- si elle porte un `Origin` différent du site, **quel que soit son Content-Type** — y compris
+  `application/json` (un `fetch` JSON cross-site avec cookies n'est donc plus protégé seulement par
+  le preflight CORS) ;
+- si le navigateur la déclare `Sec-Fetch-Site: cross-site` ;
+- si elle est de type formulaire (`application/x-www-form-urlencoded`, `multipart/form-data`,
+  `text/plain`) ou sans Content-Type, **sans** Origin de même origine.
 
-**Fonctionnement** :
+Même origine : `Origin` égale l'origine d'`Astro.url`, ou l'hôte d'`Origin` égale l'en-tête `Host`
+reçu (multi-site, voir §12). Une requête serveur à serveur sans `Origin` ni `Sec-Fetch-Site` et au corps
+non « formulaire » (webhooks de paiement signés, outils) reste acceptée : elle ne porte aucun cookie
+de navigateur et l'endpoint l'authentifie lui-même (signature, jeton).
 
-- Vérifie que l'en-tête `Origin` de la requête correspond à l'URL du serveur
-- S'applique aux méthodes **POST, PATCH, DELETE, PUT** avec des Content-Type spécifiques (`application/x-www-form-urlencoded`, `multipart/form-data`, `text/plain`, `application/json`)
-- Retourne **403 Forbidden** si l'origine ne correspond pas
-- Protège automatiquement **tous les endpoints API** (`/api/contact`, `/api/upload`, `/api/export-data`, `/api/audit-export`, etc.) et **tous les Astro Actions** (`/_actions/*`)
+Exemptions : `/api/v1/*` avec `Authorization: Bearer …` (non forgeable par un formulaire),
+le POST « un clic » RFC 8058 sur le chemin exact de désinscription (jeton signé expirant, action
+idempotente) et `POST /api/csp-report` (compteur agrégé, sans cookie ni effet).
 
-**Endpoints couverts** :
-
-| Endpoint | Méthode | Protection |
-| :-- | :-- | :-- |
-| `/api/contact` | POST | ✅ checkOrigin |
-| `/api/upload` | POST | ✅ checkOrigin |
-| `/api/export-data` | GET | N/A (GET non-mutant) |
-| `/api/audit-export` | GET | N/A (GET non-mutant) |
-| `/api/media` | GET | N/A (GET non-mutant) |
-| `/api/preview` | GET | N/A (GET non-mutant) |
-| `/_actions/*` | POST | ✅ checkOrigin + Astro Actions built-in |
-| `/api/auth/*` | POST | ✅ checkOrigin + better-auth SameSite cookies |
+Tests : `tests/unit/hardening/csrf-contract.test.ts` (contrat sur toutes les routes mutantes, dont un
+POST JSON cross-origin refusé) et `tests/unit/origin-check.test.ts`.
 
 ### Astro Actions (POST)
 
 Les `defineAction()` d'Astro 6 incluent une protection CSRF implicite :
 
-- Vérification automatique de l'origine de la requête (via `checkOrigin`)
+- Vérification de l'origine de la requête par le contrôle maison ci-dessus (même règle que les endpoints)
 - Les actions sont exposées comme endpoints publics (`/_actions/{name}`) — les mêmes vérifications d'autorisation que pour les endpoints API s'appliquent
 
 ### better-auth
@@ -200,7 +195,7 @@ Les `defineAction()` d'Astro 6 incluent une protection CSRF implicite :
 
 - Les requêtes GET **ne sont pas protégées** par CSRF — ne jamais faire d'action state-changing via GET
 - Les endpoints GET authentifiés (`/api/export-data`, `/api/audit-export`) utilisent des vérifications de session + rate limiting comme protection complémentaire
-- `checkOrigin` requiert que le navigateur envoie l'en-tête `Origin` — les clients API (curl, Postman) doivent le fournir explicitement
+- Le contrôle d'Origin s'appuie sur l'en-tête `Origin` envoyé par le navigateur — les clients API (curl, Postman) qui utilisent un cookie de session doivent le fournir explicitement ; les intégrations passent par `/api/v1/*` en Bearer
 
 ---
 
@@ -422,6 +417,40 @@ en amont, tous transitifs de `@astrojs/vercel` (et, pour une partie, de `@sentry
 - **État au 2026-12-02** : `pnpm audit --prod --audit-level=moderate` → aucune vulnérabilité connue.
 - **Retrait** : supprimer chaque override dès que le paquet parent exigera le plancher (ou un successeur).
 
+
+### Revue H16 (2026-12-06) et procédure pour un nouvel avis
+
+Revue faite au moment de la PR de durcissement :
+
+- **Nouveaux avis** : `mongodb` < 7.9 (critique / haute / modérée, pair optionnel de `better-auth`,
+  jamais installé ni utilisé par Polyweb) → override `better-auth>mongodb: ^7.9.0` ; `css-what` < 8.1
+  (modérée, ReDoS, transitif d'`astro` / `astro-icon` via `svgo`) → override `css-what: ^8.1.0`
+  (dépassement de plage 7 → 8 vérifié : `svgo` optimise toujours les feuilles de style et sélecteurs,
+  `pnpm build` passe).
+- **Overrides retirés** (la résolution naturelle donne déjà la version corrigée) : `zod@^4`,
+  `puppeteer`, `@vercel/nft>glob`, `proxy-addr`, `compression`, `body-parser@1`, `fast-uri@3`,
+  `postcss-selector-parser@7`, `follow-redirects`, `fast-xml-parser`, `cross-spawn@7`,
+  `minimatch@11`, `ws@8`, `dompurify`. Lockfile rafraîchi (`follow-redirects` 1.16.3, `joi` 18.3.2,
+  `ws` 7.5.15 / 8.23.2).
+- **Conservés** (encore nécessaires) : `axe-core` (épinglé pour pa11y), `@esbuild-kit/core-utils>esbuild`,
+  `puppeteer-core`, `@vercel/routing-utils>path-to-regexp`, `tmp`, `@lhci/cli>uuid`,
+  `@sentry/bundler-plugins>glob`, `qs`, `get-uri>basic-ftp`, `@emnapi/*`, `@mapbox/node-pre-gyp>tar`.
+  L'exception picomatch (`ignoreGhsas`) reste en place (voir plus haut).
+- **Résultat** : `pnpm audit --prod` → aucune vulnérabilité connue. Hors production, `pnpm audit`
+  signale encore 3 avis modérés d'outillage (`minimatch` 10 via `@typescript-eslint`, `glob` 7 via
+  `@lhci/cli > rimraf`), sans exposition à l'exécution ; ils seront levés par les mises à jour amont.
+
+**Procédure pour un nouvel avis** (le job `Security Audit` échoue) :
+
+1. `pnpm audit --prod` : noter paquet, plage vulnérable, version corrigée et chemin (`pnpm why <paquet>`).
+2. D'abord une mise à jour dans les plages déclarées : `pnpm update --depth Infinity <paquet>`.
+3. Sinon, une entrée **ciblée** dans `pnpm.overrides` (`parent>enfant` ou `paquet@majeure`), jamais
+   un écrasement global si un parent seul est concerné ; vérifier tout dépassement de plage majeure
+   (`pnpm build`, `pnpm build:vercel`, tests concernés).
+4. Sans correctif publié : évaluer l'exposition ; si elle est nulle, `pnpm.auditConfig.ignoreGhsas`
+   avec la justification ici même et un critère de retrait daté.
+5. Consigner la décision dans cette section, relancer `pnpm qa`, puis retirer l'override dès que la
+   résolution naturelle suffit (revue à chaque lot).
 
 ---
 
