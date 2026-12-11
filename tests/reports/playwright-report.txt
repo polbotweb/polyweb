@@ -1,6 +1,6 @@
 ════════════════════════════════════════════════════════════════════════════════
   PLAYWRIGHT E2E TEST REPORT
-  Generated: 2026-12-05 10:22:04
+  Generated: 2026-12-11 08:50:51
 ════════════════════════════════════════════════════════════════════════════════
 
   ✅ a11y.spec.ts  (39/57 tests passed, 18 skipped)
@@ -22,6 +22,7 @@
   ✅ logistics-admin.spec.ts  (1/3 tests passed, 2 skipped)
   ✅ logistics-inventory.spec.ts  (1/3 tests passed, 2 skipped)
   ✅ moderation.spec.ts  (1/3 tests passed, 2 skipped)
+  ✅ operations.spec.ts  (3/9 tests passed, 6 skipped)
   ✅ platform-api.spec.ts  (1/3 tests passed, 2 skipped)
   ✅ platform-content.spec.ts  (1/3 tests passed, 2 skipped)
   ✅ platform-forms.spec.ts  (1/3 tests passed, 2 skipped)
@@ -46,12 +47,12 @@
   SUMMARY
 ════════════════════════════════════════════════════════════════════════════════
 
-  Total tests:   417
-  Passed:        315  ✅
+  Total tests:   426
+  Passed:        318  ✅
   Failed:        0  
-  Skipped:       102
-  Duration:      684.1s
+  Skipped:       108
+  Duration:      637.3s
 
 ════════════════════════════════════════════════════════════════════════════════
-  END OF REPORT — 315/417 passed
+  END OF REPORT — 318/426 passed
 ════════════════════════════════════════════════════════════════════════════════
