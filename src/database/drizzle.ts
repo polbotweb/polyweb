@@ -124,7 +124,7 @@ export async function withDbActorContext<T>(
 
   try {
     await client.query('BEGIN');
-    await client.query(`SET LOCAL statement_timeout = $1`, [`${timeout}`]);
+    await client.query("SELECT set_config('statement_timeout', $1, true)", [`${timeout}`]);
     await client.query('SELECT set_config($1, $2, true)', ['app.current_user_id', actor.userId ?? '']);
     await client.query('SELECT set_config($1, $2, true)', ['app.is_admin', actor.isAdmin ? 'true' : 'false']);
 

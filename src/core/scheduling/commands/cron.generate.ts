@@ -1,5 +1,5 @@
 /** pnpm cron:generate [--check] — écrit (ou vérifie) docs/cron.md, vercel.json, crontab et minuteries systemd. */
-import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { cronArtifacts } from "../artifacts";
 
@@ -9,13 +9,14 @@ const check = process.argv.includes("--check");
 const stale: string[] = [];
 for (const [rel, content] of Object.entries(files)) {
   const abs = join(root, rel);
-  const current = existsSync(abs) ? readFileSync(abs, "utf8") : null;
+  const current = (() => {
+    try { return readFileSync(abs, "utf8"); } catch { return null; }
+  })();
   if (current === content) continue;
   stale.push(rel);
   if (check) continue;
   mkdirSync(dirname(abs), { recursive: true });
-  writeFileSync(abs, content);
-  if (rel.endsWith("polyweb-cron")) chmodSync(abs, 0o755);
+  writeFileSync(abs, content, { mode: rel.endsWith("polyweb-cron") ? 0o755 : 0o644 });
 }
 // Minuteries orphelines (tâche retirée du registre).
 const timers = join(root, "deploy/cron/systemd");
