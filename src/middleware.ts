@@ -12,7 +12,7 @@ import { assertBootEnv } from "@/lib/effect/boot";
 import { declaredBodyTooLarge, isMediaUploadPath, MEDIA_HARD_LIMIT_BYTES } from "@/core/ops/server/media";
 import { classifyRoute, maintenanceFor, revokeSessionById, sessionExpiredFor, twoFactorFor } from "@/core/ops/server/guards";
 import { getOpsSettings, isFlagEnabled } from "@/core/ops/server/settings";
-import { applySecurityHeaders, publicCacheControl } from "@/lib/security/headers";
+import { applySecurityHeaders, publicCacheControl, publicCdnCacheControl } from "@/lib/security/headers";
 import { getAuthTranslations, getAuthUrl } from "@i18n/utils";
 
 // H3 : une production mal configurée échoue au chargement du serveur, avec la liste des erreurs.
@@ -125,6 +125,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
     const value = publicCacheControl({ status: response.status, hasSession: hasSessionCookie || !!context.locals.user, existing: response.headers.get("cache-control"), setsCookie: response.headers.has("set-cookie"), contentType: response.headers.get("content-type"), sMaxAge: platform.cache.publicSMaxAge, staleWhileRevalidate: platform.cache.staleWhileRevalidate });
     if (value) {
       response.headers.set("Cache-Control", value);
+      const cdn = publicCdnCacheControl(value, { sMaxAge: platform.cache.publicSMaxAge, staleWhileRevalidate: platform.cache.staleWhileRevalidate });
+      if (cdn) response.headers.set("CDN-Cache-Control", cdn);
       response.headers.set("Vary", "Cookie, Accept-Language");
     }
   }

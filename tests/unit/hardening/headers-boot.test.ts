@@ -1,6 +1,6 @@
 /** H1 / H3 / H4 / H6 / H14 / H15 — fonctions pures. */
 import { describe, expect, it } from 'vitest';
-import { applySecurityHeaders, HSTS, publicCacheControl, CSP_REPORT_PATH } from '@/lib/security/headers';
+import { applySecurityHeaders, HSTS, publicCacheControl, publicCdnCacheControl, CSP_REPORT_PATH } from '@/lib/security/headers';
 import { isProductionEnv, validateEnv } from '@/lib/effect/boot';
 import { authSecurityConfig, emailFailureCode, trustedOriginsFrom } from '@/lib/auth-security';
 import { accessLogLine, resolveRequestId, resolveTraceparent } from '@/lib/observability/request';
@@ -34,7 +34,11 @@ describe('security headers', () => {
   });
   it('public cache only for anonymous HTML 200 without cookie or explicit policy', () => {
     const base = { status: 200, hasSession: false, existing: null, setsCookie: false, contentType: 'text/html; charset=utf-8', sMaxAge: 60, staleWhileRevalidate: 600 };
-    expect(publicCacheControl(base)).toBe('public, max-age=0, s-maxage=60, stale-while-revalidate=600');
+    expect(publicCacheControl(base)).toBe('public, max-age=0, s-maxage=60');
+    // stale-while-revalidate réservé au CDN (les navigateurs l'appliquent aussi à leur cache privé)
+    expect(publicCdnCacheControl(publicCacheControl(base), base)).toBe('max-age=60, stale-while-revalidate=600');
+    expect(publicCdnCacheControl('private, no-store', base)).toBeNull();
+    expect(publicCdnCacheControl(null, base)).toBeNull();
     expect(publicCacheControl({ ...base, hasSession: true })).toBe('private, no-store');
     expect(publicCacheControl({ ...base, setsCookie: true })).toBeNull();
     expect(publicCacheControl({ ...base, status: 404 })).toBeNull();

@@ -92,8 +92,8 @@ d'exploitation vérifient SPF, DKIM (sélecteurs réglés), DMARC (politique min
 
 ## 8. Cache public et en-têtes
 
-Seules les réponses HTML **anonymes 200** reçoivent `Cache-Control: public, s-maxage=…,
-stale-while-revalidate=…` ; toute réponse avec session, cookie posé ou erreur reste `private, no-store`.
+Seules les réponses HTML **anonymes 200** reçoivent `Cache-Control: public, max-age=0, s-maxage=…` et
+`CDN-Cache-Control: max-age=…, stale-while-revalidate=…` (le service périmé est réservé au CDN : un navigateur ne ressert jamais une page anonyme périmée) ; toute réponse avec session, cookie posé ou erreur reste `private, no-store`.
 En-têtes : CSP stricte avec rapports internes (`/api/csp-report`, agrégés, purgés), HSTS 2 ans,
 `Permissions-Policy` complétée (`payment=()`, `usb=()`, `interest-cohort=()`). Voir [sécurité](./security.md).
 

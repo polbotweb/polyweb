@@ -60,7 +60,7 @@ export function applySecurityHeaders(response: Response, url: URL, options: { re
 }
 
 /**
- * `Cache-Control` d'une page publique : partagé (s-maxage + stale-while-revalidate) seulement pour
+ * `Cache-Control` d'une page publique : partagé (`s-maxage`) seulement pour
  * une réponse HTML 200 anonyme qui ne pose pas de cookie et n'a pas déjà fixé sa politique.
  * `null` = ne rien changer.
  */
@@ -75,5 +75,16 @@ export function publicCacheControl(input: {
 }): string | null {
   if (input.hasSession) return input.existing ? null : 'private, no-store';
   if (input.existing || input.setsCookie || input.status !== 200 || !(input.contentType ?? '').includes('text/html') || input.sMaxAge <= 0) return null;
-  return `public, max-age=0, s-maxage=${input.sMaxAge}${input.staleWhileRevalidate > 0 ? `, stale-while-revalidate=${input.staleWhileRevalidate}` : ''}`;
+  // Pas de `stale-while-revalidate` ici : les navigateurs (Firefox notamment) l'appliquent aussi à leur
+  // cache privé et resserviraient une page anonyme périmée (après connexion, après une redirection 301).
+  return `public, max-age=0, s-maxage=${input.sMaxAge}`;
+}
+
+/**
+ * `CDN-Cache-Control` (RFC 9213) : `stale-while-revalidate` réservé aux caches de bord (Vercel,
+ * Cloudflare…), jamais au navigateur. `null` si la page n'est pas mise en cache partagé.
+ */
+export function publicCdnCacheControl(cacheControl: string | null, input: { readonly sMaxAge: number; readonly staleWhileRevalidate: number }): string | null {
+  if (!cacheControl?.startsWith('public')) return null;
+  return `max-age=${input.sMaxAge}${input.staleWhileRevalidate > 0 ? `, stale-while-revalidate=${input.staleWhileRevalidate}` : ''}`;
 }
