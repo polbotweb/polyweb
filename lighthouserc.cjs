@@ -176,6 +176,9 @@ for (const lang of locales) {
     adminUrls.push(`${BASE}/${lang}/admin/subscriptions/${encodeURIComponent(subscriptionsSeed.subscriptionId)}`);
   }
   // Organisation : rôles (grille des modules), accès par site et journal d'audit.
+  // Exploitation (H17) : écrans plateforme et organisation.
+  adminUrls.push(`${BASE}/${lang}/admin/operations`);
+  if (rolesOrg) adminUrls.push(`${BASE}/${lang}/organizations/${encodeURIComponent(rolesOrg.slug)}/operations`);
   if (rolesOrg) for (const sub of ['roles', 'sites', 'audit', 'moderation', 'exports', 'imports', 'search?q=a11y', 'search-settings']) adminUrls.push(`${BASE}/${lang}/organizations/${encodeURIComponent(rolesOrg.slug)}/${sub}`);
   // Forums : catégories / étiquettes et politique de sanctions.
   adminUrls.push(`${BASE}/${lang}/admin/forums`, `${BASE}/${lang}/admin/forums/sanctions`);
@@ -200,6 +203,14 @@ module.exports = {
         'categories:accessibility': ['error', { minScore: 0.9 }],
         'categories:best-practices': ['error', { minScore: 0.9 }],
         'categories:seo': ['error', { minScore: 0.9 }],
+        // Budgets de poids (H15, octets transférés) : marge ~25 % sur le maximum mesuré ;
+        // aucune ressource tierce (CSP stricte, pas de CDN externe). Voir docs/lighthouse.md.
+        'resource-summary:script:size': ['error', { maxNumericValue: 250_000 }],
+        'resource-summary:stylesheet:size': ['error', { maxNumericValue: 250_000 }],
+        'resource-summary:document:size': ['error', { maxNumericValue: 1_100_000 }],
+        'resource-summary:image:size': ['error', { maxNumericValue: 1_200_000 }],
+        'resource-summary:total:size': ['error', { maxNumericValue: 2_000_000 }],
+        'resource-summary:third-party:count': ['error', { maxNumericValue: 0 }],
       },
     },
     upload: {
