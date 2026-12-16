@@ -1,0 +1,102 @@
+---
+/**
+ * Page de recherche globale admin (S7) : filtres (type, statut, période), facettes avec compteurs,
+ * résultats surlignés, pagination, analytique (requête journalisée sans donnée personnelle).
+ * Rendu serveur : fonctionne sans JavaScript. Permissions vérifiées par le moteur.
+ */
+import { Effect } from 'effect';
+import { runApp } from '@/lib/effect/http';
+import { adminSearch, type AdminSearchResult } from '@/core/search/server/query';
+import { recordSearch } from '@/core/search/server/analytics';
+import { userCan } from '@/core/exports/server/access';
+import { basePathOf, searchParamsInput } from '@/core/search/server/http';
+import { markParts } from '@/core/search/highlight';
+import { searchI18n } from '@/lib/search/i18n';
+import { exportsI18n } from '@/core/exports/i18n';
+import { ensureSearchRegistered } from '@/modules/search';
+
+interface Props { locale: string; user: { id: string; role?: string | null; banned?: boolean | null }; organizationId: string | null; orgSlug: string | null }
+const { locale, user, organizationId, orgSlug } = Astro.props;
+ensureSearchRegistered();
+const t = searchI18n(locale);
+const params = Astro.url.searchParams;
+const input = searchParamsInput(params);
+const canRead = await runApp(userCan(user, organizationId, { search: ['read'] }));
+const pageSize = 20;
+const page = Math.max(1, Number(params.get('page') ?? 1) || 1);
+const result: AdminSearchResult | null = canRead && input.q.trim().length > 0
+  ? await runApp(adminSearch({ ...input, locale, user, organizationId, basePath: basePathOf(locale, orgSlug), limit: pageSize, offset: (page - 1) * pageSize, compact: false }).pipe(Effect.orElseSucceed(() => null)))
+  : null;
+const queryId = result && result.total >= 0 && page === 1
+  ? await runApp(recordSearch({ organizationId, surface: 'admin', query: result.q, locale, results: result.total, headers: Astro.request.headers }))
+  : null;
+const action = orgSlug ? `/${locale}/organizations/${orgSlug}/search` : `/${locale}/admin/search`;
+const pages = result ? Math.max(1, Math.ceil(result.total / pageSize)) : 1;
+const link = (overrides: Record<string, string | null>) => {
+  const u = new URLSearchParams(params);
+  for (const [k, v] of Object.entries(overrides)) { u.delete(k); if (v) u.set(k, v); }
+  return `${action}?${u}`;
+};
+const selected = new Set(input.entities ?? []);
+---
+<section class="mx-auto grid max-w-6xl gap-6" data-admin-search data-query-id={queryId ?? ''}>
+  <h1 id="admin-search-title" class="text-2xl font-semibold">{t.admin.title}</h1>
+  <form role="search" method="get" action={action} class="grid gap-3 rounded-xl border p-4 md:grid-cols-[1fr_auto]" aria-labelledby="admin-search-title">
+    <label class="sr-only" for="admin-search-q">{t.palette.placeholder}</label>
+    <input id="admin-search-q" name="q" type="search" value={input.q} maxlength="200" required class="border-input bg-background min-h-11 rounded-md border px-3" placeholder={t.palette.placeholder} />
+    <button type="submit" class="bg-primary text-primary-foreground min-h-11 rounded-md px-4 font-medium">{t.submit}</button>
+    <details class="md:col-span-2" open={Boolean(input.status || input.from || input.to)}>
+      <summary class="cursor-pointer text-sm font-medium">{t.admin.filters}</summary>
+      <div class="mt-3 grid gap-3 sm:grid-cols-3">
+        <label class="grid gap-1 text-sm">{t.admin.status}<input name="status" value={input.status ?? ''} maxlength="40" class="border-input bg-background min-h-10 rounded-md border px-2" /></label>
+        <label class="grid gap-1 text-sm">{t.admin.from}<input type="date" name="from" value={input.from ?? ''} class="border-input bg-background min-h-10 rounded-md border px-2" /></label>
+        <label class="grid gap-1 text-sm">{t.admin.to}<input type="date" name="to" value={input.to ?? ''} class="border-input bg-background min-h-10 rounded-md border px-2" /></label>
+      </div>
+      {[...selected].map((e) => <input type="hidden" name="entity" value={e} />)}
+    </details>
+  </form>
+  {!canRead && <p role="alert">{exportsI18n(locale).exports.noPermission}</p>}
+  {result && (
+    <div class="grid gap-6 md:grid-cols-[14rem_1fr]">
+      <nav aria-label={t.admin.entity} class="grid content-start gap-1">
+        <a href={link({ entity: null, page: null })} class="rounded-md px-2 py-1 text-sm hover:bg-accent" aria-current={selected.size === 0 ? 'page' : undefined}>{t.all}</a>
+        {result.facets.entities.map((f) => (
+          <a href={link({ entity: f.value, page: null })} class="flex justify-between rounded-md px-2 py-1 text-sm hover:bg-accent" aria-current={selected.has(f.value) ? 'page' : undefined}><span>{f.label}</span><span class="text-muted-foreground">{f.count}</span></a>
+        ))}
+        {result.facets.statuses.length > 0 && <p class="text-muted-foreground mt-4 px-2 text-xs font-medium">{t.admin.status}</p>}
+        {result.facets.statuses.map((f) => (
+          <a href={link({ status: f.value, page: null })} class="flex justify-between rounded-md px-2 py-1 text-sm hover:bg-accent" aria-current={input.status === f.value ? 'page' : undefined}><span>{f.value}</span><span class="text-muted-foreground">{f.count}</span></a>
+        ))}
+      </nav>
+      <div>
+        <output class="text-muted-foreground block text-sm" aria-live="polite">{t.results(result.total)} · {t.admin.took(result.tookMs)}</output>
+        {result.hits.length === 0 && <p class="mt-6">{t.noResults}</p>}
+        <ol class="mt-4 grid gap-4">
+          {result.hits.map((hit, i) => (
+            <li class="rounded-lg border p-3">
+              <a href={hit.url} class="font-medium underline-offset-4 hover:underline" data-search-result={hit.id} data-position={String((page - 1) * pageSize + i + 1)}>{markParts(hit.titleHtml).map((p) => (p.mark ? <mark class="bg-yellow-200 text-inherit dark:bg-yellow-700">{p.text}</mark> : p.text))}</a>
+              <p class="text-muted-foreground text-xs">{hit.entityLabel}{hit.status ? ` · ${hit.status}` : ''}{hit.pinned ? ` · ${t.palette.pinned}` : ''}</p>
+              {hit.subtitleHtml && <p class="text-sm">{markParts(hit.subtitleHtml).map((p) => (p.mark ? <mark class="bg-yellow-200 text-inherit dark:bg-yellow-700">{p.text}</mark> : p.text))}</p>}
+              {hit.snippetHtml && <p class="text-muted-foreground mt-1 text-sm">{markParts(hit.snippetHtml).map((p) => (p.mark ? <mark class="bg-yellow-200 text-inherit dark:bg-yellow-700">{p.text}</mark> : p.text))}</p>}
+            </li>
+          ))}
+        </ol>
+        {pages > 1 && (
+          <nav aria-label={t.page(page, pages)} class="mt-6 flex items-center justify-between">
+            {page > 1 ? <a rel="prev" href={link({ page: String(page - 1) })} class="underline">{t.previous}</a> : <span />}
+            <span class="text-sm">{t.page(page, pages)}</span>
+            {page < pages ? <a rel="next" href={link({ page: String(page + 1) })} class="underline">{t.next}</a> : <span />}
+          </nav>
+        )}
+      </div>
+    </div>
+  )}
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-admin-search]');
+  root?.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('[data-search-result]');
+    if (!a || !root.dataset.queryId) return;
+    navigator.sendBeacon?.('/api/search/click', new Blob([JSON.stringify({ queryId: root.dataset.queryId, resultId: a.dataset.searchResult, position: Number(a.dataset.position) })], { type: 'application/json' }));
+  });
+</script>

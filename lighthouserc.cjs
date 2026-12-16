@@ -40,6 +40,7 @@ let rolesOrg = null;
 let notificationsSeed = null;
 // Forums : forum par défaut et sujet seedé (sondage, étiquette, réponse).
 let forumsSeed = null;
+let classifiedsSeed = null;
 // Logistique : inventaires seedés (un en cours, un validé).
 let logistics = null;
 if (fs.existsSync(COOKIES_PATH)) {
@@ -54,6 +55,7 @@ if (fs.existsSync(COOKIES_PATH)) {
   rolesOrg = data.rolesOrg ?? null;
   notificationsSeed = data.notificationsSeed ?? null;
   forumsSeed = data.forumsSeed ?? null;
+  classifiedsSeed = data.classifiedsSeed ?? null;
   logistics = data.logistics ?? null;
 }
 
@@ -100,6 +102,8 @@ for (const lang of locales) {
   // Forums : index, forum par défaut et sujet seedé (sondage, réponse, étiquette).
   publicUrls.push(`${BASE}/${lang}/forums`);
   if (forumsSeed) publicUrls.push(`${BASE}/${lang}/forums/${encodeURIComponent(forumsSeed.forumSlug)}`, `${BASE}/${lang}/forums/${encodeURIComponent(forumsSeed.forumSlug)}/t/${encodeURIComponent(forumsSeed.topicId)}`);
+  publicUrls.push(`${BASE}/${lang}/classifieds`);
+  if (classifiedsSeed) publicUrls.push(`${BASE}/${lang}/classifieds/c/${encodeURIComponent(classifiedsSeed.categorySlug)}`, `${BASE}/${lang}/classifieds/a/${encodeURIComponent(classifiedsSeed.adSlug)}`);
 }
 
 // Tunnel boutique (panier, commande, suivi) : pages privées « noindex » à dessein, auditées
@@ -128,6 +132,7 @@ for (const lang of locales) {
   // Forum connecté : formulaire « nouveau sujet » (fil privé, sondage, étiquettes).
   // `?page=1` : URL distincte de la variante publique (rapports nommés par URL).
   if (forumsSeed) authedUrls.push(`${BASE}/${lang}/forums/${encodeURIComponent(forumsSeed.forumSlug)}?page=1`, `${BASE}/${lang}/forums/${encodeURIComponent(forumsSeed.forumSlug)}/new`);
+  if (classifiedsSeed) authedUrls.push(`${BASE}/${lang}/classifieds/new`, `${BASE}/${lang}/classifieds/mine`, `${BASE}/${lang}/classifieds/favorites`, `${BASE}/${lang}/classifieds/saved-searches`);
 }
 
 const adminUrls = [];
@@ -152,15 +157,32 @@ for (const lang of locales) {
   adminUrls.push(`${BASE}/${lang}/admin/sales/fec`);
   // Taux de change (devise de tenue, taux BCE et forçage manuel seedés).
   adminUrls.push(`${BASE}/${lang}/admin/sales/fx`);
+  adminUrls.push(`${BASE}/${lang}/admin/purchasing`);
+  adminUrls.push(`${BASE}/${lang}/admin/purchasing/settings`);
+  adminUrls.push(`${BASE}/${lang}/admin/purchasing/invoices`);
+  adminUrls.push(`${BASE}/${lang}/admin/purchasing/reorder`);
+  adminUrls.push(`${BASE}/${lang}/admin/purchasing/returns`);
+  adminUrls.push(`${BASE}/${lang}/admin/purchasing/sepa`);
+  adminUrls.push(`${BASE}/${lang}/admin/purchasing/imports`);
+  adminUrls.push(`${BASE}/${lang}/admin/banking`);
+  adminUrls.push(`${BASE}/${lang}/admin/banking/settings`);
+  adminUrls.push(`${BASE}/${lang}/admin/accounting`);
+  // Exports, imports, recherche globale et réglages de recherche (lot 4).
+  for (const sub of ['exports', 'imports', 'search?q=a11y', 'settings/search']) adminUrls.push(`${BASE}/${lang}/admin/${sub}`);
+
   adminUrls.push(`${BASE}/${lang}/admin/subscriptions`);
   if (subscriptionsSeed) {
     adminUrls.push(`${BASE}/${lang}/admin/subscriptions/plans/${encodeURIComponent(subscriptionsSeed.planId)}`);
     adminUrls.push(`${BASE}/${lang}/admin/subscriptions/${encodeURIComponent(subscriptionsSeed.subscriptionId)}`);
   }
   // Organisation : rôles (grille des modules), accès par site et journal d'audit.
-  if (rolesOrg) for (const sub of ['roles', 'sites', 'audit', 'moderation']) adminUrls.push(`${BASE}/${lang}/organizations/${encodeURIComponent(rolesOrg.slug)}/${sub}`);
+  // Exploitation (H17) : écrans plateforme et organisation.
+  adminUrls.push(`${BASE}/${lang}/admin/operations`);
+  if (rolesOrg) adminUrls.push(`${BASE}/${lang}/organizations/${encodeURIComponent(rolesOrg.slug)}/operations`);
+  if (rolesOrg) for (const sub of ['roles', 'sites', 'audit', 'moderation', 'exports', 'imports', 'search?q=a11y', 'search-settings']) adminUrls.push(`${BASE}/${lang}/organizations/${encodeURIComponent(rolesOrg.slug)}/${sub}`);
   // Forums : catégories / étiquettes et politique de sanctions.
   adminUrls.push(`${BASE}/${lang}/admin/forums`, `${BASE}/${lang}/admin/forums/sanctions`);
+  adminUrls.push(`${BASE}/${lang}/admin/classifieds`, `${BASE}/${lang}/admin/classifieds/categories`, `${BASE}/${lang}/admin/classifieds/attributes`, `${BASE}/${lang}/admin/classifieds/ads`);
 }
 
 module.exports = {
@@ -181,6 +203,14 @@ module.exports = {
         'categories:accessibility': ['error', { minScore: 0.9 }],
         'categories:best-practices': ['error', { minScore: 0.9 }],
         'categories:seo': ['error', { minScore: 0.9 }],
+        // Budgets de poids (H15, octets transférés) : marge ~25 % sur le maximum mesuré ;
+        // aucune ressource tierce (CSP stricte, pas de CDN externe). Voir docs/lighthouse.md.
+        'resource-summary:script:size': ['error', { maxNumericValue: 250_000 }],
+        'resource-summary:stylesheet:size': ['error', { maxNumericValue: 250_000 }],
+        'resource-summary:document:size': ['error', { maxNumericValue: 1_100_000 }],
+        'resource-summary:image:size': ['error', { maxNumericValue: 1_200_000 }],
+        'resource-summary:total:size': ['error', { maxNumericValue: 2_000_000 }],
+        'resource-summary:third-party:count': ['error', { maxNumericValue: 0 }],
       },
     },
     upload: {

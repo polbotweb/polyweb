@@ -1,0 +1,21 @@
+# Généré par `pnpm cron:generate` depuis src/core/scheduling/jobs.ts — ne pas éditer à la main.
+# Installer : cp deploy/cron/crontab /etc/cron.d/polyweb && cp deploy/cron/polyweb-cron /usr/local/bin/ && chmod 755 /usr/local/bin/polyweb-cron
+# Variables : /etc/polyweb/cron.env (POLYWEB_URL, CRON_SECRET), droits 600, propriétaire polyweb.
+CRON_TZ=UTC
+SHELL=/bin/sh
+40 2 * * *      polyweb  /usr/local/bin/polyweb-cron audit-retention
+*/15 * * * *    polyweb  /usr/local/bin/polyweb-cron backup
+5 * * * *       polyweb  /usr/local/bin/polyweb-cron banking
+25 * * * *      polyweb  /usr/local/bin/polyweb-cron classifieds
+* * * * *       polyweb  /usr/local/bin/polyweb-cron exports
+30 15 * * 1-5   polyweb  /usr/local/bin/polyweb-cron fx-rates
+17 * * * *      polyweb  /usr/local/bin/polyweb-cron housekeeping
+* * * * *       polyweb  /usr/local/bin/polyweb-cron notifications
+*/10 * * * *    polyweb  /usr/local/bin/polyweb-cron payments-expire
+* * * * *       polyweb  /usr/local/bin/polyweb-cron privacy
+*/5 * * * *     polyweb  /usr/local/bin/polyweb-cron publish
+10 * * * *      polyweb  /usr/local/bin/polyweb-cron purchasing
+0 7 * * *       polyweb  /usr/local/bin/polyweb-cron reminders
+*/5 * * * *     polyweb  /usr/local/bin/polyweb-cron search
+0 3 * * 0       polyweb  /usr/local/bin/polyweb-cron search-reindex
+* * * * *       polyweb  /usr/local/bin/polyweb-cron webhooks

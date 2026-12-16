@@ -102,7 +102,7 @@ export const crmActivities = pgTable("crm_activities", {
 export const crmOpportunityRevisions = pgTable("crm_opportunity_revisions", {
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
   resourceId: text("resource_id").notNull().references(() => crm.id, { onDelete: "cascade" }),
-  authorId: text("author_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  authorId: text("author_id").references(() => user.id, { onDelete: "set null" }),
   title: text("title").notNull(),
   slug: text("slug").notNull(),
   status: text("status", { enum: CRM_STAGES }).notNull(),

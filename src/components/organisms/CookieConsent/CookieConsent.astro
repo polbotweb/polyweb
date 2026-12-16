@@ -2,7 +2,8 @@
 /**
  * CookieConsent — RGPD cookie consent banner.
  * All text comes from the DB (consent_settings table).
- * User choice is stored in localStorage as JSON.
+ * User choice is stored in localStorage as JSON, and a server-side proof (hashed subject,
+ * date, policy version, categories) is recorded through POST /api/consent (H18).
  * When not yet consented, no analytics/marketing scripts should fire.
  */
 import type { InferSelectModel } from "drizzle-orm";
@@ -178,9 +179,28 @@ const { consent } = Astro.props;
     }
   }
 
+  /** Identifiant pseudonyme du navigateur (haché côté serveur) pour la preuve du consentement (H18). */
+  function consentSubject(): string {
+    let id = localStorage.getItem(STORAGE_KEY + '-id');
+    if (!id) {
+      id = crypto.randomUUID();
+      localStorage.setItem(STORAGE_KEY + '-id', id);
+    }
+    return id;
+  }
+
   function storeConsent(choice: ConsentChoice) {
+    const previous = getStoredConsent();
     localStorage.setItem(STORAGE_KEY, JSON.stringify(choice));
     dispatchConsentEvent(choice);
+    const withdraw = !!previous && ((previous.analytics && !choice.analytics) || (previous.marketing && !choice.marketing));
+    // Preuve côté serveur (date, version de politique, catégories) ; un échec réseau n'empêche rien.
+    void fetch('/api/consent', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      keepalive: true,
+      body: JSON.stringify({ subject: consentSubject(), analytics: choice.analytics, marketing: choice.marketing, action: withdraw ? 'withdraw' : 'grant', locale: document.documentElement.lang || null }),
+    }).catch(() => undefined);
   }
 
   function dispatchConsentEvent(choice: ConsentChoice) {

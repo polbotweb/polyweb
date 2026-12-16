@@ -1,0 +1,11 @@
+# Généré par `pnpm cron:generate` depuis src/core/scheduling/jobs.ts — ne pas éditer à la main.
+[Unit]
+Description=Polyweb — audit-retention (chaque jour à 02:40 UTC)
+
+[Timer]
+OnCalendar=*-*-* 02:40:00 UTC
+Unit=polyweb-cron@audit-retention.service
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

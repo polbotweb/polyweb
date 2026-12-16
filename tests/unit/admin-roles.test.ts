@@ -17,9 +17,11 @@ vi.mock('@/lib/audit', () => ({
   logAuditEvent: vi.fn(() => Promise.resolve()),
   extractIp: vi.fn(() => '127.0.0.1'),
 }));
-vi.mock('@/lib/rate-limit', () => ({
-  checkRateLimit: vi.fn(() => ({ allowed: true, remaining: 10 })),
-}));
+vi.mock('@/lib/rate-limit', async () => {
+  const { Effect } = await import('effect');
+  const checkRateLimit = vi.fn(() => ({ allowed: true, remaining: 10 }));
+  return { checkRateLimit, checkRateLimitEffect: (...args: unknown[]) => Effect.promise(async () => (checkRateLimit as unknown as (...a: unknown[]) => unknown)(...args)) };
+});
 
 const mockUserHasPermission = vi.fn(() => Promise.resolve({ success: true }));
 const mockListOrgRoles = vi.fn(() => Promise.resolve([{ id: '', role: '', permission: {} as Record<string, unknown> }]));

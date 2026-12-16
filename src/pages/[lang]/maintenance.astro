@@ -1,0 +1,23 @@
+---
+/**
+ * Page de maintenance (H17) : servie en 503 + Retry-After par le middleware quand le drapeau
+ * `maintenance` est actif (plateforme ou organisation). Message personnalisable par langue.
+ */
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { Container } from '@components/atoms/container';
+import { toLocale } from '@i18n/utils';
+import { opsI18n } from '@/core/ops/i18n';
+
+export const prerender = false;
+const locale = toLocale(Astro.params.lang);
+const t = opsI18n(locale).maintenance;
+const state = Astro.locals.maintenance;
+const minutes = state?.retryAfterMinutes ?? 30;
+---
+<BaseLayout title={t.title} description={t.message}>
+  <Container size="sm" layout="centered" minHeight="half" gutter="md" paddingY="xl">
+    <h1 class="text-3xl font-bold">{t.title}</h1>
+    <p class="text-muted-foreground leading-relaxed" data-maintenance-message>{state?.message || t.message}</p>
+    <p class="text-muted-foreground text-sm">{t.retry(minutes)}</p>
+  </Container>
+</BaseLayout>

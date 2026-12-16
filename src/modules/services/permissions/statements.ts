@@ -2,7 +2,7 @@
 import { defineModulePermissions } from "@/core/permissions/registry";
 
 const admin = {
-  service: ["create", "read", "update", "delete", "publish", "moderate"],
+  service: ["create", "read", "update", "delete", "publish", "moderate", "export"],
   serviceCategory: ["create", "read", "update", "delete"],
   serviceTag: ["create", "read", "update", "delete"],
   serviceComment: ["read", "update", "delete", "moderate"],

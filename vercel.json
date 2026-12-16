@@ -1,0 +1,69 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [
+    {
+      "path": "/api/cron/audit-retention",
+      "schedule": "40 2 * * *"
+    },
+    {
+      "path": "/api/cron/backup",
+      "schedule": "*/15 * * * *"
+    },
+    {
+      "path": "/api/cron/banking",
+      "schedule": "5 * * * *"
+    },
+    {
+      "path": "/api/cron/classifieds",
+      "schedule": "25 * * * *"
+    },
+    {
+      "path": "/api/cron/exports",
+      "schedule": "* * * * *"
+    },
+    {
+      "path": "/api/cron/fx-rates",
+      "schedule": "30 15 * * 1-5"
+    },
+    {
+      "path": "/api/cron/housekeeping",
+      "schedule": "17 * * * *"
+    },
+    {
+      "path": "/api/cron/notifications",
+      "schedule": "* * * * *"
+    },
+    {
+      "path": "/api/cron/payments-expire",
+      "schedule": "*/10 * * * *"
+    },
+    {
+      "path": "/api/cron/privacy",
+      "schedule": "* * * * *"
+    },
+    {
+      "path": "/api/cron/publish",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/cron/purchasing",
+      "schedule": "10 * * * *"
+    },
+    {
+      "path": "/api/cron/reminders",
+      "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/cron/search",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/cron/search-reindex",
+      "schedule": "0 3 * * 0"
+    },
+    {
+      "path": "/api/cron/webhooks",
+      "schedule": "* * * * *"
+    }
+  ]
+}

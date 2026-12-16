@@ -2,7 +2,8 @@
  * Liste back-office des expéditions (core/filters) : filtres lus dans l'URL canonique,
  * conditions SQL partagées par la liste, le total et les facettes, toujours dans le tenant.
  */
-import { and, asc, count, desc, eq, ilike, isNull, or, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNull, type SQL } from "drizzle-orm";
+import { textMatch } from "@/core/search/match";
 import { getDrizzle } from "@database/drizzle";
 import { computeFacets, parseListUrlState } from "@/core/filters";
 import { dbTry, runOrThrow } from "@/lib/effect/run";
@@ -29,8 +30,7 @@ const inTenant = (organizationId: string | null) => (organizationId === null ? i
 export function logisticsAdminConditions(organizationId: string | null, filters: LogisticsAdminFilters): SQL[] {
   const conditions: SQL[] = [inTenant(organizationId)];
   if (filters.search) {
-    const pattern = "%" + escapeLike(filters.search) + "%";
-    conditions.push(or(ilike(logistics.title, pattern), ilike(logistics.number, pattern), ilike(logistics.recipientName, pattern), ilike(logistics.trackingNumber, pattern))!);
+    conditions.push(textMatch([logistics.title, logistics.number, logistics.recipientName, logistics.trackingNumber], filters.search)!);
   }
   if (filters.status) conditions.push(eq(logistics.status, filters.status));
   return conditions;

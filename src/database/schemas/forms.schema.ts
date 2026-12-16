@@ -10,6 +10,8 @@ export interface FormSettings {
   notifyEmails?: string[];
   /** Conserver les soumissions en base (défaut : oui). */
   storeSubmissions?: boolean;
+  /** Conservation des soumissions en jours (H18 ; absent = réglage d’exploitation, 0 = illimitée). */
+  retentionDays?: number;
   /** URL de redirection après envoi (chemin relatif uniquement). */
   redirectPath?: string;
   /** Libellé du bouton d'envoi par locale. */

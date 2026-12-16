@@ -1,24 +1,27 @@
 # Rate Limiting
 
-> **Fichier** : `src/lib/rate-limit.ts`  
-> **Tests** : `tests/unit/rate-limit.test.ts` (7 tests)
+> **Fichiers** : `src/lib/rate-limit.ts`, `src/lib/store.ts` (stores partagés, H2)  
+> **Tests** : `tests/unit/rate-limit.test.ts`, `tests/integration/hardening/shared-store.test.ts`
 
 ---
 
 ## Objectif
 
-Rate limiter in-memory à fenêtre glissante pour les endpoints non-auth (admin actions, uploads, exports). Complémentaire au rate limiter built-in de better-auth qui protège les endpoints d'authentification.
+Rate limiter à fenêtre fixe, **partagé entre instances via PostgreSQL** (décision D1, sans Redis), pour les endpoints non-auth (admin actions, uploads, exports). Complémentaire au rate limiter built-in de better-auth qui protège les endpoints d'authentification.
 
 ---
 
 ## API
 
-### `checkRateLimit(key, opts): RateLimitResult`
+### `checkRateLimitEffect(key, opts, ctx?)` / `checkRateLimit(key, opts, ctx?): Promise<RateLimitResult>`
+
+Le programme Effect est la forme de référence (routes `apiRoute`, actions) ; `checkRateLimit` en est
+l'enveloppe `Promise`. `ctx.organizationId` active les plafonds propres à l'organisation.
 
 ```typescript
 import { checkRateLimit } from '@/lib/rate-limit';
 
-const rl = checkRateLimit(`upload:${ip}`, { window: 60, max: 10 });
+const rl = await checkRateLimit(`upload:${ip}`, { window: 60, max: 10 });
 if (!rl.allowed) {
   // HTTP 429 avec Retry-After
   const retryAfter = Math.ceil((rl.resetAt - Date.now()) / 1000);
@@ -74,40 +77,20 @@ adminRateLimit(context, user.id, "pages"); // clé: admin-pages:{userId}
 
 ## Architecture interne
 
-```typescript
-const store = new Map<string, { count: number; resetAt: number }>();
-```
+- **Store partagé** (`STORE_BACKEND=postgres`, défaut hors tests) : une ligne par clé dans
+  `rate_limit_buckets`, incrémentée par un seul `INSERT … ON CONFLICT DO UPDATE` (fenêtre fixe
+  remise à zéro à l'expiration) : aucune course entre instances, aucun verrou applicatif.
+- **Repli** : si Postgres est injoignable, compteur mémoire local (10 000 clés au plus, refus si saturé
+  — fail-closed), avec un avertissement journalisé au plus une fois par minute.
+- **Clés bornées** : au-delà de 300 caractères, préfixe + empreinte SHA-256.
+- **Plafonds par organisation** : *Exploitation → Limites de débit* (`rateLimits`, par périmètre =
+  segment avant le premier `:`), bornés par les limites plateforme ; défaut = valeurs du code.
+- **Purge** : les compartiments expirés sont supprimés par le cron `housekeeping`.
+- **Tests** : `STORE_BACKEND=memory` sous Vitest (`resetRateLimiter()` vide le store).
 
-- **Store** : `Map` en mémoire process-local
-- **Fenêtre** : sliding window — première requête crée l'entrée, les suivantes incrémentent
-- **Cleanup** : `setInterval` toutes les 5 minutes supprime les entrées expirées
-- **unref()** : le timer de cleanup ne bloque pas l'arrêt du process Node
-
----
-
-## Limitation : déploiement multi-instance
-
-⚠️ Le store est **process-local**. En déploiement multi-instance (load balancer), chaque nœud a son propre compteur, ce qui multiplie effectivement la limite par le nombre d'instances.
-
-### Migration Redis
-
-Pour le scaling, remplacer le `Map` par un compteur Redis :
-
-```typescript
-// Exemple avec ioredis
-import Redis from 'ioredis';
-const redis = new Redis(process.env.REDIS_URL);
-
-export async function checkRateLimit(key: string, opts: RateLimitOptions) {
-  const count = await redis.incr(`rl:${key}`);
-  if (count === 1) await redis.expire(`rl:${key}`, opts.window);
-  return {
-    allowed: count <= opts.max,
-    remaining: Math.max(0, opts.max - count),
-    resetAt: Date.now() + opts.window * 1000,
-  };
-}
-```
+Le cache applicatif suit le même principe : valeurs en L1 mémoire par instance, **invalidation
+partagée** via `cache_invalidations` (chaque instance rejoue le journal au plus tard `CACHE_SYNC_MS`,
+défaut 2 s, avant de servir une entrée).
 
 ---
 

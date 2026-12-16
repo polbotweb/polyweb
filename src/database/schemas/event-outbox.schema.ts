@@ -1,4 +1,8 @@
-import { pgTable, text, varchar, timestamp, jsonb, integer, index } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, timestamp, jsonb, integer, index, check } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+
+export const EVENT_OUTBOX_STATUSES = ["pending", "dispatched", "dead"] as const;
+export type EventOutboxStatus = (typeof EVENT_OUTBOX_STATUSES)[number];
 
 /**
  * Outbox transactionnelle des événements métier (`core/events/outbox`).
@@ -7,6 +11,8 @@ import { pgTable, text, varchar, timestamp, jsonb, integer, index } from "drizzl
  * diffusée après commit puis, en cas d'échec ou de redémarrage, par le cron des webhooks.
  * `id` = identifiant de l'événement : la mise en file des livraisons est idempotente
  * (unicité `webhook_id` + `event_id`), donc chaque webhook reçoit l'événement une seule fois.
+ * Depuis 0060 (H12) : `status` (pending → dispatched | dead), backoff persistant `next_attempt_at`,
+ * file morte après N essais (réglable, défaut 8) avec relance / abandon depuis l'admin.
  */
 export const eventOutbox = pgTable(
   "event_outbox",
@@ -21,6 +27,13 @@ export const eventOutbox = pgTable(
     lockedUntil: timestamp("locked_until", { withTimezone: true }),
     attempts: integer("attempts").default(0).notNull(),
     lastError: varchar("last_error", { length: 500 }),
+    status: varchar("status", { length: 12 }).$type<EventOutboxStatus>().default("pending").notNull(),
+    nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }),
+    deadAt: timestamp("dead_at", { withTimezone: true }),
   },
-  (t) => [index("event_outbox_pending_idx").on(t.dispatchedAt, t.occurredAt)],
+  (t) => [
+    index("event_outbox_pending_idx").on(t.dispatchedAt, t.occurredAt),
+    index("event_outbox_status_next_idx").on(t.status, t.nextAttemptAt),
+    check("event_outbox_status_check", sql`${t.status} in ('pending', 'dispatched', 'dead')`),
+  ],
 );

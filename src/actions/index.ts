@@ -39,12 +39,14 @@ import { salesActions } from "@/modules/sales/actions";
 import { crmActions } from "@/modules/crm/actions";
 import { logisticsActions } from "@/modules/logistics/actions";
 import { purchasingActions } from "@/modules/purchasing/actions";
+import { bankingActions } from "@/modules/banking/actions";
 import { subscriptionsActions } from "@/modules/subscriptions/actions";
 import { bookingsActions } from "@/modules/bookings/actions";
 import { coursesActions } from "@/modules/courses/actions";
 import { formationsActions } from "@/modules/formations/actions";
 import { forumsActions } from "@/modules/forums/actions";
 import { forumsCommunityActions } from "@/modules/forums/actions/community";
+import { classifiedsActions } from "@/modules/classifieds/actions";
 
 export const server = {
   updateSiteSettings, upsertSiteSettings, createSocialLink, updateSocialLink, deleteSocialLink, reorderSocialLinks, updateContactInfo, updateOpeningHours,
@@ -68,9 +70,11 @@ export const server = {
   crm: crmActions,
   logistics: logisticsActions,
   purchasing: purchasingActions,
+  banking: bankingActions,
   subscriptions: subscriptionsActions,
   bookings: bookingsActions,
   forums: { ...forumsActions, ...forumsCommunityActions },
+  classifieds: classifiedsActions,
   courses: coursesActions,
   formations: formationsActions,
 };

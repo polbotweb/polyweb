@@ -13,8 +13,22 @@ describe('origin check', () => {
     expect(isForbiddenCrossOriginRequest(...req('POST', { origin: 'https://evil.test', 'content-type': 'multipart/form-data; boundary=x' }))).toBe(true);
     expect(isForbiddenCrossOriginRequest(...req('DELETE'))).toBe(true);
   });
-  it('allows JSON (preflighted) like Astro does', () => {
-    expect(isForbiddenCrossOriginRequest(...req('POST', { origin: 'https://evil.test', 'content-type': 'application/json' }))).toBe(false);
+  it('H5 : refuse tout POST cross-origin portant un Origin étranger, JSON compris', () => {
+    expect(isForbiddenCrossOriginRequest(...req('POST', { origin: 'https://evil.test', 'content-type': 'application/json' }))).toBe(true);
+    expect(isForbiddenCrossOriginRequest(...req('PATCH', { origin: 'null', 'content-type': 'application/json' }))).toBe(true);
+    expect(isForbiddenCrossOriginRequest(...req('POST', { origin: 'https://site.test', 'content-type': 'application/json' }))).toBe(false);
+  });
+  it('H5 : refuse Sec-Fetch-Site: cross-site même sans Origin', () => {
+    expect(isForbiddenCrossOriginRequest(...req('POST', { 'sec-fetch-site': 'cross-site', 'content-type': 'application/json' }))).toBe(true);
+    expect(isForbiddenCrossOriginRequest(...req('POST', { 'sec-fetch-site': 'same-origin', origin: 'https://site.test', 'content-type': 'application/json' }))).toBe(false);
+  });
+  it('accepte un JSON serveur à serveur sans Origin (webhook signé)', () => {
+    expect(isForbiddenCrossOriginRequest(...req('POST', { 'content-type': 'application/json' }, new URL('https://site.test/api/payments/webhook')))).toBe(false);
+  });
+  it('exempte les rapports CSP (POST /api/csp-report)', () => {
+    const csp = new URL('https://site.test/api/csp-report');
+    expect(isForbiddenCrossOriginRequest(...req('POST', { 'content-type': 'application/csp-report' }, csp))).toBe(false);
+    expect(isForbiddenCrossOriginRequest(...req('POST', { 'content-type': 'application/reports+json', origin: 'https://evil.test' }, csp))).toBe(false);
   });
   it('exempts bearer calls to /api/v1 only', () => {
     const api = new URL('https://site.test/api/v1/content/a/b');

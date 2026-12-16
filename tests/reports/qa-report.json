@@ -1,17 +1,17 @@
 {
-  "generatedAt": "2026-11-15 08:08:05",
-  "overall": "red",
+  "generatedAt": "2026-12-11 09:00:10",
+  "overall": "green",
   "reportsAvailable": 6,
   "sections": [
     {
       "key": "check",
       "title": "Type & Template Check (astro check)",
       "ok": true,
-      "summary": "0 errors, 0 warnings, 64 hints",
+      "summary": "0 errors, 0 warnings, 94 hints",
       "metrics": {
         "errors": 0,
         "warnings": 0,
-        "hints": 64
+        "hints": 94
       }
     },
     {
@@ -28,10 +28,10 @@
       "key": "vitest",
       "title": "Unit & Integration Tests (Vitest)",
       "ok": true,
-      "summary": "2281/2282 passed, 1 skipped",
+      "summary": "2747/2748 passed, 1 skipped",
       "metrics": {
-        "total": 2282,
-        "passed": 2281,
+        "total": 2748,
+        "passed": 2747,
         "failed": 0,
         "skipped": 1
       }
@@ -39,23 +39,23 @@
     {
       "key": "playwright",
       "title": "End-to-End Tests (Playwright)",
-      "ok": false,
-      "summary": "306/393 passed, 86 skipped, 1 failed",
+      "ok": true,
+      "summary": "318/426 passed, 108 skipped",
       "metrics": {
-        "total": 393,
-        "passed": 306,
-        "failed": 1,
-        "skipped": 86
+        "total": 426,
+        "passed": 318,
+        "failed": 0,
+        "skipped": 108
       }
     },
     {
       "key": "pa11y",
       "title": "Accessibility Audit (Pa11y — WCAG 2.1 AAA)",
       "ok": true,
-      "summary": "232/232 URLs clean",
+      "summary": "392/392 URLs clean",
       "metrics": {
-        "urls": 232,
-        "passes": 232,
+        "urls": 392,
+        "passes": 392,
         "errors": 0,
         "notAudited": 0,
         "rules": 0
@@ -64,11 +64,11 @@
     {
       "key": "lighthouse",
       "title": "Performance & Quality Audit (Lighthouse CI)",
-      "ok": false,
-      "summary": "220 page(s) audited, 1 below threshold (≥90)",
+      "ok": true,
+      "summary": "348 page(s) audited, all ≥90",
       "metrics": {
-        "pages": 220,
-        "belowThreshold": 1
+        "pages": 348,
+        "belowThreshold": 0
       }
     }
   ]

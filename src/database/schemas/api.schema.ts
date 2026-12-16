@@ -8,7 +8,7 @@ import { sites } from "./content.schema";
  * en clair (`pw_<prefix>_<secret>`) n'est affiché qu'une fois à la création.
  */
 /** Scopes du cœur ; les modules en ajoutent via le registre `@/core/api` (`registerApiResource`). */
-export const API_SCOPES = ["content:read", "content:write", "forms:read", "search:read"] as const;
+export const API_SCOPES = ["content:read", "content:write", "forms:read", "search:read", "exports:read", "exports:run"] as const;
 /** Scope `<ressource>:read|write` — chaîne, validée à l'exécution contre le registre. */
 export type ApiScope = string;
 

@@ -55,6 +55,8 @@ export interface SearchHit {
 export interface SearchResult {
   readonly total: number;
   readonly hits: readonly SearchHit[];
+  /** Répartition par type (pilote Postgres). */
+  readonly facets?: readonly { readonly kind: string; readonly count: number }[];
 }
 
 export class SearchError extends Data.TaggedError('SearchError')<{ readonly driver: string; readonly operation: string; readonly cause?: unknown }> {

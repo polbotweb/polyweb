@@ -10,6 +10,7 @@
  * - Tout ce qu'un plugin enregistre (blocs, abonnements) est retiré à la
  *   désactivation.
  */
+import { isFlagEnabled } from '@/core/ops/server/settings';
 import { Effect } from 'effect';
 import { eq } from 'drizzle-orm';
 import { schema } from '@database/drizzle';
@@ -104,7 +105,8 @@ const activate = (plugin: AnyPlugin, stored: unknown) =>
         Effect.sync(() => {
           const off = onEvent(event, (e) =>
             (state.runHandler ?? ((eff) => appRuntime.runPromise(eff)))(
-              handler(e).pipe(
+              // Interrupteur d'exploitation `plugins` (H17) : plateforme ET organisation de l'événement.
+              isFlagEnabled('plugins', e.organizationId ?? null).pipe(Effect.flatMap((on) => (on ? handler(e) : Effect.void))).pipe(
                 Effect.timeout(HANDLER_TIMEOUT_MS),
                 Effect.catchCause((cause) => Effect.logWarning(`[plugins] ${plugin.id} handler failed for ${e.name}`, cause)),
                 Effect.withSpan('plugin.handler', { attributes: { plugin: plugin.id, event: e.name } }),

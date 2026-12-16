@@ -1,0 +1,152 @@
+---
+import ScrollRegion from '@/components/molecules/ScrollRegion/ScrollRegion.astro';
+/**
+ * Page Exports (E6–E9, E16) : nouvel export (jeux de données autorisés seulement), historique avec
+ * téléchargement signé, annulation / relance, modèles et planifications, réglages (JSON validé).
+ * Fonctionne sans JavaScript (formulaires POST classiques).
+ */
+import { Effect } from 'effect';
+import { runApp } from '@/lib/effect/http';
+import { listExports } from '@/core/exports/registry';
+import { labelOf, EXPORT_FORMATS } from '@/core/exports/types';
+import { userCan } from '@/core/exports/server/access';
+import { downloadPath, listExportJobs } from '@/core/exports/server/jobs';
+import { schedulesService, templatesService } from '@/core/exports/server/templates';
+import { settingsService } from '@/core/exports/server/shared';
+import { exportsI18n } from '@/core/exports/i18n';
+import { getModuleLabel, isModuleId } from '@/core/localization/module-labels';
+import { ensureExportsRegistered } from '@/modules/exports';
+
+interface Props { locale: string; user: { id: string; role?: string | null; banned?: boolean | null }; organizationId: string | null; orgSlug: string | null }
+const { locale, user, organizationId, orgSlug } = Astro.props;
+ensureExportsRegistered();
+const t = exportsI18n(locale).exports;
+const self = Astro.url.pathname;
+const allowed = await runApp(Effect.forEach(listExports(), (d) => userCan(user, organizationId, { [d.permission.namespace]: [d.permission.action] }).pipe(Effect.map((ok) => (ok ? d : null))), { concurrency: 8 }));
+const definitions = allowed.filter((d): d is NonNullable<typeof d> => d !== null);
+const canRun = await runApp(userCan(user, organizationId, { exports: ['run'] }));
+const canSettings = await runApp(userCan(user, organizationId, { exports: ['settings'] }));
+const page = Math.max(1, Number(Astro.url.searchParams.get('page') ?? 1) || 1);
+const history = await runApp(listExportJobs(organizationId, user, { page }).pipe(Effect.orElseSucceed(() => ({ rows: [], total: 0, page: 1, pages: 1, all: false }))));
+const templates = await runApp(templatesService.list(organizationId, user).pipe(Effect.orElseSucceed(() => [])));
+const schedules = canSettings || (await runApp(userCan(user, organizationId, { exports: ['schedule'] }))) ? await runApp(schedulesService.list(organizationId).pipe(Effect.orElseSucceed(() => []))) : [];
+const settings = canSettings ? await runApp(settingsService.raw(organizationId).pipe(Effect.orElseSucceed(() => ({})))) : null;
+const byModule = new Map<string, typeof definitions>();
+for (const d of definitions) byModule.set(d.module, [...(byModule.get(d.module) ?? []), d]);
+const moduleLabel = (m: string) => (isModuleId(m) ? getModuleLabel(m, locale as never) : m === 'core' ? 'Plateforme' : m);
+const labelFor = (ids: readonly string[]) => ids.map((id) => { const d = definitions.find((x) => x.id === id); return d ? labelOf(d.label, locale) : id; }).join(', ');
+const fmtDate = (d: Date | string | null | undefined) => (d ? new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Paris' }).format(new Date(d)) : '—');
+const fmtBytes = (n: number | null | undefined) => (n == null ? '—' : n < 1024 ? `${n} o` : n < 1048576 ? `${(n / 1024).toFixed(1)} Ko` : `${(n / 1048576).toFixed(1)} Mo`);
+const notice = Astro.url.searchParams.get('exportJob') ? t.queued : Astro.url.searchParams.get('saved') ? t.saved : null;
+const now = Date.now();
+---
+<section class="mx-auto grid max-w-6xl gap-8" data-exports-page>
+  <header class="grid gap-2">
+    <h1 class="text-2xl font-semibold">{t.title}</h1>
+    <p class="text-muted-foreground max-w-3xl text-sm">{t.intro}</p>
+    {notice && <output class="block rounded-md border border-green-600/40 bg-green-50 p-3 text-sm dark:bg-green-950">{notice}</output>}
+  </header>
+
+  {canRun && definitions.length > 0 ? (
+    <form method="post" action="/api/exports" class="grid gap-4 rounded-xl border p-4 md:grid-cols-[2fr_1fr_auto] md:items-end">
+      <h2 class="text-lg font-medium md:col-span-3">{t.newExport}</h2>
+      <label class="grid gap-1 text-sm">{t.dataset}
+        <select name="exportIds" required multiple size="8" class="border-input bg-background rounded-md border p-2">
+          {[...byModule.entries()].map(([m, list]) => (
+            <optgroup label={moduleLabel(m)}>{list.map((d) => <option value={d.id}>{labelOf(d.label, locale)}</option>)}</optgroup>
+          ))}
+        </select>
+        <span class="text-muted-foreground text-xs">{t.pack}</span>
+      </label>
+      <label class="grid gap-1 text-sm">{t.format}
+        <select name="format" class="border-input bg-background min-h-10 rounded-md border px-2">
+          {EXPORT_FORMATS.map((f) => <option value={f} selected={f === 'xlsx'}>{f.toUpperCase()}</option>)}
+          <option value="zip">ZIP</option>
+        </select>
+      </label>
+      <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="returnTo" value={self} />
+      {orgSlug && <input type="hidden" name="organization" value={orgSlug} />}
+      <button type="submit" class="bg-primary text-primary-foreground min-h-10 rounded-md px-4 font-medium">{t.run}</button>
+    </form>
+  ) : <p role="alert" class="text-sm">{t.noPermission}</p>}
+
+  <section aria-labelledby="exports-history" class="grid gap-3">
+    <h2 id="exports-history" class="text-lg font-medium">{t.history}</h2>
+    {history.rows.length === 0 ? <p class="text-muted-foreground text-sm">{t.none}</p> : (
+      <ScrollRegion class="rounded-xl border" labelledby="exports-history">
+        <table class="w-full text-sm">
+          <thead class="bg-muted/50"><tr>{Object.values(t.columns).map((c) => <th scope="col" class="px-3 py-2 text-start">{c}</th>)}</tr></thead>
+          <tbody>
+            {history.rows.map((job) => (
+              <tr class="border-t">
+                <td class="px-3 py-2 whitespace-nowrap">{fmtDate(job.createdAt)}</td>
+                <td class="px-3 py-2">{labelFor(job.exportIds)}</td>
+                <td class="px-3 py-2 uppercase">{job.format}</td>
+                <td class="px-3 py-2">{t.status[job.status] ?? job.status}</td>
+                <td class="px-3 py-2 tabular-nums">{job.rows ?? job.progressRows}</td>
+                <td class="px-3 py-2 tabular-nums">{fmtBytes(job.bytes)}</td>
+                <td class="px-3 py-2">{job.userName ?? '—'}</td>
+                <td class="px-3 py-2">
+                  <div class="flex flex-wrap gap-2">
+                    {job.status === 'completed' && job.storageKey && job.userId === user.id && job.expiresAt && new Date(job.expiresAt).getTime() > now && (
+                      <a class="underline" href={downloadPath(job.id, user.id, new Date(job.expiresAt))}>{t.download}</a>
+                    )}
+                    {(job.status === 'queued' || job.status === 'running') && (
+                      <form method="post" action={`/api/exports/${job.id}/cancel`}><input type="hidden" name="returnTo" value={self} />{orgSlug && <input type="hidden" name="organization" value={orgSlug} />}<button type="submit" class="underline">{t.cancel}</button></form>
+                    )}
+                    {job.status === 'failed' && (
+                      <form method="post" action={`/api/exports/${job.id}/retry`}><input type="hidden" name="returnTo" value={self} />{orgSlug && <input type="hidden" name="organization" value={orgSlug} />}<button type="submit" class="underline">{t.retry}</button></form>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </ScrollRegion>
+    )}
+  </section>
+
+  <section aria-labelledby="exports-templates" class="grid gap-3">
+    <h2 id="exports-templates" class="text-lg font-medium">{t.templates}</h2>
+    {templates.length === 0 ? <p class="text-muted-foreground text-sm">{t.noTemplates}</p> : (
+      <ul class="grid gap-2">
+        {templates.map((tpl) => (
+          <li class="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm">
+            <span><strong>{tpl.name}</strong> · {labelFor([tpl.exportId])} · {tpl.format.toUpperCase()}</span>
+            <form method="post" action="/api/exports/manage"><input type="hidden" name="action" value="template.delete" /><input type="hidden" name="id" value={tpl.id} /><input type="hidden" name="returnTo" value={self} />{orgSlug && <input type="hidden" name="organization" value={orgSlug} />}<button type="submit" class="underline">{t.delete}</button></form>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+
+  <section aria-labelledby="exports-schedules" class="grid gap-3">
+    <h2 id="exports-schedules" class="text-lg font-medium">{t.schedules}</h2>
+    {schedules.length === 0 ? <p class="text-muted-foreground text-sm">{t.noSchedules}</p> : (
+      <ul class="grid gap-2">
+        {schedules.map(({ schedule: s }) => (
+          <li class="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm">
+            <span><strong>{s.name}</strong> · {labelFor(s.exportIds)} · {s.frequency} · {fmtDate(s.nextRunAt)}</span>
+            <span class="flex gap-3">
+              <form method="post" action="/api/exports/manage"><input type="hidden" name="action" value="schedule.run" /><input type="hidden" name="id" value={s.id} /><input type="hidden" name="returnTo" value={self} />{orgSlug && <input type="hidden" name="organization" value={orgSlug} />}<button type="submit" class="underline">{t.runNow}</button></form>
+              <form method="post" action="/api/exports/manage"><input type="hidden" name="action" value="schedule.delete" /><input type="hidden" name="id" value={s.id} /><input type="hidden" name="returnTo" value={self} />{orgSlug && <input type="hidden" name="organization" value={orgSlug} />}<button type="submit" class="underline">{t.delete}</button></form>
+            </span>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+
+  {settings && (
+    <form method="post" action="/api/exports/manage" class="grid gap-2 rounded-xl border p-4">
+      <h2 class="text-lg font-medium">{t.settings}</h2>
+      <label class="grid gap-1 text-sm">{t.settingsHint}
+        <textarea name="settings" rows="10" dir="ltr" class="border-input bg-background rounded-md border p-2 font-mono text-xs">{JSON.stringify(settings, null, 2)}</textarea>
+      </label>
+      <input type="hidden" name="action" value="settings.save" /><input type="hidden" name="returnTo" value={self} />{orgSlug && <input type="hidden" name="organization" value={orgSlug} />}
+      <button type="submit" class="bg-primary text-primary-foreground min-h-10 justify-self-start rounded-md px-4 font-medium">{t.save}</button>
+    </form>
+  )}
+</section>

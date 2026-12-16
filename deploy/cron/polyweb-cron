@@ -1,0 +1,7 @@
+#!/bin/sh
+# Généré par `pnpm cron:generate` depuis src/core/scheduling/jobs.ts — ne pas éditer à la main.
+# Usage : polyweb-cron <tâche> — appelle POST $POLYWEB_URL/api/cron/<tâche> avec le secret.
+set -eu
+[ -r /etc/polyweb/cron.env ] && . /etc/polyweb/cron.env
+: "${POLYWEB_URL:?POLYWEB_URL manquant}" "${CRON_SECRET:?CRON_SECRET manquant}"
+exec curl -fsS --max-time 3600 -X POST -H "Authorization: Bearer $CRON_SECRET" "$POLYWEB_URL/api/cron/$1" -o /dev/null

@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { z } from "astro/zod";
 import { getDrizzle } from "@database/drizzle";
 import { mediaFiles, serviceCategories, serviceTags, services } from "@database/schemas";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, checkRateLimitEffect } from "@/lib/rate-limit";
 import { actionTry, fail, toActionError, type ActionFailure } from "@/lib/effect/action";
 import type { OperationError } from "@/lib/effect/errors";
 import type { statement } from "@/lib/permissions";
@@ -89,10 +89,8 @@ export const serviceMediaInTenant = (mediaId: string, tenant: ServiceTenantConte
   ownedBy({ op: "services.media", missing: "Média introuvable.", foreign: "Ce média n'appartient pas à ce tenant." }, () => getDrizzle().select().from(mediaFiles).where(eq(mediaFiles.id, mediaId)).limit(1), tenant);
 
 export const serviceRateLimitEffect = (userId: string, scope: string) =>
-  Effect.suspend(() =>
-    checkRateLimit(`service-${scope.replace(/:/g, "_")}:${userId}`, { window: 60, max: 30 }).allowed
-      ? Effect.void
-      : fail("TOO_MANY_REQUESTS", "Trop de requêtes. Veuillez réessayer dans quelques instants."),
+  Effect.flatMap(checkRateLimitEffect(`service-${scope.replace(/:/g, "_")}:${userId}`, { window: 60, max: 30 }), (rl) =>
+    rl.allowed ? Effect.void : fail("TOO_MANY_REQUESTS", "Trop de requêtes. Veuillez réessayer dans quelques instants."),
   );
 
 // ─── Adaptateurs Promise (appelants historiques) ──────────────────────────────
@@ -105,8 +103,8 @@ export const assertPublishedServiceInTenant = (serviceId: string, tenant: Servic
 export const assertServiceCategoryInTenant = (categoryId: string, tenant: ServiceTenantContext) => runGuard(serviceCategoryInTenant(categoryId, tenant));
 export const assertServiceTagInTenant = (tagId: string, tenant: ServiceTenantContext) => runGuard(serviceTagInTenant(tagId, tenant));
 export const assertServiceMediaInTenant = (mediaId: string, tenant: ServiceTenantContext) => runGuard(serviceMediaInTenant(mediaId, tenant));
-export function serviceRateLimit(_context: ActionAPIContext, userId: string, scope: string): void {
-  if (!checkRateLimit(`service-${scope.replace(/:/g, "_")}:${userId}`, { window: 60, max: 30 }).allowed) {
+export async function serviceRateLimit(_context: ActionAPIContext, userId: string, scope: string): Promise<void> {
+  if (!(await checkRateLimit(`service-${scope.replace(/:/g, "_")}:${userId}`, { window: 60, max: 30 })).allowed) {
     throw toActionError({ _tag: "ActionFailure", code: "TOO_MANY_REQUESTS", message: "Trop de requêtes. Veuillez réessayer dans quelques instants." });
   }
 }

@@ -3,7 +3,7 @@ import { z } from "astro/zod";
 import { eq, and, sql } from "drizzle-orm";
 import { getDrizzle } from "@database/drizzle";
 import { blogPosts, blogPostViewStats } from "@database/schemas";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimitEffect } from "@/lib/rate-limit";
 import { publicBlogPostScope } from "@/lib/blog/public-visibility";
 import { extractIp } from "@/lib/audit";
 import { Effect } from "effect";
@@ -77,7 +77,7 @@ export const recordBlogPostView = defineAction({
     // Key on the stable visitor id (not IP alone) so the cookie actually
     // de-duplicates; fall back to IP only when no visitor id is available.
     const dedupeKey = `blog-view:${input.postId}:${visitorSessionId ?? ip ?? "__global__"}`;
-    const rl = checkRateLimit(dedupeKey, { window: 1800, max: 1 });
+    const rl = yield* checkRateLimitEffect(dedupeKey, { window: 1800, max: 1 });
     if (!rl.allowed) {
       // Already counted this visitor for this post in the last 30 minutes.
       return { recorded: false };

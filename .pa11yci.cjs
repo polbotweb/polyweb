@@ -39,6 +39,7 @@ let rolesOrg = null;
 let notificationsSeed = null;
 // Forums : forum par défaut et sujet seedé (sondage, étiquette, réponse).
 let forumsSeed = null;
+let classifiedsSeed = null;
 // Logistique : inventaires seedés (un en cours, un validé) — pages inventaires et grand livre.
 let logistics = null;
 if (fs.existsSync(COOKIES_PATH)) {
@@ -54,6 +55,7 @@ if (fs.existsSync(COOKIES_PATH)) {
   rolesOrg = data.rolesOrg ?? null;
   notificationsSeed = data.notificationsSeed ?? null;
   forumsSeed = data.forumsSeed ?? null;
+  classifiedsSeed = data.classifiedsSeed ?? null;
 }
 
 // ── Route definitions per locale ─────────────────────────────────────
@@ -113,10 +115,20 @@ for (const lang of locales) {
   if (shopReturn) {
     publicUrls.push(`${BASE}/${lang}/shop/order/${encodeURIComponent(shopReturn.orderId)}?t=${encodeURIComponent(shopReturn.token)}`);
   }  // Forums : index, forum par défaut et sujet seedé (sondage, réponse, étiquette).
+  // Recherche publique (résultats, facettes, surlignage) — S11.
+  publicUrls.push(`${BASE}/${lang}/search?q=a11y`);
+  // Page de maintenance (H17), rendue hors maintenance avec le message par défaut.
+  publicUrls.push(`${BASE}/${lang}/maintenance`);
   publicUrls.push(`${BASE}/${lang}/forums`);
   if (forumsSeed) {
     publicUrls.push(`${BASE}/${lang}/forums/${encodeURIComponent(forumsSeed.forumSlug)}`);
     publicUrls.push(`${BASE}/${lang}/forums/${encodeURIComponent(forumsSeed.forumSlug)}/t/${encodeURIComponent(forumsSeed.topicId)}`);
+  }
+  // Petites annonces : tableau, catégorie et fiche seedés.
+  publicUrls.push(`${BASE}/${lang}/classifieds`);
+  if (classifiedsSeed) {
+    publicUrls.push(`${BASE}/${lang}/classifieds/c/${encodeURIComponent(classifiedsSeed.categorySlug)}`);
+    publicUrls.push(`${BASE}/${lang}/classifieds/a/${encodeURIComponent(classifiedsSeed.adSlug)}`);
   }
 }
 
@@ -129,6 +141,8 @@ for (const lang of locales) {
       headers: { Cookie: userCookie },
     });
   }
+  // Profil (H4) : avis « 2FA exigée » et confirmation de révocation des sessions (rendu <output>).
+  authedUrls.push({ url: `${BASE}/${lang}/auth/${authRoutes.profile[lang]}?twoFactor=required&sessionsRevoked=1`, headers: { Cookie: userCookie } });
   // Portail client (factures, commandes, réservations du compte seedé).
   authedUrls.push({ url: `${BASE}/${lang}/account`, headers: { Cookie: userCookie } });
   // Notifications (liste seedée, préférences) et désinscription par lien signé.
@@ -142,6 +156,13 @@ for (const lang of locales) {
     authedUrls.push({ url: `${BASE}/${lang}/forums/${encodeURIComponent(forumsSeed.forumSlug)}?page=1`, headers: { Cookie: userCookie } });
     authedUrls.push({ url: `${BASE}/${lang}/forums/${encodeURIComponent(forumsSeed.forumSlug)}/new`, headers: { Cookie: userCookie } });
     authedUrls.push({ url: `${BASE}/${lang}/forums/${encodeURIComponent(forumsSeed.forumSlug)}/t/${encodeURIComponent(forumsSeed.topicId)}?notice=replied`, headers: { Cookie: userCookie } });
+  }
+  if (classifiedsSeed) {
+    authedUrls.push({ url: `${BASE}/${lang}/classifieds/new?categoryId=${encodeURIComponent(classifiedsSeed.categoryId)}`, headers: { Cookie: userCookie } });
+    authedUrls.push({ url: `${BASE}/${lang}/classifieds/mine`, headers: { Cookie: userCookie } });
+    authedUrls.push({ url: `${BASE}/${lang}/classifieds/favorites`, headers: { Cookie: userCookie } });
+    authedUrls.push({ url: `${BASE}/${lang}/classifieds/saved-searches`, headers: { Cookie: userCookie } });
+    authedUrls.push({ url: `${BASE}/${lang}/classifieds/a/${encodeURIComponent(classifiedsSeed.adSlug)}?notice=inquired`, headers: { Cookie: userCookie } });
   }
 }
 
@@ -179,6 +200,23 @@ for (const lang of locales) {
   // Exports FEC : liste (export prêt + export en échec seedés) et formulaire de génération.
   adminUrls.push({ url: `${BASE}/${lang}/admin/sales/fec`, headers: { Cookie: adminCookie } });
   adminUrls.push({ url: `${BASE}/${lang}/admin/sales/fx`, headers: { Cookie: adminCookie } });
+  adminUrls.push({ url: `${BASE}/${lang}/admin/purchasing/settings`, headers: { Cookie: adminCookie } });
+  adminUrls.push({ url: `${BASE}/${lang}/admin/purchasing/invoices`, headers: { Cookie: adminCookie } });
+  adminUrls.push({ url: `${BASE}/${lang}/admin/purchasing/reorder`, headers: { Cookie: adminCookie } });
+  adminUrls.push({ url: `${BASE}/${lang}/admin/purchasing/returns`, headers: { Cookie: adminCookie } });
+  adminUrls.push({ url: `${BASE}/${lang}/admin/purchasing/sepa`, headers: { Cookie: adminCookie } });
+  adminUrls.push({ url: `${BASE}/${lang}/admin/purchasing/imports`, headers: { Cookie: adminCookie } });
+  adminUrls.push({ url: `${BASE}/${lang}/admin/banking`, headers: { Cookie: adminCookie } });
+  adminUrls.push({ url: `${BASE}/${lang}/admin/banking/accounts`, headers: { Cookie: adminCookie } });
+  adminUrls.push({ url: `${BASE}/${lang}/admin/banking/imports`, headers: { Cookie: adminCookie } });
+  adminUrls.push({ url: `${BASE}/${lang}/admin/banking/reconciliations`, headers: { Cookie: adminCookie } });
+  adminUrls.push({ url: `${BASE}/${lang}/admin/banking/rules`, headers: { Cookie: adminCookie } });
+  adminUrls.push({ url: `${BASE}/${lang}/admin/banking/ledger`, headers: { Cookie: adminCookie } });
+  adminUrls.push({ url: `${BASE}/${lang}/admin/banking/settings`, headers: { Cookie: adminCookie } });
+  adminUrls.push({ url: `${BASE}/${lang}/admin/accounting`, headers: { Cookie: adminCookie } });
+  // Exports, imports, recherche globale et réglages de recherche (lot 4).
+  for (const sub of ['exports', 'imports', 'search?q=a11y', 'settings/search']) adminUrls.push({ url: `${BASE}/${lang}/admin/${sub}`, headers: { Cookie: adminCookie } });
+
   // Abonnements : liste (formules + abonnements), fiche formule (tarifs) et fiche abonnement.
   adminUrls.push({ url: `${BASE}/${lang}/admin/subscriptions`, headers: { Cookie: adminCookie } });
   if (subscriptionsSeed) {
@@ -186,12 +224,19 @@ for (const lang of locales) {
     adminUrls.push({ url: `${BASE}/${lang}/admin/subscriptions/${encodeURIComponent(subscriptionsSeed.subscriptionId)}`, headers: { Cookie: adminCookie } });
   }
   // Organisation : rôles (grille des modules), accès par site et journal d'audit.
+  // Exploitation (H17) : écrans plateforme et organisation.
+  adminUrls.push({ url: `${BASE}/${lang}/admin/operations`, headers: { Cookie: adminCookie } });
+  if (rolesOrg) adminUrls.push({ url: `${BASE}/${lang}/organizations/${encodeURIComponent(rolesOrg.slug)}/operations`, headers: { Cookie: adminCookie } });
   if (rolesOrg) {
-    for (const sub of ['roles', 'sites', 'audit', 'moderation']) adminUrls.push({ url: `${BASE}/${lang}/organizations/${encodeURIComponent(rolesOrg.slug)}/${sub}`, headers: { Cookie: adminCookie } });
+    for (const sub of ['roles', 'sites', 'audit', 'moderation', 'exports', 'imports', 'search?q=a11y', 'search-settings']) adminUrls.push({ url: `${BASE}/${lang}/organizations/${encodeURIComponent(rolesOrg.slug)}/${sub}`, headers: { Cookie: adminCookie } });
   }  // Forums : administration (catégories, étiquettes, sanctions) et outils de modération d'un sujet.
   adminUrls.push({ url: `${BASE}/${lang}/admin/forums`, headers: { Cookie: adminCookie } });
   adminUrls.push({ url: `${BASE}/${lang}/admin/forums/sanctions`, headers: { Cookie: adminCookie } });
   if (forumsSeed) adminUrls.push({ url: `${BASE}/${lang}/forums/${encodeURIComponent(forumsSeed.forumSlug)}/t/${encodeURIComponent(forumsSeed.topicId)}?notice=moderated`, headers: { Cookie: adminCookie } });
+  adminUrls.push({ url: `${BASE}/${lang}/admin/classifieds`, headers: { Cookie: adminCookie } });
+  adminUrls.push({ url: `${BASE}/${lang}/admin/classifieds/categories`, headers: { Cookie: adminCookie } });
+  adminUrls.push({ url: `${BASE}/${lang}/admin/classifieds/attributes`, headers: { Cookie: adminCookie } });
+  adminUrls.push({ url: `${BASE}/${lang}/admin/classifieds/ads`, headers: { Cookie: adminCookie } });
 }
 
 module.exports = {

@@ -1,0 +1,11 @@
+# Généré par `pnpm cron:generate` depuis src/core/scheduling/jobs.ts — ne pas éditer à la main.
+[Unit]
+Description=Polyweb — classifieds (chaque heure à :25)
+
+[Timer]
+OnCalendar=*-*-* *:25:00 UTC
+Unit=polyweb-cron@classifieds.service
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

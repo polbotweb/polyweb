@@ -1,4 +1,5 @@
 ---
+import { opsI18n } from '@/core/ops/i18n';
 import type { Locale } from "@i18n/config";
 import type { BlogTranslations } from "@i18n/config";
 import type { BlogCommentWithAuthor } from "@/lib/blog/types";
@@ -25,7 +26,7 @@ function formatDate(date: Date): string {
   });
 }
 
-const authorName = comment.author?.name ?? comment.guestName ?? "Anonymous";
+const authorName = comment.author?.name ?? comment.guestName ?? opsI18n(locale).account.deletedUser;
 const initials = authorName.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 2);
 ---
 

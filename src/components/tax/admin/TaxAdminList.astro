@@ -15,6 +15,7 @@
  */
 import AdminFacets from "@organisms/AdminFacets.astro";
 import AdminSavedViews from "@organisms/AdminSavedViews.astro";
+import ExportButton from "@/components/molecules/ExportButton/ExportButton.astro";
 import { canonicalListQuery, facetLinks, type FacetBucket } from "@/core/filters";
 import { taxRateAdminResource } from "@/modules/tax/admin/resource";
 import ForceReleaseLockButton from "@/components/admin/ForceReleaseLockButton.astro";
@@ -68,6 +69,7 @@ const hasFilters = [...new URLSearchParams(currentQuery).keys()].some((key) => k
   <>
     <AdminFacets locale={locale} groups={facetGroups} clearHref={hasFilters ? listBaseUrl : null} />
     <AdminSavedViews locale={locale} resource="tax-rate" organizationId={organizationId} views={savedViews} baseUrl={listBaseUrl} currentQuery={currentQuery} />
+    {baseUrl && <ExportButton exportIds={["tax.rates"]} locale={locale} baseUrl={baseUrl} organizationId={organizationId} />}
   </>
 )}
 
