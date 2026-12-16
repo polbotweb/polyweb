@@ -1,4 +1,8 @@
 
+<<<<<<< HEAD
 > polyweb@0.0.1 lint /workspace/dep120
+=======
+> polyweb@0.0.1 lint /workspace/dep94
+>>>>>>> origin/main
 > eslint "src/**/*.{js,ts,astro}" --max-warnings 0
 
