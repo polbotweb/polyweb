@@ -1,4 +1,5 @@
 ---
+import { opsI18n } from '@/core/ops/i18n';
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { getDrizzle } from "@database/drizzle";
 import { serviceComments, serviceFavorites, serviceReactions, serviceReviews, serviceReviewHelpful, user } from "@database/schemas";
@@ -19,6 +20,7 @@ const helpfulVotes = currentUserId && reviews.length
   : [];
 const helpfulByReview = new Map(helpfulVotes.map((vote) => [vote.reviewId, vote.isHelpful]));
 const t = getServiceEngagementTranslations(locale);
+const deletedLabel = opsI18n(locale).account.deletedUser;
 const favoriteActive = favorite.length > 0;
 const currentReaction = reaction[0]?.reactionType ?? null;
 const reactionTypes = ["LIKE", "LOVE", "FIRE", "CLAP"] as const;
@@ -34,13 +36,13 @@ const reactionTypes = ["LIKE", "LOVE", "FIRE", "CLAP"] as const;
     <h2 id="service-reviews-title" class="text-2xl font-semibold">{t.reviewTitle}</h2>
     {reviews.length ? <div class="space-y-4">{reviews.map(({ review, author }) => {
       const helpful = helpfulByReview.get(review.id) === true;
-      return <article class="rounded-xl border p-5"><header class="flex flex-wrap items-center justify-between gap-2"><div class="font-medium">{author?.name ?? ""}</div><div class="text-sm" aria-label={`${review.rating}/5`}>{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</div></header>{review.title && <h3 class="mt-2 font-semibold">{review.title}</h3>}<p class="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{review.content}</p><div class="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted-foreground"><span data-helpful-count={review.id}>{review.helpfulCount} {t.helpful}</span>{currentUserId && <button type="button" class="rounded-md border px-2.5 py-1.5 text-xs" data-helpful-review={review.id} data-helpful={helpful ? "true" : "false"} aria-pressed={helpful}>{helpful ? t.helpfulUnmark : t.helpfulMark}</button>}{currentUserId && <button type="button" class="rounded-md border px-2.5 py-1.5 text-xs" data-report-review={review.id}>{t.report}</button>}</div></article>;
+      return <article class="rounded-xl border p-5"><header class="flex flex-wrap items-center justify-between gap-2"><div class="font-medium">{author?.name ?? deletedLabel}</div><div class="text-sm" aria-label={`${review.rating}/5`}>{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</div></header>{review.title && <h3 class="mt-2 font-semibold">{review.title}</h3>}<p class="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{review.content}</p><div class="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted-foreground"><span data-helpful-count={review.id}>{review.helpfulCount} {t.helpful}</span>{currentUserId && <button type="button" class="rounded-md border px-2.5 py-1.5 text-xs" data-helpful-review={review.id} data-helpful={helpful ? "true" : "false"} aria-pressed={helpful}>{helpful ? t.helpfulUnmark : t.helpfulMark}</button>}{currentUserId && <button type="button" class="rounded-md border px-2.5 py-1.5 text-xs" data-report-review={review.id}>{t.report}</button>}</div></article>;
     })}</div> : <p class="text-sm text-muted-foreground">{t.noReviews}</p>}
     {currentUserId && <form data-service-review-form class="space-y-3 rounded-xl border p-5"><div class="grid gap-3 sm:grid-cols-2"><label class="space-y-1.5 text-sm"><span>{t.reviewRating}</span><select name="rating" class="h-10 w-full rounded-md border bg-background px-3"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></label><label class="space-y-1.5 text-sm"><span>{t.reviewRecommended}</span><input name="recommended" type="checkbox" checked class="mt-3" /></label></div><label class="block space-y-1.5 text-sm"><span>{t.reviewContent}</span><textarea name="content" required rows={4} class="w-full rounded-md border bg-background px-3 py-2"></textarea></label><button type="submit" class="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground">{t.submitReview}</button><p data-service-review-status class="text-sm" aria-live="polite"></p></form>}
   </section>
   <section aria-labelledby="service-comments-title" class="space-y-5">
     <h2 id="service-comments-title" class="text-2xl font-semibold">{t.commentTitle}</h2>
-    {comments.length ? <div class="space-y-4">{comments.map(({ comment, author }) => <article class="rounded-xl border p-5"><div class="text-sm font-medium">{author?.name ?? ""}</div><p class="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{comment.content}</p>{currentUserId && <button type="button" class="mt-3 rounded-md border px-2.5 py-1.5 text-xs" data-report-comment={comment.id}>{t.report}</button>}</article>)}</div> : <p class="text-sm text-muted-foreground">{t.noComments}</p>}
+    {comments.length ? <div class="space-y-4">{comments.map(({ comment, author }) => <article class="rounded-xl border p-5"><div class="text-sm font-medium">{author?.name ?? deletedLabel}</div><p class="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{comment.content}</p>{currentUserId && <button type="button" class="mt-3 rounded-md border px-2.5 py-1.5 text-xs" data-report-comment={comment.id}>{t.report}</button>}</article>)}</div> : <p class="text-sm text-muted-foreground">{t.noComments}</p>}
     {currentUserId && <form data-service-comment-form class="space-y-3 rounded-xl border p-5"><label class="block space-y-1.5 text-sm"><span>{t.commentContent}</span><textarea name="content" required rows={4} class="w-full rounded-md border bg-background px-3 py-2"></textarea></label><button type="submit" class="rounded-md border px-4 py-2 text-sm">{t.submitComment}</button><p data-service-comment-status class="text-sm" aria-live="polite"></p></form>}
   </section>
 </section>

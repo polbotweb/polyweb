@@ -7,7 +7,7 @@ import { z } from "astro/zod";
 import { getDrizzle } from "@database/drizzle";
 import { blogPosts, blogCategories, blogTags, mediaFiles } from "@database/schemas";
 import { logAuditEvent, extractIp, type AuditAction } from "@/lib/audit";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, checkRateLimitEffect } from "@/lib/rate-limit";
 import { invalidateCache } from "@database/cache";
 import type { statement } from "@/lib/permissions";
 
@@ -68,12 +68,12 @@ export const mediaInTenant = (mediaId: string, tenant: BlogTenantContext) =>
 
 const TOO_MANY = "Trop de requêtes. Veuillez réessayer dans quelques instants.";
 export const blogRateLimitEffect = (userId: string, scope: string, opts = { window: 60, max: 30 }) =>
-  Effect.suspend(() => (checkRateLimit(`blog-${scope.replace(/:/g, "_")}:${userId}`, opts).allowed ? Effect.void : fail("TOO_MANY_REQUESTS", TOO_MANY)));
+  Effect.flatMap(checkRateLimitEffect(`blog-${scope.replace(/:/g, "_")}:${userId}`, opts), (rl) => (rl.allowed ? Effect.void : fail("TOO_MANY_REQUESTS", TOO_MANY)));
 export const blogPublicRateLimitEffect = (context: Pick<ActionAPIContext, "request" | "clientAddress">, scope: string, opts = { window: 300, max: 5 }) =>
   Effect.suspend(() => {
     const ip = extractIp(context.request.headers, context.clientAddress);
     const key = ip ? `blog-${scope.replace(/:/g, "_")}:${ip}` : `blog-${scope.replace(/:/g, "_")}:__global__`;
-    return checkRateLimit(key, ip ? opts : { window: opts.window, max: Math.max(1, Math.floor(opts.max / 3)) }).allowed ? Effect.void : fail("TOO_MANY_REQUESTS", TOO_MANY);
+    return Effect.flatMap(checkRateLimitEffect(key, ip ? opts : { window: opts.window, max: Math.max(1, Math.floor(opts.max / 3)) }), (rl) => (rl.allowed ? Effect.void : fail("TOO_MANY_REQUESTS", TOO_MANY)));
   });
 
 // ─── Adaptateurs Promise ──────────────────────────────────────────────────────
@@ -83,13 +83,13 @@ export const assertPostInTenant = (postId: string, tenant: BlogTenantContext) =>
 export const assertCategoryInTenant = (categoryId: string, tenant: BlogTenantContext) => runGuard(categoryInTenant(categoryId, tenant));
 export const assertTagInTenant = (tagId: string, tenant: BlogTenantContext) => runGuard(tagInTenant(tagId, tenant));
 export const assertMediaInTenant = (mediaId: string, tenant: BlogTenantContext) => runGuard(mediaInTenant(mediaId, tenant));
-export function blogRateLimit(_context: ActionAPIContext, userId: string, scope: string, opts = { window: 60, max: 30 }) {
-  if (!checkRateLimit(`blog-${scope.replace(/:/g, "_")}:${userId}`, opts).allowed) throw new ActionError({ code: "TOO_MANY_REQUESTS", message: TOO_MANY });
+export async function blogRateLimit(_context: ActionAPIContext, userId: string, scope: string, opts = { window: 60, max: 30 }) {
+  if (!(await checkRateLimit(`blog-${scope.replace(/:/g, "_")}:${userId}`, opts)).allowed) throw new ActionError({ code: "TOO_MANY_REQUESTS", message: TOO_MANY });
 }
-export function blogPublicRateLimit(context: ActionAPIContext, scope: string, opts = { window: 300, max: 5 }) {
+export async function blogPublicRateLimit(context: ActionAPIContext, scope: string, opts = { window: 300, max: 5 }) {
   const ip = extractIp(context.request.headers, context.clientAddress);
   const key = ip ? `blog-${scope.replace(/:/g, "_")}:${ip}` : `blog-${scope.replace(/:/g, "_")}:__global__`;
-  if (!checkRateLimit(key, ip ? opts : { window: opts.window, max: Math.max(1, Math.floor(opts.max / 3)) }).allowed) throw new ActionError({ code: "TOO_MANY_REQUESTS", message: TOO_MANY });
+  if (!(await checkRateLimit(key, ip ? opts : { window: opts.window, max: Math.max(1, Math.floor(opts.max / 3)) })).allowed) throw new ActionError({ code: "TOO_MANY_REQUESTS", message: TOO_MANY });
 }
 
 export function auditBlog(context: ActionAPIContext, userId: string, action: AuditAction, opts?: { resource?: string; resourceId?: string; metadata?: Record<string, unknown> }) {

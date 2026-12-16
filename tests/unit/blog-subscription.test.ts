@@ -26,9 +26,11 @@ vi.mock("@/lib/newsletter/blog-newsletter-service", async (importOriginal) => {
 vi.mock("@/lib/audit", () => ({
   extractIp: vi.fn(() => "203.0.113.7"),
 }));
-vi.mock("@/lib/rate-limit", () => ({
-  checkRateLimit: vi.fn(() => ({ allowed: true, remaining: 10 })),
-}));
+vi.mock("@/lib/rate-limit", async () => {
+  const { Effect } = await import("effect");
+  const checkRateLimit = vi.fn(() => ({ allowed: true, remaining: 10 }));
+  return { checkRateLimit, checkRateLimitEffect: (...args: unknown[]) => Effect.promise(async () => (checkRateLimit as unknown as (...a: unknown[]) => unknown)(...args)) };
+});
 vi.mock("@i18n/config", () => ({
   LOCALES: ["fr", "en", "es", "ar"] as const,
 }));

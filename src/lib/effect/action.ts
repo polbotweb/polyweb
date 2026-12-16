@@ -14,7 +14,7 @@
  */
 import { ActionError, type ActionAPIContext } from 'astro:actions';
 import { Effect, Exit } from 'effect';
-import { checkRateLimit } from '@/lib/rate-limit';
+import { checkRateLimitEffect } from '@/lib/rate-limit';
 import { OperationError } from './errors';
 import { ActionFailure, fail, type ActionErrorCode } from './failure';
 
@@ -194,7 +194,6 @@ export const requireTenantResourcePermission = (
 
 /** Limite par utilisateur et par portée (mêmes clés que `adminRateLimit`). */
 export const actionRateLimit = (userId: string, scope: string, opts = { window: 60, max: 30 }) =>
-  Effect.suspend(() => {
-    const rl = checkRateLimit(`admin-${scope.replace(/:/g, '_')}:${userId}`, opts);
-    return rl.allowed ? Effect.void : fail('TOO_MANY_REQUESTS', 'Trop de requêtes. Veuillez réessayer dans quelques instants.');
-  });
+  Effect.flatMap(checkRateLimitEffect(`admin-${scope.replace(/:/g, '_')}:${userId}`, opts), (rl) =>
+    rl.allowed ? Effect.void : fail('TOO_MANY_REQUESTS', 'Trop de requêtes. Veuillez réessayer dans quelques instants.'),
+  );

@@ -48,20 +48,18 @@ describe('assertAdmin', () => {
 });
 
 describe('adminRateLimit', () => {
-  it('does not throw when under the limit', () => {
+  it('does not throw when under the limit', async () => {
     const scope = `test-ok-${Date.now()}-${Math.random()}`;
-    expect(() =>
-      adminRateLimit(fakeContext({ id: 'u1', role: 'admin' }), 'u1', scope, { window: 60, max: 100 }),
-    ).not.toThrow();
+    await expect(adminRateLimit(fakeContext({ id: 'u1', role: 'admin' }), 'u1', scope, { window: 60, max: 100 })).resolves.toBeUndefined();
   });
 
-  it('throws TOO_MANY_REQUESTS when limit is exceeded', () => {
+  it('throws TOO_MANY_REQUESTS when limit is exceeded', async () => {
     const ctx = fakeContext({ id: 'u-rl', role: 'admin' });
     const scope = `rl-block-${Date.now()}-${Math.random()}`;
     for (let i = 0; i < 3; i++) {
-      adminRateLimit(ctx, 'u-rl', scope, { window: 60, max: 3 });
+      await adminRateLimit(ctx, 'u-rl', scope, { window: 60, max: 3 });
     }
-    expect(() => adminRateLimit(ctx, 'u-rl', scope, { window: 60, max: 3 })).toThrow('requêtes');
+    await expect(adminRateLimit(ctx, 'u-rl', scope, { window: 60, max: 3 })).rejects.toThrow('requêtes');
   });
 });
 

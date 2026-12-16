@@ -66,7 +66,7 @@ describe('/api/contact — integration pipeline', () => {
 
   // ─── Validation + Sanitisation ───────────────────────────────────
 
-  it('validates and sanitises a well-formed contact submission', () => {
+  it('validates and sanitises a well-formed contact submission', async () => {
     const parsed = contactSchema.safeParse(VALID_BODY);
     expect(parsed.success).toBe(true);
     if (parsed.success) {
@@ -76,7 +76,7 @@ describe('/api/contact — integration pipeline', () => {
     }
   });
 
-  it('strips XSS from all text fields via DOMPurify', () => {
+  it('strips XSS from all text fields via DOMPurify', async () => {
     const xssBody = {
       ...VALID_BODY,
       firstName: '<script>alert("xss")</script>Jean',
@@ -99,19 +99,19 @@ describe('/api/contact — integration pipeline', () => {
     }
   });
 
-  it('rejects non-JSON body (simulated via invalid input)', () => {
+  it('rejects non-JSON body (simulated via invalid input)', async () => {
     const parsed = contactSchema.safeParse('not json');
     expect(parsed.success).toBe(false);
   });
 
-  it('rejects all 4 invalid locales', () => {
+  it('rejects all 4 invalid locales', async () => {
     for (const locale of ['de', 'it', 'ru', 'zh']) {
       const parsed = contactSchema.safeParse({ ...VALID_BODY, locale });
       expect(parsed.success).toBe(false);
     }
   });
 
-  it('accepts all 4 valid locales', () => {
+  it('accepts all 4 valid locales', async () => {
     for (const locale of ['fr', 'en', 'es', 'ar']) {
       const parsed = contactSchema.safeParse({ ...VALID_BODY, locale });
       expect(parsed.success).toBe(true);
@@ -120,38 +120,38 @@ describe('/api/contact — integration pipeline', () => {
 
   // ─── Rate limiting (real store) ──────────────────────────────────
 
-  it('enforces rate limit: 3 per 300s per IP, then blocks', () => {
+  it('enforces rate limit: 3 per 300s per IP, then blocks', async () => {
     const ip = '198.51.100.42';
     const key = `contact:${ip}`;
     const opts = { window: 300, max: 3 };
 
     for (let i = 0; i < 3; i++) {
-      const rl = checkRateLimit(key, opts);
+      const rl = await checkRateLimit(key, opts);
       expect(rl.allowed).toBe(true);
     }
 
-    const blocked = checkRateLimit(key, opts);
+    const blocked = await checkRateLimit(key, opts);
     expect(blocked.allowed).toBe(false);
     expect(blocked.remaining).toBe(0);
     expect(blocked.resetAt).toBeGreaterThan(Date.now());
   });
 
-  it('uses tighter global bucket when no IP is available', () => {
+  it('uses tighter global bucket when no IP is available', async () => {
     const key = 'contact:__global__';
     const opts = { window: 300, max: 10 };
 
     for (let i = 0; i < 10; i++) {
-      const rl = checkRateLimit(key, opts);
+      const rl = await checkRateLimit(key, opts);
       expect(rl.allowed).toBe(true);
     }
 
-    const blocked = checkRateLimit(key, opts);
+    const blocked = await checkRateLimit(key, opts);
     expect(blocked.allowed).toBe(false);
   });
 
   // ─── IP extraction ──────────────────────────────────────────────
 
-  it('extractIp uses x-forwarded-for when TRUST_PROXY=true', () => {
+  it('extractIp uses x-forwarded-for when TRUST_PROXY=true', async () => {
     const original = process.env.TRUST_PROXY;
     process.env.TRUST_PROXY = 'true';
     try {
@@ -162,7 +162,7 @@ describe('/api/contact — integration pipeline', () => {
     }
   });
 
-  it('extractIp returns null when no proxy and no clientAddress', () => {
+  it('extractIp returns null when no proxy and no clientAddress', async () => {
     const original = process.env.TRUST_PROXY;
     delete process.env.TRUST_PROXY;
     try {
@@ -175,7 +175,7 @@ describe('/api/contact — integration pipeline', () => {
 
   // ─── Email template generation ──────────────────────────────────
 
-  it('generates a complete email template from validated data', () => {
+  it('generates a complete email template from validated data', async () => {
     const parsed = contactSchema.safeParse(VALID_BODY);
     expect(parsed.success).toBe(true);
     if (!parsed.success) return;
@@ -198,7 +198,7 @@ describe('/api/contact — integration pipeline', () => {
     expect(template.text).toContain('Jean Dupont');
   });
 
-  it('generates urgent email template with URGENT badge', () => {
+  it('generates urgent email template with URGENT badge', async () => {
     const template = contactFormTemplate({
       locale: 'fr',
       firstName: 'Alice',

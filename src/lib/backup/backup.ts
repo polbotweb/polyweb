@@ -154,7 +154,7 @@ export const createBackup = (opts: BackupOptions) =>
 /** Supprime les archives polyweb-*.tar.gz les plus anciennes au-delà de `keep`. */
 export const pruneBackups = (dir: string, keep: number) =>
   Effect.gen(function* () {
-    const files = (yield* fsTry('prune', () => readdir(dir))).filter((f) => /^polyweb-\d{8}-\d{6}Z\.tar\.gz$/.test(f)).sort().reverse();
+    const files = (yield* fsTry('prune', () => readdir(dir))).filter((f) => /^polyweb-\d{8}-\d{6}Z\.tar\.gz(\.age|\.gpg)?$/.test(f)).sort().reverse();
     const old = files.slice(keep);
     yield* Effect.forEach(old, (f) => fsTry('prune', () => rm(join(dir, f))), { discard: true });
     return old;

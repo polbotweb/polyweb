@@ -3,7 +3,7 @@ import { actionTry, fail, runGuard } from "@/lib/effect/action";
 import { ActionError } from "astro:actions";
 import type { ActionAPIContext } from "astro:actions";
 import { logAuditEvent, extractIp, type AuditAction } from "@/lib/audit";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, checkRateLimitEffect } from "@/lib/rate-limit";
 
 /**
  * Vérifie que l'utilisateur est connecté et est admin/owner de l'organisation donnée
@@ -31,8 +31,8 @@ export const assertOrgAdmin = (context: ActionAPIContext, organizationId: string
 
 /** Rate-limit org en Effect (mêmes clés que `orgRateLimit`). */
 export const orgRateLimitEffect = (userId: string, scope: string, opts = { window: 60, max: 30 }) =>
-  Effect.suspend(() =>
-    checkRateLimit(`org-${scope.replace(/:/g, "_")}:${userId}`, opts).allowed
+  Effect.flatMap(checkRateLimitEffect(`org-${scope.replace(/:/g, "_")}:${userId}`, opts), (rl) =>
+    rl.allowed
       ? Effect.void
       : fail("TOO_MANY_REQUESTS", "Trop de requêtes. Réessayez dans quelques instants."),
   );
@@ -41,14 +41,14 @@ export const orgRateLimitEffect = (userId: string, scope: string, opts = { windo
  * Applique un rate-limit par IP (ou userId en fallback).
  * Lance une ActionError TOO_MANY_REQUESTS si le seuil est dépassé.
  */
-export function orgRateLimit(
+export async function orgRateLimit(
   _context: ActionAPIContext,
   userId: string,
   scope: string,
   opts = { window: 60, max: 30 },
 ) {
   const safeScope = scope.replace(/:/g, '_');
-  const rl = checkRateLimit(`org-${safeScope}:${userId}`, opts);
+  const rl = await checkRateLimit(`org-${safeScope}:${userId}`, opts);
   if (!rl.allowed) {
     throw new ActionError({
       code: "TOO_MANY_REQUESTS",

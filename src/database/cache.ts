@@ -1,18 +1,65 @@
 /**
- * TTL cache for DB loaders with pluggable store backend.
+ * Cache TTL des loaders DB (H2, D1).
  *
- * Default: in-memory store (single-node).
- * Redis: swap the store via `setStores()` for multi-instance deployments.
- * See src/lib/store.ts for the store abstraction.
+ * Valeurs : L1 mémoire par instance (coalescence des requêtes, LRU, âge absolu 30 min).
+ * Invalidation : partagée entre instances via `cache_invalidations` (PostgreSQL) — une instance
+ * qui invalide applique localement tout de suite et publie le préfixe ; les autres rejouent le
+ * journal au plus tard `CACHE_SYNC_MS` (défaut 2 s) après, avant de servir une entrée en cache.
+ * Voir src/lib/store.ts.
  */
 
-import { getCacheStore } from '@/lib/store';
+import { getCacheStore, getInvalidationBus } from '@/lib/store';
 
 const DEFAULT_TTL_MS = 5 * 60 * 1000; // 5 minutes
 const MAX_AGE_MS = 30 * 60 * 1000;   // 30 minutes absolute max (prevents infinite sliding)
 const MAX_ENTRIES = 500;
 
 const inflight = new Map<string, Promise<unknown>>();
+
+/** Délai maximal de propagation d'une invalidation entre instances (ms). */
+const SYNC_MS = (() => {
+  const n = Number(process.env.CACHE_SYNC_MS);
+  return Number.isInteger(n) && n >= 100 && n <= 60_000 ? n : 2_000;
+})();
+let lastSync = 0;
+let syncing: Promise<void> | null = null;
+let lastSyncErrorLog = 0;
+
+function invalidateLocal(prefix?: string): void {
+  const store = getCacheStore();
+  if (!prefix) {
+    store.clear();
+    return;
+  }
+  for (const key of store.keys()) {
+    if (key.startsWith(prefix)) store.delete(key);
+  }
+}
+
+/** Rejoue les invalidations des autres instances (au plus une scrutation par `SYNC_MS`). */
+export function syncInvalidations(force = false): Promise<void> {
+  const bus = getInvalidationBus();
+  if (bus.kind === 'memory') return Promise.resolve();
+  if (!force && Date.now() - lastSync < SYNC_MS) return Promise.resolve();
+  if (syncing) return syncing;
+  lastSync = Date.now();
+  syncing = bus
+    .poll()
+    .then((prefixes) => {
+      for (const prefix of prefixes) invalidateLocal(prefix);
+    })
+    .catch((error) => {
+      // Base indisponible : on garde le L1 (âge absolu borné) et on réessaie au prochain délai.
+      if (Date.now() - lastSyncErrorLog > 60_000) {
+        lastSyncErrorLog = Date.now();
+        console.warn('[cache] synchronisation des invalidations impossible', error instanceof Error ? error.message : error);
+      }
+    })
+    .finally(() => {
+      syncing = null;
+    });
+  return syncing;
+}
 
 // ─── Cache statistics (debug / monitoring) ────────────────────────────────────
 let hits = 0;
@@ -21,7 +68,7 @@ let misses = 0;
 /** Return cache hit/miss statistics. */
 export function getCacheStats() {
   const store = getCacheStore();
-  return { hits, misses, size: store.size, inflight: inflight.size };
+  return { hits, misses, size: store.size, inflight: inflight.size, backend: getInvalidationBus().kind };
 }
 
 // Cleanup expired entries every 2 minutes
@@ -60,7 +107,8 @@ export function cached<Args extends unknown[], R>(
   fn: (...args: Args) => Promise<R>,
   ttlMs = DEFAULT_TTL_MS,
 ): (...args: Args) => Promise<R> {
-  return (...args: Args): Promise<R> => {
+  return async (...args: Args): Promise<R> => {
+    await syncInvalidations();
     const key = keyFn(...args);
     const store = getCacheStore();
     const entry = store.get(key);
@@ -73,7 +121,7 @@ export function cached<Args extends unknown[], R>(
         hits++;
         entry.expiresAt = Date.now() + ttlMs; // Sliding TTL — refresh on hit
         store.touch(key, entry); // Move to end → LRU
-        return Promise.resolve(entry.data as R);
+        return entry.data as R;
       }
     }
 
@@ -109,14 +157,11 @@ export function cached<Args extends unknown[], R>(
  * - With `prefix` → removes keys starting with that prefix
  */
 export function invalidateCache(prefix?: string): void {
-  const store = getCacheStore();
-  if (!prefix) {
-    store.clear();
-    return;
-  }
-  for (const key of store.keys()) {
-    if (key.startsWith(prefix)) {
-      store.delete(key);
-    }
-  }
+  invalidateLocal(prefix);
+  const bus = getInvalidationBus();
+  if (bus.kind === 'memory') return;
+  // Diffusion aux autres instances (asynchrone : l'appelant n'attend pas la base).
+  void bus.publish(prefix ?? '').catch((error) => {
+    console.warn('[cache] diffusion de l\'invalidation impossible', error instanceof Error ? error.message : error);
+  });
 }

@@ -14,7 +14,7 @@ export const toggleBlogReaction = defineAction({
   handler: effectHandler((input, context) => Effect.gen(function* () {
     const user = yield* requireUser(context, "Connexion requise.");
     return yield* actionTry("blog/reaction.toggleBlogReaction", async () => {
-    blogRateLimit(context, user.id, "reaction-toggle", { window: 60, max: 60 });
+    await blogRateLimit(context, user.id, "reaction-toggle", { window: 60, max: 60 });
 
     const db = getDrizzle();
 
@@ -68,7 +68,7 @@ export const toggleBlogFavorite = defineAction({
   handler: effectHandler((input, context) => Effect.gen(function* () {
     const user = yield* requireUser(context, "Connexion requise.");
     return yield* actionTry("blog/reaction.toggleBlogFavorite", async () => {
-    blogRateLimit(context, user.id, "favorite-toggle", { window: 60, max: 60 });
+    await blogRateLimit(context, user.id, "favorite-toggle", { window: 60, max: 60 });
 
     const db = getDrizzle();
 

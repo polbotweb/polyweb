@@ -135,7 +135,8 @@
       "update",
       "delete",
       "publish",
-      "moderate"
+      "moderate",
+      "export"
     ],
     "blogCategory": [
       "create",
@@ -167,7 +168,8 @@
       "update",
       "delete",
       "publish",
-      "moderate"
+      "moderate",
+      "export"
     ],
     "serviceCategory": [
       "create",
@@ -198,35 +200,40 @@
       "read",
       "update",
       "delete",
-      "publish"
+      "publish",
+      "export"
     ],
     "formations": [
       "create",
       "read",
       "update",
       "delete",
-      "publish"
+      "publish",
+      "export"
     ],
     "courses": [
       "create",
       "read",
       "update",
       "delete",
-      "publish"
+      "publish",
+      "export"
     ],
     "shop": [
       "create",
       "read",
       "update",
       "delete",
-      "publish"
+      "publish",
+      "export"
     ],
     "tax": [
       "create",
       "read",
       "update",
       "delete",
-      "publish"
+      "publish",
+      "export"
     ],
     "sales": [
       "create",
@@ -234,37 +241,47 @@
       "update",
       "delete",
       "issue",
-      "payment"
+      "payment",
+      "export"
     ],
     "crm": [
       "create",
       "read",
       "update",
-      "delete"
+      "delete",
+      "export"
     ],
     "logistics": [
       "create",
       "read",
       "update",
-      "delete"
+      "delete",
+      "export"
     ],
     "purchasing": [
       "create",
       "read",
       "update",
-      "delete"
+      "delete",
+      "send",
+      "approve",
+      "invoice",
+      "payment",
+      "export"
     ],
     "subscriptions": [
       "create",
       "read",
       "update",
-      "delete"
+      "delete",
+      "export"
     ],
     "bookings": [
       "create",
       "read",
       "update",
-      "delete"
+      "delete",
+      "export"
     ],
     "forums": [
       "create",
@@ -273,7 +290,59 @@
       "publish",
       "delete",
       "moderate",
-      "configure"
+      "configure",
+      "export"
+    ],
+    "classifieds": [
+      "create",
+      "read",
+      "update",
+      "delete",
+      "moderate",
+      "configure",
+      "export"
+    ],
+    "banking": [
+      "read",
+      "import",
+      "reconcile",
+      "unreconcile",
+      "approve",
+      "rules",
+      "accounts",
+      "settings",
+      "export"
+    ],
+    "accounting": [
+      "read",
+      "manage",
+      "export"
+    ],
+    "exports": [
+      "read",
+      "run",
+      "template",
+      "schedule",
+      "settings",
+      "pii",
+      "api",
+      "core"
+    ],
+    "imports": [
+      "read",
+      "run",
+      "approve",
+      "settings"
+    ],
+    "search": [
+      "read",
+      "settings",
+      "reindex",
+      "analytics"
+    ],
+    "ops": [
+      "read",
+      "update"
     ]
   },
   "adminRole": {
@@ -387,7 +456,8 @@
       "update",
       "delete",
       "publish",
-      "moderate"
+      "moderate",
+      "export"
     ],
     "blogCategory": [
       "create",
@@ -419,7 +489,8 @@
       "update",
       "delete",
       "publish",
-      "moderate"
+      "moderate",
+      "export"
     ],
     "serviceCategory": [
       "create",
@@ -450,35 +521,40 @@
       "read",
       "update",
       "delete",
-      "publish"
+      "publish",
+      "export"
     ],
     "formations": [
       "create",
       "read",
       "update",
       "delete",
-      "publish"
+      "publish",
+      "export"
     ],
     "courses": [
       "create",
       "read",
       "update",
       "delete",
-      "publish"
+      "publish",
+      "export"
     ],
     "shop": [
       "create",
       "read",
       "update",
       "delete",
-      "publish"
+      "publish",
+      "export"
     ],
     "tax": [
       "create",
       "read",
       "update",
       "delete",
-      "publish"
+      "publish",
+      "export"
     ],
     "sales": [
       "create",
@@ -486,37 +562,47 @@
       "update",
       "delete",
       "issue",
-      "payment"
+      "payment",
+      "export"
     ],
     "crm": [
       "create",
       "read",
       "update",
-      "delete"
+      "delete",
+      "export"
     ],
     "logistics": [
       "create",
       "read",
       "update",
-      "delete"
+      "delete",
+      "export"
     ],
     "purchasing": [
       "create",
       "read",
       "update",
-      "delete"
+      "delete",
+      "send",
+      "approve",
+      "invoice",
+      "payment",
+      "export"
     ],
     "subscriptions": [
       "create",
       "read",
       "update",
-      "delete"
+      "delete",
+      "export"
     ],
     "bookings": [
       "create",
       "read",
       "update",
-      "delete"
+      "delete",
+      "export"
     ],
     "forums": [
       "create",
@@ -525,10 +611,64 @@
       "publish",
       "delete",
       "moderate",
-      "configure"
+      "configure",
+      "export"
+    ],
+    "classifieds": [
+      "create",
+      "read",
+      "update",
+      "delete",
+      "moderate",
+      "configure",
+      "export"
+    ],
+    "banking": [
+      "read",
+      "import",
+      "reconcile",
+      "unreconcile",
+      "approve",
+      "rules",
+      "accounts",
+      "settings",
+      "export"
+    ],
+    "accounting": [
+      "read",
+      "manage",
+      "export"
+    ],
+    "exports": [
+      "read",
+      "run",
+      "template",
+      "schedule",
+      "settings",
+      "pii",
+      "api",
+      "core"
+    ],
+    "imports": [
+      "read",
+      "run",
+      "approve",
+      "settings"
+    ],
+    "search": [
+      "read",
+      "settings",
+      "reindex",
+      "analytics"
+    ],
+    "ops": [
+      "read",
+      "update"
     ]
   },
   "editorRole": {
+    "user": [],
+    "session": [],
     "page": [
       "create",
       "read",
@@ -569,6 +709,8 @@
       "delete",
       "publish"
     ],
+    "apiToken": [],
+    "webhook": [],
     "form": [
       "create",
       "read",
@@ -578,6 +720,9 @@
       "read",
       "export"
     ],
+    "plugin": [],
+    "tenant": [],
+    "payment": [],
     "messaging": [
       "read"
     ],
@@ -677,9 +822,23 @@
     "forums": [
       "read",
       "moderate"
+    ],
+    "classifieds": [
+      "read",
+      "moderate"
+    ],
+    "exports": [
+      "run",
+      "template"
+    ],
+    "imports": [],
+    "search": [
+      "read"
     ]
   },
   "userRole": {
+    "user": [],
+    "session": [],
     "page": [
       "read"
     ],
@@ -704,9 +863,15 @@
     "contentEntry": [
       "read"
     ],
+    "apiToken": [],
+    "webhook": [],
     "form": [
       "read"
     ],
+    "formSubmission": [],
+    "plugin": [],
+    "tenant": [],
+    "payment": [],
     "messaging": [
       "read"
     ],
@@ -757,7 +922,13 @@
     ],
     "forums": [
       "read"
-    ]
+    ],
+    "classifieds": [
+      "read"
+    ],
+    "exports": [],
+    "imports": [],
+    "search": []
   },
   "orgOwnerRole": {
     "organization": [
@@ -828,6 +999,8 @@
       "delete",
       "publish"
     ],
+    "apiToken": [],
+    "webhook": [],
     "form": [
       "create",
       "read",
@@ -837,6 +1010,9 @@
       "read",
       "export"
     ],
+    "plugin": [],
+    "tenant": [],
+    "payment": [],
     "messaging": [
       "read",
       "moderate"
@@ -847,7 +1023,8 @@
       "update",
       "delete",
       "publish",
-      "moderate"
+      "moderate",
+      "export"
     ],
     "blogCategory": [
       "create",
@@ -879,7 +1056,8 @@
       "update",
       "delete",
       "publish",
-      "moderate"
+      "moderate",
+      "export"
     ],
     "serviceCategory": [
       "create",
@@ -910,35 +1088,40 @@
       "read",
       "update",
       "delete",
-      "publish"
+      "publish",
+      "export"
     ],
     "formations": [
       "create",
       "read",
       "update",
       "delete",
-      "publish"
+      "publish",
+      "export"
     ],
     "courses": [
       "create",
       "read",
       "update",
       "delete",
-      "publish"
+      "publish",
+      "export"
     ],
     "shop": [
       "create",
       "read",
       "update",
       "delete",
-      "publish"
+      "publish",
+      "export"
     ],
     "tax": [
       "create",
       "read",
       "update",
       "delete",
-      "publish"
+      "publish",
+      "export"
     ],
     "sales": [
       "create",
@@ -946,37 +1129,47 @@
       "update",
       "delete",
       "issue",
-      "payment"
+      "payment",
+      "export"
     ],
     "crm": [
       "create",
       "read",
       "update",
-      "delete"
+      "delete",
+      "export"
     ],
     "logistics": [
       "create",
       "read",
       "update",
-      "delete"
+      "delete",
+      "export"
     ],
     "purchasing": [
       "create",
       "read",
       "update",
-      "delete"
+      "delete",
+      "send",
+      "approve",
+      "invoice",
+      "payment",
+      "export"
     ],
     "subscriptions": [
       "create",
       "read",
       "update",
-      "delete"
+      "delete",
+      "export"
     ],
     "bookings": [
       "create",
       "read",
       "update",
-      "delete"
+      "delete",
+      "export"
     ],
     "forums": [
       "create",
@@ -985,7 +1178,59 @@
       "publish",
       "delete",
       "moderate",
-      "configure"
+      "configure",
+      "export"
+    ],
+    "classifieds": [
+      "create",
+      "read",
+      "update",
+      "delete",
+      "moderate",
+      "configure",
+      "export"
+    ],
+    "banking": [
+      "read",
+      "import",
+      "reconcile",
+      "unreconcile",
+      "approve",
+      "rules",
+      "accounts",
+      "settings",
+      "export"
+    ],
+    "accounting": [
+      "read",
+      "manage",
+      "export"
+    ],
+    "exports": [
+      "read",
+      "run",
+      "template",
+      "schedule",
+      "settings",
+      "pii",
+      "api",
+      "core"
+    ],
+    "imports": [
+      "read",
+      "run",
+      "approve",
+      "settings"
+    ],
+    "search": [
+      "read",
+      "settings",
+      "reindex",
+      "analytics"
+    ],
+    "ops": [
+      "read",
+      "update"
     ]
   },
   "orgAdminRole": {
@@ -1053,6 +1298,8 @@
       "delete",
       "publish"
     ],
+    "apiToken": [],
+    "webhook": [],
     "form": [
       "create",
       "read",
@@ -1062,6 +1309,9 @@
       "read",
       "export"
     ],
+    "plugin": [],
+    "tenant": [],
+    "payment": [],
     "messaging": [
       "read",
       "moderate"
@@ -1072,7 +1322,8 @@
       "update",
       "delete",
       "publish",
-      "moderate"
+      "moderate",
+      "export"
     ],
     "blogCategory": [
       "create",
@@ -1104,7 +1355,8 @@
       "update",
       "delete",
       "publish",
-      "moderate"
+      "moderate",
+      "export"
     ],
     "serviceCategory": [
       "create",
@@ -1135,35 +1387,40 @@
       "read",
       "update",
       "delete",
-      "publish"
+      "publish",
+      "export"
     ],
     "formations": [
       "create",
       "read",
       "update",
       "delete",
-      "publish"
+      "publish",
+      "export"
     ],
     "courses": [
       "create",
       "read",
       "update",
       "delete",
-      "publish"
+      "publish",
+      "export"
     ],
     "shop": [
       "create",
       "read",
       "update",
       "delete",
-      "publish"
+      "publish",
+      "export"
     ],
     "tax": [
       "create",
       "read",
       "update",
       "delete",
-      "publish"
+      "publish",
+      "export"
     ],
     "sales": [
       "create",
@@ -1171,37 +1428,47 @@
       "update",
       "delete",
       "issue",
-      "payment"
+      "payment",
+      "export"
     ],
     "crm": [
       "create",
       "read",
       "update",
-      "delete"
+      "delete",
+      "export"
     ],
     "logistics": [
       "create",
       "read",
       "update",
-      "delete"
+      "delete",
+      "export"
     ],
     "purchasing": [
       "create",
       "read",
       "update",
-      "delete"
+      "delete",
+      "send",
+      "approve",
+      "invoice",
+      "payment",
+      "export"
     ],
     "subscriptions": [
       "create",
       "read",
       "update",
-      "delete"
+      "delete",
+      "export"
     ],
     "bookings": [
       "create",
       "read",
       "update",
-      "delete"
+      "delete",
+      "export"
     ],
     "forums": [
       "create",
@@ -1210,10 +1477,63 @@
       "publish",
       "delete",
       "moderate",
-      "configure"
+      "configure",
+      "export"
+    ],
+    "classifieds": [
+      "create",
+      "read",
+      "update",
+      "delete",
+      "moderate",
+      "configure",
+      "export"
+    ],
+    "banking": [
+      "read",
+      "import",
+      "reconcile",
+      "unreconcile",
+      "approve",
+      "rules",
+      "accounts",
+      "settings",
+      "export"
+    ],
+    "accounting": [
+      "read",
+      "manage",
+      "export"
+    ],
+    "exports": [
+      "read",
+      "run",
+      "template",
+      "schedule",
+      "settings",
+      "api",
+      "core"
+    ],
+    "imports": [
+      "read",
+      "run",
+      "settings"
+    ],
+    "search": [
+      "read",
+      "settings",
+      "reindex",
+      "analytics"
+    ],
+    "ops": [
+      "read"
     ]
   },
   "orgMemberRole": {
+    "organization": [],
+    "member": [],
+    "invitation": [],
+    "team": [],
     "ac": [
       "read"
     ],
@@ -1241,9 +1561,15 @@
     "contentEntry": [
       "read"
     ],
+    "apiToken": [],
+    "webhook": [],
     "form": [
       "read"
     ],
+    "formSubmission": [],
+    "plugin": [],
+    "tenant": [],
+    "payment": [],
     "messaging": [
       "read"
     ],
@@ -1311,6 +1637,22 @@
       "read"
     ],
     "forums": [
+      "read"
+    ],
+    "classifieds": [
+      "read"
+    ],
+    "banking": [
+      "read"
+    ],
+    "accounting": [
+      "read"
+    ],
+    "exports": [
+      "run"
+    ],
+    "imports": [],
+    "search": [
       "read"
     ]
   }

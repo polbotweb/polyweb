@@ -43,7 +43,8 @@ export interface ServiceListItem {
   service: {
     id: string;
     organizationId: string | null;
-    providerId: string;
+    /** `null` = prestataire anonymisé (compte supprimé). */
+    providerId: string | null;
     slug: string;
     status: ServiceStatus;
     coverImageId: string | null;

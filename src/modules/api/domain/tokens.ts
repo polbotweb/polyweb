@@ -13,7 +13,7 @@ import { listApiScopes } from '@/core/api/registry';
 import { type Db, query } from '@/lib/effect/db';
 import { type DbError, ForbiddenError, NotFoundError, UnauthorizedError, RateLimitedError } from '@/lib/effect/errors';
 import { decode } from '@/lib/effect/schema';
-import { checkRateLimit } from '@/lib/rate-limit';
+import { checkRateLimitEffect } from '@/lib/rate-limit';
 
 export type ApiToken = typeof schema.apiTokens.$inferSelect;
 export type PublicApiToken = Omit<ApiToken, 'tokenHash'>;
@@ -182,9 +182,8 @@ export const tokenRateLimit = (tokenId: string, max: number) =>
 
 export const rateLimit = (principal: ApiPrincipal, clientIp: string): Effect.Effect<RateLimitState, RateLimitedError | DbError, Db> => {
   if (principal.tokenId) return tokenRateLimit(principal.tokenId, principal.rateLimitPerMinute ?? API_RATE_LIMITS.token.max);
-  return Effect.suspend(() => {
-    const cfg = API_RATE_LIMITS.anonymous;
-    const r = checkRateLimit(`api:ip:${clientIp}`, cfg);
+  const cfg = API_RATE_LIMITS.anonymous;
+  return Effect.flatMap(checkRateLimitEffect(`api:ip:${clientIp}`, cfg), (r) => {
     const reset = Math.max(1, Math.ceil((r.resetAt - Date.now()) / 1000));
     return r.allowed
       ? Effect.succeed({ limit: cfg.max, remaining: r.remaining, reset } satisfies RateLimitState as RateLimitState)

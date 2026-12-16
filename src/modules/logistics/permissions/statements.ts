@@ -4,11 +4,11 @@ import { defineModulePermissions } from "@/core/permissions/registry";
 export const logisticsPermissions = defineModulePermissions({
   module: "logistics",
   label: "Logistique",
-  statements: { logistics: ["create", "read", "update", "delete"] },
+  statements: { logistics: ["create", "read", "update", "delete", "export"] },
   grants: {
-    admin: { logistics: ["create", "read", "update", "delete"] },
-    orgOwner: { logistics: ["create", "read", "update", "delete"] },
-    orgAdmin: { logistics: ["create", "read", "update", "delete"] },
+    admin: { logistics: ["create", "read", "update", "delete", "export"] },
+    orgOwner: { logistics: ["create", "read", "update", "delete", "export"] },
+    orgAdmin: { logistics: ["create", "read", "update", "delete", "export"] },
     orgMember: { logistics: ["read"] },
   },
 });

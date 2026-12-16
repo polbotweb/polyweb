@@ -1,0 +1,131 @@
+---
+import ScrollRegion from '@/components/molecules/ScrollRegion/ScrollRegion.astro';
+/**
+ * Réglages de la recherche (S9–S14) : réglages JSON validés, synonymes, meilleurs résultats,
+ * analytique (requêtes fréquentes, sans résultat, taux de clic), état de l'index et réindexation
+ * (plateforme). Chaque action est auditée côté serveur.
+ */
+import { Effect } from 'effect';
+import { runApp } from '@/lib/effect/http';
+import { userCan } from '@/core/exports/server/access';
+import { searchSettingsService } from '@/core/search/server/settings';
+import { curationsService, synonymsService } from '@/core/search/server/curation';
+import { searchAnalytics } from '@/core/search/server/analytics';
+import { indexStatus } from '@/core/search/server/indexer';
+import { labelOf } from '@/core/exports/types';
+import { ensureSearchRegistered } from '@/modules/search';
+
+interface Props { locale: string; user: { id: string; role?: string | null; banned?: boolean | null }; organizationId: string | null; orgSlug: string | null }
+const { locale, user, organizationId, orgSlug } = Astro.props;
+ensureSearchRegistered();
+const canSettings = await runApp(userCan(user, organizationId, { search: ['settings'] }));
+const canAnalytics = await runApp(userCan(user, organizationId, { search: ['analytics'] }));
+const canReindex = organizationId === null && (await runApp(userCan(user, null, { search: ['reindex'] })));
+const settings = canSettings ? await runApp(searchSettingsService.get(organizationId)) : null;
+const synonyms = canSettings ? await runApp(synonymsService.list(organizationId).pipe(Effect.orElseSucceed(() => []))) : [];
+const curations = canSettings ? await runApp(curationsService.list(organizationId).pipe(Effect.orElseSucceed(() => []))) : [];
+const analytics = canAnalytics ? await runApp(searchAnalytics(organizationId, 'admin').pipe(Effect.orElseSucceed(() => null))) : null;
+const publicAnalytics = canAnalytics ? await runApp(searchAnalytics(organizationId, 'public').pipe(Effect.orElseSucceed(() => null))) : null;
+const status = canReindex ? await runApp(indexStatus().pipe(Effect.orElseSucceed(() => []))) : [];
+const L = {
+  fr: { title: 'Réglages de la recherche', settings: 'Réglages (JSON)', save: 'Enregistrer', synonyms: 'Synonymes', term: 'Terme', list: 'Synonymes (séparés par des virgules)', mode: 'Mode', equivalent: 'Équivalence', oneway: 'Sens unique', surface: 'Surface', add: 'Ajouter', delete: 'Supprimer', curations: 'Meilleurs résultats', query: 'Requête', pinned: 'Épinglés (identifiants)', hidden: 'Masqués (identifiants)', analytics: 'Analytique (30 jours)', top: 'Requêtes fréquentes', zero: 'Sans résultat', clicks: 'Taux de clic', index: 'État de l’index', reindex: 'Tout réindexer', entries: 'Entrées', admin: 'Admin', public: 'Public', none: 'Aucune donnée.' },
+  en: { title: 'Search settings', settings: 'Settings (JSON)', save: 'Save', synonyms: 'Synonyms', term: 'Term', list: 'Synonyms (comma-separated)', mode: 'Mode', equivalent: 'Equivalent', oneway: 'One way', surface: 'Surface', add: 'Add', delete: 'Delete', curations: 'Best results', query: 'Query', pinned: 'Pinned (ids)', hidden: 'Hidden (ids)', analytics: 'Analytics (30 days)', top: 'Top queries', zero: 'No results', clicks: 'Click-through rate', index: 'Index status', reindex: 'Reindex everything', entries: 'Entries', admin: 'Admin', public: 'Public', none: 'No data.' },
+  es: { title: 'Ajustes de búsqueda', settings: 'Ajustes (JSON)', save: 'Guardar', synonyms: 'Sinónimos', term: 'Término', list: 'Sinónimos (separados por comas)', mode: 'Modo', equivalent: 'Equivalencia', oneway: 'Un sentido', surface: 'Superficie', add: 'Añadir', delete: 'Eliminar', curations: 'Mejores resultados', query: 'Consulta', pinned: 'Fijados (ids)', hidden: 'Ocultos (ids)', analytics: 'Analítica (30 días)', top: 'Consultas frecuentes', zero: 'Sin resultados', clicks: 'Tasa de clics', index: 'Estado del índice', reindex: 'Reindexar todo', entries: 'Entradas', admin: 'Admin', public: 'Público', none: 'Sin datos.' },
+  ar: { title: 'إعدادات البحث', settings: 'الإعدادات (JSON)', save: 'حفظ', synonyms: 'المرادفات', term: 'المصطلح', list: 'المرادفات (مفصولة بفواصل)', mode: 'النمط', equivalent: 'تكافؤ', oneway: 'اتجاه واحد', surface: 'الواجهة', add: 'إضافة', delete: 'حذف', curations: 'أفضل النتائج', query: 'الاستعلام', pinned: 'المثبّتة (المعرّفات)', hidden: 'المخفية (المعرّفات)', analytics: 'التحليلات (30 يومًا)', top: 'الاستعلامات الأكثر تكرارًا', zero: 'بلا نتائج', clicks: 'معدل النقر', index: 'حالة الفهرس', reindex: 'إعادة فهرسة الكل', entries: 'الإدخالات', admin: 'الإدارة', public: 'العامة', none: 'لا توجد بيانات.' },
+}[locale as 'fr'] ?? null;
+const l = L ?? { title: 'Réglages de la recherche', settings: 'Réglages (JSON)', save: 'Enregistrer', synonyms: 'Synonymes', term: 'Terme', list: 'Synonymes', mode: 'Mode', equivalent: 'Équivalence', oneway: 'Sens unique', surface: 'Surface', add: 'Ajouter', delete: 'Supprimer', curations: 'Meilleurs résultats', query: 'Requête', pinned: 'Épinglés', hidden: 'Masqués', analytics: 'Analytique', top: 'Requêtes fréquentes', zero: 'Sans résultat', clicks: 'Taux de clic', index: 'État de l’index', reindex: 'Tout réindexer', entries: 'Entrées', admin: 'Admin', public: 'Public', none: 'Aucune donnée.' };
+const org = orgSlug ?? '';
+---
+<section class="mx-auto grid max-w-6xl gap-8" data-search-settings data-org={org}>
+  <h1 class="text-2xl font-semibold">{l.title}</h1>
+  {settings && (
+    <form data-search-settings-form data-action="settings" class="grid gap-2 rounded-xl border p-4">
+      <label class="grid gap-1 text-sm font-medium">{l.settings}<textarea name="settings" rows="12" dir="ltr" class="border-input bg-background rounded-md border p-2 font-mono text-xs">{JSON.stringify(settings, null, 2)}</textarea></label>
+      <button type="submit" class="bg-primary text-primary-foreground min-h-10 justify-self-start rounded-md px-4 font-medium">{l.save}</button>
+    </form>
+  )}
+  {settings && (
+    <section aria-labelledby="search-synonyms" class="grid gap-3">
+      <h2 id="search-synonyms" class="text-lg font-medium">{l.synonyms}</h2>
+      <ul class="grid gap-1 text-sm">{synonyms.map((s) => <li class="flex justify-between rounded border px-3 py-1"><span><strong>{s.term}</strong> → {s.synonyms.join(', ')} · {s.mode === 'oneway' ? l.oneway : l.equivalent} · {s.surface === 'public' ? l.public : l.admin}</span><button type="button" class="underline" data-delete="synonym.delete" data-id={s.id}>{l.delete}</button></li>)}</ul>
+      <form data-search-settings-form data-action="synonym.save" class="grid gap-2 sm:grid-cols-5 sm:items-end">
+        <label class="grid gap-1 text-sm">{l.term}<input name="term" required maxlength="80" class="border-input bg-background min-h-10 rounded-md border px-2" /></label>
+        <label class="grid gap-1 text-sm sm:col-span-2">{l.list}<input name="synonyms" required class="border-input bg-background min-h-10 rounded-md border px-2" /></label>
+        <label class="grid gap-1 text-sm">{l.mode}<select name="mode" class="border-input bg-background min-h-10 rounded-md border px-2"><option value="equivalent">{l.equivalent}</option><option value="oneway">{l.oneway}</option></select></label>
+        <label class="grid gap-1 text-sm">{l.surface}<select name="surface" class="border-input bg-background min-h-10 rounded-md border px-2"><option value="admin">{l.admin}</option><option value="public">{l.public}</option></select></label>
+        <button type="submit" class="bg-primary text-primary-foreground min-h-10 rounded-md px-4 font-medium sm:col-span-5 sm:justify-self-start">{l.add}</button>
+      </form>
+    </section>
+  )}
+  {settings && (
+    <section aria-labelledby="search-curations" class="grid gap-3">
+      <h2 id="search-curations" class="text-lg font-medium">{l.curations}</h2>
+      <ul class="grid gap-1 text-sm">{curations.map((c) => <li class="flex justify-between rounded border px-3 py-1"><span><strong>{c.query}</strong> · +{c.pinned.length} / −{c.hidden.length} · {c.surface === 'public' ? l.public : l.admin}</span><button type="button" class="underline" data-delete="curation.delete" data-id={c.id}>{l.delete}</button></li>)}</ul>
+      <form data-search-settings-form data-action="curation.save" class="grid gap-2 sm:grid-cols-4 sm:items-end">
+        <label class="grid gap-1 text-sm">{l.query}<input name="query" required maxlength="80" class="border-input bg-background min-h-10 rounded-md border px-2" /></label>
+        <label class="grid gap-1 text-sm">{l.pinned}<input name="pinned" class="border-input bg-background min-h-10 rounded-md border px-2" dir="ltr" /></label>
+        <label class="grid gap-1 text-sm">{l.hidden}<input name="hidden" class="border-input bg-background min-h-10 rounded-md border px-2" dir="ltr" /></label>
+        <label class="grid gap-1 text-sm">{l.surface}<select name="surface" class="border-input bg-background min-h-10 rounded-md border px-2"><option value="admin">{l.admin}</option><option value="public">{l.public}</option></select></label>
+        <button type="submit" class="bg-primary text-primary-foreground min-h-10 rounded-md px-4 font-medium sm:col-span-4 sm:justify-self-start">{l.add}</button>
+      </form>
+    </section>
+  )}
+  {canAnalytics && (
+    <section aria-labelledby="search-analytics" class="grid gap-4">
+      <h2 id="search-analytics" class="text-lg font-medium">{l.analytics}</h2>
+      <div class="grid gap-4 md:grid-cols-2">
+        {[[l.admin, analytics], [l.public, publicAnalytics]].map(([label, a]) => {
+          const data = a as typeof analytics;
+          return (
+            <div class="rounded-xl border p-4 text-sm">
+              <h3 class="font-medium">{label as string}</h3>
+              {!data || data.total === 0 ? <p class="text-muted-foreground">{l.none}</p> : (
+                <>
+                  <p>{l.clicks} : {(data.clickRate * 100).toFixed(1)} % · {l.zero} : {(data.zeroRate * 100).toFixed(1)} %</p>
+                  <h4 class="mt-2 font-medium">{l.top}</h4>
+                  <ol class="list-decimal ps-5">{data.top.map((r) => <li>{r.query} ({r.n})</li>)}</ol>
+                  <h4 class="mt-2 font-medium">{l.zero}</h4>
+                  <ol class="list-decimal ps-5">{data.zero.map((r) => <li>{r.query} ({r.n})</li>)}</ol>
+                </>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  )}
+  {canReindex && (
+    <section aria-labelledby="search-index" class="grid gap-3">
+      <h2 id="search-index" class="text-lg font-medium">{l.index}</h2>
+      <ScrollRegion class="rounded-xl border" labelledby="search-index">
+        <table class="w-full text-sm">
+          <thead class="bg-muted/50"><tr><th scope="col" class="px-3 py-2 text-start">Entité</th><th scope="col" class="px-3 py-2 text-start">{l.entries}</th><th scope="col" class="px-3 py-2 text-start">Erreurs</th></tr></thead>
+          <tbody>{status.map((s) => <tr class="border-t"><td class="px-3 py-2">{labelOf(s.label, locale)}</td><td class="px-3 py-2 tabular-nums">{s.entries}</td><td class="px-3 py-2">{s.state?.lastError ?? s.state?.errors ?? 0}</td></tr>)}</tbody>
+        </table>
+      </ScrollRegion>
+      <button type="button" data-reindex class="bg-primary text-primary-foreground min-h-10 justify-self-start rounded-md px-4 font-medium">{l.reindex}</button>
+    </section>
+  )}
+  <output data-search-settings-status aria-live="polite" class="text-sm"></output>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-search-settings]');
+  const status = root?.querySelector<HTMLElement>('[data-search-settings-status]');
+  const send = async (body: Record<string, unknown>) => {
+    const res = await fetch('/api/admin/search/settings', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ ...body, organization: root?.dataset.org || undefined }) });
+    if (res.ok) window.location.reload();
+    else if (status) status.textContent = `${res.status} — ${(await res.text()).slice(0, 200)}`;
+  };
+  const list = (v: FormDataEntryValue | null) => String(v ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  root?.querySelectorAll<HTMLFormElement>('[data-search-settings-form]').forEach((form) => form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = new FormData(form);
+    const action = form.dataset.action!;
+    if (action === 'settings') {
+      try { void send({ action, settings: JSON.parse(String(f.get('settings'))) }); } catch { if (status) status.textContent = 'JSON invalide'; }
+    } else if (action === 'synonym.save') void send({ action, synonym: { term: f.get('term'), synonyms: list(f.get('synonyms')), mode: f.get('mode'), surface: f.get('surface') } });
+    else if (action === 'curation.save') void send({ action, curation: { query: f.get('query'), pinned: list(f.get('pinned')), hidden: list(f.get('hidden')), surface: f.get('surface') } });
+  }));
+  root?.querySelectorAll<HTMLButtonElement>('[data-delete]').forEach((b) => b.addEventListener('click', () => void send({ action: b.dataset.delete, id: b.dataset.id })));
+  root?.querySelector('[data-reindex]')?.addEventListener('click', () => void send({ action: 'reindex' }));
+</script>

@@ -1,0 +1,11 @@
+# Généré par `pnpm cron:generate` depuis src/core/scheduling/jobs.ts — ne pas éditer à la main.
+[Unit]
+Description=Polyweb — search-reindex (chaque jour à 03:00 UTC, le dimanche)
+
+[Timer]
+OnCalendar=Sun *-*-* 03:00:00 UTC
+Unit=polyweb-cron@search-reindex.service
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

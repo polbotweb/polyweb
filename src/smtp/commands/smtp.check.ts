@@ -112,6 +112,12 @@ async function main() {
     process.exit(1);
   }
 
+  // ─── 3 bis. Délivrabilité DNS (H11) ────────────────────────────────
+  if (!args.includes('--skip-dns')) {
+    const failed = await checkDeliverabilityCli(args);
+    if (failed) process.exit(1);
+  }
+
   // ─── 4. Send test email (--email flag) ─────────────────────────────
   if (emailFlag) {
     if (!testTo) {
@@ -160,6 +166,42 @@ async function main() {
   console.log(c.cyan(c.bold(`\n═══════════════════════════════════════════════════════\n`)));
 }
 
+
+/**
+ * SPF / DKIM / DMARC du domaine d'expédition et, avec `--headers=message.eml` (en-têtes bruts d'une
+ * notification reçue), couverture DKIM de List-Unsubscribe. Réglages : SMTP_SENDER_DOMAIN,
+ * SMTP_DKIM_SELECTORS (virgules), SMTP_DMARC_MIN (none|quarantine|reject). En production, une erreur
+ * fait échouer la commande (code 1).
+ */
+async function checkDeliverabilityCli(args: string[]): Promise<boolean> {
+  const { readFileSync } = await import('node:fs');
+  const { Effect } = await import('effect');
+  const { DEFAULT_OPS_SETTINGS, DMARC_POLICIES } = await import('../../core/ops/settings');
+  const { checkDeliverability } = await import('../../core/ops/server/deliverability');
+  console.log(c.bold('\n🛡  Délivrabilité (SPF / DKIM / DMARC / List-Unsubscribe):'));
+  const headersFlag = args.find((a) => a.startsWith('--headers='));
+  const rawHeaders = headersFlag ? readFileSync(headersFlag.slice('--headers='.length), 'utf8') : null;
+  const dmarcMin = (DMARC_POLICIES as readonly string[]).includes(process.env.SMTP_DMARC_MIN ?? '') ? (process.env.SMTP_DMARC_MIN as (typeof DMARC_POLICIES)[number]) : DEFAULT_OPS_SETTINGS.deliverability.dmarcMinPolicy;
+  const settings = {
+    ...DEFAULT_OPS_SETTINGS.deliverability,
+    domain: process.env.SMTP_SENDER_DOMAIN?.trim().toLowerCase() || null,
+    dkimSelectors: (process.env.SMTP_DKIM_SELECTORS ?? '').split(',').map((x) => x.trim()).filter(Boolean),
+    dmarcMinPolicy: dmarcMin,
+  };
+  const report = await Effect.runPromise(checkDeliverability(settings, { rawHeaders }));
+  console.log(c.dim(`  Domaine : ${report.domain ?? '(inconnu)'}`));
+  for (const check of report.checks) {
+    const line = `  ${check.level === 'ok' ? '✔' : check.level === 'warn' ? '⚠' : '✖'} ${check.id.toUpperCase()} — ${check.code}${check.detail ? ` (${check.detail})` : ''}`;
+    console.log(check.level === 'ok' ? c.green(line) : check.level === 'warn' ? c.yellow(line) : c.red(line));
+  }
+  if (!rawHeaders) console.log(c.dim('  Couverture DKIM de List-Unsubscribe : relancer avec --headers=notification.eml (en-têtes bruts d\'une notification reçue).'));
+  const production = process.env.NODE_ENV === 'production' || process.env.DB_ENV === 'PROD';
+  if (report.level === 'error' && production) {
+    console.error(c.red('  ✖ Délivrabilité insuffisante en production (voir docs/runbooks/smtp.md).'));
+    return true;
+  }
+  return false;
+}
 
 // Entrée Effect : erreurs typées (ScriptError), code de sortie et journalisation communs.
 runScript('smtp:check', step('smtp:check', main));

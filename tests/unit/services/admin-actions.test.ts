@@ -21,7 +21,11 @@ const db = { select, insert, update, delete: remove, transaction };
 vi.mock("@database/drizzle", () => ({ getDrizzle: () => db }));
 vi.mock("@database/cache", () => ({ invalidateCache: vi.fn() }));
 vi.mock("@/lib/audit", () => ({ logAuditEvent: vi.fn(async () => undefined), extractIp: vi.fn(() => "127.0.0.1") }));
-vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: vi.fn(() => ({ allowed: true, remaining: 10, resetAt: Date.now() + 60_000 })) }));
+vi.mock("@/lib/rate-limit", async () => {
+  const { Effect } = await import("effect");
+  const checkRateLimit = vi.fn(() => ({ allowed: true, remaining: 10, resetAt: Date.now() + 60_000 }));
+  return { checkRateLimit, checkRateLimitEffect: (...args: unknown[]) => Effect.promise(async () => (checkRateLimit as unknown as (...a: unknown[]) => unknown)(...args)) };
+});
 vi.mock("@i18n/config", () => ({ LOCALES: ["fr", "en", "es", "ar"], DEFAULT_LOCALE: "fr" }));
 vi.mock("@database/schemas", () => ({
   services: { id: "id", organizationId: "organizationId", providerId: "providerId", slug: "slug", status: "status" },

@@ -170,6 +170,8 @@ test('axe: /fr/admin/logistics (expéditions, entrepôts, articles, stock) sans 
 
 test('axe: /fr/admin/purchasing (commandes, fournisseurs, réceptions) sans violation grave, titres et cibles', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'Parcours admin : Chromium');
+  // 15 pages analysées par axe : le budget par défaut (30 s) est trop juste sur une machine chargée.
+  test.setTimeout(180_000);
   const { getDrizzle } = await import('../../src/database/drizzle');
   const { logisticsItems, logisticsWarehouses, purchasing, purchasingOrderLines, purchasingSuppliers } = await import('../../src/database/schemas');
   const { eq } = await import('drizzle-orm');
@@ -185,7 +187,7 @@ test('axe: /fr/admin/purchasing (commandes, fournisseurs, réceptions) sans viol
   try {
     await signInAsAdmin(page);
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    const paths = ['/fr/admin/purchasing', '/fr/admin/purchasing/new', `/fr/admin/purchasing/${draft!.id}`, `/fr/admin/purchasing/${draft!.id}/edit`, `/fr/admin/purchasing/${sent!.id}`, '/fr/admin/purchasing/suppliers', `/fr/admin/purchasing/suppliers/${supplier!.id}`, '/fr/admin/purchasing/receipts', `/ar/admin/purchasing/${sent!.id}`];
+    const paths = ['/fr/admin/purchasing', '/fr/admin/purchasing/new', `/fr/admin/purchasing/${draft!.id}`, `/fr/admin/purchasing/${draft!.id}/edit`, `/fr/admin/purchasing/${sent!.id}`, '/fr/admin/purchasing/suppliers', `/fr/admin/purchasing/suppliers/${supplier!.id}`, '/fr/admin/purchasing/receipts', '/fr/admin/purchasing/settings', '/fr/admin/purchasing/invoices', '/fr/admin/purchasing/reorder', '/fr/admin/purchasing/returns', '/fr/admin/purchasing/sepa', '/fr/admin/purchasing/imports', `/ar/admin/purchasing/${sent!.id}`];
     for (const path of paths) {
       await page.goto(path, { waitUntil: 'networkidle' });
       const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();

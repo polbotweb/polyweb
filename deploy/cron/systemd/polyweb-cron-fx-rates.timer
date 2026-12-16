@@ -1,0 +1,11 @@
+# Généré par `pnpm cron:generate` depuis src/core/scheduling/jobs.ts — ne pas éditer à la main.
+[Unit]
+Description=Polyweb — fx-rates (chaque jour à 15:30 UTC, du lundi au vendredi)
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 15:30:00 UTC
+Unit=polyweb-cron@fx-rates.service
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

@@ -11,7 +11,8 @@
  * n'applique que `ADMIN_ORDER_TRANSITIONS`, chacune revalidée par le workflow.
  */
 import { Effect } from "effect";
-import { and, asc, desc, eq, gte, ilike, inArray, isNull, lt, or, sql, type SQL } from "drizzle-orm";
+import { textMatch } from "@/core/search/match";
+import { and, asc, desc, eq, gte, inArray, isNull, lt, sql, type SQL } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 import { getDrizzle } from "@database/drizzle";
 import { dbTry } from "@/lib/effect/run";
@@ -229,8 +230,7 @@ export const orderService = {
       if (filters.status) conditions.push(eq(orders.status, filters.status));
       const search = filters.search?.trim().slice(0, 100);
       if (search) {
-        const pattern = `%${search.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
-        conditions.push(or(ilike(orders.number, pattern), ilike(orders.email, pattern), ilike(orders.customerName, pattern)));
+        conditions.push(textMatch([orders.number, orders.email, orders.customerName], search));
       }
       if (filters.from) conditions.push(gte(orders.createdAt, new Date(`${filters.from}T00:00:00Z`)));
       if (filters.to) conditions.push(lt(orders.createdAt, new Date(new Date(`${filters.to}T00:00:00Z`).getTime() + 86_400_000)));

@@ -34,6 +34,8 @@ const coreStatement = {
   plugin: ["read", "update"],
   tenant: ["create", "read", "update", "delete"],
   payment: ["read", "refund"],
+  // H17 / H11 / H12 : exploitation (drapeaux, sécurité, délivrabilité, files mortes, sauvegardes).
+  ops: ["read", "update"],
 } as const;
 
 export const statement = mergeStatements(coreStatement, MODULE_PERMISSIONS) as typeof coreStatement & ModuleStatements;
@@ -48,6 +50,7 @@ const platformAdmin = {
   plugin: ["read", "update"],
   tenant: ["create", "read", "update", "delete"],
   payment: ["read", "refund"],
+  ops: ["read", "update"],
 } as const;
 
 const platformEditor = {
@@ -105,6 +108,7 @@ export const orgOwnerRole = ac.newRole({
   media: ["upload", "read", "delete"],
   site: ["read", "update"], navigation: ["read", "update"], audit: ["read", "export"], theme: ["read", "update"],
   ...platformEditor,
+  ops: ["read", "update"],
   ...mods("orgOwner"),
 });
 
@@ -115,6 +119,7 @@ export const orgAdminRole = ac.newRole({
   media: ["upload", "read", "delete"],
   site: ["read"], navigation: ["read", "update"], audit: ["read"], theme: ["read"],
   ...platformEditor,
+  ops: ["read"],
   ...mods("orgAdmin"),
 });
 

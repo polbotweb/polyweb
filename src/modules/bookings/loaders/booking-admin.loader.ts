@@ -2,7 +2,8 @@
  * Liste back-office des réservations (core/filters) : filtres lus dans l'URL canonique,
  * conditions SQL partagées par la liste, le total et les facettes, toujours dans le tenant.
  */
-import { and, asc, count, desc, eq, ilike, isNull, or, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNull, type SQL } from "drizzle-orm";
+import { textMatch } from "@/core/search/match";
 import { getDrizzle } from "@database/drizzle";
 import { computeFacets, parseListUrlState } from "@/core/filters";
 import { dbTry, runOrThrow } from "@/lib/effect/run";
@@ -29,8 +30,7 @@ const inTenant = (organizationId: string | null) => (organizationId === null ? i
 export function bookingsAdminConditions(organizationId: string | null, filters: BookingsAdminFilters): SQL[] {
   const conditions: SQL[] = [inTenant(organizationId)];
   if (filters.search) {
-    const pattern = "%" + escapeLike(filters.search) + "%";
-    conditions.push(or(ilike(bookings.customerName, pattern), ilike(bookings.customerEmail, pattern), ilike(bookings.number, pattern), ilike(bookingsResources.name, pattern), ilike(bookingsResources.code, pattern))!);
+    conditions.push(textMatch([bookings.customerName, bookings.customerEmail, bookings.number, bookingsResources.name, bookingsResources.code], filters.search)!);
   }
   if (filters.status) conditions.push(eq(bookings.status, filters.status));
   return conditions;

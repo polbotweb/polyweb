@@ -1,0 +1,11 @@
+# Généré par `pnpm cron:generate` depuis src/core/scheduling/jobs.ts — ne pas éditer à la main.
+[Unit]
+Description=Polyweb — housekeeping (chaque heure à :17)
+
+[Timer]
+OnCalendar=*-*-* *:17:00 UTC
+Unit=polyweb-cron@housekeeping.service
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,368 @@
+---
+/**
+ * Écran d'exploitation (H17) — partagé plateforme (`/admin/operations`) et organisation
+ * (`/organizations/<slug>/operations`). Lecture : `ops:read` ; modification : `ops:update`.
+ * Formulaires POST classiques vers /api/ops/manage (fonctionne sans JavaScript).
+ */
+import { Effect } from 'effect';
+import ScrollRegion from '@/components/molecules/ScrollRegion/ScrollRegion.astro';
+import { runApp } from '@/lib/effect/http';
+import { userCan } from '@/core/exports/server/access';
+import { opsI18n } from '@/core/ops/i18n';
+import { listOpsFlags } from '@/core/ops/flags';
+import { getOpsSettings, rawOpsConfig, isFlagEnabled } from '@/core/ops/server/settings';
+import { BACKUP_ENCRYPTION, CSP_REPORTING, DMARC_POLICIES, OPS_LIMITS, TWO_FACTOR_REQUIREMENTS } from '@/core/ops/settings';
+import { OPS_SECTIONS } from '@/core/ops/server/manage';
+import { countEmailBacklog, listFailedEmails } from '@/core/ops/server/queues';
+import { countOutboxBacklog, listDeadEvents } from '@/core/events/outbox';
+import { lastCronRuns } from '@/core/scheduling/server/run';
+import { recentCspReports } from '@/core/ops/server/csp';
+import { recentBackups } from '@/core/ops/server/backup';
+import { checkDeliverability } from '@/core/ops/server/deliverability';
+import { readiness } from '@/lib/observability/health';
+import { LOCALES } from '@/i18n/config';
+
+interface Props { locale: string; user: { id: string; role?: string | null; banned?: boolean | null }; organizationId: string | null; orgSlug: string | null }
+const { locale, user, organizationId, orgSlug } = Astro.props;
+const t = opsI18n(locale).admin;
+const platform = organizationId === null;
+const scope = platform ? 'platform' : 'organization';
+const sections = OPS_SECTIONS[scope] as readonly string[];
+const canUpdate = await runApp(userCan(user, organizationId, { ops: ['update'] }));
+const settings = await runApp(getOpsSettings(organizationId));
+const raw = await runApp(rawOpsConfig(organizationId));
+const rawFlags = (raw.flags ?? {}) as Record<string, boolean>;
+const flags = listOpsFlags(scope);
+const effective = Object.fromEntries(await Promise.all(flags.map(async (f) => [f.key, await runApp(isFlagEnabled(f.key, organizationId))] as const)));
+const failedEmails = await runApp(listFailedEmails(organizationId).pipe(Effect.orElseSucceed(() => [])));
+const emailBacklog = await runApp(countEmailBacklog(organizationId).pipe(Effect.orElseSucceed(() => ({ pending: 0, failed: 0 }))));
+const dead = platform ? await runApp(listDeadEvents().pipe(Effect.orElseSucceed(() => []))) : [];
+const outbox = platform ? await runApp(countOutboxBacklog.pipe(Effect.orElseSucceed(() => ({ pending: 0, dead: 0 })))) : null;
+const crons = platform ? await runApp(lastCronRuns) : [];
+const csp = platform ? await runApp(recentCspReports(30, 30)) : [];
+const backups = platform ? await runApp(recentBackups) : [];
+const ready = platform ? await runApp(readiness) : null;
+const status = ready?.body as undefined | { version: string; uptime: number; db: { ok: boolean; latencyMs: number }; migrations: { pending: number | null }; pool: { total: number; idle: number; waiting: number } | null; smtp: { ok: boolean; provider: string | null }; cache: { size: number; hits: number; misses: number; backend: string }; latency: Record<string, { count: number; p50: number | null; p95: number | null }> };
+const wantsDns = Astro.url.searchParams.get('dns') === '1';
+const dns = wantsDns ? await runApp(checkDeliverability(settings.deliverability)) : null;
+const q = Astro.url.searchParams;
+const notice = q.get('saved') ? t.saved : q.get('done') && q.get('done') !== 'none' ? t.done : q.get('done') === 'none' ? t.failed : null;
+const unsub = q.get('unsub') as 'ok' | 'warn' | 'error' | null;
+const self = Astro.url.pathname;
+const fmtDate = (d: Date | string | null | undefined) => (d ? new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Paris' }).format(new Date(d)) : '—');
+const fmtBytes = (n: unknown) => (typeof n !== 'number' ? '—' : n < 1048576 ? `${(n / 1024).toFixed(1)} Ko` : `${(n / 1048576).toFixed(1)} Mo`);
+const fmtUptime = (s: number) => (s < 3600 ? `${Math.floor(s / 60)} min` : s < 86400 ? `${Math.floor(s / 3600)} h` : `${Math.floor(s / 86400)} j`);
+const input = 'border-input bg-background min-h-10 rounded-md border px-2';
+const btn = 'bg-primary text-primary-foreground min-h-10 justify-self-start rounded-md px-4 font-medium';
+const card = 'grid gap-3 rounded-xl border p-4';
+const levelClass = (l: string) => (l === 'ok' ? 'text-green-700 dark:text-green-400' : l === 'warn' ? 'text-amber-700 dark:text-amber-400' : 'text-red-700 dark:text-red-400');
+---
+<section class="mx-auto grid max-w-6xl gap-8" data-operations-page>
+  <header class="grid gap-2">
+    <h1 class="text-2xl font-semibold">{t.title}</h1>
+    <p class="text-muted-foreground max-w-3xl text-sm">{platform ? t.intro : t.introOrg}</p>
+    {notice && <output class="block rounded-md border border-green-600/40 bg-green-50 p-3 text-sm dark:bg-green-950">{notice}</output>}
+  </header>
+
+  {status && (
+    <section aria-labelledby="ops-status" class={card}>
+      <h2 id="ops-status" class="text-lg font-medium">{t.sections.status} — <span class={levelClass(ready?.status === 'ok' ? 'ok' : ready?.status === 'degraded' ? 'warn' : 'error')}>{ready?.status === 'ok' ? t.status.ready : ready?.status === 'degraded' ? t.status.degraded : t.status.unavailable}</span></h2>
+      <dl class="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+        <div><dt class="text-muted-foreground">{t.status.version}</dt><dd class="font-mono">{status.version}</dd></div>
+        <div><dt class="text-muted-foreground">{t.status.uptime}</dt><dd>{fmtUptime(status.uptime)}</dd></div>
+        <div><dt class="text-muted-foreground">{t.status.db}</dt><dd>{status.db.ok ? `${t.status.ok} (${status.db.latencyMs} ms)` : t.status.ko}</dd></div>
+        <div><dt class="text-muted-foreground">{t.status.migrations}</dt><dd>{status.migrations.pending ?? '—'}</dd></div>
+        <div><dt class="text-muted-foreground">{t.status.pool}</dt><dd>{status.pool ? `${status.pool.total} / ${status.pool.idle} / ${status.pool.waiting}` : '—'}</dd></div>
+        <div><dt class="text-muted-foreground">{t.status.smtp}</dt><dd>{status.smtp.ok ? `${t.status.ok} (${status.smtp.provider})` : t.status.ko}</dd></div>
+        <div><dt class="text-muted-foreground">{t.status.cache}</dt><dd>{status.cache.size} · {status.cache.hits} · {status.cache.misses} ({status.cache.backend})</dd></div>
+        {Object.entries(status.latency).map(([group, l]) => <div><dt class="text-muted-foreground">{t.status.latency} — {group}</dt><dd class="tabular-nums">{l.p50 ?? '—'} / {l.p95 ?? '—'} ms ({l.count})</dd></div>)}
+        {outbox && <div><dt class="text-muted-foreground">{t.sections.events} — {t.queues.backlog}</dt><dd class="tabular-nums">{outbox.pending} / {outbox.dead}</dd></div>}
+        <div><dt class="text-muted-foreground">{t.sections.emails} — {t.queues.backlog}</dt><dd class="tabular-nums">{emailBacklog.pending} / {emailBacklog.failed}</dd></div>
+      </dl>
+    </section>
+  )}
+
+  <form method="post" action="/api/ops/manage" class={card}>
+    <h2 class="text-lg font-medium">{t.sections.flags}</h2>
+    <div class="grid gap-3">
+      {flags.map((f) => (
+        <label class="grid gap-1 text-sm md:grid-cols-[1fr_12rem] md:items-center">
+          <span><strong>{f.labels[locale as 'fr']?.label ?? f.labels.fr.label}</strong> — <span class="text-muted-foreground">{f.labels[locale as 'fr']?.description ?? f.labels.fr.description}</span> <em class="text-xs">({t.effective} : {effective[f.key] ? t.on : t.off})</em></span>
+          <select name={`flags.${f.key}`} class={input} disabled={!canUpdate}>
+            <option value="inherit" selected={typeof rawFlags[f.key] !== 'boolean'}>{t.inherit}</option>
+            <option value="on" selected={rawFlags[f.key] === true}>{t.on}</option>
+            <option value="off" selected={rawFlags[f.key] === false}>{t.off}</option>
+          </select>
+        </label>
+      ))}
+    </div>
+    <input type="hidden" name="action" value="settings.save" /><input type="hidden" name="section" value="flags" /><input type="hidden" name="locale" value={locale} /><input type="hidden" name="returnTo" value={self} />{orgSlug && <input type="hidden" name="organization" value={orgSlug} />}
+    {canUpdate && <button type="submit" class={btn}>{t.save}</button>}
+  </form>
+
+  <form method="post" action="/api/ops/manage" class={card}>
+    <h2 class="text-lg font-medium">{t.sections.maintenance}</h2>
+    <p class="text-muted-foreground text-sm">{t.maintenance.hint}</p>
+    {LOCALES.map((l) => (
+      <label class="grid gap-1 text-sm">{t.maintenance.message} ({l.toUpperCase()})
+        <textarea name={`maintenance.message.${l}`} rows="2" maxlength="500" dir={l === 'ar' ? 'rtl' : 'ltr'} lang={l} class="border-input bg-background rounded-md border p-2" disabled={!canUpdate}>{settings.maintenance.message[l] ?? ''}</textarea>
+      </label>
+    ))}
+    <label class="grid gap-1 text-sm sm:max-w-xs">{t.maintenance.retryAfter}
+      <input type="number" name="maintenance.retryAfterMinutes" min={OPS_LIMITS.retryAfterMinutes[0]} max={OPS_LIMITS.retryAfterMinutes[1]} value={settings.maintenance.retryAfterMinutes} class={input} disabled={!canUpdate} />
+    </label>
+    <input type="hidden" name="action" value="settings.save" /><input type="hidden" name="section" value="maintenance" /><input type="hidden" name="locale" value={locale} /><input type="hidden" name="returnTo" value={self} />{orgSlug && <input type="hidden" name="organization" value={orgSlug} />}
+    {canUpdate && <button type="submit" class={btn}>{t.save}</button>}
+  </form>
+
+  <form method="post" action="/api/ops/manage" class={card}>
+    <h2 class="text-lg font-medium">{t.sections.security}</h2>
+    <div class="grid gap-4 md:grid-cols-2">
+      <label class="grid gap-1 text-sm">{t.security.requireTwoFactor}
+        <select name="security.requireTwoFactor" class={input} disabled={!canUpdate}>
+          {TWO_FACTOR_REQUIREMENTS.map((v) => <option value={v} selected={settings.security.requireTwoFactor === v}>{t.security.tf[v]}</option>)}
+        </select>
+        <span class="text-muted-foreground text-xs">{t.security.tfHint}</span>
+      </label>
+      <label class="grid gap-1 text-sm">{t.security.graceDays}
+        <input type="number" name="security.twoFactorGraceDays" min={OPS_LIMITS.twoFactorGraceDays[0]} max={OPS_LIMITS.twoFactorGraceDays[1]} value={settings.security.twoFactorGraceDays} class={input} disabled={!canUpdate} />
+      </label>
+      <label class="grid gap-1 text-sm">{t.security.sessionMaxDays}
+        <input type="number" name="security.sessionMaxDays" min={OPS_LIMITS.sessionMaxDays[0]} max={OPS_LIMITS.sessionMaxDays[1]} value={settings.security.sessionMaxDays} class={input} disabled={!canUpdate} />
+        <span class="text-muted-foreground text-xs">{t.security.sessionHint}</span>
+      </label>
+      <label class="grid gap-1 text-sm">{t.security.cspReporting}
+        <select name="security.cspReporting" class={input} disabled={!canUpdate}>
+          {CSP_REPORTING.map((v) => <option value={v} selected={settings.security.cspReporting === v}>{t.security.csp[v]}</option>)}
+        </select>
+      </label>
+    </div>
+    <input type="hidden" name="action" value="settings.save" /><input type="hidden" name="section" value="security" /><input type="hidden" name="locale" value={locale} /><input type="hidden" name="returnTo" value={self} />{orgSlug && <input type="hidden" name="organization" value={orgSlug} />}
+    {canUpdate && <button type="submit" class={btn}>{t.save}</button>}
+  </form>
+
+  <div class="grid gap-8 md:grid-cols-2">
+    <form method="post" action="/api/ops/manage" class={card}>
+      <h2 class="text-lg font-medium">{t.sections.media}</h2>
+      <label class="grid gap-1 text-sm">{t.media.maxUploadMb}
+        <input type="number" name="media.maxUploadMb" min={OPS_LIMITS.maxUploadMb[0]} max={OPS_LIMITS.maxUploadMb[1]} value={settings.media.maxUploadMb} class={input} disabled={!canUpdate} />
+        <span class="text-muted-foreground text-xs">{t.media.hint}</span>
+      </label>
+      <input type="hidden" name="action" value="settings.save" /><input type="hidden" name="section" value="media" /><input type="hidden" name="locale" value={locale} /><input type="hidden" name="returnTo" value={self} />{orgSlug && <input type="hidden" name="organization" value={orgSlug} />}
+      {canUpdate && <button type="submit" class={btn}>{t.save}</button>}
+    </form>
+
+    <form method="post" action="/api/ops/manage" class={card}>
+      <h2 class="text-lg font-medium">{t.sections.escalation}</h2>
+      <label class="grid gap-1 text-sm">{t.escalation.name}<input name="escalation.name" maxlength="120" value={settings.escalation.name} class={input} autocomplete="name" disabled={!canUpdate} /></label>
+      <label class="grid gap-1 text-sm">{t.escalation.email}<input type="email" name="escalation.email" maxlength="200" value={settings.escalation.email} class={input} autocomplete="email" disabled={!canUpdate} /></label>
+      <label class="grid gap-1 text-sm">{t.escalation.phone}<input type="tel" name="escalation.phone" maxlength="40" value={settings.escalation.phone} class={input} autocomplete="tel" disabled={!canUpdate} /></label>
+      <input type="hidden" name="action" value="settings.save" /><input type="hidden" name="section" value="escalation" /><input type="hidden" name="locale" value={locale} /><input type="hidden" name="returnTo" value={self} />{orgSlug && <input type="hidden" name="organization" value={orgSlug} />}
+      {canUpdate && <button type="submit" class={btn}>{t.save}</button>}
+    </form>
+  </div>
+
+  <section aria-labelledby="ops-deliv" class={card}>
+    <h2 id="ops-deliv" class="text-lg font-medium">{t.sections.deliverability}</h2>
+    <form method="post" action="/api/ops/manage" class="grid gap-4 md:grid-cols-2">
+      <label class="grid gap-1 text-sm">{t.deliverability.domain}
+        <input name="deliverability.domain" value={settings.deliverability.domain ?? ''} class={input} dir="ltr" disabled={!canUpdate} />
+        <span class="text-muted-foreground text-xs">{t.deliverability.domainHint}</span>
+      </label>
+      <label class="grid gap-1 text-sm">{t.deliverability.selectors}
+        <input name="deliverability.dkimSelectors" value={settings.deliverability.dkimSelectors.join(', ')} class={input} dir="ltr" disabled={!canUpdate} />
+      </label>
+      <label class="grid gap-1 text-sm">{t.deliverability.dmarcMin}
+        <select name="deliverability.dmarcMinPolicy" class={input} disabled={!canUpdate}>{DMARC_POLICIES.map((p) => <option value={p} selected={settings.deliverability.dmarcMinPolicy === p}>{p}</option>)}</select>
+      </label>
+      <label class="flex items-center gap-2 text-sm">
+        <input type="hidden" name="deliverability.requireListUnsubscribeSigned" value="false" />
+        <input type="checkbox" name="deliverability.requireListUnsubscribeSigned" value="true" checked={settings.deliverability.requireListUnsubscribeSigned} disabled={!canUpdate} />
+        {t.deliverability.requireSigned}
+      </label>
+      <input type="hidden" name="action" value="settings.save" /><input type="hidden" name="section" value="deliverability" /><input type="hidden" name="locale" value={locale} /><input type="hidden" name="returnTo" value={self} />{orgSlug && <input type="hidden" name="organization" value={orgSlug} />}
+      {canUpdate && <button type="submit" class={btn}>{t.save}</button>}
+    </form>
+    <form method="get" action={self}><input type="hidden" name="dns" value="1" /><button type="submit" class="underline">{t.deliverability.check}</button></form>
+    {dns && (
+      <ul class="grid gap-1 text-sm" aria-live="polite">
+        <li class="text-muted-foreground">{dns.domain ?? '—'}</li>
+        {dns.checks.map((c) => <li class={levelClass(c.level)}><strong>{c.id.toUpperCase()}</strong> — {t.deliverability.level[c.level]} ({c.code}){c.detail ? <span class="text-muted-foreground"> · <code dir="ltr">{c.detail}</code></span> : null}</li>)}
+      </ul>
+    )}
+    <form method="post" action="/api/ops/manage" class="grid gap-2">
+      <label class="grid gap-1 text-sm">{t.deliverability.rawHeaders}
+        <textarea name="rawHeaders" rows="5" dir="ltr" class="border-input bg-background rounded-md border p-2 font-mono text-xs"></textarea>
+        <span class="text-muted-foreground text-xs">{t.deliverability.rawHint}</span>
+      </label>
+      <input type="hidden" name="action" value="deliverability.verify" /><input type="hidden" name="locale" value={locale} /><input type="hidden" name="returnTo" value={self} />{orgSlug && <input type="hidden" name="organization" value={orgSlug} />}
+      <button type="submit" class="justify-self-start underline">{t.deliverability.verify}</button>
+      {unsub && <output class={`text-sm ${levelClass(unsub)}`}>List-Unsubscribe — {t.deliverability.level[unsub]} ({q.get('unsubCode')})</output>}
+    </form>
+  </section>
+
+  <form method="post" action="/api/ops/manage" class={card}>
+    <h2 class="text-lg font-medium">{t.sections.retention}</h2>
+    <div class="grid gap-4 md:grid-cols-2">
+      {(Object.keys(settings.retention) as (keyof typeof settings.retention)[]).map((k) => (
+        <label class="grid gap-1 text-sm">{t.retention[k]}
+          <input type="number" name={`retention.${k}`} min={OPS_LIMITS[k][0]} max={OPS_LIMITS[k][1]} value={settings.retention[k]} class={input} disabled={!canUpdate} />
+        </label>
+      ))}
+    </div>
+    <input type="hidden" name="action" value="settings.save" /><input type="hidden" name="section" value="retention" /><input type="hidden" name="locale" value={locale} /><input type="hidden" name="returnTo" value={self} />{orgSlug && <input type="hidden" name="organization" value={orgSlug} />}
+    {canUpdate && <button type="submit" class={btn}>{t.save}</button>}
+  </form>
+
+  <form method="post" action="/api/ops/manage" class={card}>
+    <h2 class="text-lg font-medium">{t.sections.rateLimits}</h2>
+    <label class="grid gap-1 text-sm">{t.rateLimits.hint}
+      <textarea name="rateLimits" rows="5" dir="ltr" class="border-input bg-background rounded-md border p-2 font-mono text-xs" disabled={!canUpdate}>{JSON.stringify((raw.rateLimits ?? {}) as object, null, 2)}</textarea>
+    </label>
+    <input type="hidden" name="action" value="settings.save" /><input type="hidden" name="section" value="rateLimits" /><input type="hidden" name="locale" value={locale} /><input type="hidden" name="returnTo" value={self} />{orgSlug && <input type="hidden" name="organization" value={orgSlug} />}
+    {canUpdate && <button type="submit" class={btn}>{t.save}</button>}
+  </form>
+
+  {platform && sections.includes('backup') && (
+    <section aria-labelledby="ops-backup" class={card}>
+      <h2 id="ops-backup" class="text-lg font-medium">{t.sections.backup}</h2>
+      <form method="post" action="/api/ops/manage" class="grid gap-4 md:grid-cols-3">
+        <label class="flex items-center gap-2 text-sm">
+          <input type="hidden" name="backup.enabled" value="false" /><input type="checkbox" name="backup.enabled" value="true" checked={settings.backup.enabled} disabled={!canUpdate} /> {t.backup.enabled}
+        </label>
+        <label class="grid gap-1 text-sm">{t.backup.time}<input type="time" name="backup.time" value={settings.backup.time} class={input} disabled={!canUpdate} /></label>
+        <label class="grid gap-1 text-sm">{t.backup.timeZone}<input name="backup.timeZone" value={settings.backup.timeZone} class={input} dir="ltr" disabled={!canUpdate} /></label>
+        <label class="grid gap-1 text-sm">{t.backup.keep}<input type="number" name="backup.keep" min={OPS_LIMITS.backupKeep[0]} max={OPS_LIMITS.backupKeep[1]} value={settings.backup.keep} class={input} disabled={!canUpdate} /></label>
+        <label class="grid gap-1 text-sm">{t.backup.encryption}
+          <select name="backup.encryption" class={input} disabled={!canUpdate}>{BACKUP_ENCRYPTION.map((v) => <option value={v} selected={settings.backup.encryption === v}>{t.backup.enc[v]}</option>)}</select>
+        </label>
+        <input type="hidden" name="action" value="settings.save" /><input type="hidden" name="section" value="backup" /><input type="hidden" name="locale" value={locale} /><input type="hidden" name="returnTo" value={self} />
+        {canUpdate && <button type="submit" class={`${btn} self-end`}>{t.save}</button>}
+      </form>
+      {canUpdate && <form method="post" action="/api/ops/manage"><input type="hidden" name="action" value="backup.run" /><input type="hidden" name="locale" value={locale} /><input type="hidden" name="returnTo" value={self} /><button type="submit" class="underline">{t.backup.runNow}</button></form>}
+      <h3 class="font-medium">{t.backup.recent}</h3>
+      {backups.length === 0 ? <p class="text-muted-foreground text-sm">{t.none}</p> : (
+        <ul class="grid gap-1 text-sm">{backups.map((b) => <li>{fmtDate(b.startedAt)} · {b.status === 'failed' ? <span class={levelClass('error')}>{t.crons.st.failed} — {b.error}</span> : <span><code dir="ltr">{String(b.result?.file ?? '')}</code> · {fmtBytes(b.result?.bytes)} · {String(b.result?.encryption ?? '')}</span>}</li>)}</ul>
+      )}
+    </section>
+  )}
+
+  {platform && (
+    <div class="grid gap-8 md:grid-cols-3">
+      <form method="post" action="/api/ops/manage" class={card}>
+        <h2 class="text-lg font-medium">{t.sections.dataExport}</h2>
+        <label class="grid gap-1 text-sm">{t.dataExport.asyncThreshold}<input type="number" name="dataExport.asyncThresholdRows" min={OPS_LIMITS.asyncThresholdRows[0]} max={OPS_LIMITS.asyncThresholdRows[1]} value={settings.dataExport.asyncThresholdRows} class={input} disabled={!canUpdate} /></label>
+        <input type="hidden" name="action" value="settings.save" /><input type="hidden" name="section" value="dataExport" /><input type="hidden" name="locale" value={locale} /><input type="hidden" name="returnTo" value={self} />
+        {canUpdate && <button type="submit" class={btn}>{t.save}</button>}
+      </form>
+      <form method="post" action="/api/ops/manage" class={card}>
+        <h2 class="text-lg font-medium">{t.sections.cache}</h2>
+        <label class="grid gap-1 text-sm">{t.cache.sMaxAge}<input type="number" name="cache.publicSMaxAge" min={OPS_LIMITS.publicSMaxAge[0]} max={OPS_LIMITS.publicSMaxAge[1]} value={settings.cache.publicSMaxAge} class={input} disabled={!canUpdate} /></label>
+        <label class="grid gap-1 text-sm">{t.cache.swr}<input type="number" name="cache.staleWhileRevalidate" min={OPS_LIMITS.staleWhileRevalidate[0]} max={OPS_LIMITS.staleWhileRevalidate[1]} value={settings.cache.staleWhileRevalidate} class={input} disabled={!canUpdate} /></label>
+        <input type="hidden" name="action" value="settings.save" /><input type="hidden" name="section" value="cache" /><input type="hidden" name="locale" value={locale} /><input type="hidden" name="returnTo" value={self} />
+        {canUpdate && <button type="submit" class={btn}>{t.save}</button>}
+      </form>
+      <form method="post" action="/api/ops/manage" class={card}>
+        <h2 class="text-lg font-medium">{t.sections.health}</h2>
+        <label class="flex items-center gap-2 text-sm"><input type="hidden" name="health.smtpRequired" value="false" /><input type="checkbox" name="health.smtpRequired" value="true" checked={settings.health.smtpRequired} disabled={!canUpdate} /> {t.health.smtpRequired}</label>
+        <input type="hidden" name="action" value="settings.save" /><input type="hidden" name="section" value="health" /><input type="hidden" name="locale" value={locale} /><input type="hidden" name="returnTo" value={self} />
+        {canUpdate && <button type="submit" class={btn}>{t.save}</button>}
+      </form>
+    </div>
+  )}
+
+  {platform && (
+    <section aria-labelledby="ops-crons" class="grid gap-3">
+      <h2 id="ops-crons" class="text-lg font-medium">{t.sections.crons}</h2>
+      <ScrollRegion class="rounded-xl border" labelledby="ops-crons">
+        <table class="w-full text-sm">
+          <thead class="bg-muted/50"><tr><th scope="col" class="px-3 py-2 text-start">{t.crons.job}</th><th scope="col" class="px-3 py-2 text-start">{t.crons.schedule}</th><th scope="col" class="px-3 py-2 text-start">{t.crons.last}</th><th scope="col" class="px-3 py-2 text-start">{t.crons.status}</th><th scope="col" class="px-3 py-2 text-start">{t.crons.duration}</th><th scope="col" class="px-3 py-2 text-start">{t.crons.failures}</th></tr></thead>
+          <tbody>
+            {crons.map(({ def, last, failures24h }) => (
+              <tr class="border-t">
+                <td class="px-3 py-2"><code dir="ltr">{def.key}</code></td>
+                <td class="px-3 py-2"><code dir="ltr">{def.schedule}</code></td>
+                <td class="px-3 py-2 whitespace-nowrap">{last ? fmtDate(last.startedAt) : t.crons.never}</td>
+                <td class={`px-3 py-2 ${last?.status === 'failed' ? levelClass('error') : ''}`}>{last ? t.crons.st[last.status as keyof typeof t.crons.st] ?? last.status : '—'}</td>
+                <td class="px-3 py-2 tabular-nums">{last?.durationMs != null ? `${last.durationMs} ms` : '—'}</td>
+                <td class={`px-3 py-2 tabular-nums ${failures24h ? levelClass('error') : ''}`}>{failures24h}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </ScrollRegion>
+    </section>
+  )}
+
+  <section aria-labelledby="ops-emails" class="grid gap-3">
+    <h2 id="ops-emails" class="text-lg font-medium">{t.sections.emails}</h2>
+    {failedEmails.length === 0 ? <p class="text-muted-foreground text-sm">{t.none}</p> : (
+      <ScrollRegion class="rounded-xl border" labelledby="ops-emails">
+        <table class="w-full text-sm">
+          <thead class="bg-muted/50"><tr><th scope="col" class="px-3 py-2 text-start">{t.queues.date}</th><th scope="col" class="px-3 py-2 text-start">{t.queues.to}</th><th scope="col" class="px-3 py-2 text-start">{t.queues.template}</th><th scope="col" class="px-3 py-2 text-start">{t.queues.attempts}</th><th scope="col" class="px-3 py-2 text-start">{t.queues.error}</th><th scope="col" class="px-3 py-2 text-start"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody>
+            {failedEmails.map((m) => (
+              <tr class="border-t">
+                <td class="px-3 py-2 whitespace-nowrap">{fmtDate(m.createdAt)}</td><td class="px-3 py-2" dir="ltr">{m.to}</td><td class="px-3 py-2"><code dir="ltr">{m.template}</code></td><td class="px-3 py-2 tabular-nums">{m.attempts}</td><td class="px-3 py-2"><code dir="ltr">{m.lastError ?? '—'}</code></td>
+                <td class="px-3 py-2">{canUpdate && (
+                  <div class="flex gap-3">
+                    {(['email.retry', 'email.abandon'] as const).map((a) => <form method="post" action="/api/ops/manage"><input type="hidden" name="action" value={a} /><input type="hidden" name="id" value={m.id} /><input type="hidden" name="locale" value={locale} /><input type="hidden" name="returnTo" value={self} />{orgSlug && <input type="hidden" name="organization" value={orgSlug} />}<button type="submit" class="underline">{a === 'email.retry' ? t.queues.retry : t.queues.abandon}</button></form>)}
+                  </div>
+                )}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </ScrollRegion>
+    )}
+  </section>
+
+  {platform && (
+    <section aria-labelledby="ops-events" class="grid gap-3">
+      <h2 id="ops-events" class="text-lg font-medium">{t.sections.events}</h2>
+      {dead.length === 0 ? <p class="text-muted-foreground text-sm">{t.none}</p> : (
+        <ScrollRegion class="rounded-xl border" labelledby="ops-events">
+          <table class="w-full text-sm">
+            <thead class="bg-muted/50"><tr><th scope="col" class="px-3 py-2 text-start">{t.queues.date}</th><th scope="col" class="px-3 py-2 text-start">{t.queues.name}</th><th scope="col" class="px-3 py-2 text-start">{t.queues.attempts}</th><th scope="col" class="px-3 py-2 text-start">{t.queues.error}</th><th scope="col" class="px-3 py-2 text-start"><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>
+              {dead.map((e) => (
+                <tr class="border-t">
+                  <td class="px-3 py-2 whitespace-nowrap">{fmtDate(e.deadAt)}</td><td class="px-3 py-2"><code dir="ltr">{e.name}</code></td><td class="px-3 py-2 tabular-nums">{e.attempts}</td><td class="px-3 py-2">{e.lastError ?? '—'}</td>
+                  <td class="px-3 py-2">{canUpdate && (
+                    <div class="flex gap-3">
+                      {(['event.retry', 'event.abandon'] as const).map((a) => <form method="post" action="/api/ops/manage"><input type="hidden" name="action" value={a} /><input type="hidden" name="id" value={e.id} /><input type="hidden" name="locale" value={locale} /><input type="hidden" name="returnTo" value={self} /><button type="submit" class="underline">{a === 'event.retry' ? t.queues.retry : t.queues.abandon}</button></form>)}
+                    </div>
+                  )}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </ScrollRegion>
+      )}
+    </section>
+  )}
+
+  {platform && (
+    <section aria-labelledby="ops-csp" class="grid gap-3">
+      <h2 id="ops-csp" class="text-lg font-medium">{t.sections.csp}</h2>
+      {csp.length === 0 ? <p class="text-muted-foreground text-sm">{t.none}</p> : (
+        <ScrollRegion class="rounded-xl border" labelledby="ops-csp">
+          <table class="w-full text-sm">
+            <thead class="bg-muted/50"><tr><th scope="col" class="px-3 py-2 text-start">{t.csp.directive}</th><th scope="col" class="px-3 py-2 text-start">{t.csp.blocked}</th><th scope="col" class="px-3 py-2 text-start">{t.csp.page}</th><th scope="col" class="px-3 py-2 text-start">{t.csp.count}</th><th scope="col" class="px-3 py-2 text-start">{t.csp.lastSeen}</th></tr></thead>
+            <tbody>{csp.map((r) => <tr class="border-t"><td class="px-3 py-2"><code dir="ltr">{r.directive}</code></td><td class="px-3 py-2"><code dir="ltr">{r.blocked}</code></td><td class="px-3 py-2"><code dir="ltr">{r.documentPath}</code></td><td class="px-3 py-2 tabular-nums">{r.count}</td><td class="px-3 py-2 whitespace-nowrap">{fmtDate(r.lastSeenAt)}</td></tr>)}</tbody>
+          </table>
+        </ScrollRegion>
+      )}
+    </section>
+  )}
+
+  {platform && canUpdate && (
+    <form method="post" action="/api/ops/manage" class={card}>
+      <h2 class="text-lg font-medium">{t.sections.sessions}</h2>
+      <p class="text-muted-foreground text-sm">{t.sessions.hint}</p>
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="confirm" value="yes" required /> {t.sessions.confirm}</label>
+      <input type="hidden" name="action" value="sessions.revokeAll" /><input type="hidden" name="locale" value={locale} /><input type="hidden" name="returnTo" value={self} />
+      <button type="submit" class="min-h-10 justify-self-start rounded-md bg-red-700 px-4 font-medium text-white">{t.sessions.revokeAll}</button>
+    </form>
+  )}
+</section>

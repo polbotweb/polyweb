@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { PLATFORM_AUDIT_CSV, legacyCsv } from "@/core/exports/legacy-csv";
 import { fetchAdminAuditLogs, type AuditFilters } from "@/lib/auth-data";
 import { logAuditEvent, extractIp } from "@/lib/audit";
 import { apiRoute } from "@/lib/effect/http";
@@ -59,20 +60,9 @@ export const GET = apiRoute((context) => Effect.gen(function* () {
     userAgent: context.request.headers.get('user-agent'),
   });
 
-  // Build CSV
-  const header = "id,date,user,action,resource,resourceId,ip";
-  const csvRows = rows.map((r) =>
-    [
-      escapeCsv(r.id),
-      escapeCsv(r.createdAt?.toISOString() ?? ""),
-      escapeCsv(r.userName ?? ""),
-      escapeCsv(r.action ?? ""),
-      escapeCsv(r.resource ?? ""),
-      escapeCsv(r.resourceId ?? ""),
-      escapeCsv(r.ipAddress ?? ""),
-    ].join(","),
-  );
-  const csv = [header, ...csvRows].join("\n");
+  // CSV (dialecte historique PLATFORM_AUDIT_CSV : `,`, LF, sans BOM) + anti-injection centralisée.
+  const header = ["id", "date", "user", "action", "resource", "resourceId", "ip"];
+  const csv = legacyCsv(header, rows.map((r) => [r.id, r.createdAt?.toISOString() ?? "", r.userName ?? "", r.action ?? "", r.resource ?? "", r.resourceId ?? "", r.ipAddress ?? ""]), PLATFORM_AUDIT_CSV);
 
   const date = new Date().toISOString().slice(0, 10);
   return new Response(csv, {
@@ -84,10 +74,3 @@ export const GET = apiRoute((context) => Effect.gen(function* () {
     },
   });
 }));
-
-function escapeCsv(value: string): string {
-  if (value.includes(",") || value.includes('"') || value.includes("\n")) {
-    return `"${value.replace(/"/g, '""')}"`;
-  }
-  return value;
-}

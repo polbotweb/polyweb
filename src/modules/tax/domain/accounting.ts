@@ -4,6 +4,7 @@
  * et export CSV générique. Montants en unités mineures (core/money), sans flottants.
  */
 import { Data, Effect } from "effect";
+import { accountingCsvDialect, legacyCsv } from "@/core/exports/legacy-csv";
 import { toDecimalString, zero, type CurrencyCode, type Money, type TaxTotals } from "@/core/money";
 
 export interface JournalLine {
@@ -17,6 +18,9 @@ export interface JournalLine {
   readonly credit: Money;
   /** Montant d'origine en devise étrangère (FEC : `Montantdevise` / `Idevise`) ; débit/crédit restent en devise de tenue. */
   readonly foreign?: Money;
+  /** Code de lettrage (FEC : `EcritureLet`) et date de lettrage AAAA-MM-JJ (`DateLet`), comptes de tiers. */
+  readonly lettering?: string;
+  readonly letteringDate?: string;
 }
 
 export interface JournalEntry {
@@ -64,6 +68,8 @@ export interface SaleEntryInput {
   readonly journalCode?: string;
   readonly journalLabel?: string;
   readonly accounts?: { readonly receivable?: string; readonly revenue?: string; readonly vat?: string };
+  /** Libellé du compte client (plan comptable du tenant, défaut « Clients »). */
+  readonly receivableLabel?: string;
 }
 
 /** Écriture de vente : débit 411 (TTC) ; crédit 706 (HT par taux) et 44571 (TVA par taux). */
@@ -76,11 +82,43 @@ export const buildSaleEntry = (input: SaleEntryInput): Effect.Effect<JournalEntr
   const vat = input.accounts?.vat ?? "445710";
   const label = `${input.creditNote ? "Avoir" : "Facture"} ${input.pieceRef} ${input.customerName}`;
   const lines: JournalLine[] = [
-    { account: receivable, accountLabel: "Clients", auxAccount: input.customerAccount, auxLabel: input.customerName, label, ...side(input.totals.gross, true) },
+    { account: receivable, accountLabel: input.receivableLabel ?? "Clients", auxAccount: input.customerAccount, auxLabel: input.customerName, label, ...side(input.totals.gross, true) },
     ...input.totals.byRate.filter((row) => row.base.amountMinor !== 0).map((row) => ({ account: revenue, accountLabel: `Ventes ${row.ratePercent} %`, label, ...side(row.base, false) })),
     ...input.totals.byRate.filter((row) => row.tax.amountMinor !== 0).map((row) => ({ account: vat, accountLabel: `TVA collectée ${row.ratePercent} %`, label, ...side(row.tax, false) })),
   ];
   return assertBalanced({ journalCode: input.journalCode ?? "VE", journalLabel: input.journalLabel ?? "Ventes", entryNumber: input.entryNumber, entryDate: input.date, pieceRef: input.pieceRef, pieceDate: input.date, lines });
+};
+
+export interface PurchaseEntryInput {
+  readonly entryNumber: string;
+  readonly date: string;
+  readonly pieceRef: string;
+  readonly supplierAccount: string;
+  readonly supplierName: string;
+  readonly totals: TaxTotals;
+  readonly creditNote?: boolean;
+  readonly journalCode?: string;
+  readonly journalLabel?: string;
+  readonly accounts?: { readonly payable?: string; readonly expense?: string; readonly vat?: string };
+  /** Libellé du compte fournisseur (plan comptable du tenant, défaut « Fournisseurs »). */
+  readonly payableLabel?: string;
+}
+
+/** Écriture d'achat : débit 607 (HT par taux) et 44566 (TVA déductible) ; crédit 401 (TTC). Avoir = sens inversé. */
+export const buildPurchaseEntry = (input: PurchaseEntryInput): Effect.Effect<JournalEntry, UnbalancedEntryError | AccountingExportError> => {
+  const currency: CurrencyCode = input.totals.gross.currency;
+  const none = zero(currency);
+  const side = (amount: Money, debitSide: boolean) => (debitSide !== Boolean(input.creditNote) ? { debit: amount, credit: none } : { debit: none, credit: amount });
+  const payable = input.accounts?.payable ?? "401000";
+  const expense = input.accounts?.expense ?? "607000";
+  const vat = input.accounts?.vat ?? "445660";
+  const label = `${input.creditNote ? "Avoir fournisseur" : "Facture fournisseur"} ${input.pieceRef} ${input.supplierName}`;
+  const lines: JournalLine[] = [
+    ...input.totals.byRate.filter((row) => row.base.amountMinor !== 0).map((row) => ({ account: expense, accountLabel: `Achats ${row.ratePercent} %`, label, ...side(row.base, true) })),
+    ...input.totals.byRate.filter((row) => row.tax.amountMinor !== 0).map((row) => ({ account: vat, accountLabel: `TVA déductible ${row.ratePercent} %`, label, ...side(row.tax, true) })),
+    { account: payable, accountLabel: input.payableLabel ?? "Fournisseurs", auxAccount: input.supplierAccount, auxLabel: input.supplierName, label, ...side(input.totals.gross, false) },
+  ];
+  return assertBalanced({ journalCode: input.journalCode ?? "HA", journalLabel: input.journalLabel ?? "Achats", entryNumber: input.entryNumber, entryDate: input.date, pieceRef: input.pieceRef, pieceDate: input.date, lines });
 };
 
 /** Colonnes FEC (ordre réglementaire). */
@@ -112,7 +150,8 @@ export const toFec = (entries: readonly JournalEntry[], options: { readonly sire
         const foreign = line.foreign && line.foreign.currency !== "EUR" ? line.foreign : null;
         rows.push([
           entry.journalCode, entry.journalLabel, entry.entryNumber, date, line.account, line.accountLabel, line.auxAccount ?? "", line.auxLabel ?? "",
-          entry.pieceRef, pieceDate, line.label, fecAmount(line.debit), fecAmount(line.credit), "", "", validDate,
+          entry.pieceRef, pieceDate, line.label, fecAmount(line.debit), fecAmount(line.credit),
+          line.lettering ?? "", line.lettering && line.letteringDate ? yield* fecDate(line.letteringDate) : "", validDate,
           foreign ? fecAmount(foreign) : "", foreign ? foreign.currency : "",
         ].map(fecText).join("|"));
       }
@@ -120,19 +159,17 @@ export const toFec = (entries: readonly JournalEntry[], options: { readonly sire
     return { filename: `${options.siren}FEC${closing}.txt`, content: `${rows.join("\r\n")}\r\n` };
   });
 
-const csvCell = (value: string) => (/[",;\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value);
-
 /** Export CSV générique (séparateur « ; » par défaut, montants à point décimal, une ligne par mouvement). */
 export const toAccountingCsv = (entries: readonly JournalEntry[], options: { readonly separator?: string } = {}) =>
   Effect.gen(function* () {
-    const separator = options.separator ?? ";";
     const header = ["journal", "entry", "date", "account", "account_label", "aux_account", "piece", "label", "debit", "credit", "currency"];
-    const rows = [header.join(separator)];
+    const rows: string[][] = [];
     for (const entry of entries) {
       yield* assertBalanced(entry);
       for (const line of entry.lines) {
-        rows.push([entry.journalCode, entry.entryNumber, entry.entryDate, line.account, line.accountLabel, line.auxAccount ?? "", entry.pieceRef, line.label, toDecimalString(line.debit), toDecimalString(line.credit), line.debit.currency].map(csvCell).join(separator));
+        rows.push([entry.journalCode, entry.entryNumber, entry.entryDate, line.account, line.accountLabel, line.auxAccount ?? "", entry.pieceRef, line.label, toDecimalString(line.debit), toDecimalString(line.credit), line.debit.currency]);
       }
     }
-    return `${rows.join("\r\n")}\r\n`;
+    // Dialecte comptable de core/exports : sortie inchangée, anti-injection désormais appliquée.
+    return legacyCsv(header, rows, accountingCsvDialect(options.separator));
   });

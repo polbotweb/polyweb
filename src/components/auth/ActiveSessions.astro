@@ -1,0 +1,84 @@
+---
+/**
+ * Sessions actives du compte (H4) : liste serveur (appareil, IP partiellement masquée, dates) et
+ * révocation à distance, sans JavaScript (formulaires POST vers /api/account/sessions).
+ */
+import { desc, eq } from 'drizzle-orm';
+import { getDrizzle } from '@database/drizzle';
+import { session as sessionTable } from '@database/schemas';
+import ScrollRegion from '@/components/molecules/ScrollRegion/ScrollRegion.astro';
+import { opsI18n } from '@/core/ops/i18n';
+
+interface Props { locale: string; userId: string; currentSessionId: string | null }
+const { locale, userId, currentSessionId } = Astro.props;
+const t = opsI18n(locale).account;
+const rows = await getDrizzle()
+  .select({ id: sessionTable.id, createdAt: sessionTable.createdAt, updatedAt: sessionTable.updatedAt, expiresAt: sessionTable.expiresAt, ipAddress: sessionTable.ipAddress, userAgent: sessionTable.userAgent })
+  .from(sessionTable)
+  .where(eq(sessionTable.userId, userId))
+  .orderBy(desc(sessionTable.updatedAt))
+  .limit(50)
+  .catch(() => []);
+const fmt = (d: Date | string | null) => (d ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Paris' }).format(new Date(d)) : '—');
+const maskIp = (ip: string | null) => {
+  if (!ip) return '—';
+  if (ip.includes(':')) return `${ip.split(':').slice(0, 3).join(':')}:…`;
+  const p = ip.split('.');
+  return p.length === 4 ? `${p[0]}.${p[1]}.${p[2]}.…` : '—';
+};
+const device = (ua: string | null) => {
+  if (!ua) return t.unknownDevice;
+  const browser = /Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : null;
+  const os = /Windows/.test(ua) ? 'Windows' : /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Mac OS X/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : null;
+  return [browser, os].filter(Boolean).join(' · ') || t.unknownDevice;
+};
+const revokedParam = Astro.url.searchParams.get('sessionsRevoked');
+const revoked = revokedParam !== null ? Number(revokedParam) || 0 : null;
+const returnTo = Astro.url.pathname;
+const others = rows.filter((r) => r.id !== currentSessionId);
+---
+<section id="sessions" aria-labelledby="sessions-title" class="grid gap-3 rounded-xl border p-4" data-active-sessions>
+  <h2 id="sessions-title" class="text-lg font-semibold">{t.sessions}</h2>
+  <p class="text-muted-foreground text-sm">{t.sessionsHint}</p>
+  {revoked !== null && <output class="block rounded-md border border-green-600/40 bg-green-50 p-3 text-sm dark:bg-green-950">{revoked === 1 ? t.revoked : t.revokedOthers(revoked)}</output>}
+  <ScrollRegion class="rounded-lg border" labelledby="sessions-title">
+    <table class="w-full text-sm">
+      <thead class="bg-muted/50">
+        <tr>
+          <th scope="col" class="px-3 py-2 text-start">{t.device}</th>
+          <th scope="col" class="px-3 py-2 text-start">{t.ip}</th>
+          <th scope="col" class="px-3 py-2 text-start">{t.created}</th>
+          <th scope="col" class="px-3 py-2 text-start">{t.lastActive}</th>
+          <th scope="col" class="px-3 py-2 text-start"><span class="sr-only">{t.revoke}</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((s) => (
+          <tr class="border-t">
+            <td class="px-3 py-2">{device(s.userAgent)}{s.id === currentSessionId && <strong class="ms-2 text-xs">({t.current})</strong>}</td>
+            <td class="px-3 py-2 tabular-nums" dir="ltr">{maskIp(s.ipAddress)}</td>
+            <td class="px-3 py-2 whitespace-nowrap">{fmt(s.createdAt)}</td>
+            <td class="px-3 py-2 whitespace-nowrap">{fmt(s.updatedAt)}</td>
+            <td class="px-3 py-2">
+              {s.id !== currentSessionId && (
+                <form method="post" action="/api/account/sessions">
+                  <input type="hidden" name="action" value="revoke" />
+                  <input type="hidden" name="id" value={s.id} />
+                  <input type="hidden" name="returnTo" value={returnTo} />
+                  <button type="submit" class="underline">{t.revoke}</button>
+                </form>
+              )}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </ScrollRegion>
+  {others.length > 0 ? (
+    <form method="post" action="/api/account/sessions">
+      <input type="hidden" name="action" value="revoke-others" />
+      <input type="hidden" name="returnTo" value={returnTo} />
+      <button type="submit" class="border-input min-h-10 rounded-md border px-4 text-sm font-medium">{t.revokeOthers}</button>
+    </form>
+  ) : <p class="text-muted-foreground text-sm">{t.none}</p>}
+</section>

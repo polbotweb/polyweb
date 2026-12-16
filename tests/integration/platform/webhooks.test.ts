@@ -65,6 +65,9 @@ describe('webhooks', () => {
     expect(r.headers['polyweb-event']).toBe('content.published');
     expect(verifyWebhookSignature(r.headers['polyweb-signature'] as string, r.body, secret)).toBe(true);
     expect(JSON.parse(r.body)).toMatchObject({ event: 'content.published', siteId: site.id, data: { slug: 'x' } });
+    received.length = 0;
+    await run(dispatchEvent(event('content.published', { slug: 'y' })).pipe(Effect.withSpan('test.webhooks.traced')));
+    expect(received[0]!.headers['traceparent']).toMatch(/^00-[0-9a-f]{32}-[0-9a-f]{16}-0[01]$/);
     const deliveries = await run(listDeliveries(webhook.id));
     expect(deliveries[0]).toMatchObject({ status: 'success', attempts: 1, lastStatusCode: 200 });
   });

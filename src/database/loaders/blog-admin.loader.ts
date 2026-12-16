@@ -1,4 +1,5 @@
-import { and, asc, count, desc, eq, ilike, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { textMatch } from "@/core/search/match";
 import { Effect } from "effect";
 import { getDrizzle } from "@database/drizzle";
 import {
@@ -66,8 +67,7 @@ function blogAdminConditions(organizationId: string | null, displayLocale: Local
   if (filters.featured !== undefined) conditions.push(eq(blogPosts.isFeatured, filters.featured));
   if (filters.sticky !== undefined) conditions.push(eq(blogPosts.isSticky, filters.sticky));
   if (filters.search?.trim()) {
-    const query = `%${filters.search.trim()}%`;
-    conditions.push(or(ilike(blogPostTranslations.title, query), ilike(blogPostTranslations.slug, query))!);
+    conditions.push(textMatch([blogPostTranslations.title, blogPostTranslations.slug], filters.search)!);
   }
   if (filters.categoryId) {
     conditions.push(inArray(blogPosts.id, db.select({ postId: blogPostCategories.postId }).from(blogPostCategories).innerJoin(blogCategories, eq(blogCategories.id, blogPostCategories.categoryId)).where(and(eq(blogPostCategories.categoryId, filters.categoryId), categoryTenantScope(organizationId)))));

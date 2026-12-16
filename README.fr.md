@@ -28,6 +28,11 @@ Application web SSR multi-langue avec authentification complète, gestion d'orga
 - 🗄️ **Drizzle ORM** + **PostgreSQL 16** — Migrations type-safe, loaders, recherche plein texte
 - 🎨 **Starwind** — 47+ composants UI Astro accessibles
 - 🌍 **i18n** — fr, en, es, ar (RTL) avec routes localisées
+- 🛒 **Achats** — fournisseurs, commandes, approbations, rapprochement 3 voies, SEPA, e-factures, punch-out (voir `docs/purchasing.md`)
+- 🏦 **Banque** — import de relevés (CAMT.053, OFX, MT940, CSV), règles d’appariement, rapprochement avec lettrage, grand livre banque alimentant le FEC, versements Stripe, flux GoCardless optionnels (voir `docs/banking.md`, `docs/accounting.md`)
+- 📤 **Exports et imports** — CSV, XLSX, ODS, JSON, NDJSON, ZIP (écrivains maison, en flux), formats par organisation, modèles, planifications, téléchargements signés, protection contre l’injection de formules, imports de référentiels avec simulation et annulation, API v1 (voir `docs/exports.md`, `docs/imports.md`)
+- 🔎 **Recherche globale** — palette admin Ctrl/Cmd-K et pages, tolérante aux accents et aux fautes (PostgreSQL `unaccent` + `pg_trgm`), filtrée par permissions et organisation, synonymes, épinglage, analytique ; recherche publique séparée `/{lang}/search` (voir `docs/search.md`)
+- 🚦 **Production et exploitation** — contrôle des variables au démarrage, `/api/health/live` + `/ready`, identifiants de requête, maintenance et drapeaux, crons verrouillés (Postgres) et journalisés (`cron_runs`), sauvegardes chiffrées hors machine, registre RGPD export / effacement, 2FA exigible par organisation et durée de session plafonnée, écrans « Exploitation » ; runbooks d’incident dans `docs/runbooks/`, voir `docs/ops.md`, `docs/gdpr.md`. Nouvel avis de sécurité : `pnpm audit --prod`, mise à jour ou entrée ciblée `pnpm.overrides`, consignée dans `docs/security.md` §11, puis `pnpm qa`
 - 📋 **CMS** — Pages, sections JSON typées, navigation, scheduling, versioning, import/export
 - 📁 **Médias** — Upload, traitement Sharp, organisation en dossiers
 - 📧 **SMTP** — Brevo / Resend / Nodemailer + file morte de mails
@@ -166,8 +171,11 @@ atoms/
   tooltip/
   video/
 auth/
+  ActiveSessions.astro
   SecuritySettings.astro
   SignInAlternatives.astro
+banking/
+  admin/
 blocks/
   BlockEditor.astro
   BlockRenderer.astro
@@ -199,6 +207,14 @@ blog/
 bookings/
   admin/
   public/
+classifieds/
+  AttributeFields.astro
+  ClassifiedsAdminNav.astro
+  ClassifiedsCard.astro
+  ClassifiedsFilters.astro
+  ClassifiedsForm.astro
+  ClassifiedsNotice.astro
+  ClassifiedsPagination.astro
 content/
   ContentEditor.astro
   RichContent.astro
@@ -221,10 +237,17 @@ formations/
 forms/
   PolywebForm.astro
 forums/
+  ForumAuthorMeta.astro
+  ForumBreadcrumbs.astro
   ForumContent.astro
   ForumEngagement.astro
+  ForumFilters.astro
+  ForumLocaleFields.astro
+  ForumNewTopicForm.astro
   ForumNotice.astro
   ForumPagination.astro
+  ForumPoll.astro
+  ForumTopicList.astro
 logistics/
   admin/
 moderation/
@@ -233,6 +256,7 @@ molecules/
   AdminPagination/
   AdminResourceStats.astro
   DataView/
+  ExportButton/
   ModulePermissionGrid/
   ScrollRegion/
 notifications/
@@ -255,6 +279,7 @@ organisms/
   Header/
   OrgSidebar/
   PlatformAdmin/
+  SearchPalette/
   Testimonials/
 pages/
   AboutPage/
@@ -266,6 +291,8 @@ pages/
   auth/
   blog/
   cms/
+  exports/
+  ops/
   org/
 platform/
   EntryView.astro
@@ -323,9 +350,9 @@ images/
 ### Composants
 
 - **atoms/** — 48 components
-- **molecules/** — 5 components
-- **organisms/** — 16 components
-- **pages/** — 10 components
+- **molecules/** — 6 components
+- **organisms/** — 17 components
+- **pages/** — 12 components
 - **wow/** — 9 components
 
 ### Styles et tokens
@@ -381,6 +408,7 @@ commands/
   db.seed.ts
   db.sync.ts
   db.wait.ts
+  env.check.ts
   search.pagefind.ts
   search.reindex.ts
   storage.push.ts
@@ -465,6 +493,7 @@ loaders/
   page.loader.ts
   pages-admin.loader.ts
   site.loader.ts
+migration-status.ts
 migrations/
   0000_plain_old_lace.sql
   0001_numerous_ken_ellis.sql
@@ -522,11 +551,21 @@ migrations/
   0053_moderation_core.sql
   0054_messaging_core.sql
   0055_forums_core.sql
+  0056_classifieds_core.sql
+  0057_purchasing_invoices_reorder.sql
+  0058_banking_reconciliation.sql
+  0059_exports_search.sql
+  0060_hardening.sql
   down/
     0052_notifications_core.down.sql
     0053_moderation_core.down.sql
     0054_messaging_core.down.sql
     0055_forums_core.down.sql
+    0056_classifieds_core.down.sql
+    0057_purchasing_invoices_reorder.down.sql
+    0058_banking_reconciliation.down.sql
+    0059_exports_search.down.sql
+    0060_hardening.down.sql
   meta/
     0000_snapshot.json
     0001_snapshot.json
@@ -580,6 +619,11 @@ migrations/
     0053_snapshot.json
     0054_snapshot.json
     0055_snapshot.json
+    0056_snapshot.json
+    0057_snapshot.json
+    0058_snapshot.json
+    0059_snapshot.json
+    0060_snapshot.json
     _journal.json
 schemas/
   api.schema.ts
@@ -737,12 +781,12 @@ schemas.ts
 - `webhook_deliveries`: `id`, `webhookId`, `eventId`, `event`, `payload`, `status`, `attempts`, `nextAttemptAt`, `lockedUntil`, `lastStatusCode`, `lastError`, `responseSnippet`, `durationMs`, `createdAt`, `deliveredAt`
 
 **event-outbox.schema.ts**
-- `event_outbox`: `id`, `name`, `organizationId`, `payload`, `occurredAt`, `dispatchedAt`, `lockedUntil`, `attempts`, `lastError`
+- `event_outbox`: `id`, `name`, `organizationId`, `payload`, `occurredAt`, `dispatchedAt`, `lockedUntil`, `attempts`, `lastError`, `status`, `nextAttemptAt`, `deadAt`
 
 **notifications.schema.ts**
 - `notifications`: `id`, `userId`, `organizationId`, `module`, `type`, `category`, `actorId`, `resourceType`, `resourceId`, `data`, `title`, `message`, `readAt`, `createdAt`, `dedupeKey`
 - `notification_preferences`: `userId`, `category`, `channel`, `enabled`, `updatedAt`
-- `email_outbox`: `id`, `dedupeKey`, `userId`, `organizationId`, `toEmail`, `locale`, `template`, `category`, `data`, `status`, `attempts`, `nextAttemptAt`, `lockedUntil`, `lastError`, `sentAt`, `createdAt`
+- `email_outbox`: `id`, `dedupeKey`, `userId`, `organizationId`, `toEmail`, `locale`, `template`, `category`, `data`, `attachments`, `status`, `attempts`, `nextAttemptAt`, `lockedUntil`, `lastError`, `sentAt`, `createdAt`
 
 **moderation.schema.ts**
 - `moderation_reports`: `id`, `module`, `targetType`, `targetId`, `organizationId`, `reporterId`, `reporterKey`, `reason`, `description`, `status`, `resolvedBy`, `resolvedAt`, `createdAt`, `legacy`
@@ -756,7 +800,7 @@ schemas.ts
 - `plugin_states`: `pluginId`, `enabled`, `settings`, `lastError`, `updatedBy`, `updatedAt`
 
 **search.schema.ts**
-- `search_documents`: `id`, `siteId`, `kind`, `type`, `entityId`, `locale`, `title`, `excerpt`, `body`, `url`, `publishedAt`, `tsv`, `updatedAt`
+- `search_documents`: `id`, `siteId`, `kind`, `type`, `entityId`, `locale`, `title`, `excerpt`, `body`, `url`, `publishedAt`, `tsv`, `norm`, `keys`, `facets`, `updatedAt`
 
 **saved-views.schema.ts**
 - `admin_saved_views`: `id`, `userId`, `organizationId`, `resource`, `name`, `query`, `createdAt`, `updatedAt`
@@ -832,6 +876,11 @@ schemas.ts
 - `0053_moderation_core.sql`
 - `0054_messaging_core.sql`
 - `0055_forums_core.sql`
+- `0056_classifieds_core.sql`
+- `0057_purchasing_invoices_reorder.sql`
+- `0058_banking_reconciliation.sql`
+- `0059_exports_search.sql`
+- `0060_hardening.sql`
 
 ### Commandes
 
@@ -950,6 +999,11 @@ src/middleware.ts
 
 ```
 src/core/
+accounting/
+  chart.ts
+  index.ts
+  schema.ts
+  service.ts
 admin/
   confirmation.ts
   filter-contract.ts
@@ -961,8 +1015,18 @@ api/
   idempotency.ts
   registry.ts
   table.ts
+approvals/
+  errors.ts
+  index.ts
+  policy.ts
+  schema.ts
+  types.ts
 attributes/
   index.ts
+  kinds.ts
+  schema.ts
+  service.ts
+  validation.ts
 audit/
   index.ts
   query.ts
@@ -1000,9 +1064,11 @@ documents/
 einvoice/
   cii.ts
   errors.ts
+  extract.ts
   icc.ts
   index.ts
   model.ts
+  parse.ts
   pdfa.ts
   validate.ts
 engagement/
@@ -1010,6 +1076,44 @@ engagement/
 events/
   index.ts
   outbox.ts
+exports/
+  constants.ts
+  core-exports.ts
+  csv.ts
+  dates.ts
+  encoding.ts
+  engine.ts
+  filters.ts
+  format.ts
+  i18n.ts
+  index.ts
+  json.ts
+  labels-data.ts
+  labels.ts
+  legacy-csv.ts
+  notifications.ts
+  ods.ts
+  permissions.ts
+  registry.ts
+  sanitize.ts
+  schema.ts
+  server/
+    access.ts
+    api.ts
+    cron.ts
+    http.ts
+    jobs.ts
+    shared.ts
+    templates.ts
+  settings.ts
+  sheet-common.ts
+  sheet-read.ts
+  table.ts
+  token.ts
+  types.ts
+  xlsx.ts
+  zip-read.ts
+  zip.ts
 filters/
   facets.ts
   i18n.ts
@@ -1022,6 +1126,10 @@ fx/
   index.ts
   rate.ts
   service.ts
+imports/
+  server/
+    service.ts
+  table.ts
 index.ts
 localization/
   api-tokens-labels.ts
@@ -1076,6 +1184,25 @@ numbering/
   format.ts
   index.ts
   service.ts
+ops/
+  deliverability.ts
+  flags.ts
+  i18n.ts
+  notifications.ts
+  schema.ts
+  server/
+    alerts.ts
+    backup.ts
+    csp.ts
+    deliverability.ts
+    guards.ts
+    housekeeping.ts
+    manage.ts
+    media.ts
+    privacy.ts
+    queues.ts
+    settings.ts
+  settings.ts
 payments/
   errors.ts
   gateway.ts
@@ -1101,6 +1228,26 @@ presentation/
 preview/
   draft-preview.ts
   index.ts
+privacy/
+  consent.ts
+  declarations/
+    accounting.ts
+    approvals.ts
+    core.ts
+    exports.ts
+    ops.ts
+    search.ts
+  registry.ts
+  server/
+    data.ts
+reconciliation/
+  candidates.ts
+  index.ts
+  normalize.ts
+  registry.ts
+  rf.ts
+  scoring.ts
+  types.ts
 refunds/
   admin.ts
   errors.ts
@@ -1112,19 +1259,49 @@ refunds/
 revision/
   index.ts
 scheduling/
+  artifacts.ts
+  commands/
+    cron.generate.ts
   index.ts
+  jobs.ts
+  registry.ts
+  server/
+    run.ts
 search/
   contract.ts
+  core-searchables.ts
+  highlight.ts
   index.ts
+  match.ts
   postgres.ts
+  query-parse.ts
   registry.ts
+  schema.ts
+  searchable.ts
+  server/
+    analytics.ts
+    curation.ts
+    http.ts
+    indexer.ts
+    query.ts
+    settings.ts
+  settings.ts
+secrets/
+  index.ts
 seo/
   index.ts
+sepa/
+  errors.ts
+  iban.ts
+  index.ts
+  pain001.ts
 taxonomy/
   actions.ts
   categories.ts
   index.ts
 workflow/
+  index.ts
+xml/
   index.ts
 src/modules/
 api/
@@ -1133,6 +1310,74 @@ api/
     resources.ts
     tokens.ts
     v1.ts
+banking/
+  actions/
+    index.ts
+  api/
+    public-api.ts
+  capabilities.ts
+  client/
+    admin.ts
+    init.ts
+  domain/
+    accounts.ts
+    constants.ts
+    errors.ts
+    export.ts
+    feeds.ts
+    import.ts
+    ledger.ts
+    parsers/
+      camt.ts
+      cfonb.ts
+      csv.ts
+      index.ts
+      mt940.ts
+      ofx.ts
+      qif.ts
+      types.ts
+      values.ts
+    payouts.ts
+    rules.ts
+    settings.ts
+  exports.ts
+  i18n/
+    ar.ts
+    en.ts
+    es.ts
+    fr.ts
+    index.ts
+  imports.ts
+  module.ts
+  notifications/
+    definitions.ts
+  permissions/
+    index.ts
+    statements.ts
+  privacy.ts
+  reconciliation.ts
+  schema/
+    index.ts
+  searchables.ts
+  services/
+    accounts.service.ts
+    context.ts
+    cron.service.ts
+    feeds.provider.ts
+    feeds.service.ts
+    import.service.ts
+    ledger.service.ts
+    matching.service.ts
+    notify.service.ts
+    payouts.service.ts
+    queries.service.ts
+    reconcile.service.ts
+    rules.service.ts
+    settings.service.ts
+    shared.ts
+  ui/
+    format.ts
+    tones.ts
 blog/
   actions/
     index.ts
@@ -1151,6 +1396,7 @@ blog/
       index.ts
   domain/
     index.ts
+  exports.ts
   i18n/
     index.ts
   index.ts
@@ -1165,10 +1411,12 @@ blog/
   permissions/
     index.ts
     statements.ts
+  privacy.ts
   schema/
     index.ts
   search/
     index.ts
+  searchables.ts
   seo/
     index.ts
   taxonomy.ts
@@ -1197,6 +1445,7 @@ bookings/
     numbering.ts
     resource.ts
     workflow.ts
+  exports.ts
   i18n/
     index.ts
     public.ts
@@ -1210,6 +1459,7 @@ bookings/
   permissions/
     index.ts
     statements.ts
+  privacy.ts
   public/
     email.ts
     flow.ts
@@ -1219,8 +1469,60 @@ bookings/
   refunds.ts
   schema/
     index.ts
+  searchables.ts
   services/
     bookings.service.ts
+classifieds/
+  actions/
+    index.ts
+  api/
+    public-api.ts
+  capabilities.ts
+  client/
+    init.ts
+  domain/
+    defaults.ts
+    events.ts
+    rules.ts
+    workflow.ts
+  exports.ts
+  i18n/
+    index.ts
+  imports.ts
+  loaders/
+    index.ts
+  moderation/
+    adapters.ts
+  module.ts
+  notifications/
+    definitions.ts
+  permissions/
+    index.ts
+    statements.ts
+  privacy.ts
+  schema/
+    index.ts
+  search/
+    index.ts
+  searchables.ts
+  seo/
+    index.ts
+  services/
+    access.ts
+    ad.service.ts
+    audit.ts
+    categories.ts
+    engagement.ts
+    expire.ts
+    inquiry.ts
+    list.ts
+    match.ts
+    seed.ts
+    settings.ts
+  web/
+    admin-forms.ts
+    forms.ts
+    price.ts
 content/
   domain/
     content-types.ts
@@ -1240,6 +1542,7 @@ courses/
     init.ts
   domain/
     workflow.ts
+  exports.ts
   i18n/
     index.ts
   loaders/
@@ -1251,6 +1554,7 @@ courses/
   permissions/
     index.ts
     statements.ts
+  privacy.ts
   schema/
     index.ts
   services/
@@ -1275,8 +1579,10 @@ crm/
     errors.ts
     opportunity.ts
     workflow.ts
+  exports.ts
   i18n/
     index.ts
+  imports.ts
   loaders/
     crm.loader.ts
     index.ts
@@ -1286,8 +1592,10 @@ crm/
   permissions/
     index.ts
     statements.ts
+  privacy.ts
   schema/
     index.ts
+  searchables.ts
   services/
     crm.service.ts
 dashboard/
@@ -1311,6 +1619,7 @@ events/
     init.ts
   domain/
     workflow.ts
+  exports.ts
   i18n/
     index.ts
   loaders/
@@ -1322,11 +1631,13 @@ events/
   permissions/
     index.ts
     statements.ts
+  privacy.ts
   schema/
     index.ts
   services/
     event.service.ts
   taxonomy.ts
+exports.ts
 formations/
   actions/
     bulk.ts
@@ -1338,6 +1649,7 @@ formations/
     init.ts
   domain/
     workflow.ts
+  exports.ts
   i18n/
     index.ts
   loaders/
@@ -1349,6 +1661,7 @@ formations/
   permissions/
     index.ts
     statements.ts
+  privacy.ts
   schema/
     index.ts
   services/
@@ -1368,8 +1681,10 @@ forums/
     events.ts
     rules.ts
     workflow.ts
+  exports.ts
   i18n/
     index.ts
+  imports.ts
   loaders/
     community.loader.ts
     index.ts
@@ -1382,6 +1697,7 @@ forums/
   permissions/
     index.ts
     statements.ts
+  privacy.ts
   schema/
     index.ts
   services/
@@ -1417,6 +1733,7 @@ logistics/
     shipment.ts
     stock.ts
     workflow.ts
+  exports.ts
   i18n/
     index.ts
   loaders/
@@ -1429,8 +1746,10 @@ logistics/
   permissions/
     index.ts
     statements.ts
+  privacy.ts
   schema/
     index.ts
+  searchables.ts
   services/
     inventory.service.ts
     logistics.service.ts
@@ -1442,6 +1761,7 @@ messaging/
     definitions.ts
   permissions/
     statements.ts
+  privacy.ts
 moderation.ts
 notifications.ts
 payments/
@@ -1463,6 +1783,7 @@ portal/
     routes.ts
   services/
     portal.service.ts
+privacy.ts
 purchasing/
   actions/
     bulk.ts
@@ -1474,27 +1795,55 @@ purchasing/
     forms.ts
     init.ts
     record-actions.ts
+  documents/
+    index.ts
+    notify.ts
+    pdf.ts
+    template.ts
   domain/
     errors.ts
+    invoice.ts
+    landed-costs.ts
+    matching.ts
     numbering.ts
     order.ts
+    payments.ts
+    punchout.ts
     receipt.ts
+    reorder.ts
+    returns.ts
+    settings.ts
     workflow.ts
+  exports.ts
   i18n/
     index.ts
+  imports.ts
   loaders/
+    extended.loader.ts
     index.ts
     order-admin.loader.ts
     purchasing.loader.ts
   locks.ts
   module.ts
+  notifications/
+    definitions.ts
+    po-send-email.ts
   permissions/
     index.ts
     statements.ts
+  privacy.ts
+  reconciliation.ts
   schema/
+    extended.ts
     index.ts
+  searchables.ts
   services/
+    approvals.service.ts
+    email-templates.service.ts
+    invoices.service.ts
+    ops.service.ts
     purchasing.service.ts
+    settings.service.ts
 sales/
   actions/
     bulk.ts
@@ -1527,6 +1876,7 @@ sales/
     reminders.ts
     seller-profile.ts
     workflow.ts
+  exports.ts
   i18n/
     index.ts
     pay.ts
@@ -1545,16 +1895,20 @@ sales/
   permissions/
     index.ts
     statements.ts
+  privacy.ts
   public/
     pay-page.ts
+  reconciliation.ts
   refunds.ts
   schema/
     index.ts
+  searchables.ts
   services/
     balance.ts
     fecExport.service.ts
     salesDocument.service.ts
     sellerProfile.service.ts
+search.ts
 services/
   actions/
     index.ts
@@ -1581,12 +1935,14 @@ services/
       index.ts
   domain/
     index.ts
+  exports.ts
   i18n/
     engagement.ts
     form.ts
     index.ts
     notifications.ts
     sort.ts
+  imports.ts
   index.ts
   loaders/
     index.ts
@@ -1599,10 +1955,12 @@ services/
   permissions/
     index.ts
     statements.ts
+  privacy.ts
   schema/
     index.ts
   search/
     index.ts
+  searchables.ts
   seo/
     index.ts
   taxonomy.ts
@@ -1633,11 +1991,13 @@ shop/
     pricing.ts
     returns.ts
     workflow.ts
+  exports.ts
   i18n/
     checkout.ts
     index.ts
     orders-admin.ts
     returns.ts
+  imports.ts
   loaders/
     index.ts
     product-admin.loader.ts
@@ -1648,6 +2008,7 @@ shop/
   permissions/
     index.ts
     statements.ts
+  privacy.ts
   public/
     flow.ts
     format.ts
@@ -1657,6 +2018,7 @@ shop/
     index.ts
     orders.ts
     returns.ts
+  searchables.ts
   services/
     cart.service.ts
     order-status.ts
@@ -1679,6 +2041,7 @@ subscriptions/
     init.ts
   domain/
     lifecycle.ts
+  exports.ts
   format.ts
   i18n/
     index.ts
@@ -1688,11 +2051,13 @@ subscriptions/
   permissions/
     index.ts
     statements.ts
+  privacy.ts
   public/
     routes.ts
   register.ts
   schema/
     index.ts
+  searchables.ts
   services/
     state.ts
     subscription.service.ts
@@ -1713,8 +2078,10 @@ tax/
     rates.ts
     rules.ts
     workflow.ts
+  exports.ts
   i18n/
     index.ts
+  imports.ts
   loaders/
     index.ts
     tax-rate-admin.loader.ts
@@ -1724,8 +2091,10 @@ tax/
   permissions/
     index.ts
     statements.ts
+  privacy.ts
   schema/
     index.ts
+  searchables.ts
   services/
     tax-rate.service.ts
 webhooks/
@@ -1754,17 +2123,23 @@ src/pages/
     orders/
     subscriptions/
   admin/
+    accounting/
     audit.astro
+    banking/
     blog/
     bookings/
+    classifieds/
     crm/
     dashboard.astro
+    exports.astro
     forums/
+    imports.astro
     index.astro
     logistics/
     media.astro
     moderation.astro
     navigation.astro
+    operations.astro
     orders/
     organizations.astro
     pages.astro
@@ -1774,7 +2149,9 @@ src/pages/
     returns/
     roles.astro
     sales/
+    search.astro
     services/
+    settings/
     site.astro
     stats.astro
     subscriptions/
@@ -1794,6 +2171,14 @@ src/pages/
     manage/
   c/
     [type]/
+  classifieds/
+    a/
+    c/
+    favorites.astro
+    index.astro
+    mine.astro
+    new.astro
+    saved-searches.astro
   contact.astro
   courses/
     [slug].astro
@@ -1810,6 +2195,7 @@ src/pages/
     [forum]/
     index.astro
   index.astro
+  maintenance.astro
   messages/
     [id].astro
     index.astro
@@ -1824,6 +2210,7 @@ src/pages/
   preview/
     [token].astro
     draft/
+  search.astro
   services/
     [slug].astro
     category/
@@ -1838,45 +2225,78 @@ src/pages/
     checkout.ts
     index.astro
 api/
+  account/
+    sessions.ts
   admin/
     forms/
+    search/
   audit-export.ts
   auth/
     [...all].ts
   blog/
     newsletter/
+  consent.ts
   contact.ts
   content-export.ts
   content-import.ts
   cron/
     audit-retention.ts
+    backup.ts
+    banking.ts
+    classifieds.ts
+    exports.ts
     fx-rates.ts
+    housekeeping.ts
     notifications.ts
     payments-expire.ts
+    privacy.ts
     publish.ts
+    purchasing.ts
     reminders.ts
     search-reindex.ts
+    search.ts
     webhooks.ts
   crud/
     [...path].ts
+  csp-report.ts
   export-data.ts
+  exports/
+    [id]/
+    index.ts
+    manage.ts
   forms/
     [slug].ts
-  health.ts
+  health/
+    index.ts
+    live.ts
+    ready.ts
+  imports/
+    [id]/
+    index.ts
   media.ts
   notifications/
     unsubscribe/
+  ops/
+    manage.ts
   organizations/
     audit-export.ts
   payments/
     webhook.ts
   preview.ts
+  privacy/
+    exports/
+  purchasing/
+    punchout/
+  search/
+    click.ts
+    suggest.ts
   search.ts
   upload.ts
   v1/
     [resource]/
     content/
     content-types.ts
+    exports.ts
     forms/
     index.ts
     openapi.json.ts
@@ -1946,7 +2366,6 @@ Atomic CMS est organisé autour de capacités CMS/plateforme partagées et de mo
 - `tests/unit/content-locking.test.ts`
 - `tests/unit/database/services-data-invariants.test.ts`
 - `tests/unit/database/services-data-shape.test.ts`
-- `tests/unit/export-data.test.ts`
 - `tests/unit/media-loader.test.ts`
 - `tests/unit/navigation-menus.test.ts`
 - `tests/unit/navigation-tree.test.ts`
@@ -1978,6 +2397,8 @@ uploads/
 - Traitement des images avec **sharp** (resize, optimisation)
 - Stockage dans `public/uploads/`
 - Suppression et liste des fichiers uploadés
+- Types acceptés (contrôlés par octets magiques, SVG assainis) : `image/jpeg`, `image/png`, `image/webp`, `image/avif`, `image/x-icon`, `image/svg+xml`
+- Plafond : 2 Mo par défaut, réglable par organisation jusqu’à 20 Mo (Exploitation → Médias), refus avant mise en mémoire
 
 ### Commandes
 
@@ -2045,6 +2466,7 @@ Templates d'email i18n pour : vérification d'email, réinitialisation de mot de
 ### Tests
 
 - `tests/unit/contact-form-template.test.ts`
+- `tests/unit/purchasing/po-send-email.test.ts`
 - `tests/unit/send-email.test.ts`
 - `tests/unit/smtp-env.test.ts`
 - `tests/unit/smtp-providers.test.ts`
@@ -2105,6 +2527,7 @@ Toutes les routes sont préfixées par la locale : `/fr/`, `/en/`, `/es/`, `/ar/
 
 ### Tests
 
+- `tests/unit/classifieds/i18n.test.ts`
 - `tests/unit/cms-i18n.test.ts`
 - `tests/unit/forums/i18n.test.ts`
 - `tests/unit/i18n-key-completeness.test.ts`

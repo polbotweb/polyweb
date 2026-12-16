@@ -4,11 +4,11 @@ import { defineModulePermissions } from "@/core/permissions/registry";
 export const crmPermissions = defineModulePermissions({
   module: "crm",
   label: "CRM",
-  statements: { crm: ["create", "read", "update", "delete"] },
+  statements: { crm: ["create", "read", "update", "delete", "export"] },
   grants: {
-    admin: { crm: ["create", "read", "update", "delete"] },
-    orgOwner: { crm: ["create", "read", "update", "delete"] },
-    orgAdmin: { crm: ["create", "read", "update", "delete"] },
+    admin: { crm: ["create", "read", "update", "delete", "export"] },
+    orgOwner: { crm: ["create", "read", "update", "delete", "export"] },
+    orgAdmin: { crm: ["create", "read", "update", "delete", "export"] },
     orgMember: { crm: ["read"] },
   },
 });

@@ -25,7 +25,7 @@ export const services = pgTable(
   {
     id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
     organizationId: text("organization_id").references(() => organization.id, { onDelete: "cascade" }),
-    providerId: text("provider_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+    providerId: text("provider_id").references(() => user.id, { onDelete: "set null" }),
     slug: text("slug").notNull(),
     status: text("status", { enum: ["DRAFT", "PUBLISHED", "ARCHIVED", "DELETED"] }).default("DRAFT").notNull(),
     coverImageId: text("cover_image_id").references(() => mediaFiles.id, { onDelete: "set null" }),
@@ -223,7 +223,7 @@ export const serviceAvailability = pgTable(
 );
 
 export const serviceRevisions = pgTable("service_revisions", {
-  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()), serviceId: text("service_id").notNull().references(() => services.id, { onDelete: "cascade" }), authorId: text("author_id").notNull().references(() => user.id, { onDelete: "cascade" }), locale: localeEnum, title: text("title").notNull(), slug: text("slug").notNull(), content: text("content").notNull(), excerpt: text("excerpt"), status: text("status", { enum: ["DRAFT", "PUBLISHED", "ARCHIVED"] }).notNull(), revisionNote: text("revision_note"), createdAt: timestamp("created_at").defaultNow().notNull(),
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()), serviceId: text("service_id").notNull().references(() => services.id, { onDelete: "cascade" }), authorId: text("author_id").references(() => user.id, { onDelete: "set null" }), locale: localeEnum, title: text("title").notNull(), slug: text("slug").notNull(), content: text("content").notNull(), excerpt: text("excerpt"), status: text("status", { enum: ["DRAFT", "PUBLISHED", "ARCHIVED"] }).notNull(), revisionNote: text("revision_note"), createdAt: timestamp("created_at").defaultNow().notNull(),
 }, (table) => [index("service_revisions_service_idx").on(table.serviceId), index("service_revisions_author_idx").on(table.authorId)]);
 
 export const serviceLocks = pgTable("service_locks", {

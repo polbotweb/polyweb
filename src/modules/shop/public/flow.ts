@@ -10,7 +10,7 @@ import type { Locale } from "@i18n/config";
 import { AppConfig } from "@/lib/effect/config";
 import { RateLimitedError } from "@/lib/effect/errors";
 import type { ActionFailure } from "@/lib/effect/failure";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimitEffect } from "@/lib/rate-limit";
 import { logAuditEventEffect } from "@/lib/audit";
 import { checkTimestampToken } from "@/modules/forms/domain/forms";
 import { EU_COUNTRIES } from "@/modules/tax/domain/rules";
@@ -93,7 +93,7 @@ export const checkoutInputOf = (raw: Readonly<Partial<Record<string, string>>>):
 export const submitCheckout = (owner: CartOwner, raw: CheckoutSubmission, meta: RequestMeta) =>
   Effect.gen(function* () {
     const ipHash = ipHashOf(meta.ip);
-    const rl = checkRateLimit(`shop-checkout:${ipHash ?? "anon"}`, RATE_LIMIT);
+    const rl = yield* checkRateLimitEffect(`shop-checkout:${ipHash ?? "anon"}`, RATE_LIMIT);
     if (!rl.allowed) return yield* new RateLimitedError({ retryAfterSeconds: Math.max(1, Math.ceil((rl.resetAt - Date.now()) / 1000)) });
     if ((raw._hp ?? "").trim() !== "" || !(yield* checkTimestampToken(raw._ts))) return { kind: "discarded" } satisfies CheckoutOutcome as CheckoutOutcome;
     const view = yield* cartService.view(owner, meta.locale);
@@ -194,7 +194,7 @@ export const requestOrderReturn = (id: string, token: string, raw: ReturnSubmiss
   Effect.gen(function* () {
     const found = yield* publicOrder(id, token);
     if (!found) return yield* Effect.fail({ _tag: "InvalidLink" as const });
-    const rl = checkRateLimit(`shop-return:${found.order.id}`, RETURN_RATE_LIMIT);
+    const rl = yield* checkRateLimitEffect(`shop-return:${found.order.id}`, RETURN_RATE_LIMIT);
     if (!rl.allowed) return { kind: "rateLimited", retryAfterSeconds: Math.max(1, Math.ceil((rl.resetAt - Date.now()) / 1000)) } satisfies ReturnOutcome as ReturnOutcome;
     if (found.order.status !== "DELIVERED" || !isReturnReason(raw.reason)) {
       return (found.order.status !== "DELIVERED" ? { kind: "notEligible" } : { kind: "invalid", problem: "empty" }) satisfies ReturnOutcome as ReturnOutcome;
