@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11 09:00:10",
+  "generatedAt": "2026-12-16 20:28:12",
   "overall": "green",
   "reportsAvailable": 6,
   "sections": [
@@ -65,9 +65,9 @@
       "key": "lighthouse",
       "title": "Performance & Quality Audit (Lighthouse CI)",
       "ok": true,
-      "summary": "348 page(s) audited, all ≥90",
+      "summary": "351 page(s) audited, all ≥90",
       "metrics": {
-        "pages": 348,
+        "pages": 351,
         "belowThreshold": 0
       }
     }
