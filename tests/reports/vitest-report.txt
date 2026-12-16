@@ -1,10 +1,6 @@
 ════════════════════════════════════════════════════════════════════════════════
   VITEST UNIT & INTEGRATION TEST REPORT
-<<<<<<< HEAD
-  Generated: 2026-12-16 16:30:09
-=======
-  Generated: 2026-12-16 14:36:49
->>>>>>> origin/main
+  Generated: 2026-12-16 18:23:39
 ════════════════════════════════════════════════════════════════════════════════
 
   ✅ tests/integration/audit-append-only.test.ts  (4/4 passed)
@@ -223,12 +219,8 @@
   ✅ tests/integration/platform/webhooks.test.ts  (6/6 passed)
   ✅ tests/integration/search/search.test.ts  (4/5 passed, 1 skipped)
   ✅ tests/integration/storage/s3.test.ts  (5/5 passed)
-<<<<<<< HEAD
   ✅ tests/unit/approvals/policy.test.ts  (8/8 passed)
-=======
->>>>>>> origin/main
   ✅ tests/unit/attributes/validation.test.ts  (2/2 passed)
-  ✅ tests/unit/approvals/policy.test.ts  (8/8 passed)
   ✅ tests/unit/banking/domain.test.ts  (18/18 passed)
   ✅ tests/unit/banking/fec-ledger.test.ts  (6/6 passed)
   ✅ tests/unit/banking/parsers.test.ts  (31/31 passed)
@@ -325,11 +317,7 @@
   Passed:        2747  ✅
   Failed:        0  
   Skipped:       1
-<<<<<<< HEAD
-  Duration:      79s
-=======
-  Duration:      61s
->>>>>>> origin/main
+  Duration:      72s
 
 ════════════════════════════════════════════════════════════════════════════════
   END OF REPORT — 2747/2748 passed
