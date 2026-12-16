@@ -1,5 +1,9 @@
 {
+<<<<<<< HEAD
+  "generatedAt": "2026-12-16 18:21:05",
+=======
   "generatedAt": "2026-12-16 16:27:25",
+>>>>>>> origin/main
   "overall": "green",
   "reportsAvailable": 6,
   "sections": [
