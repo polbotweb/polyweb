@@ -67,3 +67,21 @@ export const orgGovernance = pgTable(
 
 export type OrgGovernanceRow = typeof orgGovernance.$inferSelect;
 export type NewOrgGovernanceRow = typeof orgGovernance.$inferInsert;
+
+export const DEPLOYMENT_PROFILES = ['solo', 'multi_org', 'hybrid'] as const;
+export type DeploymentProfile = (typeof DEPLOYMENT_PROFILES)[number];
+
+/** Profil de déploiement au niveau de l'instance (singleton id = 'default'). */
+export const platformDeploymentSettings = pgTable('platform_deployment_settings', {
+  id: text('id').primaryKey().default('default'),
+  profile: text('profile').$type<DeploymentProfile>().notNull().default('hybrid'),
+  allowSelfServiceOrgCreation: boolean('allow_self_service_org_creation').notNull().default(true),
+  allowPersonalWorkspaces: boolean('allow_personal_workspaces').notNull().default(true),
+  requireApprovalForNewOrgs: boolean('require_approval_for_new_orgs').notNull().default(false),
+  defaultSoloOrgId: text('default_solo_org_id').references(() => organization.id, { onDelete: 'set null' }),
+  updatedBy: text('updated_by').references(() => user.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
+export type PlatformDeploymentSettingsRow = typeof platformDeploymentSettings.$inferSelect;

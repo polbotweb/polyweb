@@ -132,8 +132,8 @@ export const auth = betterAuth({
         after: async (createdUser) => {
           try {
             const { Effect } = await import("effect");
-            const { ensurePersonalWorkspace } = await import("@/core/tenancy/personal");
-            await Effect.runPromise(ensurePersonalWorkspace({ id: createdUser.id, name: createdUser.name, email: createdUser.email }));
+            const { ensurePersonalWorkspaceOnSignUp } = await import("@/core/tenancy/personal");
+            await Effect.runPromise(ensurePersonalWorkspaceOnSignUp({ id: createdUser.id, name: createdUser.name, email: createdUser.email }));
           } catch (err) {
             console.error("[tenancy] Failed to ensure personal workspace on sign-up:", err);
           }

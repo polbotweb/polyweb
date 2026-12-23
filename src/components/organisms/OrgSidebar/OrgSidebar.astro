@@ -6,6 +6,7 @@ import type { FullOrganization } from '@/lib/auth-data';
 import { isGlobalAdmin, isOrganizationAdminRole, tenantPermission } from '@/core/permissions/tenant';
 import { getOrgGovernance, getOrgModuleStates, ORG_MODULES, type OrgModuleGroup, type OrgModuleId, type OrgModuleState } from '@/core/tenancy/modules';
 import type { OrgKind } from '@/core/tenancy/schema';
+import { deploymentUiFlags, getDeploymentProfile } from '@/core/tenancy/deployment';
 import { getTenancyTranslations } from '@/core/tenancy/i18n';
 import ArrowLeftIcon from '@tabler/icons/outline/arrow-left.svg';
 import FileTextIcon from '@tabler/icons/outline/file-text.svg';
@@ -55,15 +56,18 @@ const user = Astro.locals.user;
 const isSuperAdmin = isGlobalAdmin(user);
 const canManage = isSuperAdmin || isOrganizationAdminRole(orgRole);
 
-const [moduleStates, resolvedKind] = await Promise.all([
+const [moduleStates, resolvedKind, deploymentSettings] = await Promise.all([
   Astro.props.moduleStates
     ? Promise.resolve(Astro.props.moduleStates)
     : Effect.runPromise(getOrgModuleStates(org.id).pipe(Effect.orElseSucceed(() => null))),
   Astro.props.orgKind
     ? Promise.resolve(Astro.props.orgKind)
     : Effect.runPromise(getOrgGovernance(org.id).pipe(Effect.map((g) => g.kind), Effect.orElseSucceed(() => 'organization' as OrgKind))),
+  Effect.runPromise(getDeploymentProfile()),
 ]);
-const isSolo = resolvedKind === 'personal';
+const uiFlags = deploymentUiFlags(deploymentSettings);
+const isSolo = !uiFlags.showMembersUi || resolvedKind === 'personal';
+const showUpgradeCta = isSolo && uiFlags.showSoloUpgradeCta;
 
 const isEnabled = (id: OrgModuleId): boolean => (moduleStates ? (moduleStates[id]?.enabled ?? true) : true);
 
@@ -241,7 +245,7 @@ const paletteActions = [
         </SidebarGroupContent>
       </SidebarGroup>
     ))}
-    {isSolo && canManage && (
+    {showUpgradeCta && canManage && (
       <SidebarGroup>
         <SidebarGroupContent>
           <SidebarMenu>

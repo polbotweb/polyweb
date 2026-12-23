@@ -75,6 +75,26 @@ export interface TenancyTranslations {
     readonly upgradeSuccess: string;
     readonly newNameLabel: string;
   };
+  readonly deployment: {
+    readonly title: string;
+    readonly description: string;
+    readonly profileLabel: string;
+    readonly profiles: {
+      readonly solo: string;
+      readonly multi_org: string;
+      readonly hybrid: string;
+    };
+    readonly profileHints: {
+      readonly solo: string;
+      readonly multi_org: string;
+      readonly hybrid: string;
+    };
+    readonly allowSelfServiceOrgCreation: string;
+    readonly allowPersonalWorkspaces: string;
+    readonly requireApprovalForNewOrgs: string;
+    readonly save: string;
+    readonly saved: string;
+  };
   readonly platformBricks: {
     readonly apiTokensTitle: string;
     readonly webhooksTitle: string;
@@ -186,6 +206,26 @@ const fr: TenancyTranslations = {
     upgradeCta: 'Passer en équipe',
     upgradeSuccess: 'Votre espace est maintenant une organisation complète.',
     newNameLabel: 'Nom de votre organisation (optionnel)',
+  },
+  deployment: {
+    title: 'Profil de déploiement de l’instance',
+    description: 'Pilote le comportement global (Solo, Multi-organisations ou Hybride) et les règles d’ouverture sans aucune migration de données.',
+    profileLabel: 'Profil actif',
+    profiles: {
+      solo: 'Solo (propriétaire unique)',
+      multi_org: 'Multi-organisations (collectivité / place)',
+      hybrid: 'Hybride (organisations + espaces Solo)',
+    },
+    profileHints: {
+      solo: 'Masque toute l’interface multi-organisations (membres, équipes, créations d’organisations).',
+      multi_org: 'Les utilisateurs rejoignent des organisations ; espace personnel créé seulement si autorisé ci-dessous.',
+      hybrid: 'Organisations d’équipe et espaces personnels Solo coexistent sur la même instance.',
+    },
+    allowSelfServiceOrgCreation: 'Autoriser la création libre d’organisations',
+    allowPersonalWorkspaces: 'Autoriser les espaces personnels Solo à l’inscription',
+    requireApprovalForNewOrgs: 'Exiger une validation Super-Admin pour les nouvelles organisations',
+    save: 'Enregistrer le profil',
+    saved: 'Profil de déploiement enregistré.',
   },
   platformBricks: {
     apiTokensTitle: 'Jetons API de l’organisation',
@@ -299,6 +339,26 @@ const en: TenancyTranslations = {
     upgradeSuccess: 'Your workspace is now a full organization.',
     newNameLabel: 'Organization name (optional)',
   },
+  deployment: {
+    title: 'Instance deployment profile',
+    description: 'Controls global behavior (Solo, Multi-org or Hybrid) and self-service rules with zero data migration.',
+    profileLabel: 'Active profile',
+    profiles: {
+      solo: 'Solo (single owner)',
+      multi_org: 'Multi-organization (community / hub)',
+      hybrid: 'Hybrid (organizations + Solo workspaces)',
+    },
+    profileHints: {
+      solo: 'Hides all multi-org UI (members, teams, org creation).',
+      multi_org: 'Users join organizations; personal workspace created only if enabled below.',
+      hybrid: 'Team organizations and Solo personal workspaces coexist on the same instance.',
+    },
+    allowSelfServiceOrgCreation: 'Allow self-service organization creation',
+    allowPersonalWorkspaces: 'Allow personal Solo workspaces on sign-up',
+    requireApprovalForNewOrgs: 'Require Super-Admin approval for new organizations',
+    save: 'Save profile',
+    saved: 'Deployment profile saved.',
+  },
   platformBricks: {
     apiTokensTitle: 'Organization API Tokens',
     webhooksTitle: 'Organization Webhooks',
@@ -411,6 +471,26 @@ const es: TenancyTranslations = {
     upgradeSuccess: 'Su espacio es ahora una organización completa.',
     newNameLabel: 'Nombre de la organización (opcional)',
   },
+  deployment: {
+    title: 'Perfil de despliegue de la instancia',
+    description: 'Controla el comportamiento global (Solo, Multi-organización o Híbrido) sin migración de datos.',
+    profileLabel: 'Perfil activo',
+    profiles: {
+      solo: 'Solo (propietario único)',
+      multi_org: 'Multi-organización (colectividad / hub)',
+      hybrid: 'Híbrido (organizaciones + espacios Solo)',
+    },
+    profileHints: {
+      solo: 'Oculta toda la interfaz multi-organización (miembros, equipos, creación de organizaciones).',
+      multi_org: 'Los usuarios se unen a organizaciones; espacio personal solo si está habilitado abajo.',
+      hybrid: 'Organizaciones de equipo y espacios personales Solo coexisten en la misma instancia.',
+    },
+    allowSelfServiceOrgCreation: 'Permitir la creación libre de organizaciones',
+    allowPersonalWorkspaces: 'Permitir espacios personales Solo al registrarse',
+    requireApprovalForNewOrgs: 'Exigir aprobación Super-Admin para nuevas organizaciones',
+    save: 'Guardar perfil',
+    saved: 'Perfil de despliegue guardado.',
+  },
   platformBricks: {
     apiTokensTitle: 'Tokens API de la organización',
     webhooksTitle: 'Webhooks de la organización',
@@ -498,41 +578,3 @@ const ar: TenancyTranslations = {
     },
     columns: {
       status: 'الحالة',
-      plan: 'الخطة',
-      modules: 'الوحدات',
-      sites: 'المواقع',
-      actions: 'الإجراءات',
-    },
-  },
-  crud: {
-    createTitle: 'إضافة عنصر',
-    empty: 'لا توجد عناصر لهذه المنظمة بعد.',
-    save: 'حفظ',
-    delete: 'حذف',
-    confirmDelete: 'هل تريد حذف هذا العنصر؟',
-    orgScopedNotice: 'البيانات المعروضة والمنشأة هنا معزولة تماماً لهذه المنظمة.',
-  },
-  solo: {
-    badge: 'فردي',
-    orgBadge: 'منظمة',
-    workspaceGroup: 'مساحتي',
-    upgradeTitle: 'الترقية إلى منظمة (فريق)',
-    upgradeDescription: 'قم بدعوة أعضاء وإدارة الأدوار المخصصة وعدة مواقع. تبقى جميع بياناتك عبر الوحدات الـ14 محفوظة دون أي ترحيل.',
-    upgradeButton: 'تفعيل وضع المنظمة',
-    upgradeCta: 'الترقية إلى فريق',
-    upgradeSuccess: 'أصبحت مساحتك الآن منظمة كاملة.',
-    newNameLabel: 'اسم المنظمة (اختياري)',
-  },
-  platformBricks: {
-    apiTokensTitle: 'رموز API للمنظمة',
-    webhooksTitle: 'ويب هوك المنظمة',
-    paymentsTitle: 'مدفوعات ومرتجعات المنظمة',
-    noSiteNotice: 'لا يوجد موقع مرتبط بهذه المنظمة بعد. اربط موقعاً من قسم المواقع لتهيئة هذه الوحدة.',
-  },
-};
-
-const ALL: Record<Locale, TenancyTranslations> = { fr, en, es, ar };
-
-export function getTenancyTranslations(locale: Locale): TenancyTranslations {
-  return ALL[locale] ?? fr;
-}

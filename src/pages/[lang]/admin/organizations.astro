@@ -2,6 +2,7 @@
 import { Effect } from 'effect';
 import { requirePermission } from '@/lib/auth-guards';
 import { getPlatformTenancyMetrics, listOrgsWithGovernance } from '@/core/tenancy/modules';
+import { getDeploymentProfile } from '@/core/tenancy/deployment';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import AuthLayout from '@organisms/AuthLayout/AuthLayout.astro';
 import AdminSidebar from '@organisms/AdminSidebar/AdminSidebar.astro';
@@ -13,15 +14,16 @@ const result = await requirePermission(Astro, { user: ['list'] });
 if ('redirect' in result) return result.redirect;
 const { user, locale, authT } = result;
 
-const [adminOrgs, metrics] = await Promise.all([
+const [adminOrgs, metrics, deployment] = await Promise.all([
   Effect.runPromise(listOrgsWithGovernance(100, 0)),
   Effect.runPromise(getPlatformTenancyMetrics()),
+  Effect.runPromise(getDeploymentProfile()),
 ]);
 ---
 
 <BaseLayout title={authT.meta.admin.title} description={authT.meta.admin.description}>
   <AuthLayout title={authT.admin.tabs.organizations}>
     <AdminSidebar slot="sidebar" t={authT} locale={locale} activeItem="organizations" />
-    <AdminOrgsPage t={authT} locale={locale} user={user} adminOrgs={adminOrgs} metrics={metrics} />
+    <AdminOrgsPage t={authT} locale={locale} user={user} adminOrgs={adminOrgs} metrics={metrics} deployment={deployment} />
   </AuthLayout>
 </BaseLayout>

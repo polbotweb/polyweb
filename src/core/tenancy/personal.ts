@@ -213,3 +213,17 @@ export const findPersonalWorkspace = (userId: string) =>
       .limit(1);
     return rows[0] ?? null;
   });
+
+/** Hook d'inscription : crée l'espace personnel uniquement si le profil de déploiement l'autorise. */
+export const ensurePersonalWorkspaceOnSignUp = (input: {
+  readonly id: string;
+  readonly name?: string | null;
+  readonly email?: string | null;
+}) =>
+  Effect.gen(function* () {
+    const { getDeploymentProfile, deploymentUiFlags } = yield* Effect.promise(() => import('./deployment'));
+    const settings = yield* getDeploymentProfile();
+    const flags = deploymentUiFlags(settings);
+    if (!flags.createPersonalOnSignUp) return null;
+    return yield* ensurePersonalWorkspace(input);
+  });

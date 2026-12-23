@@ -2,9 +2,11 @@
 import type { AuthTranslations, Locale } from '@i18n/config';
 import type { AppUser } from '@/lib/types';
 import type { SuperAdminOrgRow } from '@/core/tenancy/modules';
+import type { DeploymentSettingsView } from '@/core/tenancy/deployment';
+import { DEPLOYMENT_PROFILES } from '@/core/tenancy/schema';
 import { getTenancyTranslations } from '@/core/tenancy/i18n';
 import { Table, TableHeader, TableHead, TableBody, TableRow, TableCell } from '@atoms/table';
-import { Card, CardContent } from '@atoms/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@atoms/card';
 import Badge from '@atoms/badge/Badge.astro';
 import Button from '@atoms/button/Button.astro';
 import { Input } from '@atoms/input';
@@ -27,9 +29,10 @@ interface Props {
   user: AppUser;
   adminOrgs: SuperAdminOrgRow[];
   metrics?: Metrics;
+  deployment?: DeploymentSettingsView;
 }
 
-const { t, locale, adminOrgs, metrics } = Astro.props;
+const { t, locale, adminOrgs, metrics, deployment } = Astro.props;
 const ta = t.admin;
 const tt = getTenancyTranslations(locale);
 
@@ -54,6 +57,51 @@ function isoDate(d: Date | string | null) {
     <Card><CardContent class="p-4"><p class="text-xs text-muted-foreground">{tt.governance.metrics.totalMemberships}</p><p class="mt-1 text-2xl font-bold">{metrics.totalMemberships}</p></CardContent></Card>
     <Card><CardContent class="p-4"><p class="text-xs text-muted-foreground">{tt.governance.metrics.totalSites}</p><p class="mt-1 text-2xl font-bold">{metrics.totalSites}</p></CardContent></Card>
   </div>
+)}
+
+{deployment && (
+  <Card class="mb-6">
+    <CardHeader>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <CardTitle>{tt.deployment.title}</CardTitle>
+          <CardDescription>{tt.deployment.description}</CardDescription>
+        </div>
+        <Badge variant="info">{tt.deployment.profiles[deployment.profile]}</Badge>
+      </div>
+    </CardHeader>
+    <CardContent>
+      <form data-deployment-profile-form data-saved-label={tt.deployment.saved} class="grid gap-4 sm:grid-cols-2">
+        <div class="flex flex-col gap-1.5 sm:col-span-2">
+          <label for="deployment-profile-select" class="text-sm font-medium">{tt.deployment.profileLabel}</label>
+          <NativeSelect id="deployment-profile-select" name="profile">
+            {DEPLOYMENT_PROFILES.map((p) => (
+              <NativeSelectOption value={p} selected={deployment.profile === p}>
+                {tt.deployment.profiles[p]}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+          <p class="text-xs text-muted-foreground">{tt.deployment.profileHints[deployment.profile]}</p>
+        </div>
+        <label class="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="allowSelfServiceOrgCreation" checked={deployment.allowSelfServiceOrgCreation} class="size-4 accent-primary" />
+          <span>{tt.deployment.allowSelfServiceOrgCreation}</span>
+        </label>
+        <label class="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="allowPersonalWorkspaces" checked={deployment.allowPersonalWorkspaces} class="size-4 accent-primary" />
+          <span>{tt.deployment.allowPersonalWorkspaces}</span>
+        </label>
+        <label class="flex items-center gap-2 text-sm sm:col-span-2">
+          <input type="checkbox" name="requireApprovalForNewOrgs" checked={deployment.requireApprovalForNewOrgs} class="size-4 accent-primary" />
+          <span>{tt.deployment.requireApprovalForNewOrgs}</span>
+        </label>
+        <div class="flex items-center gap-3 sm:col-span-2">
+          <Button type="submit" size="sm">{tt.deployment.save}</Button>
+          <output data-deployment-status class="text-sm text-muted-foreground" aria-live="polite"></output>
+        </div>
+      </form>
+    </CardContent>
+  </Card>
 )}
 
 <DataView>
@@ -276,6 +324,34 @@ function isoDate(d: Date | string | null) {
 
     searchInput?.addEventListener('input', applyFilters);
     sortSelect?.addEventListener('change', () => { applySort(); applyFilters(); });
+
+    const depForm = document.querySelector<HTMLFormElement>('[data-deployment-profile-form]');
+    if (depForm && !depForm.dataset.bound) {
+      depForm.dataset.bound = '1';
+      depForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(depForm);
+        const out = depForm.querySelector<HTMLOutputElement>('[data-deployment-status]');
+        const res = await fetch('/api/admin/deployment-profile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            profile: String(fd.get('profile') ?? 'hybrid'),
+            allowSelfServiceOrgCreation: fd.get('allowSelfServiceOrgCreation') === 'on',
+            allowPersonalWorkspaces: fd.get('allowPersonalWorkspaces') === 'on',
+            requireApprovalForNewOrgs: fd.get('requireApprovalForNewOrgs') === 'on',
+          }),
+        });
+        if (res.ok) {
+          if (out) out.textContent = depForm.dataset.savedLabel ?? 'Saved';
+          toast.success(depForm.dataset.savedLabel ?? 'Saved');
+          setTimeout(() => window.location.reload(), 400);
+        } else {
+          if (out) out.textContent = `HTTP ${res.status}`;
+          toast.error(d.tError ?? 'Error');
+        }
+      });
+    }
 
     document.querySelectorAll<HTMLElement>('.admin-supervise-org-btn').forEach((btn) => {
       if (btn.dataset.bound) return;
