@@ -1,10 +1,11 @@
 ---
+import { Effect } from 'effect';
 import { auth } from '@/lib/auth';
 import { requireAuth } from '@/lib/auth-guards';
+import { isGlobalAdmin } from '@/core/permissions/tenant';
 import { fetchOrgData, getUserOrgRole, fetchOrgInvitations, type Invitation } from '@/lib/auth-data';
-import BaseLayout from '@layouts/BaseLayout.astro';
-import AuthLayout from '@organisms/AuthLayout/AuthLayout.astro';
-import OrgSidebar from '@organisms/OrgSidebar/OrgSidebar.astro';
+import { getOrgGovernance, readSupervisionCookie } from '@/core/tenancy';
+import OrgAdminShell from '@components/organizations/OrgAdminShell.astro';
 import OrgMembersPage from '@pages/org/OrgMembersPage.astro';
 
 export const prerender = false;
@@ -33,24 +34,34 @@ if (!orgData) return Astro.redirect(`/${locale}/auth/${authT.routes['dashboard']
 
 const { org, members } = orgData;
 const activeOrgRole = getUserOrgRole(members, user.id);
+const globalAdmin = isGlobalAdmin(user);
+const governance = await Effect.runPromise(getOrgGovernance(org.id));
+const isSupervising = globalAdmin && (activeOrgRole === null || readSupervisionCookie(Astro.request.headers) === org.slug);
 
 let invitations: Invitation[] = [];
-if (activeOrgRole === 'admin' || activeOrgRole === 'owner') {
+if (activeOrgRole === 'admin' || activeOrgRole === 'owner' || globalAdmin) {
   invitations = await fetchOrgInvitations(Astro.request.headers, org.id);
 }
 ---
 
-<BaseLayout title={authT.meta.organizations.title} description={authT.meta.organizations.description}>
-  <AuthLayout title={org.name}>
-    <OrgSidebar slot="sidebar" t={authT} locale={locale} org={org} activeItem="members" orgRole={activeOrgRole} />
-    <OrgMembersPage
-      t={authT}
-      locale={locale}
-      user={user}
-      activeOrg={org}
-      activeOrgMembers={members}
-      activeOrgInvitations={invitations}
-      activeOrgRole={activeOrgRole}
-    />
-  </AuthLayout>
-</BaseLayout>
+<OrgAdminShell
+  title={authT.meta.organizations.title}
+  description={authT.meta.organizations.description}
+  t={authT}
+  locale={locale}
+  org={org}
+  activeItem="members"
+  orgRole={activeOrgRole}
+  isSupervising={isSupervising}
+  orgKind={governance.kind}
+>
+  <OrgMembersPage
+    t={authT}
+    locale={locale}
+    user={user}
+    activeOrg={org}
+    activeOrgMembers={members}
+    activeOrgInvitations={invitations}
+    activeOrgRole={activeOrgRole}
+  />
+</OrgAdminShell>

@@ -29,7 +29,7 @@ async function seedEntry(tx: SeedTx, entry: (typeof seedManifest)[number]): Prom
       console.log(c.yellow(`[SKIP] Dataset vide ou introuvable : ${entry.dataFile}`));
       return;
     }
-    const rows = withStableIds(schemaTable, entry.dataFile, dataset.map(normalizeRow));
+    const rows = withStableIds(schemaTable, entry.dataFile, dataset.map((r) => normalizeRow(schemaTable, r)));
     const inserter = tx.insert(schemaTable).values(rows);
     if (typeof inserter.onConflictDoNothing === 'function') await inserter.onConflictDoNothing();
     else await inserter;
@@ -90,10 +90,11 @@ export function stableSeedId(dataFile: string, index: number): string {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-${((parseInt(h[16]!, 16) & 0x3) | 0x8).toString(16)}${h.slice(17, 20)}-${h.slice(20, 32)}`;
 }
 
-function normalizeRow(row: Record<string, unknown>): Record<string, unknown> {
+function normalizeRow(table: unknown, row: Record<string, unknown>): Record<string, unknown> {
+  const cols = getTableColumns(table as Table) as Record<string, { dataType?: string } | undefined>;
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(row)) {
-    if (Array.isArray(v)) out[k] = JSON.stringify(v);
+    if (Array.isArray(v) && cols[k]?.dataType !== 'json') out[k] = JSON.stringify(v);
     else out[k] = v;
   }
   return out;

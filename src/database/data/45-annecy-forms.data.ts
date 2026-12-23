@@ -2,7 +2,7 @@
 export default [
   {
     id: "form-annecy-salle",
-    siteId: "site-mairie-annecy",
+    siteId: "site-default",
     slug: "reservation-salle-municipale",
     name: "Demande de réservation de salle municipale",
     description: "Formulaire destiné aux associations et habitants des communes déléguées d'Annecy.",
@@ -17,7 +17,7 @@ export default [
   },
   {
     id: "form-annecy-voirie",
-    siteId: "site-mairie-annecy",
+    siteId: "site-default",
     slug: "signalement-voirie-proprete",
     name: "Signalement voirie & propreté",
     description: "Signalez un incident sur l'espace public (éclairage, piste cyclable, propreté).",

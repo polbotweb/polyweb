@@ -38,7 +38,7 @@ describe('backup helpers (brick m)', () => {
   it('lists shipped migrations', () => {
     const m = knownMigrations();
     expect(m[0]).toMatch(/^0000_/);
-    expect(m).toContain('0018_search_documents');
+    expect(m).toContain('0000_baseline');
   });
   it('prunes old archives', async () => {
     const d = mkdtempSync(join(tmpdir(), 'pw-prune-'));
@@ -59,7 +59,7 @@ describe('backup → verify (brick m)', () => {
     archive = r.archive;
     expect(r.archive).toMatch(/polyweb-20261018-090000Z\.tar\.gz$/);
     expect(r.manifest.media).toEqual({ included: true, count: 2, bytes: 5 });
-    expect(r.manifest.database.migrations).toContain('0018_search_documents');
+    expect(r.manifest.database.migrations).toContain('0000_baseline');
     const listing = execFileSync('tar', ['-tzf', r.archive], { encoding: 'utf8' });
     expect(listing).toContain('manifest.json');
     expect(listing).toContain('db.dump');

@@ -1,8 +1,8 @@
 // Sites de la Cité d'Annecy (Mairie, Office de Tourisme, Boulangerie Solo Meythet).
 export default [
   {
-    id: "site-mairie-annecy",
-    slug: "mairie-annecy",
+    id: "site-default",
+    slug: "default",
     name: "Portail Citoyen — Mairie d'Annecy",
     domains: ["annecy.example.test"],
     defaultLocale: "fr",

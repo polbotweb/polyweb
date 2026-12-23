@@ -132,10 +132,10 @@ describe('commandes db:* Effect (base jetable)', () => {
     expect(out).toContain('LOCAL et TEST sont identiques');
   }, 180_000);
 
-  it('db:generate : schéma à jour → aucune migration générée', () => {
-    const before = readdirSync('src/database/migrations').length;
-    expect(cmd('db.generate.ts', '\n').replace(/\x1b\[[0-9;]*m/g, '')).toContain('Aucun changement de schéma');
-    expect(readdirSync('src/database/migrations').length).toBe(before);
+  it('db:generate : régénère la baseline unique pré-production 0000_baseline.sql', () => {
+    expect(cmd('db.generate.ts', '\n').replace(/\x1b\[[0-9;]*m/g, '')).toContain('Baseline unique générée');
+    const sqlFiles = readdirSync('src/database/migrations').filter((f) => f.endsWith('.sql'));
+    expect(sqlFiles).toEqual(['0000_baseline.sql']);
   }, 120_000);
 
   it('db:check : OK sur la base migrée ; URL invalide → échec (code 1)', () => {
