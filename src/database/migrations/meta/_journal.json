@@ -435,6 +435,13 @@
       "when": 1798043507786,
       "tag": "0061_easy_serpent_society",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1798044905934,
+      "tag": "0062_glamorous_pretty_boy",
+      "breakpoints": true
     }
   ]
 }

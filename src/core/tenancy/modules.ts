@@ -9,7 +9,7 @@ import { Effect } from 'effect';
 import { and, count, desc, eq, sql } from 'drizzle-orm';
 import { getDrizzle } from '@/database/drizzle';
 import { member, organization, sites } from '@/database/schemas';
-import { orgGovernance, orgModuleSettings, type OrgGovernanceRow, type OrgGovernanceStatus, type OrgPlan } from './schema';
+import { orgGovernance, orgModuleSettings, type OrgGovernanceRow, type OrgGovernanceStatus, type OrgKind, type OrgPlan } from './schema';
 import type { PermissionSet } from '@/core/permissions/tenant';
 import { dbTry } from '@/lib/effect/run';
 import { logAuditEventEffect } from '@/lib/audit';
@@ -162,6 +162,8 @@ export const setOrgModuleState = (input: {
 
 export interface OrgGovernanceView {
   readonly organizationId: string;
+  readonly kind: OrgKind;
+  readonly ownerUserId: string | null;
   readonly status: OrgGovernanceStatus;
   readonly suspendedReason: string | null;
   readonly suspendedAt: Date | null;
@@ -174,6 +176,8 @@ export interface OrgGovernanceView {
 
 const defaultGovernance = (organizationId: string): OrgGovernanceView => ({
   organizationId,
+  kind: 'organization',
+  ownerUserId: null,
   status: 'active',
   suspendedReason: null,
   suspendedAt: null,
@@ -186,6 +190,8 @@ const defaultGovernance = (organizationId: string): OrgGovernanceView => ({
 
 const toGovernanceView = (row: OrgGovernanceRow): OrgGovernanceView => ({
   organizationId: row.organizationId,
+  kind: row.kind ?? 'organization',
+  ownerUserId: row.ownerUserId ?? null,
   status: row.status,
   suspendedReason: row.suspendedReason ?? null,
   suspendedAt: row.suspendedAt ?? null,
@@ -315,6 +321,8 @@ export const listOrgsWithGovernance = (limit = 100, offset = 0) =>
         siteCount: siteCountSq,
         ownerName: ownerNameSq,
         disabledModulesCount: disabledCountSq,
+        govKind: orgGovernance.kind,
+        govOwnerUserId: orgGovernance.ownerUserId,
         govStatus: orgGovernance.status,
         govReason: orgGovernance.suspendedReason,
         govSuspendedAt: orgGovernance.suspendedAt,
@@ -330,6 +338,8 @@ export const listOrgsWithGovernance = (limit = 100, offset = 0) =>
       .groupBy(
         organization.id,
         orgGovernance.organizationId,
+        orgGovernance.kind,
+        orgGovernance.ownerUserId,
         orgGovernance.status,
         orgGovernance.suspendedReason,
         orgGovernance.suspendedAt,
@@ -356,6 +366,8 @@ export const listOrgsWithGovernance = (limit = 100, offset = 0) =>
       totalModulesCount: ORG_MODULES.length,
       governance: {
         organizationId: r.id,
+        kind: (r.govKind as OrgKind | null) ?? 'organization',
+        ownerUserId: r.govOwnerUserId ?? null,
         status: (r.govStatus as OrgGovernanceStatus | null) ?? 'active',
         suspendedReason: r.govReason ?? null,
         suspendedAt: r.govSuspendedAt ?? null,

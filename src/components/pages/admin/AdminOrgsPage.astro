@@ -116,6 +116,7 @@ function isoDate(d: Date | string | null) {
                   <div class="flex items-center gap-2">
                     {org.logo && safeUrl(org.logo) && <img src={safeUrl(org.logo)!} alt={org.name} class="w-6 h-6 rounded" />}
                     <span class="font-medium">{org.name}</span>
+                    <Badge variant={org.governance.kind === 'personal' ? 'info' : 'outline'} size="sm">{org.governance.kind === 'personal' ? tt.solo.badge : tt.solo.orgBadge}</Badge>
                   </div>
                 </TableCell>
                 <TableCell class="text-sm text-muted-foreground">/{org.slug}</TableCell>

@@ -3,6 +3,7 @@ import type { AuthTranslations, Locale } from '@i18n/config';
 import type { OrgSubpage } from '@i18n/utils';
 import type { FullOrganization } from '@/lib/auth-data';
 import type { OrgModuleId, OrgModuleState } from '@/core/tenancy/modules';
+import type { OrgKind } from '@/core/tenancy/schema';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import AuthLayout from '@organisms/AuthLayout/AuthLayout.astro';
 import OrgSidebar from '@organisms/OrgSidebar/OrgSidebar.astro';
@@ -18,9 +19,10 @@ interface Props {
   orgRole?: string | null;
   isSupervising?: boolean;
   moduleStates?: Record<OrgModuleId, OrgModuleState>;
+  orgKind?: OrgKind;
 }
 
-const { title, description, t, locale, org, activeItem, orgRole, isSupervising = false, moduleStates } = Astro.props;
+const { title, description, t, locale, org, activeItem, orgRole, isSupervising = false, moduleStates, orgKind } = Astro.props;
 ---
 <BaseLayout title={`${title} - ${org.name}`} description={description ?? title}>
   <AuthLayout title={org.name}>
@@ -32,6 +34,7 @@ const { title, description, t, locale, org, activeItem, orgRole, isSupervising =
       activeItem={activeItem}
       orgRole={orgRole}
       moduleStates={moduleStates}
+      orgKind={orgKind}
     />
     <div class="w-full">
       {isSupervising && <SupervisionBanner locale={locale} orgSlug={org.slug} orgName={org.name} />}

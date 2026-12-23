@@ -35,12 +35,17 @@ export type OrgGovernanceStatus = (typeof ORG_GOVERNANCE_STATUSES)[number];
 export const ORG_PLANS = ['free', 'standard', 'pro', 'enterprise'] as const;
 export type OrgPlan = (typeof ORG_PLANS)[number];
 
+export const ORG_KINDS = ['organization', 'personal'] as const;
+export type OrgKind = (typeof ORG_KINDS)[number];
+
 export const orgGovernance = pgTable(
   'org_governance',
   {
     organizationId: text('organization_id')
       .primaryKey()
       .references(() => organization.id, { onDelete: 'cascade' }),
+    kind: text('kind').$type<OrgKind>().notNull().default('organization'),
+    ownerUserId: text('owner_user_id').references(() => user.id, { onDelete: 'set null' }),
     status: text('status').$type<OrgGovernanceStatus>().notNull().default('active'),
     suspendedReason: text('suspended_reason'),
     suspendedAt: timestamp('suspended_at'),
@@ -53,7 +58,11 @@ export const orgGovernance = pgTable(
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at').defaultNow().notNull(),
   },
-  (t) => [index('org_governance_status_idx').on(t.status)],
+  (t) => [
+    index('org_governance_status_idx').on(t.status),
+    index('org_governance_kind_idx').on(t.kind),
+    index('org_governance_owner_idx').on(t.ownerUserId),
+  ],
 );
 
 export type OrgGovernanceRow = typeof orgGovernance.$inferSelect;

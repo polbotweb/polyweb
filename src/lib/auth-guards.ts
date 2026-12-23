@@ -11,7 +11,7 @@ import { fetchOrgData, getUserOrgRole, type FullOrganization, type OrgMember } f
 import { DbError } from '@/lib/effect/errors';
 import type { statement } from '@/lib/permissions';
 import { isGlobalAdmin, tenantPermission, type PermissionSet, type TenantDecision } from '@/core/permissions/tenant';
-import { getOrgGovernance, getOrgModuleStates, type OrgModuleId, type OrgModuleState } from '@/core/tenancy/modules';
+import { getOrgGovernance, getOrgModuleStates, type OrgGovernanceView, type OrgModuleId, type OrgModuleState } from '@/core/tenancy/modules';
 import { readSupervisionCookie, recordSupervisionAccess } from '@/core/tenancy/supervision';
 
 type Statement = typeof statement;
@@ -93,6 +93,8 @@ export interface OrgPermissionContext {
   readonly orgRole: string | null;
   readonly decision: Extract<TenantDecision, { allowed: true }>;
   readonly isSupervising: boolean;
+  readonly isSolo: boolean;
+  readonly governance: OrgGovernanceView;
   readonly moduleStates: Record<OrgModuleId, OrgModuleState>;
 }
 
@@ -140,12 +142,14 @@ export const requireOrgPermissionEffect = (
     }
 
     if (!decision.allowed) {
-      const target = orgRole ? `/${locale}/organizations/${org.slug}/members` : dashboardUrl(locale, authT);
+      const fallbackPage = governance.kind === 'personal' ? 'settings' : 'members';
+      const target = orgRole ? `/${locale}/organizations/${org.slug}/${fallbackPage}` : dashboardUrl(locale, authT);
       return { redirect: astro.redirect(target) };
     }
 
     if (options.moduleId && !moduleStates[options.moduleId]?.enabled) {
-      return { redirect: astro.redirect(`/${locale}/organizations/${org.slug}/members?moduleDisabled=${encodeURIComponent(options.moduleId)}`) };
+      const fallbackPage = governance.kind === 'personal' ? 'settings' : 'members';
+      return { redirect: astro.redirect(`/${locale}/organizations/${org.slug}/${fallbackPage}?moduleDisabled=${encodeURIComponent(options.moduleId)}`) };
     }
 
     const cookieOrg = readSupervisionCookie(headers);
@@ -170,6 +174,8 @@ export const requireOrgPermissionEffect = (
       orgRole,
       decision,
       isSupervising,
+      isSolo: governance.kind === 'personal',
+      governance,
       moduleStates,
     };
   });

@@ -1,0 +1,44 @@
+---
+import type { AuthTranslations, Locale } from '@i18n/config';
+import type { AdminSubpage, OrgSubpage } from '@i18n/utils';
+import type { OrgPermissionContext } from '@/lib/auth-guards';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import AuthLayout from '@organisms/AuthLayout/AuthLayout.astro';
+import AdminSidebar from '@organisms/AdminSidebar/AdminSidebar.astro';
+import OrgAdminShell from '@/components/organizations/OrgAdminShell.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  t: AuthTranslations;
+  locale: Locale;
+  activeAdminItem?: AdminSubpage;
+  activeOrgItem?: OrgSubpage;
+  orgCtx?: OrgPermissionContext | null;
+}
+
+const { title, description, t, locale, activeAdminItem, activeOrgItem, orgCtx } = Astro.props;
+---
+{orgCtx ? (
+  <OrgAdminShell
+    title={title}
+    description={description ?? title}
+    t={t}
+    locale={locale}
+    org={orgCtx.org}
+    activeItem={activeOrgItem}
+    orgRole={orgCtx.orgRole}
+    isSupervising={orgCtx.isSupervising}
+    moduleStates={orgCtx.moduleStates}
+    orgKind={orgCtx.governance.kind}
+  >
+    <slot />
+  </OrgAdminShell>
+) : (
+  <BaseLayout title={title} description={description ?? title}>
+    <AuthLayout title={title}>
+      <AdminSidebar slot="sidebar" t={t} locale={locale} activeItem={activeAdminItem} />
+      <slot />
+    </AuthLayout>
+  </BaseLayout>
+)}

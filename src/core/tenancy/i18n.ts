@@ -64,6 +64,17 @@ export interface TenancyTranslations {
     readonly confirmDelete: string;
     readonly orgScopedNotice: string;
   };
+  readonly solo: {
+    readonly badge: string;
+    readonly orgBadge: string;
+    readonly workspaceGroup: string;
+    readonly upgradeTitle: string;
+    readonly upgradeDescription: string;
+    readonly upgradeButton: string;
+    readonly upgradeCta: string;
+    readonly upgradeSuccess: string;
+    readonly newNameLabel: string;
+  };
   readonly platformBricks: {
     readonly apiTokensTitle: string;
     readonly webhooksTitle: string;
@@ -164,6 +175,17 @@ const fr: TenancyTranslations = {
     delete: 'Supprimer',
     confirmDelete: 'Supprimer cet élément ?',
     orgScopedNotice: 'Les données affichées et créées ici sont strictement cloisonnées à cette organisation.',
+  },
+  solo: {
+    badge: 'Solo',
+    orgBadge: 'Organisation',
+    workspaceGroup: 'Mon espace',
+    upgradeTitle: 'Passer en organisation (équipe)',
+    upgradeDescription: 'Invitez des collaborateurs, gérez des rôles sur mesure et plusieurs sites. Toutes vos données des 14 modules sont conservées sans aucune migration.',
+    upgradeButton: 'Activer le mode organisation',
+    upgradeCta: 'Passer en équipe',
+    upgradeSuccess: 'Votre espace est maintenant une organisation complète.',
+    newNameLabel: 'Nom de votre organisation (optionnel)',
   },
   platformBricks: {
     apiTokensTitle: 'Jetons API de l’organisation',
@@ -266,6 +288,17 @@ const en: TenancyTranslations = {
     confirmDelete: 'Delete this item?',
     orgScopedNotice: 'Data displayed and created here is strictly scoped to this organization.',
   },
+  solo: {
+    badge: 'Solo',
+    orgBadge: 'Organization',
+    workspaceGroup: 'My workspace',
+    upgradeTitle: 'Upgrade to team organization',
+    upgradeDescription: 'Invite teammates, manage custom roles and multiple sites. All your data across the 14 modules stays intact with zero migration.',
+    upgradeButton: 'Switch to organization mode',
+    upgradeCta: 'Upgrade to team',
+    upgradeSuccess: 'Your workspace is now a full organization.',
+    newNameLabel: 'Organization name (optional)',
+  },
   platformBricks: {
     apiTokensTitle: 'Organization API Tokens',
     webhooksTitle: 'Organization Webhooks',
@@ -367,6 +400,17 @@ const es: TenancyTranslations = {
     confirmDelete: '¿Eliminar este elemento?',
     orgScopedNotice: 'Los datos mostrados y creados aquí están estrictamente aislados a esta organización.',
   },
+  solo: {
+    badge: 'Solo',
+    orgBadge: 'Organización',
+    workspaceGroup: 'Mi espacio',
+    upgradeTitle: 'Pasar a organización (equipo)',
+    upgradeDescription: 'Invite a colaboradores, gestione roles personalizados y varios sitios. Todos sus datos de los 14 módulos se conservan sin migración.',
+    upgradeButton: 'Activar modo organización',
+    upgradeCta: 'Pasar a equipo',
+    upgradeSuccess: 'Su espacio es ahora una organización completa.',
+    newNameLabel: 'Nombre de la organización (opcional)',
+  },
   platformBricks: {
     apiTokensTitle: 'Tokens API de la organización',
     webhooksTitle: 'Webhooks de la organización',
@@ -467,6 +511,17 @@ const ar: TenancyTranslations = {
     delete: 'حذف',
     confirmDelete: 'هل تريد حذف هذا العنصر؟',
     orgScopedNotice: 'البيانات المعروضة والمنشأة هنا معزولة تماماً لهذه المنظمة.',
+  },
+  solo: {
+    badge: 'فردي',
+    orgBadge: 'منظمة',
+    workspaceGroup: 'مساحتي',
+    upgradeTitle: 'الترقية إلى منظمة (فريق)',
+    upgradeDescription: 'قم بدعوة أعضاء وإدارة الأدوار المخصصة وعدة مواقع. تبقى جميع بياناتك عبر الوحدات الـ14 محفوظة دون أي ترحيل.',
+    upgradeButton: 'تفعيل وضع المنظمة',
+    upgradeCta: 'الترقية إلى فريق',
+    upgradeSuccess: 'أصبحت مساحتك الآن منظمة كاملة.',
+    newNameLabel: 'اسم المنظمة (اختياري)',
   },
   platformBricks: {
     apiTokensTitle: 'رموز API للمنظمة',

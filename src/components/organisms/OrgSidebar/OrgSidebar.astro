@@ -4,7 +4,8 @@ import type { AuthTranslations, Locale } from '@i18n/config';
 import { getAuthUrl, getOrgUrl, type OrgSubpage } from '@i18n/utils';
 import type { FullOrganization } from '@/lib/auth-data';
 import { isGlobalAdmin, isOrganizationAdminRole, tenantPermission } from '@/core/permissions/tenant';
-import { getOrgModuleStates, ORG_MODULES, type OrgModuleGroup, type OrgModuleId, type OrgModuleState } from '@/core/tenancy/modules';
+import { getOrgGovernance, getOrgModuleStates, ORG_MODULES, type OrgModuleGroup, type OrgModuleId, type OrgModuleState } from '@/core/tenancy/modules';
+import type { OrgKind } from '@/core/tenancy/schema';
 import { getTenancyTranslations } from '@/core/tenancy/i18n';
 import ArrowLeftIcon from '@tabler/icons/outline/arrow-left.svg';
 import FileTextIcon from '@tabler/icons/outline/file-text.svg';
@@ -44,6 +45,7 @@ interface Props {
   activeItem?: OrgSubpage;
   orgRole?: string | null;
   moduleStates?: Record<OrgModuleId, OrgModuleState>;
+  orgKind?: OrgKind;
 }
 
 const { t, locale, org, activeItem, orgRole } = Astro.props;
@@ -53,8 +55,15 @@ const user = Astro.locals.user;
 const isSuperAdmin = isGlobalAdmin(user);
 const canManage = isSuperAdmin || isOrganizationAdminRole(orgRole);
 
-const moduleStates = Astro.props.moduleStates
-  ?? (await Effect.runPromise(getOrgModuleStates(org.id).pipe(Effect.orElseSucceed(() => null))));
+const [moduleStates, resolvedKind] = await Promise.all([
+  Astro.props.moduleStates
+    ? Promise.resolve(Astro.props.moduleStates)
+    : Effect.runPromise(getOrgModuleStates(org.id).pipe(Effect.orElseSucceed(() => null))),
+  Astro.props.orgKind
+    ? Promise.resolve(Astro.props.orgKind)
+    : Effect.runPromise(getOrgGovernance(org.id).pipe(Effect.map((g) => g.kind), Effect.orElseSucceed(() => 'organization' as OrgKind))),
+]);
+const isSolo = resolvedKind === 'personal';
 
 const isEnabled = (id: OrgModuleId): boolean => (moduleStates ? (moduleStates[id]?.enabled ?? true) : true);
 
@@ -140,9 +149,9 @@ const iconFor = (id: OrgModuleId): IconComp => {
 };
 
 const orgItems: NavItem[] = [
-  { id: 'members', title: t.organizations.members.title, url: getOrgUrl(locale, org.slug, 'members'), icon: UsersIcon, show: true },
-  { id: 'roles', title: t.organizations.roles.title, url: getOrgUrl(locale, org.slug, 'roles'), icon: ShieldIcon, show: canManage },
-  { id: 'sites', title: t.organizations.siteAccess.title, url: getOrgUrl(locale, org.slug, 'sites'), icon: WorldIcon, show: canManage },
+  { id: 'members', title: t.organizations.members.title, url: getOrgUrl(locale, org.slug, 'members'), icon: UsersIcon, show: !isSolo },
+  { id: 'roles', title: t.organizations.roles.title, url: getOrgUrl(locale, org.slug, 'roles'), icon: ShieldIcon, show: !isSolo && canManage },
+  { id: 'sites', title: t.organizations.siteAccess.title, url: getOrgUrl(locale, org.slug, 'sites'), icon: WorldIcon, show: !isSolo && canManage },
   { id: 'audit', title: t.organizations.audit.title, url: getOrgUrl(locale, org.slug, 'audit'), icon: HistoryIcon, show: canManage },
   { id: 'settings', title: t.organizations.settings.title, url: getOrgUrl(locale, org.slug, 'settings'), icon: SettingsIcon, show: canManage },
 ];
@@ -170,7 +179,7 @@ const paletteActions = [
   <SidebarHeader>
     <SidebarMenu>
       <SidebarMenuItem>
-        <SidebarMenuButton size="lg" href={getOrgUrl(locale, org.slug, 'members')}>
+        <SidebarMenuButton size="lg" href={getOrgUrl(locale, org.slug, isSolo ? 'settings' : 'members')}>
           <Avatar class="size-10 shrink-0 rounded-lg">
             {org.logo && safeUrl(org.logo) && <AvatarImage src={safeUrl(org.logo)!} alt={org.name} />}
             <AvatarFallback class="rounded-lg">{org.name.charAt(0).toUpperCase()}</AvatarFallback>
@@ -200,7 +209,7 @@ const paletteActions = [
     </SidebarGroup>
 
     <SidebarGroup>
-      <SidebarGroupLabel>{tt.groups.organization}</SidebarGroupLabel>
+      <SidebarGroupLabel>{isSolo ? tt.solo.workspaceGroup : tt.groups.organization}</SidebarGroupLabel>
       <SidebarGroupContent>
         <SidebarMenu>
           {orgItems.filter((item) => item.show).map((item) => (
@@ -232,6 +241,20 @@ const paletteActions = [
         </SidebarGroupContent>
       </SidebarGroup>
     ))}
+    {isSolo && canManage && (
+      <SidebarGroup>
+        <SidebarGroupContent>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton href={`${getOrgUrl(locale, org.slug, 'settings')}#upgrade-to-team`} tooltip={tt.solo.upgradeCta}>
+                <UsersIcon class="size-4" />
+                <span>{tt.solo.upgradeCta}</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
+    )}
   </SidebarContent>
   <SidebarRail />
 </Sidebar>

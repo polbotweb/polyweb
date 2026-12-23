@@ -1,0 +1,189 @@
+---
+/** Vue partagée CRUD cloisonnée par organisation (shop/products, events, formations, courses). */
+import { Effect } from 'effect';
+import type { Locale } from '@i18n/config';
+import { getDrizzle } from '@/database/drizzle';
+import { handleCrudEffect } from '@/core/crud/engine';
+import { tenantPermission } from '@/core/permissions/tenant';
+import { getTenancyTranslations } from '@/core/tenancy/i18n';
+import { crudResources } from '@/generated/crud';
+import { Button } from '@atoms/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@atoms/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@atoms/table';
+import { ScrollRegion } from '@molecules/ScrollRegion';
+
+interface Props {
+  locale: Locale;
+  organizationId: string;
+  resourceId: string;
+  title: string;
+  user: NonNullable<App.Locals['user']>;
+}
+
+const { locale, organizationId, resourceId, title, user } = Astro.props;
+const tt = getTenancyTranslations(locale);
+const reg = crudResources[resourceId];
+if (!reg) throw new Error(`Unknown CRUD resource: ${resourceId}`);
+
+const def = reg.definition;
+const hasPerm = async (res: string, act: string) => {
+  const dec = await Effect.runPromise(
+    tenantPermission(user, organizationId, { [res]: [act] }).pipe(
+      Effect.orElseSucceed(() => ({ allowed: false as const, reason: 'insufficient-role' as const })),
+    ),
+  );
+  return dec.allowed;
+};
+
+const listRes = await Effect.runPromise(
+  handleCrudEffect(
+    reg,
+    {
+      method: 'GET',
+      id: null,
+      searchParams: Astro.url.searchParams,
+      actor: { id: user.id, role: user.role, banned: user.banned },
+      organizationId,
+      hasPermission: hasPerm,
+    },
+    getDrizzle(),
+  ),
+);
+
+const payload = listRes.status === 200 ? (listRes.body as { data: Record<string, unknown>[]; meta: { total: number } }) : { data: [], meta: { total: 0 } };
+const rows = payload.data ?? [];
+const visibleCols = def.columns.filter((c) => c.key !== 'organizationId').slice(0, 6);
+const editableCols = def.columns.filter((c) => !c.readonly && c.key !== 'organizationId' && c.key !== def.primaryKey);
+const canCreate = def.access.create !== 'disabled';
+const canDelete = def.access.delete !== 'disabled';
+const apiUrl = `/api/crud/${encodeURIComponent(def.id)}?organizationId=${encodeURIComponent(organizationId)}`;
+---
+<main class="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 sm:p-6">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <h1 class="text-2xl font-bold">{title}</h1>
+      <p class="text-sm text-muted-foreground">{tt.crud.orgScopedNotice} ({payload.meta.total})</p>
+    </div>
+  </div>
+
+  <ScrollRegion label={title} class="rounded-md border">
+    <Table>
+      <TableHeader>
+        <TableRow>
+          {visibleCols.map((c) => <TableHead>{c.key}</TableHead>)}
+          {canDelete && <TableHead class="text-right">{tt.governance.columns.actions}</TableHead>}
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {rows.length === 0 ? (
+          <TableRow>
+            <TableCell colspan={visibleCols.length + (canDelete ? 1 : 0)} class="py-8 text-center text-muted-foreground">
+              {tt.crud.empty}
+            </TableCell>
+          </TableRow>
+        ) : (
+          rows.map((row) => (
+            <TableRow>
+              {visibleCols.map((c) => (
+                <TableCell class="max-w-xs truncate text-sm">
+                  {row[c.key] === null || row[c.key] === undefined ? '-' : typeof row[c.key] === 'object' ? JSON.stringify(row[c.key]) : String(row[c.key])}
+                </TableCell>
+              ))}
+              {canDelete && (
+                <TableCell class="text-right">
+                  <Button type="button" size="sm" variant="error" data-org-crud-delete={String(row[def.primaryKey])}>
+                    {tt.crud.delete}
+                  </Button>
+                </TableCell>
+              )}
+            </TableRow>
+          ))
+        )}
+      </TableBody>
+    </Table>
+  </ScrollRegion>
+
+  {canCreate && editableCols.length > 0 && (
+    <Card>
+      <CardHeader>
+        <CardTitle>{tt.crud.createTitle}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <form data-org-crud-form class="grid gap-4 sm:grid-cols-2">
+          {editableCols.map((c) => (
+            <label class="flex flex-col gap-1 text-sm">
+              <span class="font-medium">{c.key}{c.notNull && !c.hasDefault ? ' *' : ''}</span>
+              {c.type === 'boolean' ? (
+                <input type="checkbox" name={c.key} data-type="boolean" class="size-4 accent-primary" />
+              ) : (
+                <input
+                  class="rounded-md border bg-background px-2.5 py-1.5 text-sm"
+                  name={c.key}
+                  data-type={c.type}
+                  type={c.type === 'number' ? 'number' : c.type === 'date' ? 'datetime-local' : 'text'}
+                  required={c.notNull && !c.hasDefault}
+                />
+              )}
+            </label>
+          ))}
+          <div class="flex items-center gap-3 sm:col-span-2">
+            <Button type="submit">{tt.crud.save}</Button>
+            <output data-org-crud-status class="text-sm text-muted-foreground" aria-live="polite"></output>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+  )}
+
+  <div
+    data-org-crud-root
+    data-api-url={apiUrl}
+    data-resource={def.id}
+    data-org-id={organizationId}
+    data-confirm-delete={tt.crud.confirmDelete}
+    hidden
+  ></div>
+</main>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-org-crud-root]');
+  const apiUrl = root?.dataset.apiUrl ?? '';
+  const resource = root?.dataset.resource ?? '';
+  const orgId = root?.dataset.orgId ?? '';
+  const confirmMsg = root?.dataset.confirmDelete ?? 'Delete?';
+
+  const form = document.querySelector<HTMLFormElement>('[data-org-crud-form]');
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload: Record<string, unknown> = {};
+    for (const el of Array.from(form.elements) as HTMLInputElement[]) {
+      if (!el.name) continue;
+      const type = el.dataset.type;
+      if (type === 'boolean') payload[el.name] = el.checked;
+      else if (el.value === '') continue;
+      else if (type === 'number') payload[el.name] = Number(el.value);
+      else if (type === 'date') payload[el.name] = new Date(el.value).toISOString();
+      else payload[el.name] = el.value;
+    }
+    const status = form.querySelector('[data-org-crud-status]');
+    const res = await fetch(apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) window.location.reload();
+    else if (status) status.textContent = `HTTP ${res.status}`;
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-org-crud-delete]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (!confirm(confirmMsg)) return;
+      const id = btn.dataset.orgCrudDelete;
+      if (!id) return;
+      const res = await fetch(`/api/crud/${encodeURIComponent(resource)}/${encodeURIComponent(id)}?organizationId=${encodeURIComponent(orgId)}`, {
+        method: 'DELETE',
+      });
+      if (res.ok) window.location.reload();
+    });
+  });
+</script>
