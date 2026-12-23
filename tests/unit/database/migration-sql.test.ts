@@ -115,10 +115,10 @@ describe("splitSqlStatements", () => {
     }
   });
 
-  it("never produces two 0007 services-search migration files (regression: duplicate migration)", () => {
+  it("keeps a single pre-production baseline migration file (0000_baseline.sql)", () => {
     const dir = resolve(process.cwd(), "src/database/migrations");
-    const files = readdirSync(dir).filter((f) => /^0007_/.test(f));
-    expect(files).toEqual(["0007_services_search_vector.sql"]);
+    const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
+    expect(files).toEqual(["0000_baseline.sql"]);
   });
 });
 
