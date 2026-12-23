@@ -236,17 +236,59 @@ export async function fetchOrgData(headers: Headers, orgSlug: string) {
   const fullOrg = await auth.api.getFullOrganization({
     query: { organizationSlug: orgSlug },
     headers,
-  });
-  if (!fullOrg) return null;
+  }).catch(() => null);
 
-  const members = fullOrg.members ?? [];
-
-  // Verify the caller is a member of this organization
-  const callerRole = getUserOrgRole(members as OrgMember[], session.user.id);
-  if (!callerRole && session.user.role !== 'admin') {
-    throw new Error('Unauthorized: you are not a member of this organization');
+  if (fullOrg) {
+    const members = fullOrg.members ?? [];
+    const callerRole = getUserOrgRole(members as OrgMember[], session.user.id);
+    if (!callerRole && session.user.role !== 'admin') {
+      throw new Error('Unauthorized: you are not a member of this organization');
+    }
+    return { org: fullOrg, members };
   }
-  return { org: fullOrg, members };
+
+  // Mode supervision Super-Admin : un administrateur global peut consulter une organisation
+  // même s'il n'en est pas membre direct (getFullOrganization renvoie null pour les non-membres).
+  if (session.user.role === 'admin') {
+    const db = getDrizzle();
+    const [orgRow] = await db.select().from(orgTable).where(eq(orgTable.slug, orgSlug)).limit(1);
+    if (!orgRow) return null;
+    const memberRows = await db
+      .select({
+        id: member.id,
+        organizationId: member.organizationId,
+        userId: member.userId,
+        role: member.role,
+        createdAt: member.createdAt,
+        userName: userTable.name,
+        userEmail: userTable.email,
+        userImage: userTable.image,
+      })
+      .from(member)
+      .leftJoin(userTable, eq(member.userId, userTable.id))
+      .where(eq(member.organizationId, orgRow.id));
+    const members = memberRows.map((m) => ({
+      id: m.id,
+      organizationId: m.organizationId,
+      userId: m.userId,
+      role: m.role,
+      createdAt: m.createdAt,
+      user: {
+        id: m.userId,
+        name: m.userName ?? '',
+        email: m.userEmail ?? '',
+        image: m.userImage ?? undefined,
+      },
+    }));
+    const synthesized = {
+      ...orgRow,
+      members,
+      invitations: [],
+    } as unknown as FullOrganization;
+    return { org: synthesized, members };
+  }
+
+  return null;
 }
 
 export interface OrgMember {
