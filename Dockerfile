@@ -1,5 +1,5 @@
 # ── Stage 1 : Install & Build ─────────────────────────────────────────
-FROM node:22-slim AS builder
+FROM node:26-slim AS builder
 
 RUN corepack enable pnpm
 
@@ -24,7 +24,7 @@ RUN pnpm build
 RUN pnpm prune --prod
 
 # ── Stage 2 : Runtime ─────────────────────────────────────────────────
-FROM node:22-slim AS runtime
+FROM node:26-slim AS runtime
 
 # Security: run as non-root user
 RUN groupadd --gid 1001 polyweb && \

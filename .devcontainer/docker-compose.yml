@@ -1,8 +1,8 @@
 # Service de développement (repris de les-rochers-blancs, adapté) :
-# conteneur Node 22 monté sur le dépôt, branché sur le Postgres et Mailpit du compose principal.
+# conteneur Node 26 monté sur le dépôt, branché sur le Postgres et Mailpit du compose principal.
 services:
   workspace:
-    image: mcr.microsoft.com/devcontainers/javascript-node:22
+    image: mcr.microsoft.com/devcontainers/javascript-node:26
     volumes:
       - ..:/workspaces/polyweb:cached
     command: sleep infinity

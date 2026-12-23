@@ -8,7 +8,7 @@
 
 ## Prerequisites
 
-- **Node.js** ≥ 22.12.0
+- **Node.js** ≥ 26.0.0
 - **pnpm** ≥ 10 (enable via `corepack enable`)
 - **PostgreSQL** 16 (local or Docker)
 - **Git** configured with SSH keys (recommended)
