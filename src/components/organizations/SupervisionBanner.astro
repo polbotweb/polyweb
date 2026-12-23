@@ -14,8 +14,8 @@ const { locale, orgSlug, orgName } = Astro.props;
 const tt = getTenancyTranslations(locale);
 const exitTarget = `/${locale}/admin/organizations`;
 ---
-<div
-  role="status"
+<aside
+  aria-label={tt.supervision.badge}
   data-supervision-banner
   data-org-slug={orgSlug}
   data-exit-target={exitTarget}
@@ -29,7 +29,7 @@ const exitTarget = `/${locale}/admin/organizations`;
   <Button type="button" size="sm" variant="outline" data-supervision-exit>
     {tt.supervision.exit}
   </Button>
-</div>
+</aside>
 <script>
   document.querySelectorAll<HTMLButtonElement>('[data-supervision-exit]').forEach((btn) => {
     if (btn.dataset.bound) return;
