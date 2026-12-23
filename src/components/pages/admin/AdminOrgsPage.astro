@@ -1,7 +1,8 @@
 ---
 import type { AuthTranslations, Locale } from '@i18n/config';
 import type { AppUser } from '@/lib/types';
-import type { Organization } from '@/lib/auth-data';
+import type { SuperAdminOrgRow } from '@/core/tenancy/modules';
+import { getTenancyTranslations } from '@/core/tenancy/i18n';
 import { Table, TableHeader, TableHead, TableBody, TableRow, TableCell } from '@atoms/table';
 import { Card, CardContent } from '@atoms/card';
 import Badge from '@atoms/badge/Badge.astro';
@@ -12,18 +13,28 @@ import { safeUrl } from '@lib/sanitize';
 import { DataView } from '@molecules/DataView';
 import { ScrollRegion } from '@molecules/ScrollRegion';
 
+interface Metrics {
+  totalOrgs: number;
+  activeOrgs: number;
+  suspendedOrgs: number;
+  totalMemberships: number;
+  totalSites: number;
+}
+
 interface Props {
   t: AuthTranslations;
   locale: Locale;
   user: AppUser;
-  adminOrgs: Organization[];
+  adminOrgs: SuperAdminOrgRow[];
+  metrics?: Metrics;
 }
 
-const { t, locale, adminOrgs } = Astro.props;
+const { t, locale, adminOrgs, metrics } = Astro.props;
 const ta = t.admin;
+const tt = getTenancyTranslations(locale);
 
 function formatShortDate(d: Date | string | null) {
-  if (!d) return '—';
+  if (!d) return '-';
   return new Date(d).toLocaleDateString(locale, {
     year: 'numeric', month: 'short', day: 'numeric',
   });
@@ -34,6 +45,16 @@ function isoDate(d: Date | string | null) {
   return new Date(d).toISOString();
 }
 ---
+
+{metrics && (
+  <div class="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+    <Card><CardContent class="p-4"><p class="text-xs text-muted-foreground">{tt.governance.metrics.totalOrgs}</p><p class="mt-1 text-2xl font-bold">{metrics.totalOrgs}</p></CardContent></Card>
+    <Card><CardContent class="p-4"><p class="text-xs text-muted-foreground">{tt.governance.metrics.activeOrgs}</p><p class="mt-1 text-2xl font-bold text-success">{metrics.activeOrgs}</p></CardContent></Card>
+    <Card><CardContent class="p-4"><p class="text-xs text-muted-foreground">{tt.governance.metrics.suspendedOrgs}</p><p class="mt-1 text-2xl font-bold text-error">{metrics.suspendedOrgs}</p></CardContent></Card>
+    <Card><CardContent class="p-4"><p class="text-xs text-muted-foreground">{tt.governance.metrics.totalMemberships}</p><p class="mt-1 text-2xl font-bold">{metrics.totalMemberships}</p></CardContent></Card>
+    <Card><CardContent class="p-4"><p class="text-xs text-muted-foreground">{tt.governance.metrics.totalSites}</p><p class="mt-1 text-2xl font-bold">{metrics.totalSites}</p></CardContent></Card>
+  </div>
+)}
 
 <DataView>
   <Fragment slot="toolbar-start">
@@ -55,95 +76,144 @@ function isoDate(d: Date | string | null) {
     </NativeSelect>
   </Fragment>
 
-  <!-- ─── Table view ─── -->
+  <!-- Table view -->
   <ScrollRegion slot="table" label={ta.tabs.organizations} class="rounded-md border">
     <Table>
       <TableHeader>
         <TableRow>
           <TableHead>{ta.organizations.columns.name}</TableHead>
           <TableHead>{ta.organizations.columns.slug}</TableHead>
+          <TableHead>{tt.governance.columns.status}</TableHead>
+          <TableHead>{tt.governance.columns.plan}</TableHead>
           <TableHead>{ta.organizations.columns.owner}</TableHead>
           <TableHead>{ta.organizations.columns.members}</TableHead>
-          <TableHead>{ta.organizations.columns.created}</TableHead>
-          <TableHead class="text-right">{ta.organizations.columns.actions}</TableHead>
+          <TableHead>{tt.governance.columns.sites}</TableHead>
+          <TableHead>{tt.governance.columns.modules}</TableHead>
+          <TableHead>{ta.organizations.columns.createdAt}</TableHead>
+          <TableHead class="text-right">{tt.governance.columns.actions}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody id="admin-orgs-tbody">
         {adminOrgs.length === 0 ? (
           <TableRow>
-            <TableCell colspan={6} class="text-center text-muted-foreground py-8">
+            <TableCell colspan={10} class="text-center text-muted-foreground py-8">
               {ta.organizations.noResults}
             </TableCell>
           </TableRow>
         ) : (
-          adminOrgs.map((org) => (
-            <TableRow
-              class="admin-org-row"
-              data-name={org.name.toLowerCase()}
-              data-slug={org.slug.toLowerCase()}
-              data-members={org.memberCount}
-              data-date={isoDate(org.createdAt)}
-              data-org-id={org.id}
-            >
-              <TableCell>
-                <div class="flex items-center gap-2">
-                  {org.logo && safeUrl(org.logo) && <img src={safeUrl(org.logo)!} alt={org.name} class="w-6 h-6 rounded" />}
-                  <span class="font-medium">{org.name}</span>
-                </div>
-              </TableCell>
-              <TableCell class="text-sm text-muted-foreground">/{org.slug}</TableCell>
-              <TableCell class="text-sm">{org.ownerName ?? '—'}</TableCell>
-              <TableCell>
-                <Badge variant="outline" size="sm">{org.memberCount}</Badge>
-              </TableCell>
-              <TableCell class="text-sm text-muted-foreground">
-                {formatShortDate(org.createdAt)}
-              </TableCell>
-              <TableCell class="text-right">
-                <Button size="sm" variant="error" class="admin-delete-org-btn" data-org-id={org.id}>
-                  {ta.organizations.actions.delete}
-                </Button>
-              </TableCell>
-            </TableRow>
-          ))
+          adminOrgs.map((org) => {
+            const activeMods = org.totalModulesCount - org.disabledModulesCount;
+            return (
+              <TableRow
+                class="admin-org-row"
+                data-name={org.name.toLowerCase()}
+                data-slug={org.slug.toLowerCase()}
+                data-members={org.memberCount}
+                data-date={isoDate(org.createdAt)}
+                data-org-id={org.id}
+              >
+                <TableCell>
+                  <div class="flex items-center gap-2">
+                    {org.logo && safeUrl(org.logo) && <img src={safeUrl(org.logo)!} alt={org.name} class="w-6 h-6 rounded" />}
+                    <span class="font-medium">{org.name}</span>
+                  </div>
+                </TableCell>
+                <TableCell class="text-sm text-muted-foreground">/{org.slug}</TableCell>
+                <TableCell>
+                  <Badge variant={org.governance.status === 'active' ? 'success' : 'error'} size="sm">
+                    {tt.governance.statuses[org.governance.status]}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <Badge variant="outline" size="sm">{tt.governance.plans[org.governance.plan]}</Badge>
+                </TableCell>
+                <TableCell class="text-sm">{org.ownerName ?? '-'}</TableCell>
+                <TableCell><Badge variant="outline" size="sm">{org.memberCount}</Badge></TableCell>
+                <TableCell><Badge variant="outline" size="sm">{org.siteCount}</Badge></TableCell>
+                <TableCell class="text-xs text-muted-foreground">{activeMods}/{org.totalModulesCount}</TableCell>
+                <TableCell class="text-sm text-muted-foreground">{formatShortDate(org.createdAt)}</TableCell>
+                <TableCell class="text-right">
+                  <div class="flex flex-wrap justify-end gap-1.5">
+                    <Button
+                      size="sm"
+                      variant="primary"
+                      class="admin-supervise-org-btn"
+                      data-org-slug={org.slug}
+                      data-target-url={`/${locale}/organizations/${org.slug}/members`}
+                    >
+                      {tt.supervision.enter}
+                    </Button>
+                    <Button size="sm" variant="outline" href={`/${locale}/admin/organizations/${org.slug}`}>
+                      {tt.governance.manage}
+                    </Button>
+                    <Button size="sm" variant="error" class="admin-delete-org-btn" data-org-id={org.id}>
+                      {ta.organizations.actions.delete}
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            );
+          })
         )}
       </TableBody>
     </Table>
   </ScrollRegion>
 
-  <!-- ─── Cards view (mobile) ─── -->
+  <!-- Cards view (mobile) -->
   <div slot="cards" class="grid gap-3" id="admin-orgs-cards">
     {adminOrgs.length === 0 ? (
       <p class="text-center text-muted-foreground py-8">{ta.organizations.noResults}</p>
     ) : (
-      adminOrgs.map((org) => (
-        <Card
-          class="admin-org-card"
-          data-name={org.name.toLowerCase()}
-          data-slug={org.slug.toLowerCase()}
-          data-members={org.memberCount}
-          data-date={isoDate(org.createdAt)}
-          data-org-id={org.id}
-        >
-          <CardContent class="p-4">
-            <div class="flex items-center gap-3 mb-2">
-              {org.logo && safeUrl(org.logo) && <img src={safeUrl(org.logo)!} alt={org.name} class="w-8 h-8 rounded" />}
-              <div class="flex-1 min-w-0">
-                <p class="font-medium text-sm truncate">{org.name}</p>
-                <p class="text-xs text-muted-foreground">/{org.slug}</p>
+      adminOrgs.map((org) => {
+        const activeMods = org.totalModulesCount - org.disabledModulesCount;
+        return (
+          <Card
+            class="admin-org-card"
+            data-name={org.name.toLowerCase()}
+            data-slug={org.slug.toLowerCase()}
+            data-members={org.memberCount}
+            data-date={isoDate(org.createdAt)}
+            data-org-id={org.id}
+          >
+            <CardContent class="p-4">
+              <div class="flex items-center gap-3 mb-2">
+                {org.logo && safeUrl(org.logo) && <img src={safeUrl(org.logo)!} alt={org.name} class="w-8 h-8 rounded" />}
+                <div class="flex-1 min-w-0">
+                  <p class="font-medium text-sm truncate">{org.name}</p>
+                  <p class="text-xs text-muted-foreground">/{org.slug}</p>
+                </div>
+                <Badge variant={org.governance.status === 'active' ? 'success' : 'error'} size="sm">
+                  {tt.governance.statuses[org.governance.status]}
+                </Badge>
               </div>
-              <Badge variant="outline" size="sm">{org.memberCount} {ta.organizations.columns.members.toLowerCase()}</Badge>
-            </div>
-            <div class="flex items-center justify-between text-xs text-muted-foreground mb-3">
-              <span>{ta.organizations.columns.owner}: {org.ownerName ?? '—'}</span>
-              <span>{formatShortDate(org.createdAt)}</span>
-            </div>
-            <Button size="sm" variant="error" class="admin-delete-org-btn w-full" data-org-id={org.id}>
-              {ta.organizations.actions.delete}
-            </Button>
-          </CardContent>
-        </Card>
-      ))
+              <div class="flex flex-wrap gap-2 text-xs text-muted-foreground mb-3">
+                <span>{tt.governance.plans[org.governance.plan]}</span>
+                <span>&middot;</span>
+                <span>{org.memberCount} {ta.organizations.columns.members.toLowerCase()}</span>
+                <span>&middot;</span>
+                <span>{activeMods}/{org.totalModulesCount} {tt.governance.columns.modules.toLowerCase()}</span>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  variant="primary"
+                  class="admin-supervise-org-btn"
+                  data-org-slug={org.slug}
+                  data-target-url={`/${locale}/organizations/${org.slug}/members`}
+                >
+                  {tt.supervision.enter}
+                </Button>
+                <Button size="sm" variant="outline" href={`/${locale}/admin/organizations/${org.slug}`}>
+                  {tt.governance.manage}
+                </Button>
+                <Button size="sm" variant="error" class="admin-delete-org-btn" data-org-id={org.id}>
+                  {ta.organizations.actions.delete}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        );
+      })
     )}
   </div>
 </DataView>
@@ -151,9 +221,9 @@ function isoDate(d: Date | string | null) {
 <div
   id="admin-orgs-data"
   class="hidden"
-  data-t-deleted={ta.organizations.deleted}
   data-t-confirm-delete={ta.organizations.confirmDelete}
-  data-t-error={t.admin.cms.common.error}
+  data-t-deleted={ta.organizations.deleted}
+  data-t-error={t.errors.unexpected}
 ></div>
 
 <script>
@@ -161,10 +231,10 @@ function isoDate(d: Date | string | null) {
   import { toast } from '@atoms/toast';
 
   function init() {
-    const d = document.getElementById('admin-orgs-data')?.dataset ?? {};
-    const rows = () => document.querySelectorAll<HTMLElement>('.admin-org-row');
-    const cards = () => document.querySelectorAll<HTMLElement>('.admin-org-card');
-    const items = () => [...rows(), ...cards()];
+    const dataEl = document.getElementById('admin-orgs-data');
+    if (!dataEl) return;
+    const d = dataEl.dataset;
+    const items = () => [...document.querySelectorAll<HTMLElement>('.admin-org-row, .admin-org-card')];
 
     function getSelect(id: string): HTMLSelectElement | null {
       const el = document.getElementById(id);
@@ -172,7 +242,6 @@ function isoDate(d: Date | string | null) {
         ?? el as HTMLSelectElement | null;
     }
 
-    // ─── Filter & Sort ───
     const searchInput = document.getElementById('admin-org-search') as HTMLInputElement | null;
     const sortSelect = getSelect('admin-org-sort');
 
@@ -207,8 +276,26 @@ function isoDate(d: Date | string | null) {
     searchInput?.addEventListener('input', applyFilters);
     sortSelect?.addEventListener('change', () => { applySort(); applyFilters(); });
 
-    // ─── Delete ───
+    document.querySelectorAll<HTMLElement>('.admin-supervise-org-btn').forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', async () => {
+        const slug = btn.dataset.orgSlug;
+        const target = btn.dataset.targetUrl;
+        if (!slug || !target) return;
+        const res = await fetch(`/api/admin/organizations/${encodeURIComponent(slug)}/supervision`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'start' }),
+        });
+        if (res.ok) window.location.href = target;
+        else toast.error(d.tError ?? 'Error');
+      });
+    });
+
     document.querySelectorAll<HTMLElement>('.admin-delete-org-btn').forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
       btn.addEventListener('click', async () => {
         const orgId = btn.dataset.orgId;
         if (!orgId || !confirm(d.tConfirmDelete ?? '')) return;

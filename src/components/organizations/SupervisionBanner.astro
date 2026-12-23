@@ -1,0 +1,51 @@
+---
+import type { Locale } from '@i18n/config';
+import { getTenancyTranslations } from '@/core/tenancy/i18n';
+import Badge from '@atoms/badge/Badge.astro';
+import Button from '@atoms/button/Button.astro';
+
+interface Props {
+  locale: Locale;
+  orgSlug: string;
+  orgName: string;
+}
+
+const { locale, orgSlug, orgName } = Astro.props;
+const tt = getTenancyTranslations(locale);
+const exitTarget = `/${locale}/admin/organizations`;
+---
+<div
+  role="status"
+  data-supervision-banner
+  data-org-slug={orgSlug}
+  data-exit-target={exitTarget}
+  class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-warning/40 bg-warning/10 px-4 py-2.5 text-sm"
+>
+  <div class="flex flex-wrap items-center gap-2">
+    <Badge variant="warning" size="sm">{tt.supervision.badge}</Badge>
+    <span class="font-medium">{orgName}</span>
+    <span class="text-muted-foreground">{tt.supervision.banner} {tt.supervision.auditNotice}</span>
+  </div>
+  <Button type="button" size="sm" variant="outline" data-supervision-exit>
+    {tt.supervision.exit}
+  </Button>
+</div>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-supervision-exit]').forEach((btn) => {
+    if (btn.dataset.bound) return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', async () => {
+      const banner = btn.closest<HTMLElement>('[data-supervision-banner]');
+      const slug = banner?.dataset.orgSlug;
+      const target = banner?.dataset.exitTarget ?? '/';
+      if (slug) {
+        await fetch(`/api/admin/organizations/${encodeURIComponent(slug)}/supervision`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'stop' }),
+        }).catch(() => {});
+      }
+      window.location.href = target;
+    });
+  });
+</script>

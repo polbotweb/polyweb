@@ -1,10 +1,11 @@
 ---
+import { Effect } from 'effect';
 import type { AuthTranslations, Locale } from '@i18n/config';
-import { getAuthUrl, getOrgUrl } from '@i18n/utils';
-import { getModuleLabel } from '@/core/localization/module-labels';
-import { getModerationTranslations } from '@/core/moderation/i18n';
+import { getAuthUrl, getOrgUrl, type OrgSubpage } from '@i18n/utils';
 import type { FullOrganization } from '@/lib/auth-data';
-import type { OrgSubpage } from '@i18n/utils';
+import { isGlobalAdmin, isOrganizationAdminRole, tenantPermission } from '@/core/permissions/tenant';
+import { getOrgModuleStates, ORG_MODULES, type OrgModuleGroup, type OrgModuleId, type OrgModuleState } from '@/core/tenancy/modules';
+import { getTenancyTranslations } from '@/core/tenancy/i18n';
 import ArrowLeftIcon from '@tabler/icons/outline/arrow-left.svg';
 import FileTextIcon from '@tabler/icons/outline/file-text.svg';
 import PhotoIcon from '@tabler/icons/outline/photo.svg';
@@ -15,44 +16,222 @@ import WorldIcon from '@tabler/icons/outline/world.svg';
 import HistoryIcon from '@tabler/icons/outline/history.svg';
 import FlagIcon from '@tabler/icons/outline/flag.svg';
 import BriefcaseIcon from '@tabler/icons/outline/briefcase.svg';
-import SearchPalette from '@organisms/SearchPalette/SearchPalette.astro';
-import { exportsI18n } from '@/core/exports/i18n';
-import { opsI18n } from '@/core/ops/i18n';
 import ServerCogIcon from '@tabler/icons/outline/server-cog.svg';
 import SearchIcon from '@tabler/icons/outline/search.svg';
 import FileExportIcon from '@tabler/icons/outline/file-export.svg';
 import FileImportIcon from '@tabler/icons/outline/file-import.svg';
+import ShoppingBagIcon from '@tabler/icons/outline/shopping-bag.svg';
+import ReceiptIcon from '@tabler/icons/outline/receipt.svg';
+import TruckIcon from '@tabler/icons/outline/truck.svg';
+import BuildingBankIcon from '@tabler/icons/outline/building-bank.svg';
+import CalculatorIcon from '@tabler/icons/outline/calculator.svg';
+import CalendarIcon from '@tabler/icons/outline/calendar.svg';
+import KeyIcon from '@tabler/icons/outline/key.svg';
+import WebhookIcon from '@tabler/icons/outline/webhook.svg';
+import CreditCardIcon from '@tabler/icons/outline/credit-card.svg';
+import MessageIcon from '@tabler/icons/outline/messages.svg';
+import TagIcon from '@tabler/icons/outline/tag.svg';
+import BookIcon from '@tabler/icons/outline/book.svg';
+import SearchPalette from '@organisms/SearchPalette/SearchPalette.astro';
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail, SidebarSeparator } from '@atoms/sidebar';
 import { Avatar, AvatarImage, AvatarFallback } from '@atoms/avatar';
 import { safeUrl } from '@lib/sanitize';
 
-interface Props { t: AuthTranslations; locale: Locale; org: FullOrganization; activeItem?: OrgSubpage; orgRole?: string | null; }
+interface Props {
+  t: AuthTranslations;
+  locale: Locale;
+  org: FullOrganization;
+  activeItem?: OrgSubpage;
+  orgRole?: string | null;
+  moduleStates?: Record<OrgModuleId, OrgModuleState>;
+}
+
 const { t, locale, org, activeItem, orgRole } = Astro.props;
+const tt = getTenancyTranslations(locale);
 const dashboardUrl = getAuthUrl(locale, 'dashboard', t);
-const canManage = orgRole === 'admin' || orgRole === 'owner';
-const navItems: { id: OrgSubpage; title: string; url: string; icon: typeof UsersIcon; show: boolean }[] = [
+const user = Astro.locals.user;
+const isSuperAdmin = isGlobalAdmin(user);
+const canManage = isSuperAdmin || isOrganizationAdminRole(orgRole);
+
+const moduleStates = Astro.props.moduleStates
+  ?? (await Effect.runPromise(getOrgModuleStates(org.id).pipe(Effect.orElseSucceed(() => null))));
+
+const isEnabled = (id: OrgModuleId): boolean => (moduleStates ? (moduleStates[id]?.enabled ?? true) : true);
+
+// Evaluate permissions once per module (fast path for global admin & org owner/admin)
+const allowedModules = new Set<OrgModuleId>();
+if (canManage) {
+  for (const mod of ORG_MODULES) {
+    if (isEnabled(mod.id)) allowedModules.add(mod.id);
+  }
+} else if (user) {
+  const checks = await Promise.all(
+    ORG_MODULES.filter((mod) => isEnabled(mod.id)).map(async (mod) => {
+      const dec = await Effect.runPromise(
+        tenantPermission(user, org.id, mod.permission).pipe(Effect.orElseSucceed(() => ({ allowed: false as const, reason: 'insufficient-role' as const }))),
+      );
+      return dec.allowed ? mod.id : null;
+    }),
+  );
+  for (const id of checks) if (id) allowedModules.add(id);
+}
+
+type IconComp = typeof UsersIcon;
+interface NavItem {
+  id: OrgSubpage;
+  title: string;
+  url: string;
+  icon: IconComp;
+  show: boolean;
+}
+
+const iconFor = (id: OrgModuleId): IconComp => {
+  switch (id) {
+    case 'shop':
+    case 'orders':
+    case 'returns':
+      return ShoppingBagIcon;
+    case 'subscriptions':
+    case 'payments':
+      return CreditCardIcon;
+    case 'bookings':
+    case 'events':
+      return CalendarIcon;
+    case 'sales':
+    case 'purchasing':
+    case 'tax':
+      return ReceiptIcon;
+    case 'banking':
+      return BuildingBankIcon;
+    case 'accounting':
+      return CalculatorIcon;
+    case 'logistics':
+      return TruckIcon;
+    case 'crm':
+      return UsersIcon;
+    case 'blog':
+      return FileTextIcon;
+    case 'services':
+      return BriefcaseIcon;
+    case 'formations':
+    case 'courses':
+      return BookIcon;
+    case 'media':
+      return PhotoIcon;
+    case 'forums':
+      return MessageIcon;
+    case 'classifieds':
+      return TagIcon;
+    case 'moderation':
+      return FlagIcon;
+    case 'exports':
+      return FileExportIcon;
+    case 'imports':
+      return FileImportIcon;
+    case 'search':
+      return SearchIcon;
+    case 'operations':
+      return ServerCogIcon;
+    case 'apiTokens':
+      return KeyIcon;
+    case 'webhooks':
+      return WebhookIcon;
+  }
+};
+
+const orgItems: NavItem[] = [
   { id: 'members', title: t.organizations.members.title, url: getOrgUrl(locale, org.slug, 'members'), icon: UsersIcon, show: true },
   { id: 'roles', title: t.organizations.roles.title, url: getOrgUrl(locale, org.slug, 'roles'), icon: ShieldIcon, show: canManage },
   { id: 'sites', title: t.organizations.siteAccess.title, url: getOrgUrl(locale, org.slug, 'sites'), icon: WorldIcon, show: canManage },
   { id: 'audit', title: t.organizations.audit.title, url: getOrgUrl(locale, org.slug, 'audit'), icon: HistoryIcon, show: canManage },
-  { id: 'moderation', title: getModerationTranslations(locale).title, url: getOrgUrl(locale, org.slug, 'moderation'), icon: FlagIcon, show: canManage },
-  { id: 'blog', title: t.organizations.blog.title, url: getOrgUrl(locale, org.slug, 'blog'), icon: FileTextIcon, show: canManage },
-  { id: 'services', title: getModuleLabel('services', locale), url: getOrgUrl(locale, org.slug, 'services'), icon: BriefcaseIcon, show: canManage },
-  { id: 'media', title: t.organizations.media.title, url: getOrgUrl(locale, org.slug, 'media'), icon: PhotoIcon, show: canManage },
   { id: 'settings', title: t.organizations.settings.title, url: getOrgUrl(locale, org.slug, 'settings'), icon: SettingsIcon, show: canManage },
-  { id: 'search', title: exportsI18n(locale).nav.search, url: getOrgUrl(locale, org.slug, 'search'), icon: SearchIcon, show: true },
-  { id: 'exports', title: exportsI18n(locale).nav.exports, url: getOrgUrl(locale, org.slug, 'exports'), icon: FileExportIcon, show: true },
-  { id: 'imports', title: exportsI18n(locale).nav.imports, url: getOrgUrl(locale, org.slug, 'imports'), icon: FileImportIcon, show: canManage },
-  { id: 'operations', title: opsI18n(locale).admin.title, url: getOrgUrl(locale, org.slug, 'operations'), icon: ServerCogIcon, show: canManage },
 ];
-const paletteActions = navItems.filter((i) => i.show).map((i) => ({ title: i.title, url: i.url }));
+
+const GROUP_ORDER: readonly OrgModuleGroup[] = ['commerce', 'finance', 'operations', 'content', 'community', 'platform'];
+
+const moduleGroups = GROUP_ORDER.map((group) => ({
+  group,
+  label: tt.groups[group],
+  items: ORG_MODULES.filter((m) => m.group === group && allowedModules.has(m.id)).map((m): NavItem => ({
+    id: m.subpage as OrgSubpage,
+    title: tt.modules[m.id],
+    url: getOrgUrl(locale, org.slug, m.subpage as OrgSubpage),
+    icon: iconFor(m.id),
+    show: true,
+  })),
+})).filter((g) => g.items.length > 0);
+
+const paletteActions = [
+  ...orgItems.filter((i) => i.show),
+  ...moduleGroups.flatMap((g) => g.items),
+].map((i) => ({ title: i.title, url: i.url }));
 ---
 <Sidebar collapsible="icon">
-  <SidebarHeader><SidebarMenu><SidebarMenuItem><SidebarMenuButton size="lg" href={getOrgUrl(locale, org.slug, 'members')}><Avatar class="size-10 shrink-0 rounded-lg">{org.logo && safeUrl(org.logo) && <AvatarImage src={safeUrl(org.logo)!} alt={org.name} />}<AvatarFallback class="rounded-lg">{org.name.charAt(0).toUpperCase()}</AvatarFallback></Avatar><div class="grid flex-1 text-left text-sm leading-tight"><span class="truncate font-semibold">{org.name}</span><span class="text-sidebar-foreground/70 truncate text-xs">/{org.slug}</span></div></SidebarMenuButton></SidebarMenuItem></SidebarMenu><SearchPalette locale={locale} org={org.slug} actions={paletteActions} /></SidebarHeader>
+  <SidebarHeader>
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <SidebarMenuButton size="lg" href={getOrgUrl(locale, org.slug, 'members')}>
+          <Avatar class="size-10 shrink-0 rounded-lg">
+            {org.logo && safeUrl(org.logo) && <AvatarImage src={safeUrl(org.logo)!} alt={org.name} />}
+            <AvatarFallback class="rounded-lg">{org.name.charAt(0).toUpperCase()}</AvatarFallback>
+          </Avatar>
+          <div class="grid flex-1 text-left text-sm leading-tight">
+            <span class="truncate font-semibold">{org.name}</span>
+            <span class="text-sidebar-foreground/70 truncate text-xs">/{org.slug}</span>
+          </div>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    </SidebarMenu>
+    <SearchPalette locale={locale} org={org.slug} actions={paletteActions} />
+  </SidebarHeader>
   <SidebarSeparator />
   <SidebarContent>
-    <SidebarGroup><SidebarGroupContent><SidebarMenu><SidebarMenuItem><SidebarMenuButton href={dashboardUrl} tooltip={t.userMenu.dashboard}><ArrowLeftIcon class="size-4" /><span>{t.userMenu.dashboard}</span></SidebarMenuButton></SidebarMenuItem></SidebarMenu></SidebarGroupContent></SidebarGroup>
-    <SidebarGroup><SidebarGroupLabel>{t.userMenu.organizations}</SidebarGroupLabel><SidebarGroupContent><SidebarMenu>{navItems.filter(item => item.show).map((item) => <SidebarMenuItem><SidebarMenuButton href={item.url} isActive={activeItem === item.id} tooltip={item.title}><item.icon class="size-4" /><span>{item.title}</span></SidebarMenuButton></SidebarMenuItem>)}</SidebarMenu></SidebarGroupContent></SidebarGroup>
+    <SidebarGroup>
+      <SidebarGroupContent>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton href={dashboardUrl} tooltip={t.userMenu.dashboard}>
+              <ArrowLeftIcon class="size-4" />
+              <span>{t.userMenu.dashboard}</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarGroupContent>
+    </SidebarGroup>
+
+    <SidebarGroup>
+      <SidebarGroupLabel>{tt.groups.organization}</SidebarGroupLabel>
+      <SidebarGroupContent>
+        <SidebarMenu>
+          {orgItems.filter((item) => item.show).map((item) => (
+            <SidebarMenuItem>
+              <SidebarMenuButton href={item.url} isActive={activeItem === item.id} tooltip={item.title}>
+                <item.icon class="size-4" />
+                <span>{item.title}</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+      </SidebarGroupContent>
+    </SidebarGroup>
+
+    {moduleGroups.map((g) => (
+      <SidebarGroup>
+        <SidebarGroupLabel>{g.label}</SidebarGroupLabel>
+        <SidebarGroupContent>
+          <SidebarMenu>
+            {g.items.map((item) => (
+              <SidebarMenuItem>
+                <SidebarMenuButton href={item.url} isActive={activeItem === item.id} tooltip={item.title}>
+                  <item.icon class="size-4" />
+                  <span>{item.title}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
+    ))}
   </SidebarContent>
   <SidebarRail />
 </Sidebar>

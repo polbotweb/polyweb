@@ -1,0 +1,217 @@
+---
+/** Console Super-Admin : gouvernance (statut, plan, quotas) et activation granulaire des modules d'une organisation. */
+import { Effect } from 'effect';
+import { eq } from 'drizzle-orm';
+import { requireAdmin } from '@/lib/auth-guards';
+import { getDrizzle } from '@/database/drizzle';
+import { organization } from '@/database/schemas/auth.schema';
+import {
+  getOrgGovernance,
+  getOrgModuleStates,
+  ORG_MODULES,
+  type OrgModuleGroup,
+} from '@/core/tenancy/modules';
+import { ORG_GOVERNANCE_STATUSES, ORG_PLANS } from '@/core/tenancy/schema';
+import { getTenancyTranslations } from '@/core/tenancy/i18n';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import AuthLayout from '@organisms/AuthLayout/AuthLayout.astro';
+import AdminSidebar from '@organisms/AdminSidebar/AdminSidebar.astro';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@atoms/card';
+import Badge from '@atoms/badge/Badge.astro';
+import Button from '@atoms/button/Button.astro';
+import { Input } from '@atoms/input';
+import { Label } from '@atoms/label';
+import { NativeSelect, NativeSelectOption } from '@atoms/native-select';
+
+export const prerender = false;
+
+const result = await requireAdmin(Astro);
+if ('redirect' in result) return result.redirect;
+const { locale, authT } = result;
+const slug = Astro.params.slug;
+if (!slug) return Astro.redirect(`/${locale}/admin/organizations`);
+
+const [orgRow] = await getDrizzle().select().from(organization).where(eq(organization.slug, slug)).limit(1);
+if (!orgRow) return Astro.redirect(`/${locale}/admin/organizations`);
+
+const [governance, moduleStates] = await Promise.all([
+  Effect.runPromise(getOrgGovernance(orgRow.id)),
+  Effect.runPromise(getOrgModuleStates(orgRow.id)),
+]);
+
+const tt = getTenancyTranslations(locale);
+const groups: readonly OrgModuleGroup[] = ['commerce', 'finance', 'operations', 'content', 'community', 'platform'];
+const orgBackofficeUrl = `/${locale}/organizations/${orgRow.slug}/members`;
+---
+<BaseLayout title={`${tt.governance.title} - ${orgRow.name}`} description={tt.governance.subtitle}>
+  <AuthLayout title={`${orgRow.name} - ${tt.governance.title}`}>
+    <AdminSidebar slot="sidebar" t={authT} locale={locale} activeItem="organizations" />
+    <main class="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 sm:p-6" data-org-console data-slug={orgRow.slug} data-backoffice-url={orgBackofficeUrl} data-saved-label={tt.governance.saved}>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <a href={`/${locale}/admin/organizations`} class="text-sm text-muted-foreground hover:underline">
+            &larr; {tt.governance.backToOrgs}
+          </a>
+          <h1 class="mt-1 text-2xl font-bold">{orgRow.name} <span class="text-base font-normal text-muted-foreground">/{orgRow.slug}</span></h1>
+          <p class="text-sm text-muted-foreground">{tt.governance.subtitle}</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <Badge variant={governance.status === 'active' ? 'success' : 'error'}>
+            {tt.governance.statuses[governance.status]}
+          </Badge>
+          <Button type="button" variant="primary" data-enter-supervision>
+            {tt.supervision.enter}
+          </Button>
+        </div>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{tt.governance.title}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form data-governance-form class="grid gap-4 sm:grid-cols-2">
+            <div class="flex flex-col gap-1.5">
+              <Label for="gov-status">{tt.governance.statusLabel}</Label>
+              <NativeSelect id="gov-status" name="status">
+                {ORG_GOVERNANCE_STATUSES.map((s) => (
+                  <NativeSelectOption value={s} selected={governance.status === s}>
+                    {tt.governance.statuses[s]}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <Label for="gov-plan">{tt.governance.planLabel}</Label>
+              <NativeSelect id="gov-plan" name="plan">
+                {ORG_PLANS.map((p) => (
+                  <NativeSelectOption value={p} selected={governance.plan === p}>
+                    {tt.governance.plans[p]}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </div>
+            <div class="flex flex-col gap-1.5 sm:col-span-2">
+              <Label for="gov-reason">{tt.governance.suspendedReason}</Label>
+              <Input id="gov-reason" name="suspendedReason" value={governance.suspendedReason ?? ''} />
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <Label for="gov-members">{tt.governance.maxMembers}</Label>
+              <Input id="gov-members" name="maxMembers" type="number" min="1" placeholder={tt.governance.unlimitedHint} value={governance.maxMembers?.toString() ?? ''} />
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <Label for="gov-storage">{tt.governance.maxStorageMb}</Label>
+              <Input id="gov-storage" name="maxStorageMb" type="number" min="1" placeholder={tt.governance.unlimitedHint} value={governance.maxStorageMb?.toString() ?? ''} />
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <Label for="gov-api">{tt.governance.maxApiRequestsPerDay}</Label>
+              <Input id="gov-api" name="maxApiRequestsPerDay" type="number" min="1" placeholder={tt.governance.unlimitedHint} value={governance.maxApiRequestsPerDay?.toString() ?? ''} />
+            </div>
+            <div class="flex flex-col gap-1.5 sm:col-span-2">
+              <Label for="gov-notes">{tt.governance.notes}</Label>
+              <Input id="gov-notes" name="notes" value={governance.notes ?? ''} />
+            </div>
+            <div class="flex items-center gap-3 sm:col-span-2">
+              <Button type="submit">{tt.governance.save}</Button>
+              <output data-gov-status class="text-sm text-muted-foreground" aria-live="polite"></output>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{tt.governance.modulesTitle}</CardTitle>
+          <CardDescription>{tt.governance.modulesDescription}</CardDescription>
+        </CardHeader>
+        <CardContent class="flex flex-col gap-6">
+          {groups.map((group) => {
+            const mods = ORG_MODULES.filter((m) => m.group === group);
+            return (
+              <section class="flex flex-col gap-2">
+                <h2 class="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{tt.groups[group]}</h2>
+                <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {mods.map((mod) => {
+                    const enabled = moduleStates[mod.id]?.enabled ?? true;
+                    return (
+                      <label class="flex items-center justify-between gap-3 rounded-md border p-3 text-sm">
+                        <span class="font-medium">{tt.modules[mod.id]}</span>
+                        <input
+                          type="checkbox"
+                          class="size-4 accent-primary"
+                          checked={enabled}
+                          data-module-toggle={mod.id}
+                          aria-label={tt.modules[mod.id]}
+                        />
+                      </label>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
+          <output data-mod-status class="text-sm text-muted-foreground" aria-live="polite"></output>
+        </CardContent>
+      </Card>
+    </main>
+  </AuthLayout>
+</BaseLayout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-org-console]');
+  const slug = root?.dataset.slug ?? '';
+  const backofficeUrl = root?.dataset.backofficeUrl ?? '/';
+  const savedLabel = root?.dataset.savedLabel ?? 'Saved';
+
+  const supBtn = root?.querySelector<HTMLButtonElement>('[data-enter-supervision]');
+  supBtn?.addEventListener('click', async () => {
+    const res = await fetch(`/api/admin/organizations/${encodeURIComponent(slug)}/supervision`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'start' }),
+    });
+    if (res.ok) window.location.href = backofficeUrl;
+  });
+
+  const govForm = root?.querySelector<HTMLFormElement>('[data-governance-form]');
+  const govOut = root?.querySelector<HTMLOutputElement>('[data-gov-status]');
+  govForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(govForm);
+    const payload = {
+      status: String(fd.get('status') ?? 'active'),
+      plan: String(fd.get('plan') ?? 'standard'),
+      suspendedReason: String(fd.get('suspendedReason') ?? '') || null,
+      maxMembers: String(fd.get('maxMembers') ?? '') || null,
+      maxStorageMb: String(fd.get('maxStorageMb') ?? '') || null,
+      maxApiRequestsPerDay: String(fd.get('maxApiRequestsPerDay') ?? '') || null,
+      notes: String(fd.get('notes') ?? '') || null,
+    };
+    const res = await fetch(`/api/admin/organizations/${encodeURIComponent(slug)}/governance`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (govOut) govOut.textContent = res.ok ? savedLabel : `HTTP ${res.status}`;
+    if (res.ok) setTimeout(() => window.location.reload(), 400);
+  });
+
+  const modOut = root?.querySelector<HTMLOutputElement>('[data-mod-status]');
+  root?.querySelectorAll<HTMLInputElement>('[data-module-toggle]').forEach((cb) => {
+    cb.addEventListener('change', async () => {
+      const moduleId = cb.dataset.moduleToggle;
+      if (!moduleId) return;
+      const res = await fetch(`/api/admin/organizations/${encodeURIComponent(slug)}/modules`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ moduleId, enabled: cb.checked }),
+      });
+      if (!res.ok) {
+        cb.checked = !cb.checked;
+        if (modOut) modOut.textContent = `HTTP ${res.status}`;
+      } else if (modOut) {
+        modOut.textContent = savedLabel;
+      }
+    });
+  });
+</script>
