@@ -277,10 +277,16 @@ organisms/
   CookieConsent/
   Footer/
   Header/
+  ModuleAdminShell.astro
   OrgSidebar/
   PlatformAdmin/
   SearchPalette/
   Testimonials/
+organizations/
+  OrgAdminShell.astro
+  OrgCatalogModuleView.astro
+  OrgCrudResourceView.astro
+  SupervisionBanner.astro
 pages/
   AboutPage/
   CmsPage.astro
@@ -351,7 +357,7 @@ images/
 
 - **atoms/** — 48 components
 - **molecules/** — 6 components
-- **organisms/** — 17 components
+- **organisms/** — 18 components
 - **pages/** — 12 components
 - **wow/** — 9 components
 
@@ -481,6 +487,7 @@ infra/
   01-triggers.sql
   02-indexes.sql
   03-constraints.sql
+  04-rls.sql
 loaders/
   blog-admin-editor.loader.ts
   blog-admin-moderation.loader.ts
@@ -556,6 +563,9 @@ migrations/
   0058_banking_reconciliation.sql
   0059_exports_search.sql
   0060_hardening.sql
+  0061_easy_serpent_society.sql
+  0062_glamorous_pretty_boy.sql
+  0063_same_pepper_potts.sql
   down/
     0052_notifications_core.down.sql
     0053_moderation_core.down.sql
@@ -624,6 +634,9 @@ migrations/
     0058_snapshot.json
     0059_snapshot.json
     0060_snapshot.json
+    0061_snapshot.json
+    0062_snapshot.json
+    0063_snapshot.json
     _journal.json
 schemas/
   api.schema.ts
@@ -881,6 +894,9 @@ schemas.ts
 - `0058_banking_reconciliation.sql`
 - `0059_exports_search.sql`
 - `0060_hardening.sql`
+- `0061_easy_serpent_society.sql`
+- `0062_glamorous_pretty_boy.sql`
+- `0063_same_pepper_potts.sql`
 
 ### Commands
 
@@ -958,6 +974,29 @@ src/middleware.ts
 - **admin** — full access + impersonation
 - Organizations: creation, invitations, members, custom roles
 
+### Multi-Organization Architecture, Solo Mode, Deployment Profiles & PostgreSQL RLS (Phase 0A)
+
+Polyweb unifies platform administration and organization workspaces on a single core (`src/core/tenancy/`) with zero duplicated business logic.
+
+#### Instance Deployment Profiles (`platform_deployment_settings`)
+- **`solo`**: single-owner instance (e.g. an independent baker or shop). Hides all multi-org UI (switcher, members, roles, teams, org creation) while exposing all 14 business modules in one personal workspace.
+- **`multi_org`**: community / multi-org hub. Users join organizations; personal workspace on sign-up is created only when `allowPersonalWorkspaces` is enabled.
+- **`hybrid`** (default): team organizations and Solo personal workspaces coexist on the same instance.
+- **Live switching**: configurable in the Super-Admin console (`/[lang]/admin/organizations`) or via `POLYWEB_DEPLOYMENT_PROFILE`, with zero data migration and full `audit_log` trail (`tenancy.deployment.update`).
+- **Per-instance toggles**: `allowSelfServiceOrgCreation`, `allowPersonalWorkspaces`, `requireApprovalForNewOrgs`.
+
+#### Solo Mode (Personal Workspace)
+- **Idempotent auto-creation**: on sign-up (when allowed by profile), `ensurePersonalWorkspace` creates an organization of one (`org_governance.kind = "personal"`, role `owner`). Existing users are backfilled by migration `0062`.
+- **Adaptive UI**: `OrgSidebar` hides Members, Roles and Sites, shows *My workspace*, and exposes all 14 business modules.
+- **1-click upgrade to team**: from Settings (`POST /api/organizations/[slug]/upgrade-to-team`), flips `kind` to `"organization"` with zero data migration.
+
+#### Organization Back-Office (14 Business Modules + Platform Bricks)
+Available under `/[lang]/organizations/[slug]/admin/<module>/*`, guarded by `requireOrgPermission` and dynamically filtered in `OrgSidebar`: `shop`, `orders`, `returns`, `subscriptions`, `bookings`, `sales`, `purchasing`, `banking`, `accounting`, `tax`, `logistics`, `crm`, `blog`, `services`, `events`, `formations`, `courses`, `media`, `forums`, `classifieds`, `moderation`, `exports`, `imports`, `search`, `operations`, `api-tokens`, `webhooks`, `payments`. Legacy `/[lang]/[organization]/admin/{blog,services}/*` routes redirect with **301**.
+
+#### Defense-in-Depth Isolation (D1)
+- **Application layer**: `tenantScope()`, `assertTenantOwnership()`, `tenantPermission()`.
+- **PostgreSQL Row-Level Security (`src/database/infra/04-rls.sql`)**: `polyweb_tenant` (`NOBYPASSRLS`), `ENABLE + FORCE ROW LEVEL SECURITY` on all **129+ tenant tables** with `organization_id`. Cross-org reads return 0 rows; cross-org writes fail with SQLSTATE `42501`.
+
 ### Security & Audit
 
 - Automatic audit trail on all sensitive actions
@@ -969,6 +1008,7 @@ src/middleware.ts
 ### Tests
 
 - `tests/e2e/auth.spec.ts`
+- `tests/e2e/org-backoffice.spec.ts`
 - `tests/integration/audit-append-only.test.ts`
 - `tests/integration/audit.test.ts`
 - `tests/integration/auth-advanced.test.ts`
@@ -992,6 +1032,7 @@ src/middleware.ts
 - `tests/unit/permissions.test.ts`
 - `tests/unit/production-hardening.test.ts`
 - `tests/unit/rate-limit.test.ts`
+- `tests/unit/tenancy-rls-solo-deployment.test.ts`
 
 ## Content & CMS
 
@@ -1237,6 +1278,7 @@ privacy/
     exports.ts
     ops.ts
     search.ts
+    tenancy.ts
   registry.ts
   server/
     data.ts
@@ -1299,6 +1341,16 @@ taxonomy/
   actions.ts
   categories.ts
   index.ts
+tenancy/
+  deployment.ts
+  i18n.ts
+  index.ts
+  modules.ts
+  personal.ts
+  rls.ts
+  schema.ts
+  scope.ts
+  supervision.ts
 workflow/
   index.ts
 xml/
@@ -2141,6 +2193,7 @@ src/pages/
     navigation.astro
     operations.astro
     orders/
+    organizations/
     organizations.astro
     pages.astro
     platform/
@@ -2228,7 +2281,9 @@ api/
   account/
     sessions.ts
   admin/
+    deployment-profile.ts
     forms/
+    organizations/
     search/
   audit-export.ts
   auth/
@@ -2279,6 +2334,7 @@ api/
   ops/
     manage.ts
   organizations/
+    [slug]/
     audit-export.ts
   payments/
     webhook.ts
@@ -2388,6 +2444,7 @@ public/
 favicon.ico
 favicon.svg
 uploads/
+  images/
 ```
 
 ### Upload & Processing

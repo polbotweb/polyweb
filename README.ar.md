@@ -277,10 +277,16 @@ organisms/
   CookieConsent/
   Footer/
   Header/
+  ModuleAdminShell.astro
   OrgSidebar/
   PlatformAdmin/
   SearchPalette/
   Testimonials/
+organizations/
+  OrgAdminShell.astro
+  OrgCatalogModuleView.astro
+  OrgCrudResourceView.astro
+  SupervisionBanner.astro
 pages/
   AboutPage/
   CmsPage.astro
@@ -351,7 +357,7 @@ images/
 
 - **atoms/** — 48 components
 - **molecules/** — 6 components
-- **organisms/** — 17 components
+- **organisms/** — 18 components
 - **pages/** — 12 components
 - **wow/** — 9 components
 
@@ -481,6 +487,7 @@ infra/
   01-triggers.sql
   02-indexes.sql
   03-constraints.sql
+  04-rls.sql
 loaders/
   blog-admin-editor.loader.ts
   blog-admin-moderation.loader.ts
@@ -556,6 +563,9 @@ migrations/
   0058_banking_reconciliation.sql
   0059_exports_search.sql
   0060_hardening.sql
+  0061_easy_serpent_society.sql
+  0062_glamorous_pretty_boy.sql
+  0063_same_pepper_potts.sql
   down/
     0052_notifications_core.down.sql
     0053_moderation_core.down.sql
@@ -624,6 +634,9 @@ migrations/
     0058_snapshot.json
     0059_snapshot.json
     0060_snapshot.json
+    0061_snapshot.json
+    0062_snapshot.json
+    0063_snapshot.json
     _journal.json
 schemas/
   api.schema.ts
@@ -881,6 +894,9 @@ schemas.ts
 - `0058_banking_reconciliation.sql`
 - `0059_exports_search.sql`
 - `0060_hardening.sql`
+- `0061_easy_serpent_society.sql`
+- `0062_glamorous_pretty_boy.sql`
+- `0063_same_pepper_potts.sql`
 
 ### الأوامر
 
@@ -958,6 +974,13 @@ src/middleware.ts
 - **admin** — وصول كامل + انتحال الهوية
 - المنظمات: الإنشاء، الدعوات، الأعضاء، الأدوار المخصصة
 
+### بنية تعدد المنظمات، الوضع الفردي، ملفات النشر وعزل PostgreSQL RLS (المرحلة 0A)
+
+- **ملفات نشر المثيل (`solo`، `multi_org`، `hybrid`)** قابلة للتبديل الفوري من لوحة المشرف العام (`/[lang]/admin/organizations`) مع سجل تدقيق ودون أي ترحيل للبيانات.
+- **الوضع الفردي (Solo)** : مساحة شخصية تُنشأ تلقائياً عند التسجيل (`kind = "personal"`) مع إخفاء واجهات الأعضاء والأدوار، وترقية بنقرة واحدة إلى منظمة فريق دون ترحيل.
+- **14 وحدة أعمال + أدوات المنصة** متاحة في `/[lang]/organizations/[slug]/admin/*` عبر `requireOrgPermission` وقائمة `OrgSidebar` ديناميكية، مع وضع إشراف المشرف العام الموثق في سجل التدقيق.
+- **عزل PostgreSQL RLS (`04-rls.sql`)** : `tenantScope()` + `ENABLE/FORCE ROW LEVEL SECURITY` على أكثر من **129 جدولاً** يحمل `organization_id`.
+
 ### الأمان والتدقيق
 
 - سجل تدقيق تلقائي على جميع الإجراءات الحساسة
@@ -969,6 +992,7 @@ src/middleware.ts
 ### الاختبارات
 
 - `tests/e2e/auth.spec.ts`
+- `tests/e2e/org-backoffice.spec.ts`
 - `tests/integration/audit-append-only.test.ts`
 - `tests/integration/audit.test.ts`
 - `tests/integration/auth-advanced.test.ts`
@@ -992,6 +1016,7 @@ src/middleware.ts
 - `tests/unit/permissions.test.ts`
 - `tests/unit/production-hardening.test.ts`
 - `tests/unit/rate-limit.test.ts`
+- `tests/unit/tenancy-rls-solo-deployment.test.ts`
 
 ## المحتوى ونظام إدارة المحتوى
 
@@ -1237,6 +1262,7 @@ privacy/
     exports.ts
     ops.ts
     search.ts
+    tenancy.ts
   registry.ts
   server/
     data.ts
@@ -1299,6 +1325,16 @@ taxonomy/
   actions.ts
   categories.ts
   index.ts
+tenancy/
+  deployment.ts
+  i18n.ts
+  index.ts
+  modules.ts
+  personal.ts
+  rls.ts
+  schema.ts
+  scope.ts
+  supervision.ts
 workflow/
   index.ts
 xml/
@@ -2141,6 +2177,7 @@ src/pages/
     navigation.astro
     operations.astro
     orders/
+    organizations/
     organizations.astro
     pages.astro
     platform/
@@ -2228,7 +2265,9 @@ api/
   account/
     sessions.ts
   admin/
+    deployment-profile.ts
     forms/
+    organizations/
     search/
   audit-export.ts
   auth/
@@ -2279,6 +2318,7 @@ api/
   ops/
     manage.ts
   organizations/
+    [slug]/
     audit-export.ts
   payments/
     webhook.ts
@@ -2388,6 +2428,7 @@ public/
 favicon.ico
 favicon.svg
 uploads/
+  images/
 ```
 
 ### الرفع والمعالجة

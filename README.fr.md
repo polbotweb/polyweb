@@ -277,10 +277,16 @@ organisms/
   CookieConsent/
   Footer/
   Header/
+  ModuleAdminShell.astro
   OrgSidebar/
   PlatformAdmin/
   SearchPalette/
   Testimonials/
+organizations/
+  OrgAdminShell.astro
+  OrgCatalogModuleView.astro
+  OrgCrudResourceView.astro
+  SupervisionBanner.astro
 pages/
   AboutPage/
   CmsPage.astro
@@ -351,7 +357,7 @@ images/
 
 - **atoms/** — 48 components
 - **molecules/** — 6 components
-- **organisms/** — 17 components
+- **organisms/** — 18 components
 - **pages/** — 12 components
 - **wow/** — 9 components
 
@@ -481,6 +487,7 @@ infra/
   01-triggers.sql
   02-indexes.sql
   03-constraints.sql
+  04-rls.sql
 loaders/
   blog-admin-editor.loader.ts
   blog-admin-moderation.loader.ts
@@ -556,6 +563,9 @@ migrations/
   0058_banking_reconciliation.sql
   0059_exports_search.sql
   0060_hardening.sql
+  0061_easy_serpent_society.sql
+  0062_glamorous_pretty_boy.sql
+  0063_same_pepper_potts.sql
   down/
     0052_notifications_core.down.sql
     0053_moderation_core.down.sql
@@ -624,6 +634,9 @@ migrations/
     0058_snapshot.json
     0059_snapshot.json
     0060_snapshot.json
+    0061_snapshot.json
+    0062_snapshot.json
+    0063_snapshot.json
     _journal.json
 schemas/
   api.schema.ts
@@ -881,6 +894,9 @@ schemas.ts
 - `0058_banking_reconciliation.sql`
 - `0059_exports_search.sql`
 - `0060_hardening.sql`
+- `0061_easy_serpent_society.sql`
+- `0062_glamorous_pretty_boy.sql`
+- `0063_same_pepper_potts.sql`
 
 ### Commandes
 
@@ -958,6 +974,42 @@ src/middleware.ts
 - **admin** — accès complet + impersonation
 - Organisations : création, invitations, membres, rôles personnalisés
 
+### Architecture Multi-Organisations, Mode Solo, Profils de déploiement & Isolation RLS (Phase 0A)
+
+Polyweb unifie l’administration plateforme et les espaces d’organisation sur un socle unique (`src/core/tenancy/`), sans duplication de logique métier.
+
+#### Profils de déploiement d’instance (`platform_deployment_settings`)
+- **`solo`** : instance mono-propriétaire (ex. un artisan ou commerçant indépendant). Masque toute l’interface multi-organisations (sélecteur, membres, rôles, équipes, création d’organisation) tout en donnant accès aux 14 modules métier dans un espace personnel unique.
+- **`multi_org`** : instance de collectivité ou place multi-organisations. Les utilisateurs rejoignent des organisations ; un espace personnel n’est créé à l’inscription que si l’option `allowPersonalWorkspaces` est activée.
+- **`hybrid`** (défaut) : organisations d’équipe et espaces personnels Solo coexistent sur la même instance.
+- **Bascule à chaud** : modifiable depuis la console Super-Admin (`/[lang]/admin/organizations`) ou par variable d’environnement `POLYWEB_DEPLOYMENT_PROFILE`, sans aucune migration de données, avec traçabilité dans `audit_log` (`tenancy.deployment.update`).
+- **Options par instance** : `allowSelfServiceOrgCreation`, `allowPersonalWorkspaces`, `requireApprovalForNewOrgs`.
+
+#### Mode Solo (espace personnel)
+- **Création automatique et idempotente** : à chaque inscription (si autorisé par le profil), `ensurePersonalWorkspace` crée une organisation à un seul membre (`org_governance.kind = "personal"`, rôle `owner`). Les utilisateurs existants sont backfillés par la migration `0062`.
+- **Interface adaptée** : `OrgSidebar` masque Membres, Rôles et Sites, affiche le groupe *Mon espace* et donne accès aux 14 modules métier.
+- **Passage en équipe en 1 clic** : depuis *Paramètres* (`POST /api/organizations/[slug]/upgrade-to-team`), l’espace bascule en `kind = "organization"` sans aucune migration de données (toutes les tables portent déjà `organization_id`).
+
+#### Back-office d’organisation : les 14 modules métier + briques plateforme
+Accessibles sous `/[lang]/organizations/[slug]/admin/<module>/*`, protégés par `requireOrgPermission` (authentification, suspension, activation du module dans `org_module_settings`, `tenantPermission`) et filtrés dynamiquement dans `OrgSidebar` :
+- **Commerce** : `shop` (produits), `orders` (commandes), `returns` (retours RMA), `subscriptions`, `bookings`.
+- **Finance & Compta** : `sales` (devis, factures, avoirs, FEC, FX, profil vendeur), `purchasing` (commandes, fournisseurs, factures, réceptions, retours, SEPA, réapprovisionnement, réglages), `banking` (comptes, imports, relevés, rapprochements, règles, grand livre), `accounting` (plan comptable), `tax`.
+- **Logistique & CRM** : `logistics` (expéditions, entrepôts, articles, stock, mouvements, inventaires), `crm` (opportunités, contacts, sociétés).
+- **Contenu, Formation & Communauté** : `blog`, `services`, `events`, `formations`, `courses`, `media`, `forums`, `classifieds`, `moderation`.
+- **Outils & Plateforme** : `exports`, `imports`, `search`, `operations`, `api-tokens`, `webhooks`, `payments` (ouverts aux rôles `orgOwner` et `orgAdmin` sur leur organisation uniquement).
+- Les anciennes routes doublons `/[lang]/[organization]/admin/{blog,services}/*` redirigent en **301** vers `/[lang]/organizations/[slug]/admin/*`.
+
+#### Guide par profil utilisateur
+- **Utilisateur Solo** : s’inscrit, accède directement à son espace personnel et aux 14 modules sans jargon d’équipe ; peut passer en organisation complète à tout moment.
+- **Membre / Employé d’organisation** : ne voit dans `OrgSidebar` que les modules activés pour l’organisation et autorisés par son rôle dynamique (`organization_role` + `site_access`).
+- **Propriétaire / Admin d’organisation (`orgOwner` / `orgAdmin`)** : pilote tous les modules activés de son organisation, ses jetons API, webhooks, paiements/remboursements, membres, rôles et sites.
+- **Super-Admin global** : dispose de la console multi-organisations (`/[lang]/admin/organizations` et `/[lang]/admin/organizations/[slug]`) avec métriques agrégées, profil de déploiement, statut actif/suspendu, plan, quotas, activation granulaire des modules et **mode supervision** (bandeau visible + audit `tenancy.supervision.{start,access,stop}`).
+- **Développeur** : utiliser `tenantScope(table.organizationId, orgId)` (`src/core/tenancy/scope.ts`), `withTenantTransaction(orgId, fn)` (`src/core/tenancy/rls.ts`), `requireOrgPermission` (`src/lib/auth-guards.ts`) et `resolveAdminTenant` (`src/lib/admin/tenant-context.ts`).
+
+#### Isolation en défense en profondeur (D1)
+- **Applicatif** : `tenantScope()` + `assertTenantOwnership()` + `tenantPermission()`.
+- **PostgreSQL Row-Level Security (`src/database/infra/04-rls.sql`)** : rôle `polyweb_tenant` (`NOBYPASSRLS`), fonctions `app_current_org_id()`, `app_rls_enforced()`, `app_tenant_matches()`, `ENABLE + FORCE ROW LEVEL SECURITY` appliqués automatiquement sur les **129+ tables métier** portant `organization_id`. Les lectures croisées renvoient 0 ligne et les écritures croisées échouent avec le code SQL `42501`.
+
 ### Sécurité et audit
 
 - Audit trail automatique sur toutes les actions sensibles
@@ -969,6 +1021,7 @@ src/middleware.ts
 ### Tests
 
 - `tests/e2e/auth.spec.ts`
+- `tests/e2e/org-backoffice.spec.ts`
 - `tests/integration/audit-append-only.test.ts`
 - `tests/integration/audit.test.ts`
 - `tests/integration/auth-advanced.test.ts`
@@ -992,6 +1045,7 @@ src/middleware.ts
 - `tests/unit/permissions.test.ts`
 - `tests/unit/production-hardening.test.ts`
 - `tests/unit/rate-limit.test.ts`
+- `tests/unit/tenancy-rls-solo-deployment.test.ts`
 
 ## Contenu et CMS
 
@@ -1237,6 +1291,7 @@ privacy/
     exports.ts
     ops.ts
     search.ts
+    tenancy.ts
   registry.ts
   server/
     data.ts
@@ -1299,6 +1354,16 @@ taxonomy/
   actions.ts
   categories.ts
   index.ts
+tenancy/
+  deployment.ts
+  i18n.ts
+  index.ts
+  modules.ts
+  personal.ts
+  rls.ts
+  schema.ts
+  scope.ts
+  supervision.ts
 workflow/
   index.ts
 xml/
@@ -2141,6 +2206,7 @@ src/pages/
     navigation.astro
     operations.astro
     orders/
+    organizations/
     organizations.astro
     pages.astro
     platform/
@@ -2228,7 +2294,9 @@ api/
   account/
     sessions.ts
   admin/
+    deployment-profile.ts
     forms/
+    organizations/
     search/
   audit-export.ts
   auth/
@@ -2279,6 +2347,7 @@ api/
   ops/
     manage.ts
   organizations/
+    [slug]/
     audit-export.ts
   payments/
     webhook.ts
@@ -2388,6 +2457,7 @@ public/
 favicon.ico
 favicon.svg
 uploads/
+  images/
 ```
 
 ### Upload et traitement
