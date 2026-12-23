@@ -112,7 +112,7 @@ env:
 | Étape | Commande | Ce qu'elle fait |
 | :-- | :-- | :-- |
 | Checkout | `actions/checkout@v5` | Clone le repo |
-| pnpm + Node | Setup toolchain | pnpm 10, Node 22 |
+| pnpm + Node | Setup toolchain | pnpm 10, Node 26 |
 | Install | `pnpm install --frozen-lockfile` | Dépendances |
 | Migrations | `pnpm db:migrate` | Applique les migrations sur la DB de test |
 | Vitest | `pnpm test -- --coverage` | **741 tests** (656 unit + 85 integration) + coverage |
@@ -166,7 +166,7 @@ env:
 | Étape | Commande | Ce qu'elle fait |
 | :-- | :-- | :-- |
 | Checkout | `actions/checkout@v5` | Clone le repo |
-| pnpm + Node | Setup toolchain | pnpm 10, Node 22 |
+| pnpm + Node | Setup toolchain | pnpm 10, Node 26 |
 | Install | `pnpm install --frozen-lockfile` | Dépendances |
 | Playwright | `npx playwright install --with-deps chromium firefox webkit` | Installe les 3 navigateurs déclarés dans `playwright.config.ts` |
 | Migrations | `pnpm db:migrate` | Migrations sur `polyweb_e2e` |
@@ -224,7 +224,7 @@ env:
 | Étape | Commande | Ce qu'elle fait |
 | :-- | :-- | :-- |
 | Checkout | `actions/checkout@v5` | Clone le repo |
-| pnpm + Node | Setup toolchain | pnpm 10, Node 22 |
+| pnpm + Node | Setup toolchain | pnpm 10, Node 26 |
 | Install | `pnpm install --frozen-lockfile` | Dépendances |
 | Chrome | `npx playwright install --with-deps chromium` | Installe Chromium (utilisé par Pa11y + LHCI) |
 | Migrations | `pnpm db:migrate` | Applique les migrations |
@@ -276,7 +276,7 @@ env:
 | URLs Lighthouse | 52 (28 public + 8 authed + 16 admin) |
 | **Total validations CI** | **741 tests Vitest + 102 exécutions E2E + 104 audits a11y/perf** |
 | PostgreSQL | v16 (3 DBs : `polyweb_test` ×2 + `polyweb_e2e`) |
-| Node | v22 |
+| Node | v26 |
 | pnpm | v10 |
 | Navigateur | Chromium (Playwright managed) |
 | Rapports | Vitest (txt+JSON, 7j) + Playwright HTML+JSON (7j) + Lighthouse HTML (7j) + A11y Reports (7j) |

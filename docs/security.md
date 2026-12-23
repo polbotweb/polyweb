@@ -440,6 +440,11 @@ Revue faite au moment de la PR de durcissement :
   signale encore 3 avis modérés d'outillage (`minimatch` 10 via `@typescript-eslint`, `glob` 7 via
   `@lhci/cli > rimraf`), sans exposition à l'exécution ; ils seront levés par les mises à jour amont.
 
+### Revue de décembre 2026 — passage à Node 26 LTS (2026-12-23)
+
+- **Nouveaux avis** : `parse5` < 8.1.1 (GHSA-wp8c-jm64-5g84, transitif de `jsdom` via `isomorphic-dompurify`) → override `jsdom>parse5: ^8.1.1` ; `domutils` < 4.1.0 (6 avis, transitif de `css-select`) → override `css-select>domutils: ^4.1.0`.
+- **Résultat** : `pnpm audit --prod --audit-level=moderate` → aucune vulnérabilité connue.
+
 **Procédure pour un nouvel avis** (le job `Security Audit` échoue) :
 
 1. `pnpm audit --prod` : noter paquet, plage vulnérable, version corrigée et chemin (`pnpm why <paquet>`).

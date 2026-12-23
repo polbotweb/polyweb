@@ -54,7 +54,7 @@ Application web SSR multi-langue avec authentification complète, gestion d'orga
 
 ### Prérequis
 
-- **Node.js** >= 22.23.4
+- **Node.js** >= 26.0.0
 - **pnpm** >= 10
 - **PostgreSQL** >= 16
 
@@ -2388,7 +2388,6 @@ public/
 favicon.ico
 favicon.svg
 uploads/
-  images/
 ```
 
 ### Upload et traitement
