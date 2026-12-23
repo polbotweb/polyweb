@@ -348,3 +348,8 @@ export async function fetchUserInvitations(headers: Headers) {
   if (!session) throw new Error('Unauthorized: authentication required');
 
   const result = await auth.api.listUserInvitations({
+    query: { email: session.user.email },
+    headers,
+  });
+  return result ?? [];
+}
