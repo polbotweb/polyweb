@@ -8,7 +8,7 @@
 import { Effect } from 'effect';
 import { and, count, desc, eq, sql } from 'drizzle-orm';
 import { getDrizzle } from '@/database/drizzle';
-import { member, organization, sites } from '@/database/schemas/auth.schema';
+import { member, organization, sites } from '@/database/schemas';
 import { orgGovernance, orgModuleSettings, type OrgGovernanceRow, type OrgGovernanceStatus, type OrgPlan } from './schema';
 import type { PermissionSet } from '@/core/permissions/tenant';
 import { dbTry } from '@/lib/effect/run';
@@ -348,43 +348,3 @@ export const listOrgsWithGovernance = (limit = 100, offset = 0) =>
       name: r.name,
       slug: r.slug,
       logo: r.logo,
-      createdAt: r.createdAt,
-      memberCount: Number(r.memberCount ?? 0),
-      siteCount: Number(r.siteCount ?? 0),
-      ownerName: r.ownerName ?? null,
-      disabledModulesCount: Number(r.disabledModulesCount ?? 0),
-      totalModulesCount: ORG_MODULES.length,
-      governance: {
-        organizationId: r.id,
-        status: (r.govStatus as OrgGovernanceStatus | null) ?? 'active',
-        suspendedReason: r.govReason ?? null,
-        suspendedAt: r.govSuspendedAt ?? null,
-        plan: (r.govPlan as OrgPlan | null) ?? 'standard',
-        maxMembers: r.govMaxMembers ?? null,
-        maxStorageMb: r.govMaxStorageMb ?? null,
-        maxApiRequestsPerDay: r.govMaxApi ?? null,
-        notes: r.govNotes ?? null,
-      },
-    }));
-  });
-
-/** Lit le nombre total de sites sur la plateforme pour les métriques Super-Admin. */
-export const getPlatformTenancyMetrics = () =>
-  dbTry('tenancy.getPlatformTenancyMetrics', async () => {
-    const db = getDrizzle();
-    const [[orgRow], [suspendedRow], [memberRow], [siteRow]] = await Promise.all([
-      db.select({ value: count() }).from(organization),
-      db.select({ value: count() }).from(orgGovernance).where(eq(orgGovernance.status, 'suspended')),
-      db.select({ value: count() }).from(member),
-      db.select({ value: count() }).from(sites),
-    ]);
-    const totalOrgs = Number(orgRow?.value ?? 0);
-    const suspendedOrgs = Number(suspendedRow?.value ?? 0);
-    return {
-      totalOrgs,
-      activeOrgs: Math.max(0, totalOrgs - suspendedOrgs),
-      suspendedOrgs,
-      totalMemberships: Number(memberRow?.value ?? 0),
-      totalSites: Number(siteRow?.value ?? 0),
-    };
-  });

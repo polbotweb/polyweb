@@ -285,7 +285,7 @@ export async function fetchOrgData(headers: Headers, orgSlug: string) {
       members,
       invitations: [],
     } as unknown as FullOrganization;
-    return { org: synthesized, members };
+    return { org: synthesized, members: members as unknown as FullOrganization['members'] };
   }
 
   return null;
@@ -348,8 +348,3 @@ export async function fetchUserInvitations(headers: Headers) {
   if (!session) throw new Error('Unauthorized: authentication required');
 
   const result = await auth.api.listUserInvitations({
-    query: { email: session.user.email },
-    headers,
-  });
-  return result ?? [];
-}
