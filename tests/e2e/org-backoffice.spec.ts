@@ -45,7 +45,7 @@ test('back-office organisation : supervision Super-Admin, 14 modules accessibles
   await page.goto('/fr/admin/organizations', { waitUntil: 'networkidle' });
 
   // Trouver une organisation listée (ex. celle créée par le seed ou le backfill Solo)
-  const manageLink = page.locator('a[href^="/fr/admin/organizations/"]').first();
+  const manageLink = page.locator('#admin-orgs-tbody a[href^="/fr/admin/organizations/"]').first();
   await expect(manageLink).toBeVisible();
   const href = await manageLink.getAttribute('href');
   const slug = href!.split('/').pop()!;

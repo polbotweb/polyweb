@@ -474,7 +474,7 @@ test.describe.serial('Blog surfaces', () => {
       expect(response?.status()).toBe(200);
 
       const table = page.locator('table');
-      await expect(page).toHaveURL(new RegExp(`/fr/${seeded.orgSlug}/admin/blog`));
+      await expect(page).toHaveURL(new RegExp(`/fr/organizations/${seeded.orgSlug}/admin/blog`));
       await expect(table).toContainText(seeded.orgPostTitle);
       await expect(table).not.toContainText(seeded.globalPostTitle);
     } finally {
