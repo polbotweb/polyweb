@@ -578,3 +578,61 @@ const ar: TenancyTranslations = {
     },
     columns: {
       status: 'الحالة',
+      plan: 'الخطة',
+      modules: 'الوحدات',
+      sites: 'المواقع',
+      actions: 'الإجراءات',
+    },
+  },
+  crud: {
+    createTitle: 'إضافة عنصر',
+    empty: 'لا توجد عناصر لهذه المنظمة بعد.',
+    save: 'حفظ',
+    delete: 'حذف',
+    confirmDelete: 'هل تريد حذف هذا العنصر؟',
+    orgScopedNotice: 'البيانات المعروضة والمنشأة هنا معزولة تماماً لهذه المنظمة.',
+  },
+  solo: {
+    badge: 'فردي',
+    orgBadge: 'منظمة',
+    workspaceGroup: 'مساحتي',
+    upgradeTitle: 'الترقية إلى منظمة (فريق)',
+    upgradeDescription: 'قم بدعوة أعضاء وإدارة الأدوار المخصصة وعدة مواقع. تبقى جميع بياناتك عبر الوحدات الـ14 محفوظة دون أي ترحيل.',
+    upgradeButton: 'تفعيل وضع المنظمة',
+    upgradeCta: 'الترقية إلى فريق',
+    upgradeSuccess: 'أصبحت مساحتك الآن منظمة كاملة.',
+    newNameLabel: 'اسم المنظمة (اختياري)',
+  },
+  deployment: {
+    title: 'ملف نشر المثيل',
+    description: 'يتحكم في السلوك العام (فردي، متعدد المنظمات أو هجين) دون أي ترحيل للبيانات.',
+    profileLabel: 'الملف النشط',
+    profiles: {
+      solo: 'فردي (مالك واحد)',
+      multi_org: 'متعدد المنظمات (مجموعة / مركز)',
+      hybrid: 'هجين (منظمات + مساحات فردية)',
+    },
+    profileHints: {
+      solo: 'يخفي جميع واجهات تعدد المنظمات (الأعضاء، الفرق، إنشاء المنظمات).',
+      multi_org: 'ينضم المستخدمون إلى المنظمات؛ تُنشأ المساحة الشخصية فقط إذا كانت مفعلة أدناه.',
+      hybrid: 'تتعايش منظمات الفرق والمساحات الشخصية الفردية على نفس المثيل.',
+    },
+    allowSelfServiceOrgCreation: 'السماح بإنشاء المنظمات ذاتياً',
+    allowPersonalWorkspaces: 'السماح بالمساحات الشخصية الفردية عند التسجيل',
+    requireApprovalForNewOrgs: 'اشتراط موافقة المشرف العام للمنظمات الجديدة',
+    save: 'حفظ الملف',
+    saved: 'تم حفظ ملف النشر.',
+  },
+  platformBricks: {
+    apiTokensTitle: 'رموز API للمنظمة',
+    webhooksTitle: 'ويب هوك المنظمة',
+    paymentsTitle: 'مدفوعات ومرتجعات المنظمة',
+    noSiteNotice: 'لا يوجد موقع مرتبط بهذه المنظمة بعد. اربط موقعاً من قسم المواقع لتهيئة هذه الوحدة.',
+  },
+};
+
+const ALL: Record<Locale, TenancyTranslations> = { fr, en, es, ar };
+
+export function getTenancyTranslations(locale: Locale): TenancyTranslations {
+  return ALL[locale] ?? fr;
+}

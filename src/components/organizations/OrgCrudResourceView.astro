@@ -53,7 +53,7 @@ const listRes = await Effect.runPromise(
 const payload = listRes.status === 200 ? (listRes.body as { data: Record<string, unknown>[]; meta: { total: number } }) : { data: [], meta: { total: 0 } };
 const rows = payload.data ?? [];
 const visibleCols = def.columns.filter((c) => c.key !== 'organizationId').slice(0, 6);
-const editableCols = def.columns.filter((c) => !c.readonly && c.key !== 'organizationId' && c.key !== def.primaryKey);
+const editableCols = def.columns.filter((c) => c.key !== 'organizationId' && c.key !== def.primaryKey && c.key !== 'createdAt' && c.key !== 'updatedAt');
 const canCreate = def.access.create !== 'disabled';
 const canDelete = def.access.delete !== 'disabled';
 const apiUrl = `/api/crud/${encodeURIComponent(def.id)}?organizationId=${encodeURIComponent(organizationId)}`;
