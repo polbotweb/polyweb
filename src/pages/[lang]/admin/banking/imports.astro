@@ -1,7 +1,7 @@
 ---
 /** Import de relevés (fichier → base64 → action), historique, relevés, profils CSV (préréglages modifiables). */
 import { Effect } from "effect";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import { Button } from "@atoms/button";
 import ScrollRegion from "@molecules/ScrollRegion/ScrollRegion.astro";
 import BankingPage from "@/components/banking/admin/BankingPage.astro";
@@ -18,23 +18,23 @@ import { formatDate, formatMinor } from "@/modules/banking/ui/format";
 import { statusTone } from "@/modules/banking/ui/tones";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { banking: ["read"] });
+const result = await resolveAdminTenant(Astro, { banking: ["read"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getBankingTranslations(locale);
 const [accounts, profiles, imports, statements, settings, canImport] = await Promise.all([
-  Effect.runPromise(bankAccountsService.list(null)),
-  Effect.runPromise(csvProfilesService.list(null)),
-  Effect.runPromise(listImports(null, null, 30)),
-  Effect.runPromise(bankingQueries.statements(null, null, 30)),
-  Effect.runPromise(bankingSettingsService.get(null)),
+  Effect.runPromise(bankAccountsService.list(organizationId)),
+  Effect.runPromise(csvProfilesService.list(organizationId)),
+  Effect.runPromise(listImports(organizationId, null, 30)),
+  Effect.runPromise(bankingQueries.statements(organizationId, null, 30)),
+  Effect.runPromise(bankingSettingsService.get(organizationId)),
   hasBankingPermission(Astro, { banking: ["import"] }),
 ]);
 const params = Astro.url.searchParams;
 const editingProfile = profiles.find((profile) => profile.id === params.get("profile")) ?? null;
 const preset = CSV_PRESETS[params.get("preset") ?? ""];
 const profile: CsvProfile = editingProfile?.profile ?? preset?.profile ?? DEFAULT_CSV_PROFILE;
-const base = `/${locale}/admin/banking`;
+const base = `${adminBase}/banking`;
 const input = "min-h-11 rounded-md border px-3";
 const delimiterLabel = (value: string) => (value === "\t" ? "Tab" : value);
 ---

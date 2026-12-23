@@ -3,7 +3,7 @@
 import BaseLayout from "@layouts/BaseLayout.astro";
 import AuthLayout from "@organisms/AuthLayout/AuthLayout.astro";
 import AdminSidebar from "@organisms/AdminSidebar/AdminSidebar.astro";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import StockForms from "@/components/logistics/admin/StockForms.astro";
 import { getLogisticsTranslations } from "@/modules/logistics/i18n";
 import { loadItems, loadMovements, loadStockLevels, loadWarehouses } from "@/modules/logistics/loaders";
@@ -11,13 +11,13 @@ import { hasLogisticsPermission } from "@/modules/logistics/permissions";
 import { ScrollRegion } from "@molecules/ScrollRegion";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { logistics: ["read"] });
+const result = await resolveAdminTenant(Astro, { logistics: ["read"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getLogisticsTranslations(locale);
-const baseAdminUrl = `/${locale}/admin/logistics`;
+const baseAdminUrl = `${adminBase}/logistics`;
 const [levels, movements, warehouses, items, canUpdate] = await Promise.all([
-  loadStockLevels(null), loadMovements(null, 50), loadWarehouses(null), loadItems(null), hasLogisticsPermission(Astro, ["update"]),
+  loadStockLevels(organizationId), loadMovements(organizationId, 50), loadWarehouses(organizationId), loadItems(organizationId), hasLogisticsPermission(Astro, ["update"]),
 ]);
 const activeWarehouses = warehouses.filter((w) => w.active);
 const when = (value: Date) => new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short" }).format(value);

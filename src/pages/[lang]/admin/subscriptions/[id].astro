@@ -6,7 +6,7 @@ import AdminSidebar from "@organisms/AdminSidebar/AdminSidebar.astro";
 import { Button } from "@atoms/button";
 import { Label } from "@atoms/label";
 import { NativeSelect, NativeSelectOption } from "@atoms/native-select";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import { getSubscriptionsTranslations } from "@/modules/subscriptions/i18n";
 import { loadPlan, loadPrices, loadSubscription } from "@/modules/subscriptions/loaders";
 import { hasSubscriptionsPermission } from "@/modules/subscriptions/permissions";
@@ -14,11 +14,11 @@ import { canCancel, canChangePrice, canResume } from "@/modules/subscriptions/do
 import { dateLabel, priceLabel } from "@/modules/subscriptions/format";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { subscriptions: ["read"] });
+const result = await resolveAdminTenant(Astro, { subscriptions: ["read"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getSubscriptionsTranslations(locale);
-const baseAdminUrl = `/${locale}/admin/subscriptions`;
+const baseAdminUrl = `${adminBase}/subscriptions`;
 const sub = await loadSubscription(Astro.params.id ?? "");
 if (!sub || sub.organizationId !== null) return new Response(null, { status: 404 });
 const [plan, prices, canUpdate] = await Promise.all([loadPlan(sub.planId), loadPrices(sub.planId, true), hasSubscriptionsPermission(Astro, ["update"])]);

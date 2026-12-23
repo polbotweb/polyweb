@@ -3,22 +3,22 @@
 import BaseLayout from "@layouts/BaseLayout.astro";
 import AuthLayout from "@organisms/AuthLayout/AuthLayout.astro";
 import AdminSidebar from "@organisms/AdminSidebar/AdminSidebar.astro";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import OpportunityForm from "@/components/crm/admin/OpportunityForm.astro";
 import { isOpenStage } from "@/modules/crm/domain/workflow";
 import { getCrmTranslations } from "@/modules/crm/i18n";
 import { loadCompanies, loadContacts, loadOpportunity } from "@/modules/crm/loaders";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { crm: ["update"] });
+const result = await resolveAdminTenant(Astro, { crm: ["update"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getCrmTranslations(locale);
-const baseAdminUrl = `/${locale}/admin/crm`;
-const opportunity = await loadOpportunity(Astro.params.id ?? "", null);
+const baseAdminUrl = `${adminBase}/crm`;
+const opportunity = await loadOpportunity(Astro.params.id ?? "", organizationId);
 if (!opportunity) return new Response(null, { status: 404 });
 if (!isOpenStage(opportunity.status)) return Astro.redirect(`${baseAdminUrl}/${opportunity.id}`);
-const [companies, contacts] = await Promise.all([loadCompanies(null), loadContacts(null)]);
+const [companies, contacts] = await Promise.all([loadCompanies(organizationId), loadContacts(organizationId)]);
 ---
 <BaseLayout title={t.admin.edit} description={t.meta.description}>
   <AuthLayout title={t.admin.edit}>

@@ -1,0 +1,58 @@
+---
+/**
+ * Routeur unifié du back-office d'organisation pour les modules métier (Phase 0A).
+ *
+ * Vérifie requireOrgPermission (auth, suspension, activation du module, tenantPermission,
+ * audit supervision Super-Admin), injecte Astro.locals.orgAdmin, puis délègue par
+ * Astro.rewrite vers la vue partagée /<lang>/admin/<module>/<rest> sans aucune duplication.
+ */
+import { requireOrgPermission, type Permissions } from '@/lib/auth-guards';
+import { getOrgModuleDef, type OrgModuleId } from '@/core/tenancy/modules';
+
+export const prerender = false;
+
+const REWRITABLE_MODULES: Readonly<Record<string, OrgModuleId>> = {
+  accounting: 'accounting',
+  banking: 'banking',
+  sales: 'sales',
+  purchasing: 'purchasing',
+  tax: 'tax',
+  logistics: 'logistics',
+  crm: 'crm',
+  bookings: 'bookings',
+  subscriptions: 'subscriptions',
+  orders: 'orders',
+  returns: 'returns',
+  forums: 'forums',
+  classifieds: 'classifieds',
+};
+
+const modKey = Astro.params.module ?? '';
+const moduleId = REWRITABLE_MODULES[modKey];
+if (!moduleId) {
+  return new Response('Not Found', { status: 404 });
+}
+
+const modDef = getOrgModuleDef(moduleId);
+const guard = await requireOrgPermission(Astro, Astro.params.slug, modDef.permission as Permissions, { moduleId });
+if ('redirect' in guard) return guard.redirect;
+
+const { locale, org } = guard;
+Astro.locals.orgAdmin = {
+  ctx: guard,
+  organizationId: org.id,
+  orgSlug: org.slug,
+  adminBase: `/${locale}/organizations/${org.slug}/admin`,
+};
+
+const rest = (Astro.params.rest ?? '').replace(/^\/+/, '');
+const targetPath = rest ? `/${locale}/admin/${modKey}/${rest}` : `/${locale}/admin/${modKey}`;
+const targetUrl = new URL(`${targetPath}${Astro.url.search}`, Astro.url);
+
+if (Astro.request.method === 'GET' || Astro.request.method === 'HEAD') {
+  return Astro.rewrite(`${targetPath}${Astro.url.search}`);
+}
+
+// Préserve la méthode (POST) et le corps (formulaires orders, returns, forums, classifieds)
+return Astro.rewrite(new Request(targetUrl, Astro.request));
+---

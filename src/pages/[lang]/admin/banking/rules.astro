@@ -1,7 +1,7 @@
 ---
 /** Règles de rapprochement : liste ordonnée, création / modification, simulation, réordonnancement. */
 import { Effect } from "effect";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import { Button } from "@atoms/button";
 import BankingPage from "@/components/banking/admin/BankingPage.astro";
 import StatusBadge from "@/components/banking/admin/StatusBadge.astro";
@@ -13,14 +13,14 @@ import { bankRulesService } from "@/modules/banking/services/rules.service";
 import { formatDate } from "@/modules/banking/ui/format";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { banking: ["read"] });
+const result = await resolveAdminTenant(Astro, { banking: ["read"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getBankingTranslations(locale);
-const base = `/${locale}/admin/banking`;
+const base = `${adminBase}/banking`;
 const [rules, accounts, canEdit] = await Promise.all([
-  Effect.runPromise(bankRulesService.list(null)),
-  Effect.runPromise(bankAccountsService.list(null)),
+  Effect.runPromise(bankRulesService.list(organizationId)),
+  Effect.runPromise(bankAccountsService.list(organizationId)),
   hasBankingPermission(Astro, { banking: ["rules"] }),
 ]);
 const editing = rules.find((rule) => rule.id === Astro.url.searchParams.get("edit")) ?? null;

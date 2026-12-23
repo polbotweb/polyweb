@@ -3,6 +3,9 @@ import type { AstroGlobal } from "astro";
 import { auth } from "@/lib/auth";
 import { Effect } from "effect";
 import { DbError } from "@/lib/effect/errors";
+import { eq } from "drizzle-orm";
+import { getDrizzle } from "@/database/drizzle";
+import { sites as sitesTable } from "@/database/schemas";
 import { ensureDefaultSiteEffect, getSiteByIdEffect, type Site } from "@/modules/sites/domain/sites";
 import type { FieldDefinition } from "@/core/content-types/fields";
 
@@ -11,6 +14,19 @@ export const ADMIN_SITE_COOKIE = "pw_admin_site";
 /** Site administré : cookie de sélection (écran Sites) sinon site résolu par Host, sinon défaut. */
 export const getAdminSiteEffect = (Astro: Pick<AstroGlobal, "cookies" | "locals">): Effect.Effect<Site, DbError> =>
   Effect.gen(function* () {
+    const orgId = Astro.locals.orgAdmin?.organizationId;
+    if (orgId) {
+      const orgSites = yield* Effect.tryPromise({
+        try: () => getDrizzle().select().from(sitesTable).where(eq(sitesTable.organizationId, orgId)),
+        catch: (cause) => new DbError({ operation: "sites.byOrganization", cause }),
+      }).pipe(Effect.orElseSucceed(() => [] as Site[]));
+      const chosenOrg = Astro.cookies.get(ADMIN_SITE_COOKIE)?.value;
+      if (chosenOrg) {
+        const match = orgSites.find((s) => s.id === chosenOrg);
+        if (match) return match;
+      }
+      if (orgSites[0]) return orgSites[0];
+    }
     const chosen = Astro.cookies.get(ADMIN_SITE_COOKIE)?.value;
     if (chosen) {
       // Cookie obsolète ou base indisponible : on retombe sur le site résolu.

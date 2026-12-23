@@ -5,7 +5,7 @@ import AuthLayout from "@organisms/AuthLayout/AuthLayout.astro";
 import AdminSidebar from "@organisms/AdminSidebar/AdminSidebar.astro";
 import AdminPagination from "@molecules/AdminPagination/AdminPagination.astro";
 import { Effect } from "effect";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import { loadSavedViews } from "@/lib/admin/saved-views";
 import { bulkBarOperations } from "@/core/bulk/ui";
 import PurchaseOrderAdminList from "@/components/purchasing/admin/PurchaseOrderAdminList.astro";
@@ -16,15 +16,15 @@ import { purchasingAdminFiltersFromUrl, purchasingAdminList, loadPurchasingAdmin
 import { hasPurchasingPermission } from "@/modules/purchasing/permissions";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { purchasing: ["read"] });
+const result = await resolveAdminTenant(Astro, { purchasing: ["read"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getPurchasingTranslations(locale);
-const baseAdminUrl = `/${locale}/admin/purchasing`;
+const baseAdminUrl = `${adminBase}/purchasing`;
 const [list, facets, savedViews, canCreate, canUpdate] = await Promise.all([
-  Effect.runPromise(purchasingAdminList(null, Astro.url.searchParams)),
-  loadPurchasingAdminFacets(null, purchasingAdminFiltersFromUrl(Astro.url.searchParams)).catch(() => ({})),
-  Astro.locals.user ? loadSavedViews(Astro.locals.user.id, "purchasing-order", null) : Promise.resolve([]),
+  Effect.runPromise(purchasingAdminList(organizationId, Astro.url.searchParams)),
+  loadPurchasingAdminFacets(organizationId, purchasingAdminFiltersFromUrl(Astro.url.searchParams)).catch(() => ({})),
+  Astro.locals.user ? loadSavedViews(Astro.locals.user.id, "purchasing-order", organizationId) : Promise.resolve([]),
   hasPurchasingPermission(Astro, ["create"]),
   hasPurchasingPermission(Astro, ["update"]),
 ]);

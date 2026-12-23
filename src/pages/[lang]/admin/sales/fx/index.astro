@@ -9,7 +9,7 @@ import { Input } from "@atoms/input";
 import { Label } from "@atoms/label";
 import { NativeSelect, NativeSelectOption } from "@atoms/native-select";
 import { ScrollRegion } from "@molecules/ScrollRegion";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import { CURRENCY_EXPONENTS } from "@/core/money";
 import { fxSettings, listRates } from "@/core/fx/service";
 import { appRuntime } from "@/lib/effect/runtime";
@@ -17,15 +17,15 @@ import { getSalesTranslations } from "@/modules/sales/i18n";
 import { hasSalesPermission } from "@/modules/sales/permissions";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { sales: ["read"] });
+const result = await resolveAdminTenant(Astro, { sales: ["read"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getSalesTranslations(locale);
 const tx = t.fx;
-const baseAdminUrl = `/${locale}/admin/sales`;
+const baseAdminUrl = `${adminBase}/sales`;
 const [settings, rates, canEdit] = await Promise.all([
-  appRuntime.runPromise(fxSettings(null)),
-  appRuntime.runPromise(listRates(null)),
+  appRuntime.runPromise(fxSettings(organizationId)),
+  appRuntime.runPromise(listRates(organizationId)),
   hasSalesPermission(Astro, ["issue"]),
 ]);
 const currencies = Object.keys(CURRENCY_EXPONENTS).sort();

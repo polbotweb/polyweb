@@ -1,7 +1,7 @@
 ---
 /** Comptabilité : comptes par rôle, journaux, lettrage FEC, plan comptable de l'organisation. */
 import { Effect } from "effect";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import { Button } from "@atoms/button";
 import BankingPage from "@/components/banking/admin/BankingPage.astro";
 import StatusBadge from "@/components/banking/admin/StatusBadge.astro";
@@ -11,13 +11,13 @@ import { fill, getBankingTranslations } from "@/modules/banking/i18n";
 import { hasBankingPermission } from "@/modules/banking/permissions";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { accounting: ["read"] });
+const result = await resolveAdminTenant(Astro, { accounting: ["read"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getBankingTranslations(locale);
 const [config, tenantAccounts, canManage] = await Promise.all([
-  Effect.runPromise(accountingConfig(null)),
-  Effect.runPromise(listTenantAccounts(null)),
+  Effect.runPromise(accountingConfig(organizationId)),
+  Effect.runPromise(listTenantAccounts(organizationId)),
   hasBankingPermission(Astro, { accounting: ["manage"] }),
 ]);
 const tenantCodes = new Map(tenantAccounts.map((row) => [row.code, row]));

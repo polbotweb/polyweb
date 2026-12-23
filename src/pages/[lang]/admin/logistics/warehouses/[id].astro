@@ -4,19 +4,19 @@ import BaseLayout from "@layouts/BaseLayout.astro";
 import AuthLayout from "@organisms/AuthLayout/AuthLayout.astro";
 import AdminSidebar from "@organisms/AdminSidebar/AdminSidebar.astro";
 import { Button } from "@atoms/button";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import WarehouseForm from "@/components/logistics/admin/WarehouseForm.astro";
 import { getLogisticsTranslations } from "@/modules/logistics/i18n";
 import { loadWarehouse } from "@/modules/logistics/loaders";
 import { hasLogisticsPermission } from "@/modules/logistics/permissions";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { logistics: ["update"] });
+const result = await resolveAdminTenant(Astro, { logistics: ["update"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getLogisticsTranslations(locale);
-const listUrl = `/${locale}/admin/logistics/warehouses`;
-const warehouse = await loadWarehouse(Astro.params.id ?? "", null);
+const listUrl = `${adminBase}/logistics/warehouses`;
+const warehouse = await loadWarehouse(Astro.params.id ?? "", organizationId);
 if (!warehouse) return new Response(null, { status: 404 });
 const canDelete = await hasLogisticsPermission(Astro, ["delete"]);
 ---

@@ -38,7 +38,7 @@ export const orderFiltersFromUrl = (params: URLSearchParams) => {
 
 export async function ordersAdminList(Astro: AstroGlobal) {
   const parsed = orderFiltersFromUrl(Astro.url.searchParams);
-  const { rows, total } = await runApp(orderService.list(SHOP_PUBLIC_ORGANIZATION, parsed.filters, parsed.page));
+  const { rows, total } = await runApp(orderService.list(Astro.locals.orgAdmin?.organizationId ?? SHOP_PUBLIC_ORGANIZATION, parsed.filters, parsed.page));
   return { ...parsed, rows, total, totalPages: Math.max(1, Math.ceil(total / ORDERS_PAGE_SIZE)), statuses: ORDER_STATUSES };
 }
 
@@ -65,13 +65,13 @@ export async function orderAdminDetail(Astro: AstroGlobal) {
         ? Effect.gen(function* () {
           const to = field("to");
           if (!isOrderStatus(to)) return yield* Effect.fail({ code: "FORBIDDEN" });
-          const updated = yield* orderService.transition(id, SHOP_PUBLIC_ORGANIZATION, to as OrderStatus);
+          const updated = yield* orderService.transition(id, Astro.locals.orgAdmin?.organizationId ?? SHOP_PUBLIC_ORGANIZATION, to as OrderStatus);
           yield* logAuditEventEffect({ ...meta, action: "SHOP_ORDER_TRANSITION", resource: "order", resourceId: id, metadata: { number: updated.number, to } });
         })
         : intent === "link"
           ? Effect.gen(function* () {
             const links = { salesDocumentId: field("salesDocumentId").slice(0, 64) || null, shipmentId: field("shipmentId").slice(0, 64) || null };
-            const updated = yield* orderService.link(id, SHOP_PUBLIC_ORGANIZATION, links);
+            const updated = yield* orderService.link(id, Astro.locals.orgAdmin?.organizationId ?? SHOP_PUBLIC_ORGANIZATION, links);
             yield* logAuditEventEffect({ ...meta, action: "SHOP_ORDER_LINK", resource: "order", resourceId: id, metadata: { number: updated.number, ...links } });
           })
           : Effect.fail({ code: "FORBIDDEN" });
@@ -82,7 +82,7 @@ export async function orderAdminDetail(Astro: AstroGlobal) {
       notice = { kind: "error", key };
     }
   }
-  const order = await runApp(orderService.byId(id, SHOP_PUBLIC_ORGANIZATION));
+  const order = await runApp(orderService.byId(id, Astro.locals.orgAdmin?.organizationId ?? SHOP_PUBLIC_ORGANIZATION));
   if (!order) return null;
   const lines = await runApp(orderLinesOf(order.id));
   const refunds = await refundPanelView(Astro, `${SHOP_ORDER_PAYMENT_PURPOSE}:${order.id}`);

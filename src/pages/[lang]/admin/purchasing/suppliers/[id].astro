@@ -4,19 +4,19 @@ import BaseLayout from "@layouts/BaseLayout.astro";
 import AuthLayout from "@organisms/AuthLayout/AuthLayout.astro";
 import AdminSidebar from "@organisms/AdminSidebar/AdminSidebar.astro";
 import { Button } from "@atoms/button";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import SupplierForm from "@/components/purchasing/admin/SupplierForm.astro";
 import { getPurchasingTranslations } from "@/modules/purchasing/i18n";
 import { loadSupplier } from "@/modules/purchasing/loaders";
 import { hasPurchasingPermission } from "@/modules/purchasing/permissions";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { purchasing: ["update"] });
+const result = await resolveAdminTenant(Astro, { purchasing: ["update"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getPurchasingTranslations(locale);
-const listUrl = `/${locale}/admin/purchasing/suppliers`;
-const supplier = await loadSupplier(Astro.params.id ?? "", null);
+const listUrl = `${adminBase}/purchasing/suppliers`;
+const supplier = await loadSupplier(Astro.params.id ?? "", organizationId);
 if (!supplier) return new Response(null, { status: 404 });
 const canDelete = await hasPurchasingPermission(Astro, ["delete"]);
 ---

@@ -31,7 +31,7 @@ export const returnFiltersFromUrl = (params: URLSearchParams) => {
 
 export async function returnsAdminList(Astro: AstroGlobal) {
   const parsed = returnFiltersFromUrl(Astro.url.searchParams);
-  const { rows, total } = await runApp(returnService.list(SHOP_PUBLIC_ORGANIZATION, parsed.filters, parsed.page));
+  const { rows, total } = await runApp(returnService.list(Astro.locals.orgAdmin?.organizationId ?? SHOP_PUBLIC_ORGANIZATION, parsed.filters, parsed.page));
   return { ...parsed, rows, total, totalPages: Math.max(1, Math.ceil(total / RETURNS_PAGE_SIZE)), statuses: RETURN_STATUSES };
 }
 
@@ -91,23 +91,23 @@ export async function returnAdminDetail(Astro: AstroGlobal) {
           Effect.as(key),
         );
       const effect =
-        intent === "approve" ? transition("approved", returnService.approve(id, SHOP_PUBLIC_ORGANIZATION, userId))
-        : intent === "reject" ? transition("rejected", returnService.reject(id, SHOP_PUBLIC_ORGANIZATION, adminNote))
-        : intent === "cancel" ? transition("cancelled", returnService.cancel(id, SHOP_PUBLIC_ORGANIZATION))
-        : intent === "receive" ? transition("received", returnService.receive(id, SHOP_PUBLIC_ORGANIZATION, userId))
+        intent === "approve" ? transition("approved", returnService.approve(id, Astro.locals.orgAdmin?.organizationId ?? SHOP_PUBLIC_ORGANIZATION, userId))
+        : intent === "reject" ? transition("rejected", returnService.reject(id, Astro.locals.orgAdmin?.organizationId ?? SHOP_PUBLIC_ORGANIZATION, adminNote))
+        : intent === "cancel" ? transition("cancelled", returnService.cancel(id, Astro.locals.orgAdmin?.organizationId ?? SHOP_PUBLIC_ORGANIZATION))
+        : intent === "receive" ? transition("received", returnService.receive(id, Astro.locals.orgAdmin?.organizationId ?? SHOP_PUBLIC_ORGANIZATION, userId))
         : intent === "inspect" ? Effect.gen(function* () {
-          const found = yield* returnService.byId(id, SHOP_PUBLIC_ORGANIZATION);
+          const found = yield* returnService.byId(id, Astro.locals.orgAdmin?.organizationId ?? SHOP_PUBLIC_ORGANIZATION);
           if (!found) return yield* Effect.fail({ code: "NOT_FOUND" });
           const input = { ...inspectionOf(fd, found.lines.map(({ line }) => line.id)), note: adminNote };
-          const { updated, restocked } = yield* returnService.inspect(id, SHOP_PUBLIC_ORGANIZATION, userId, input);
+          const { updated, restocked } = yield* returnService.inspect(id, Astro.locals.orgAdmin?.organizationId ?? SHOP_PUBLIC_ORGANIZATION, userId, input);
           yield* logAuditEventEffect({ ...meta, action: "SHOP_RETURN_INSPECT", resource: "order_return", resourceId: id, metadata: { number: updated.number, to: updated.status, refundMinor: updated.refundMinor, restocked } });
           return updated.status === "CLOSED" ? "closed" as const : "inspected" as const;
         })
         : intent === "refund" ? Effect.gen(function* () {
-          const found = yield* returnService.byId(id, SHOP_PUBLIC_ORGANIZATION);
+          const found = yield* returnService.byId(id, Astro.locals.orgAdmin?.organizationId ?? SHOP_PUBLIC_ORGANIZATION);
           if (!found) return yield* Effect.fail({ code: "NOT_FOUND" });
           yield* requireTenantPermission(Astro, { payment: ["refund"] }, found.order.organizationId ?? null);
-          const { returnRow, refund } = yield* returnService.refund(id, SHOP_PUBLIC_ORGANIZATION, userId);
+          const { returnRow, refund } = yield* returnService.refund(id, Astro.locals.orgAdmin?.organizationId ?? SHOP_PUBLIC_ORGANIZATION, userId);
           yield* logAuditEventEffect({ ...meta, action: "SHOP_RETURN_REFUND", resource: "order_return", resourceId: id, metadata: { number: returnRow.number, refundId: refund?.id ?? returnRow.refundId, status: refund?.status ?? "succeeded" } });
           return !refund || refund.status === "succeeded" ? "refunded" as const : refund.status === "pending" ? "refundPending" as const : "refundFailed" as const;
         })
@@ -119,7 +119,7 @@ export async function returnAdminDetail(Astro: AstroGlobal) {
       notice = { kind: "error", key };
     }
   }
-  const found = await runApp(returnService.byId(id, SHOP_PUBLIC_ORGANIZATION));
+  const found = await runApp(returnService.byId(id, Astro.locals.orgAdmin?.organizationId ?? SHOP_PUBLIC_ORGANIZATION));
   if (!found) return null;
   const canRefund = canUpdate && found.returnRow.status === "INSPECTED" && !!found.order.paymentId
     && (await runApp(requireTenantPermission(Astro, { payment: ["refund"] }, found.order.organizationId ?? null).pipe(Effect.as(true), Effect.orElseSucceed(() => false))));

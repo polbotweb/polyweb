@@ -3,19 +3,19 @@
 import BaseLayout from "@layouts/BaseLayout.astro";
 import AuthLayout from "@organisms/AuthLayout/AuthLayout.astro";
 import AdminSidebar from "@organisms/AdminSidebar/AdminSidebar.astro";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import PurchasingAdminNav from "@/components/purchasing/admin/PurchasingAdminNav.astro";
 import { getPurchasingTranslations } from "@/modules/purchasing/i18n";
 import { loadReceipts } from "@/modules/purchasing/loaders";
 import { ScrollRegion } from "@molecules/ScrollRegion";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { purchasing: ["read"] });
+const result = await resolveAdminTenant(Astro, { purchasing: ["read"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getPurchasingTranslations(locale);
-const baseAdminUrl = `/${locale}/admin/purchasing`;
-const receipts = await loadReceipts(null);
+const baseAdminUrl = `${adminBase}/purchasing`;
+const receipts = await loadReceipts(organizationId);
 const date = (value: Date) => new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(value);
 ---
 <BaseLayout title={t.admin.receipts} description={t.meta.description}>

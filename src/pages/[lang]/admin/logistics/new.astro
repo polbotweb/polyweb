@@ -3,18 +3,18 @@
 import BaseLayout from "@layouts/BaseLayout.astro";
 import AuthLayout from "@organisms/AuthLayout/AuthLayout.astro";
 import AdminSidebar from "@organisms/AdminSidebar/AdminSidebar.astro";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import ShipmentForm from "@/components/logistics/admin/ShipmentForm.astro";
 import { getLogisticsTranslations } from "@/modules/logistics/i18n";
 import { loadSalesDocumentOptions, loadWarehouses } from "@/modules/logistics/loaders";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { logistics: ["create"] });
+const result = await resolveAdminTenant(Astro, { logistics: ["create"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getLogisticsTranslations(locale);
-const baseAdminUrl = `/${locale}/admin/logistics`;
-const [warehouses, salesDocuments] = await Promise.all([loadWarehouses(null), loadSalesDocumentOptions(null)]);
+const baseAdminUrl = `${adminBase}/logistics`;
+const [warehouses, salesDocuments] = await Promise.all([loadWarehouses(organizationId), loadSalesDocumentOptions(organizationId)]);
 ---
 <BaseLayout title={t.admin.newShipment} description={t.meta.description}>
   <AuthLayout title={t.admin.newShipment}>

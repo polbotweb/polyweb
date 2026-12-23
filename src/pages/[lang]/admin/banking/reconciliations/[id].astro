@@ -1,7 +1,7 @@
 ---
 /** Détail d'un rapprochement : lignes, imputations, écritures ; approbation, rejet, annulation (contre-passation). */
 import { Effect, Result } from "effect";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import BankingPage from "@/components/banking/admin/BankingPage.astro";
 import StatusBadge from "@/components/banking/admin/StatusBadge.astro";
 import { getBankingTranslations } from "@/modules/banking/i18n";
@@ -11,12 +11,12 @@ import { formatDate, formatMinor } from "@/modules/banking/ui/format";
 import { statusTone } from "@/modules/banking/ui/tones";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { banking: ["read"] });
+const result = await resolveAdminTenant(Astro, { banking: ["read"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getBankingTranslations(locale);
-const base = `/${locale}/admin/banking`;
-const found = await Effect.runPromise(Effect.result(reconciliationDetail(null, Astro.params.id ?? "")));
+const base = `${adminBase}/banking`;
+const found = await Effect.runPromise(Effect.result(reconciliationDetail(organizationId, Astro.params.id ?? "")));
 if (Result.isFailure(found)) return Astro.redirect(`${base}/reconciliations`);
 const { reconciliation, lines, allocations, entries } = found.success;
 const [canApprove, canReverse] = await Promise.all([

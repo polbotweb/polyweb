@@ -6,6 +6,7 @@
  */
 import type { ActionAPIContext } from "astro:actions";
 import { Effect } from "effect";
+import { hasTenantPermissionEffect, type Permissions } from "@/lib/auth-guards";
 import { eq } from "drizzle-orm";
 import { getDrizzle } from "@database/drizzle";
 import { requireTenantPermission, requireTenantResourcePermission } from "@/lib/effect/action";
@@ -32,14 +33,9 @@ export const requirePurchasingResourcePermission = (context: ActionAPIContext, p
 };
 
 /** Page back-office : RBAC global (`userHasPermission`) ; toute erreur → refus. */
-export const hasPurchasingPermissionEffect = (context: Pick<ActionAPIContext, "locals">, permissions: readonly PurchasingPermission[]): Effect.Effect<boolean> => {
-  const currentUser = context.locals.user;
-  if (!currentUser || currentUser.banned) return Effect.succeed(false);
-  return Effect.tryPromise(async () => {
-    const { auth } = await import("@/lib/auth");
-    const result = await auth.api.userHasPermission({ body: { userId: currentUser.id, permissions: { purchasing: [...permissions] } } });
-    return result.success;
-  }).pipe(Effect.orElseSucceed(() => false));
+export const hasPurchasingPermissionEffect = (context: Pick<ActionAPIContext, "locals">, permissions: readonly PurchasingPermission[], organizationId?: string | null): Effect.Effect<boolean> => {
+  const scopedOrg = organizationId !== undefined ? organizationId : (context.locals.orgAdmin?.organizationId ?? null);
+  return hasTenantPermissionEffect(context, { purchasing: [...permissions] } as Permissions, scopedOrg);
 };
 export const hasPurchasingPermission = (context: Pick<ActionAPIContext, "locals">, permissions: readonly PurchasingPermission[]): Promise<boolean> =>
   Effect.runPromise(hasPurchasingPermissionEffect(context, permissions));

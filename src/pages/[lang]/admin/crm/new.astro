@@ -3,18 +3,18 @@
 import BaseLayout from "@layouts/BaseLayout.astro";
 import AuthLayout from "@organisms/AuthLayout/AuthLayout.astro";
 import AdminSidebar from "@organisms/AdminSidebar/AdminSidebar.astro";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import OpportunityForm from "@/components/crm/admin/OpportunityForm.astro";
 import { getCrmTranslations } from "@/modules/crm/i18n";
 import { loadCompanies, loadContacts } from "@/modules/crm/loaders";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { crm: ["create"] });
+const result = await resolveAdminTenant(Astro, { crm: ["create"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getCrmTranslations(locale);
-const baseAdminUrl = `/${locale}/admin/crm`;
-const [companies, contacts] = await Promise.all([loadCompanies(null), loadContacts(null)]);
+const baseAdminUrl = `${adminBase}/crm`;
+const [companies, contacts] = await Promise.all([loadCompanies(organizationId), loadContacts(organizationId)]);
 ---
 <BaseLayout title={t.admin.newOpportunity} description={t.meta.description}>
   <AuthLayout title={t.admin.newOpportunity}>

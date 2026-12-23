@@ -1,7 +1,7 @@
 ---
 /** Comptes bancaires : création / modification, archivage, flux GoCardless (opt-in), versements Stripe. */
 import { Effect } from "effect";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import { Button } from "@atoms/button";
 import BankingPage from "@/components/banking/admin/BankingPage.astro";
 import StatusBadge from "@/components/banking/admin/StatusBadge.astro";
@@ -16,23 +16,23 @@ import { formatDate, formatMinor, minorToInput } from "@/modules/banking/ui/form
 import { statusTone } from "@/modules/banking/ui/tones";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { banking: ["read"] });
+const result = await resolveAdminTenant(Astro, { banking: ["read"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getBankingTranslations(locale);
 const [accounts, profiles, feeds, payouts, settings, canManage, canImport] = await Promise.all([
-  Effect.runPromise(bankAccountsService.list(null, true)),
-  Effect.runPromise(csvProfilesService.list(null)),
-  Effect.runPromise(bankFeedsService.list(null)),
-  Effect.runPromise(bankPayoutsService.list(null, 20)),
-  Effect.runPromise(bankingSettingsService.get(null)),
+  Effect.runPromise(bankAccountsService.list(organizationId, true)),
+  Effect.runPromise(csvProfilesService.list(organizationId)),
+  Effect.runPromise(bankFeedsService.list(organizationId)),
+  Effect.runPromise(bankPayoutsService.list(organizationId, 20)),
+  Effect.runPromise(bankingSettingsService.get(organizationId)),
   hasBankingPermission(Astro, { banking: ["accounts"] }),
   hasBankingPermission(Astro, { banking: ["import"] }),
 ]);
 const editId = Astro.url.searchParams.get("edit");
 const editing = accounts.find((account) => account.id === editId) ?? null;
 const feedOf = (accountId: string) => feeds.find((feed) => feed.bankAccountId === accountId) ?? null;
-const base = `/${locale}/admin/banking`;
+const base = `${adminBase}/banking`;
 const input = "min-h-11 rounded-md border px-3";
 ---
 <BankingPage locale={locale} authT={authT} title={t.accounts.title} active="accounts">

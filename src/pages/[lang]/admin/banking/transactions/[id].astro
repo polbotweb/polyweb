@@ -1,7 +1,7 @@
 ---
 /** Ligne de relevé : détail, écran de rapprochement (propositions, recherche, écarts), ignorer, historique. */
 import { Effect, Result } from "effect";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import BankingPage from "@/components/banking/admin/BankingPage.astro";
 import StatusBadge from "@/components/banking/admin/StatusBadge.astro";
 import { ADJUSTMENT_KINDS } from "@/modules/banking/domain/constants";
@@ -12,17 +12,17 @@ import { exponentOf, formatDate, formatMinor } from "@/modules/banking/ui/format
 import { statusTone } from "@/modules/banking/ui/tones";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { banking: ["read"] });
+const result = await resolveAdminTenant(Astro, { banking: ["read"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getBankingTranslations(locale);
-const base = `/${locale}/admin/banking`;
+const base = `${adminBase}/banking`;
 const id = Astro.params.id ?? "";
-const found = await Effect.runPromise(Effect.result(bankingQueries.transaction(null, id)));
+const found = await Effect.runPromise(Effect.result(bankingQueries.transaction(organizationId, id)));
 if (Result.isFailure(found)) return Astro.redirect(base);
 const line = found.success;
 const [history, canReconcile] = await Promise.all([
-  Effect.runPromise(bankingQueries.reconciliationsOfTransaction(null, id)),
+  Effect.runPromise(bankingQueries.reconciliationsOfTransaction(organizationId, id)),
   hasBankingPermission(Astro, { banking: ["reconcile"] }),
 ]);
 const open = line.status === "unmatched" || line.status === "suggested" || line.status === "partial";
