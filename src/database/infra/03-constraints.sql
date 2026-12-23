@@ -61,3 +61,34 @@ BEGIN
       CHECK ((kind <> 'stock'::text) OR (item_id IS NOT NULL));
   END IF;
 END $$;
+--> statement-breakpoint
+
+-- ── FK « no action » différées en fin de transaction (suppression en cascade d'organisation) ──
+DO $$
+DECLARE
+  r record;
+BEGIN
+  FOR r IN SELECT * FROM (VALUES
+    ('purchasing_orders',        'purchasing_orders_supplier_id_purchasing_suppliers_id_fk'),
+    ('purchasing_orders',        'purchasing_orders_warehouse_id_logistics_warehouses_id_fk'),
+    ('purchasing_order_lines',   'purchasing_order_lines_item_id_logistics_items_id_fk'),
+    ('purchasing_order_lines',   'purchasing_order_lines_warehouse_id_logistics_warehouses_id_fk'),
+    ('purchasing_receipt_lines', 'purchasing_receipt_lines_order_line_id_purchasing_order_lines_id_fk'),
+    ('purchasing_receipt_lines', 'purchasing_receipt_lines_item_id_logistics_items_id_fk'),
+    ('purchasing_receipt_lines', 'purchasing_receipt_lines_movement_id_logistics_stock_movements_id_fk'),
+    ('purchasing_receipts',      'purchasing_receipts_order_id_purchasing_orders_id_fk'),
+    ('purchasing_receipts',      'purchasing_receipts_warehouse_id_logistics_warehouses_id_fk'),
+    ('purchasing_invoices',      'purchasing_invoices_supplier_id_purchasing_suppliers_id_fk'),
+    ('purchasing_returns',       'purchasing_returns_supplier_id_purchasing_suppliers_id_fk'),
+    ('purchasing_returns',       'purchasing_returns_warehouse_id_logistics_warehouses_id_fk'),
+    ('bookings',                 'bookings_resource_id_bookings_resources_id_fk')
+  ) AS t(tbl, con)
+  LOOP
+    IF EXISTS (
+      SELECT 1 FROM pg_constraint
+      WHERE conname = left(r.con, 63) AND NOT condeferrable
+    ) THEN
+      EXECUTE format('ALTER TABLE public.%I ALTER CONSTRAINT %I DEFERRABLE INITIALLY DEFERRED', r.tbl, left(r.con, 63));
+    END IF;
+  END LOOP;
+END $$;
