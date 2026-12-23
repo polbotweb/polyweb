@@ -1,6 +1,6 @@
 import { auth } from '@/lib/auth';
 import { getDrizzle } from '@database/drizzle';
-import { auditLog, user as userTable, organization as orgTable, member } from '@database/schemas';
+import { auditLog, user as userTable, organization as orgTable, member, invitation } from '@database/schemas';
 import { desc, count, gte, eq, and, lte, sql, type SQL } from 'drizzle-orm';
 import { cached, invalidateCache } from '@database/cache';
 
@@ -321,18 +321,43 @@ export async function fetchOrgInvitations(headers: Headers, orgId: string) {
   const fullOrg = await auth.api.getFullOrganization({
     query: { organizationId: orgId },
     headers,
-  });
-  if (!fullOrg) throw new Error('Organization not found');
-  const callerRole = getUserOrgRole((fullOrg.members ?? []) as OrgMember[], session.user.id);
-  if (!callerRole && session.user.role !== 'admin') {
-    throw new Error('Unauthorized: you are not a member of this organization');
+  }).catch(() => null);
+
+  if (fullOrg) {
+    const callerRole = getUserOrgRole((fullOrg.members ?? []) as OrgMember[], session.user.id);
+    if (!callerRole && session.user.role !== 'admin') {
+      throw new Error('Unauthorized: you are not a member of this organization');
+    }
+    const invList = await auth.api.listInvitations({
+      query: { organizationId: orgId },
+      headers,
+    });
+    return ((invList ?? []) as Invitation[]).filter((inv) => inv.status === 'pending');
   }
 
-  const invList = await auth.api.listInvitations({
-    query: { organizationId: orgId },
-    headers,
-  });
-  return ((invList ?? []) as Invitation[]).filter((inv) => inv.status === 'pending');
+  // Mode supervision Super-Admin : BetterAuth rejette getFullOrganization/listInvitations
+  // pour un administrateur global non membre direct de l'organisation.
+  if (session.user.role === 'admin') {
+    const db = getDrizzle();
+    const rows = await db
+      .select({
+        id: invitation.id,
+        organizationId: invitation.organizationId,
+        email: invitation.email,
+        role: invitation.role,
+        status: invitation.status,
+        expiresAt: invitation.expiresAt,
+        inviterId: invitation.inviterId,
+      })
+      .from(invitation)
+      .where(and(eq(invitation.organizationId, orgId), eq(invitation.status, 'pending')));
+    return rows.map((row) => ({
+      ...row,
+      role: row.role ?? 'member',
+    })) as Invitation[];
+  }
+
+  throw new Error('Organization not found');
 }
 
 /** Fetch user's organizations (for dashboard). */

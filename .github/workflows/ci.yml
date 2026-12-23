@@ -42,6 +42,8 @@ jobs:
         run: pnpm lint
 
       - name: Astro Check
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
         run: npx astro check
 
   # Audit de dépendances : job séparé (toujours bloquant pour le résumé CI) afin qu'une
