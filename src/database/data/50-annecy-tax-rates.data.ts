@@ -1,0 +1,7 @@
+// Taux de TVA France — Mairie d'Annecy & Boulangerie Solitaire de Meythet (Solo).
+export default [
+  { id: "tax-mairie-fr-20", organizationId: "a0000001-0000-4000-8000-000000000001", slug: "fr-tva-20", title: "TVA France taux normal (20 %)", status: "active", countryCode: "FR", category: "standard", customerType: "any", ratePercent: "20.00", validFrom: "2026-01-01", createdBy: "a1000001-0000-4000-8000-000000000001" },
+  { id: "tax-mairie-fr-10", organizationId: "a0000001-0000-4000-8000-000000000001", slug: "fr-tva-10", title: "TVA France taux intermédiaire (10 %)", status: "active", countryCode: "FR", category: "reduced", customerType: "any", ratePercent: "10.00", validFrom: "2026-01-01", createdBy: "a1000001-0000-4000-8000-000000000001" },
+  { id: "tax-boulangerie-fr-55", organizationId: "a0000007-0000-4000-8000-000000000007", slug: "fr-tva-5-5-alimentaire", title: "TVA France produits alimentaires (5,5 %)", status: "active", countryCode: "FR", category: "reduced", customerType: "any", ratePercent: "5.50", validFrom: "2026-01-01", createdBy: "a1000008-0000-4000-8000-000000000008" },
+  { id: "tax-boulangerie-fr-20", organizationId: "a0000007-0000-4000-8000-000000000007", slug: "fr-tva-20-standard", title: "TVA France taux normal (20 %)", status: "active", countryCode: "FR", category: "standard", customerType: "any", ratePercent: "20.00", validFrom: "2026-01-01", createdBy: "a1000008-0000-4000-8000-000000000008" },
+];

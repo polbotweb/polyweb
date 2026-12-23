@@ -40,3 +40,73 @@ BEGIN
         CREATE TRIGGER service_translations_search_vector_update BEFORE INSERT OR UPDATE OF title, slug, excerpt, meta_title, meta_description, content, locale ON service_translations FOR EACH ROW EXECUTE FUNCTION refresh_service_search_vector();
     END IF;
 END $$;
+
+-- ── Triggers métier, cascades, recherche plein texte et audit append-only ──
+DROP TRIGGER IF EXISTS audit_log_append_only_trg ON public.audit_log;
+CREATE TRIGGER audit_log_append_only_trg BEFORE DELETE OR UPDATE ON public.audit_log FOR EACH ROW EXECUTE FUNCTION public.audit_log_append_only();
+
+DROP TRIGGER IF EXISTS audit_log_no_truncate_trg ON public.audit_log;
+CREATE TRIGGER audit_log_no_truncate_trg BEFORE TRUNCATE ON public.audit_log FOR EACH STATEMENT EXECUTE FUNCTION public.audit_log_no_truncate();
+
+DROP TRIGGER IF EXISTS blog_category_translations_tenant_check ON public.blog_category_translations;
+CREATE TRIGGER blog_category_translations_tenant_check BEFORE INSERT OR UPDATE OF category_id, organization_id ON public.blog_category_translations FOR EACH ROW EXECUTE FUNCTION public.enforce_blog_translation_organization_scope();
+
+DROP TRIGGER IF EXISTS blog_comments_moderation_cascade ON public.blog_comments;
+CREATE TRIGGER blog_comments_moderation_cascade AFTER DELETE ON public.blog_comments FOR EACH ROW EXECUTE FUNCTION public.moderation_cascade_target('blog', 'comment');
+
+DROP TRIGGER IF EXISTS blog_comments_notifications_cascade ON public.blog_comments;
+CREATE TRIGGER blog_comments_notifications_cascade AFTER DELETE ON public.blog_comments FOR EACH ROW EXECUTE FUNCTION public.notifications_cascade_resource('blog', 'post', 'commentId');
+
+DROP TRIGGER IF EXISTS blog_post_reviews_moderation_cascade ON public.blog_post_reviews;
+CREATE TRIGGER blog_post_reviews_moderation_cascade AFTER DELETE ON public.blog_post_reviews FOR EACH ROW EXECUTE FUNCTION public.moderation_cascade_target('blog', 'review');
+
+DROP TRIGGER IF EXISTS blog_post_reviews_notifications_cascade ON public.blog_post_reviews;
+CREATE TRIGGER blog_post_reviews_notifications_cascade AFTER DELETE ON public.blog_post_reviews FOR EACH ROW EXECUTE FUNCTION public.notifications_cascade_resource('blog', 'post', 'reviewId');
+
+DROP TRIGGER IF EXISTS blog_post_translations_tenant_check ON public.blog_post_translations;
+CREATE TRIGGER blog_post_translations_tenant_check BEFORE INSERT OR UPDATE OF post_id, organization_id ON public.blog_post_translations FOR EACH ROW EXECUTE FUNCTION public.enforce_blog_translation_organization_scope();
+
+DROP TRIGGER IF EXISTS blog_posts_moderation_cascade ON public.blog_posts;
+CREATE TRIGGER blog_posts_moderation_cascade AFTER DELETE ON public.blog_posts FOR EACH ROW EXECUTE FUNCTION public.moderation_cascade_target('blog', 'post');
+
+DROP TRIGGER IF EXISTS blog_posts_notifications_cascade ON public.blog_posts;
+CREATE TRIGGER blog_posts_notifications_cascade AFTER DELETE ON public.blog_posts FOR EACH ROW EXECUTE FUNCTION public.notifications_cascade_resource('blog', 'post', 'resource');
+
+DROP TRIGGER IF EXISTS blog_tag_translations_tenant_check ON public.blog_tag_translations;
+CREATE TRIGGER blog_tag_translations_tenant_check BEFORE INSERT OR UPDATE OF tag_id, organization_id ON public.blog_tag_translations FOR EACH ROW EXECUTE FUNCTION public.enforce_blog_translation_organization_scope();
+
+DROP TRIGGER IF EXISTS classified_ads_cascade ON public.classified_ads;
+CREATE TRIGGER classified_ads_cascade AFTER DELETE ON public.classified_ads FOR EACH ROW EXECUTE FUNCTION public.classifieds_cascade_ad();
+
+DROP TRIGGER IF EXISTS classified_categories_cascade ON public.classified_categories;
+CREATE TRIGGER classified_categories_cascade AFTER DELETE ON public.classified_categories FOR EACH ROW EXECUTE FUNCTION public.classifieds_cascade_category();
+
+DROP TRIGGER IF EXISTS forum_posts_cascade ON public.forum_posts;
+CREATE TRIGGER forum_posts_cascade AFTER DELETE ON public.forum_posts FOR EACH ROW EXECUTE FUNCTION public.forums_cascade_target('post');
+
+DROP TRIGGER IF EXISTS forum_topics_cascade ON public.forum_topics;
+CREATE TRIGGER forum_topics_cascade AFTER DELETE ON public.forum_topics FOR EACH ROW EXECUTE FUNCTION public.forums_cascade_target('topic');
+
+DROP TRIGGER IF EXISTS messaging_messages_moderation_cascade ON public.messaging_messages;
+CREATE TRIGGER messaging_messages_moderation_cascade AFTER DELETE ON public.messaging_messages FOR EACH ROW EXECUTE FUNCTION public.messaging_cascade_message();
+
+DROP TRIGGER IF EXISTS service_comments_moderation_cascade ON public.service_comments;
+CREATE TRIGGER service_comments_moderation_cascade AFTER DELETE ON public.service_comments FOR EACH ROW EXECUTE FUNCTION public.moderation_cascade_target('services', 'comment');
+
+DROP TRIGGER IF EXISTS service_comments_notifications_cascade ON public.service_comments;
+CREATE TRIGGER service_comments_notifications_cascade AFTER DELETE ON public.service_comments FOR EACH ROW EXECUTE FUNCTION public.notifications_cascade_resource('services', 'service', 'commentId');
+
+DROP TRIGGER IF EXISTS service_reviews_moderation_cascade ON public.service_reviews;
+CREATE TRIGGER service_reviews_moderation_cascade AFTER DELETE ON public.service_reviews FOR EACH ROW EXECUTE FUNCTION public.moderation_cascade_target('services', 'review');
+
+DROP TRIGGER IF EXISTS service_reviews_notifications_cascade ON public.service_reviews;
+CREATE TRIGGER service_reviews_notifications_cascade AFTER DELETE ON public.service_reviews FOR EACH ROW EXECUTE FUNCTION public.notifications_cascade_resource('services', 'service', 'reviewId');
+
+DROP TRIGGER IF EXISTS polyweb_service_translation_search_vector_trg ON public.service_translations;
+CREATE TRIGGER polyweb_service_translation_search_vector_trg BEFORE INSERT OR UPDATE OF locale, title, excerpt, content ON public.service_translations FOR EACH ROW EXECUTE FUNCTION public.polyweb_service_translation_search_vector();
+
+DROP TRIGGER IF EXISTS services_moderation_cascade ON public.services;
+CREATE TRIGGER services_moderation_cascade AFTER DELETE ON public.services FOR EACH ROW EXECUTE FUNCTION public.moderation_cascade_target('services', 'service');
+
+DROP TRIGGER IF EXISTS services_notifications_cascade ON public.services;
+CREATE TRIGGER services_notifications_cascade AFTER DELETE ON public.services FOR EACH ROW EXECUTE FUNCTION public.notifications_cascade_resource('services', 'service', 'resource');

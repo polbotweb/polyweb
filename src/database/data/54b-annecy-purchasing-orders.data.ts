@@ -1,0 +1,5 @@
+// Commandes fournisseurs fictives — Mairie d'Annecy & Boulangerie Solo Meythet.
+export default [
+  { id: "po-mairie-001", organizationId: "a0000001-0000-4000-8000-000000000001", slug: "po-mairie-2026-001", title: "Prestation sonorisation Fête du Lac", number: "ACH-2026-0001", status: "sent", supplierId: "sup-scenes-lac", warehouseId: "wh-mairie-cran", currency: "EUR", expectedDate: "2026-07-25", netMinor: 420000, taxMinor: 84000, grossMinor: 504000, sentAt: new Date("2026-06-10T09:00:00.000Z"), createdBy: "a1000001-0000-4000-8000-000000000001" },
+  { id: "po-boul-001", organizationId: "a0000007-0000-4000-8000-000000000007", slug: "po-boul-2026-001", title: "Approvisionnement farine meule T80 (40 sacs)", number: "ACH-2026-0001", status: "received", supplierId: "sup-minoterie-bauges", warehouseId: "wh-boulangerie-meythet", currency: "EUR", expectedDate: "2026-03-10", netMinor: 112000, taxMinor: 6160, grossMinor: 118160, sentAt: new Date("2026-03-02T07:00:00.000Z"), createdBy: "a1000008-0000-4000-8000-000000000008" },
+];

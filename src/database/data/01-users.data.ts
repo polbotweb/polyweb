@@ -1,8 +1,7 @@
-// Demo users — reused by the blog seed (author / reader / critic / org admin).
-// Password is the same for all demo accounts: DemoBlog1234!
-// Hash format follows better-auth default (scrypt): s:<hash>:<salt>
-// emailVerified=true so they can sign in immediately in demo/staging.
+// Seed Cité d'Annecy — utilisateurs fictifs (personnes 100 % fictives, domaines @annecy.example.test / @polyweb.local).
+// Mot de passe commun de démonstration : DemoBlog1234!
 export default [
+  // ── Comptes historiques préservés (compatibilité tests E2E blog/services) ──
   {
     id: "11111111-1111-1111-1111-111111111111",
     name: "Claire Martin",
@@ -34,5 +33,88 @@ export default [
     emailVerified: true,
     role: "user",
     createdAt: new Date("2026-01-02T09:15:00.000Z"),
+  },
+  // ── Mairie d'Annecy (équipe municipale fictive) ──
+  {
+    id: "a1000001-0000-4000-8000-000000000001",
+    name: "Hélène Vasseur",
+    email: "helene.vasseur@mairie.annecy.example.test",
+    emailVerified: true,
+    role: "admin",
+    createdAt: new Date("2026-01-03T08:00:00.000Z"),
+  },
+  {
+    id: "a1000002-0000-4000-8000-000000000002",
+    name: "Thierry Delacroix",
+    email: "thierry.delacroix@mairie.annecy.example.test",
+    emailVerified: true,
+    role: "user",
+    createdAt: new Date("2026-01-03T08:05:00.000Z"),
+  },
+  {
+    id: "a1000003-0000-4000-8000-000000000003",
+    name: "Amélie Perrot",
+    email: "amelie.perrot@mairie.annecy.example.test",
+    emailVerified: true,
+    role: "user",
+    createdAt: new Date("2026-01-03T08:10:00.000Z"),
+  },
+  {
+    id: "a1000004-0000-4000-8000-000000000004",
+    name: "Karim Haddad",
+    email: "karim.haddad@mairie.annecy.example.test",
+    emailVerified: true,
+    role: "user",
+    createdAt: new Date("2026-01-03T08:15:00.000Z"),
+  },
+  // ── Acteurs associatifs, sportifs & commerçants d'Annecy (fictifs) ──
+  {
+    id: "a1000005-0000-4000-8000-000000000005",
+    name: "Julien Favre",
+    email: "julien.favre@nautique.annecy.example.test",
+    emailVerified: true,
+    role: "user",
+    createdAt: new Date("2026-01-03T08:20:00.000Z"),
+  },
+  {
+    id: "a1000006-0000-4000-8000-000000000006",
+    name: "Maëlle Giraud",
+    email: "maelle.giraud@arcades.annecy.example.test",
+    emailVerified: true,
+    role: "user",
+    createdAt: new Date("2026-01-03T08:25:00.000Z"),
+  },
+  {
+    id: "a1000007-0000-4000-8000-000000000007",
+    name: "Romain Tissot",
+    email: "romain.tissot@alpages.annecy.example.test",
+    emailVerified: true,
+    role: "user",
+    createdAt: new Date("2026-01-03T08:30:00.000Z"),
+  },
+  // ── Indépendants en Mode Solo (espaces personnels) ──
+  {
+    id: "a1000008-0000-4000-8000-000000000008",
+    name: "Camille Mercier",
+    email: "camille.mercier@boulangerie-meythet.example.test",
+    emailVerified: true,
+    role: "user",
+    createdAt: new Date("2026-01-03T08:35:00.000Z"),
+  },
+  {
+    id: "a1000009-0000-4000-8000-000000000009",
+    name: "Nadia Benali",
+    email: "nadia.benali@ceramique-seynod.example.test",
+    emailVerified: true,
+    role: "user",
+    createdAt: new Date("2026-01-03T08:40:00.000Z"),
+  },
+  {
+    id: "a1000010-0000-4000-8000-000000000010",
+    name: "Lucas Rochat",
+    email: "lucas.rochat@studio-vieilleville.example.test",
+    emailVerified: true,
+    role: "user",
+    createdAt: new Date("2026-01-03T08:45:00.000Z"),
   },
 ];

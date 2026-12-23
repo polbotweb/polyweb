@@ -130,12 +130,26 @@ export async function generateDatabase(lang: Lang = 'en', assigned: Set<string> 
     }
   }
 
-  // ── Migrations ───────────────────────────────────────────────────────────
+  // ── Migrations (baseline unique pré-production) & Seed Cité d'Annecy ─────
   const migrationsDir = path.join(PATHS.database, 'migrations');
   const migrationFiles = (await listFiles(migrationsDir)).filter(f => f.endsWith('.sql')).sort();
   if (migrationFiles.length > 0) {
     section += `### ${sub.migrations[lang]}\n\n`;
+    const baselinePolicy: Record<Lang, string> = {
+      fr: '> **Règle pré-production (baseline unique)** : tant que Polyweb n’est pas en production, aucune migration incrémentale n’est empilée. Modifiez les schémas Drizzle dans `src/database/schemas/` puis régénérez la baseline unique `0000_baseline.sql` avec `pnpm db:generate`. Les extensions, fonctions, triggers, contraintes et politiques PostgreSQL RLS (`src/database/infra/04-rls.sql`) s’appliquent via `pnpm db:infra`.',
+      en: '> **Pre-production rule (single baseline)**: until Polyweb is in production, do not stack incremental migrations. Edit Drizzle schemas in `src/database/schemas/` and regenerate the single baseline `0000_baseline.sql` with `pnpm db:generate`. Extensions, functions, triggers, constraints, and PostgreSQL RLS policies (`src/database/infra/04-rls.sql`) are applied via `pnpm db:infra`.',
+      es: '> **Regla de preproducción (línea base única)**: hasta la puesta en producción, no apile migraciones incrementales. Edite los esquemas Drizzle en `src/database/schemas/` y regenere la línea base única `0000_baseline.sql` con `pnpm db:generate`. Extensiones, funciones, triggers, restricciones y políticas PostgreSQL RLS (`src/database/infra/04-rls.sql`) se aplican con `pnpm db:infra`.',
+      ar: '> **قاعدة ما قبل الإنتاج (خط أساس واحد)**: قبل الإطلاق الإنتاجي، لا تُكدّس ترحيلات تزايدية. عدّل مخططات Drizzle في `src/database/schemas/` وأعد توليد خط الأساس الوحيد `0000_baseline.sql` عبر `pnpm db:generate`. تُطبّق الإضافات والدوال والمُشغّلات والقيود وسياسات PostgreSQL RLS (`src/database/infra/04-rls.sql`) عبر `pnpm db:infra`.',
+    };
+    const annecySeedDoc: Record<Lang, string> = {
+      fr: '#### Jeu de données de démonstration : Cité d’Annecy (`pnpm db:seed`, idempotent)\n\nProfil de déploiement `hybrid` : **Mairie d’Annecy** (organisation principale : services municipaux, agents et rôles, réservations de salles municipales, événements, formulaires, forum citoyen, petites annonces, CRM, achats, ventes, comptabilité, banque, TVA, logistique, abonnements, formations), complétée par l’Office de Tourisme du Lac d’Annecy, des associations, clubs sportifs, commerces et artisans ancrés dans la géographie réelle d’Annecy (Vieille Ville, Seynod, Cran-Gevrier, Meythet, Pringy, Annecy-le-Vieux) et des espaces personnels en **Mode Solo** (ex. Boulangerie Solitaire de Meythet). Toutes les personnes, entreprises, SIREN (plages de test valides Luhn) et adresses e-mail (`.example.test`) sont 100 % fictives, avec contenus localisés en `fr` / `en` / `es` / `ar`.',
+      en: '#### Demo seed: City of Annecy (`pnpm db:seed`, idempotent)\n\nDeployment profile `hybrid`: **Mairie d’Annecy** (main organization: municipal departments, staff & roles, municipal room bookings, events, forms, citizen forum, classifieds, CRM, purchasing, sales, accounting, banking, tax, logistics, subscriptions, trainings), alongside the Lake Annecy Tourism Office, associations, sports clubs, shops and artisans set in real Annecy geography (Vieille Ville, Seynod, Cran-Gevrier, Meythet, Pringy, Annecy-le-Vieux), plus **Solo personal workspaces** (e.g. Boulangerie Solitaire de Meythet running shop, sales, tax, accounting). All people, companies, Luhn-valid test SIRENs and `.example.test` emails are 100% fictional, with `fr` / `en` / `es` / `ar` localized content.',
+      es: '#### Semilla de demostración: Ciudad de Annecy (`pnpm db:seed`, idempotente)\n\nPerfil de despliegue `hybrid`: **Mairie d’Annecy** (organización principal con servicios municipales, agentes, reservas de salas, eventos, formularios, foro ciudadano, anuncios y módulos ERP), junto a oficina de turismo, asociaciones, clubes deportivos, comercios y espacios personales en **Modo Solo** (p. ej. panadería independiente en Meythet). Geografía real de Annecy con personas, empresas, SIREN de prueba (Luhn) y correos `.example.test` 100 % ficticios, localizados en `fr` / `en` / `es` / `ar`.',
+      ar: '#### بيانات البذرة التجريبية: مدينة أنسي (`pnpm db:seed`، قابلة لإعادة التشغيل بأمان)\n\nملف النشر `hybrid`: **بلدية أنسي (Mairie d’Annecy)** كمؤسسة رئيسية (أقسام وموظفون وأدوار وحجز قاعات بلدية وفعاليات ونماذج ومنتدى مواطنين وإعلانات وكافة الوحدات)، إلى جانب مكتب السياحة والجمعيات والأندية الرياضية والمتاجر ومساحات العمل الشخصية في **الوضع الفردي Solo** (مثل مخبز ميثيه المستقل). جغرافيا أنسي الحقيقية مع أشخاص وشركات وأرقام SIREN تجريبية (Luhn) وبريد `.example.test` خيالية بالكامل ومحتوى مترجم إلى `fr` / `en` / `es` / `ar`.',
+    };
+    section += baselinePolicy[lang] + '\n\n';
     section += migrationFiles.map(f => `- \`${f}\``).join('\n') + '\n\n';
+    section += annecySeedDoc[lang] + '\n\n';
   }
 
   // ── Commands ─────────────────────────────────────────────────────────────

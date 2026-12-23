@@ -1,0 +1,5 @@
+// Comptes bancaires fictifs (IBAN de démonstration) — Mairie d'Annecy & Boulangerie Solo Meythet.
+export default [
+  { id: "bank-mairie-annecy", organizationId: "a0000001-0000-4000-8000-000000000001", label: "Compte Régie Recettes — Mairie d'Annecy", iban: "FR7630001007941234567890185", bic: "BDFEFRPPCCT", bankName: "Trésor Public Test Annecy", currency: "EUR", ledgerAccount: "512000", journalCode: "BQ", journalLabel: "Banque Régie", openingBalanceMinor: 25000000, openingBalanceDate: "2026-01-01", status: "active", createdBy: "a1000001-0000-4000-8000-000000000001" },
+  { id: "bank-boulangerie-meythet", organizationId: "a0000007-0000-4000-8000-000000000007", label: "Compte Pro — Boulangerie Solitaire de Meythet", iban: "FR7630004000031234567890143", bic: "BNPAFRPPXXX", bankName: "Banque Locale Test Meythet", currency: "EUR", ledgerAccount: "512000", journalCode: "BQ", journalLabel: "Banque Pro", openingBalanceMinor: 1245000, openingBalanceDate: "2026-01-01", status: "active", createdBy: "a1000008-0000-4000-8000-000000000008" },
+];

@@ -49,3 +49,15 @@ BEGIN
         RAISE NOTICE 'opening_hours_time_consistency_chk validée';
     END IF;
 END $$;
+
+-- ── Contrainte achat : une ligne de stock référence obligatoirement un article ──
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'purchasing_order_lines_kind_item_ck'
+  ) THEN
+    ALTER TABLE public.purchasing_order_lines
+      ADD CONSTRAINT purchasing_order_lines_kind_item_ck
+      CHECK ((kind <> 'stock'::text) OR (item_id IS NOT NULL));
+  END IF;
+END $$;

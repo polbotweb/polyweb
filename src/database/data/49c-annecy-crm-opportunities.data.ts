@@ -1,0 +1,5 @@
+// Opportunités CRM fictives — Mairie d'Annecy & Boulangerie Solitaire de Meythet.
+export default [
+  { id: "crm-opp-mairie-son", organizationId: "a0000001-0000-4000-8000-000000000001", slug: "sonorisation-fete-lac-2026", title: "Sonorisation Fête citoyenne du Lac 2026", status: "qualified", companyId: "crm-co-scene-lac", contactId: "crm-ct-scenes", ownerId: "a1000001-0000-4000-8000-000000000001", amountMinor: 1450000, currency: "EUR", probability: 75, expectedCloseDate: "2026-06-30", notes: "Scène acoustique sur le Pâquier.", createdBy: "a1000001-0000-4000-8000-000000000001" },
+  { id: "crm-opp-boulangerie-cantines", organizationId: "a0000007-0000-4000-8000-000000000007", slug: "pains-bio-marche-meythet", title: "Approvisionnement hebdomadaire — Marché de Meythet", status: "won", companyId: "crm-co-moulins-fictifs", contactId: "crm-ct-bauges", ownerId: "a1000008-0000-4000-8000-000000000008", amountMinor: 180000, currency: "EUR", probability: 100, expectedCloseDate: "2026-04-15", createdBy: "a1000008-0000-4000-8000-000000000008" },
+];

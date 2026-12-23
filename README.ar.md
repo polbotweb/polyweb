@@ -479,6 +479,39 @@ data/
   39-notifications.data.ts
   40-service-attribute-definitions.data.ts
   40b-service-attribute-values.data.ts
+  41-deployment-profile.data.ts
+  41b-org-governance.data.ts
+  41c-org-module-settings.data.ts
+  42-annecy-sites.data.ts
+  43-annecy-events.data.ts
+  43b-annecy-event-translations.data.ts
+  44-annecy-bookings-resources.data.ts
+  44b-annecy-bookings.data.ts
+  45-annecy-forms.data.ts
+  46-annecy-products.data.ts
+  46b-annecy-product-translations.data.ts
+  47-annecy-courses.data.ts
+  47b-annecy-course-translations.data.ts
+  48-annecy-formations.data.ts
+  48b-annecy-formation-translations.data.ts
+  49-annecy-crm-companies.data.ts
+  49b-annecy-crm-contacts.data.ts
+  49c-annecy-crm-opportunities.data.ts
+  50-annecy-tax-rates.data.ts
+  51-annecy-accounting-accounts.data.ts
+  52-annecy-bank-accounts.data.ts
+  53-annecy-logistics-warehouses.data.ts
+  53b-annecy-logistics-items.data.ts
+  54-annecy-purchasing-suppliers.data.ts
+  54b-annecy-purchasing-orders.data.ts
+  55-annecy-sales-documents.data.ts
+  56-annecy-subscription-plans.data.ts
+  57-annecy-forums.data.ts
+  57b-annecy-forum-categories.data.ts
+  57c-annecy-forum-topics.data.ts
+  58-annecy-classified-categories.data.ts
+  58b-annecy-classified-category-translations.data.ts
+  58c-annecy-classified-ads.data.ts
   manifest.ts
 drizzle.ts
 env.ts
@@ -502,141 +535,9 @@ loaders/
   site.loader.ts
 migration-status.ts
 migrations/
-  0000_plain_old_lace.sql
-  0001_numerous_ken_ellis.sql
-  0002_sticky_blazing_skull.sql
-  0003_brief_senator_kelly.sql
-  0004_flashy_ezekiel_stane.sql
-  0005_hard_joseph.sql
-  0006_services_module.sql
-  0007_services_search_vector.sql
-  0008_services_notification_targets.sql
-  0009_better_auth_account_issuer.sql
-  0010_media_variants.sql
-  0011_payments.sql
-  0012_auth_2fa_passkey.sql
-  0013_content_platform.sql
-  0014_api_tokens.sql
-  0015_webhooks.sql
-  0016_forms.sql
-  0017_plugins.sql
-  0018_search_documents.sql
-  0019_page_locks.sql
-  0020_drop_pages_legacy_lock.sql
-  0021_admin_saved_views.sql
-  0022_events_module.sql
-  0023_formations_module.sql
-  0024_courses_module.sql
-  0025_shop_module.sql
-  0026_categories_taxonomy.sql
-  0027_rename_shop_tables.sql
-  0028_singular_aux_tables.sql
-  0029_tax_rates.sql
-  0030_document_sequences.sql
-  0031_sales_documents.sql
-  0032_crm.sql
-  0033_logistics.sql
-  0034_purchasing.sql
-  0035_purchasing_deferred_fks.sql
-  0036_bookings.sql
-  0037_bookings_guest_phone.sql
-  0038_core_payments.sql
-  0039_sales_seller_profiles.sql
-  0040_shop_orders.sql
-  0041_core_refunds.sql
-  0042_shop_returns.sql
-  0043_logistics_inventory.sql
-  0044_sales_fec_exports.sql
-  0045_customer_portal_links.sql
-  0046_subscriptions.sql
-  0047_exchange_rates.sql
-  0048_public_api.sql
-  0049_event_outbox_low_stock.sql
-  0050_site_access.sql
-  0051_audit_scope_append_only.sql
-  0052_notifications_core.sql
-  0053_moderation_core.sql
-  0054_messaging_core.sql
-  0055_forums_core.sql
-  0056_classifieds_core.sql
-  0057_purchasing_invoices_reorder.sql
-  0058_banking_reconciliation.sql
-  0059_exports_search.sql
-  0060_hardening.sql
-  0061_easy_serpent_society.sql
-  0062_glamorous_pretty_boy.sql
-  0063_same_pepper_potts.sql
-  down/
-    0052_notifications_core.down.sql
-    0053_moderation_core.down.sql
-    0054_messaging_core.down.sql
-    0055_forums_core.down.sql
-    0056_classifieds_core.down.sql
-    0057_purchasing_invoices_reorder.down.sql
-    0058_banking_reconciliation.down.sql
-    0059_exports_search.down.sql
-    0060_hardening.down.sql
+  0000_baseline.sql
   meta/
     0000_snapshot.json
-    0001_snapshot.json
-    0002_snapshot.json
-    0003_snapshot.json
-    0004_snapshot.json
-    0005_snapshot.json
-    0010_snapshot.json
-    0011_snapshot.json
-    0012_snapshot.json
-    0013_snapshot.json
-    0014_snapshot.json
-    0015_snapshot.json
-    0016_snapshot.json
-    0017_snapshot.json
-    0018_snapshot.json
-    0019_snapshot.json
-    0020_snapshot.json
-    0021_snapshot.json
-    0022_snapshot.json
-    0023_snapshot.json
-    0024_snapshot.json
-    0025_snapshot.json
-    0026_snapshot.json
-    0027_snapshot.json
-    0028_snapshot.json
-    0029_snapshot.json
-    0030_snapshot.json
-    0031_snapshot.json
-    0032_snapshot.json
-    0033_snapshot.json
-    0034_snapshot.json
-    0035_snapshot.json
-    0036_snapshot.json
-    0037_snapshot.json
-    0038_snapshot.json
-    0039_snapshot.json
-    0040_snapshot.json
-    0041_snapshot.json
-    0042_snapshot.json
-    0043_snapshot.json
-    0044_snapshot.json
-    0045_snapshot.json
-    0046_snapshot.json
-    0047_snapshot.json
-    0048_snapshot.json
-    0049_snapshot.json
-    0050_snapshot.json
-    0051_snapshot.json
-    0052_snapshot.json
-    0053_snapshot.json
-    0054_snapshot.json
-    0055_snapshot.json
-    0056_snapshot.json
-    0057_snapshot.json
-    0058_snapshot.json
-    0059_snapshot.json
-    0060_snapshot.json
-    0061_snapshot.json
-    0062_snapshot.json
-    0063_snapshot.json
     _journal.json
 schemas/
   api.schema.ts
@@ -833,70 +734,13 @@ schemas.ts
 
 ### الترحيلات
 
-- `0000_plain_old_lace.sql`
-- `0001_numerous_ken_ellis.sql`
-- `0002_sticky_blazing_skull.sql`
-- `0003_brief_senator_kelly.sql`
-- `0004_flashy_ezekiel_stane.sql`
-- `0005_hard_joseph.sql`
-- `0006_services_module.sql`
-- `0007_services_search_vector.sql`
-- `0008_services_notification_targets.sql`
-- `0009_better_auth_account_issuer.sql`
-- `0010_media_variants.sql`
-- `0011_payments.sql`
-- `0012_auth_2fa_passkey.sql`
-- `0013_content_platform.sql`
-- `0014_api_tokens.sql`
-- `0015_webhooks.sql`
-- `0016_forms.sql`
-- `0017_plugins.sql`
-- `0018_search_documents.sql`
-- `0019_page_locks.sql`
-- `0020_drop_pages_legacy_lock.sql`
-- `0021_admin_saved_views.sql`
-- `0022_events_module.sql`
-- `0023_formations_module.sql`
-- `0024_courses_module.sql`
-- `0025_shop_module.sql`
-- `0026_categories_taxonomy.sql`
-- `0027_rename_shop_tables.sql`
-- `0028_singular_aux_tables.sql`
-- `0029_tax_rates.sql`
-- `0030_document_sequences.sql`
-- `0031_sales_documents.sql`
-- `0032_crm.sql`
-- `0033_logistics.sql`
-- `0034_purchasing.sql`
-- `0035_purchasing_deferred_fks.sql`
-- `0036_bookings.sql`
-- `0037_bookings_guest_phone.sql`
-- `0038_core_payments.sql`
-- `0039_sales_seller_profiles.sql`
-- `0040_shop_orders.sql`
-- `0041_core_refunds.sql`
-- `0042_shop_returns.sql`
-- `0043_logistics_inventory.sql`
-- `0044_sales_fec_exports.sql`
-- `0045_customer_portal_links.sql`
-- `0046_subscriptions.sql`
-- `0047_exchange_rates.sql`
-- `0048_public_api.sql`
-- `0049_event_outbox_low_stock.sql`
-- `0050_site_access.sql`
-- `0051_audit_scope_append_only.sql`
-- `0052_notifications_core.sql`
-- `0053_moderation_core.sql`
-- `0054_messaging_core.sql`
-- `0055_forums_core.sql`
-- `0056_classifieds_core.sql`
-- `0057_purchasing_invoices_reorder.sql`
-- `0058_banking_reconciliation.sql`
-- `0059_exports_search.sql`
-- `0060_hardening.sql`
-- `0061_easy_serpent_society.sql`
-- `0062_glamorous_pretty_boy.sql`
-- `0063_same_pepper_potts.sql`
+> **قاعدة ما قبل الإنتاج (خط أساس واحد)**: قبل الإطلاق الإنتاجي، لا تُكدّس ترحيلات تزايدية. عدّل مخططات Drizzle في `src/database/schemas/` وأعد توليد خط الأساس الوحيد `0000_baseline.sql` عبر `pnpm db:generate`. تُطبّق الإضافات والدوال والمُشغّلات والقيود وسياسات PostgreSQL RLS (`src/database/infra/04-rls.sql`) عبر `pnpm db:infra`.
+
+- `0000_baseline.sql`
+
+#### بيانات البذرة التجريبية: مدينة أنسي (`pnpm db:seed`، قابلة لإعادة التشغيل بأمان)
+
+ملف النشر `hybrid`: **بلدية أنسي (Mairie d’Annecy)** كمؤسسة رئيسية (أقسام وموظفون وأدوار وحجز قاعات بلدية وفعاليات ونماذج ومنتدى مواطنين وإعلانات وكافة الوحدات)، إلى جانب مكتب السياحة والجمعيات والأندية الرياضية والمتاجر ومساحات العمل الشخصية في **الوضع الفردي Solo** (مثل مخبز ميثيه المستقل). جغرافيا أنسي الحقيقية مع أشخاص وشركات وأرقام SIREN تجريبية (Luhn) وبريد `.example.test` خيالية بالكامل ومحتوى مترجم إلى `fr` / `en` / `es` / `ar`.
 
 ### الأوامر
 

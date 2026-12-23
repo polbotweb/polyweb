@@ -1,0 +1,7 @@
+// Traductions multilingues (fr/en/es/ar) des cours.
+export default [
+  { id: "ct-num-fr", courseId: "crs-numerique-cran", organizationId: "a0000004-0000-4000-8000-000000000004", locale: "fr", title: "Atelier Numérique Citoyen — Cran-Gevrier", slug: "atelier-numerique-citoyen-cran-gevrier", excerpt: "Apprendre les démarches en ligne et la protection de ses données.", content: "Séance pratique animée avenue de la République à Cran-Gevrier." },
+  { id: "ct-num-en", courseId: "crs-numerique-cran", organizationId: "a0000004-0000-4000-8000-000000000004", locale: "en", title: "Civic Digital Workshop — Cran-Gevrier", slug: "civic-digital-workshop-cran-gevrier", excerpt: "Master online public services and personal data safety.", content: "Hands-on session in Cran-Gevrier." },
+  { id: "ct-num-es", courseId: "crs-numerique-cran", organizationId: "a0000004-0000-4000-8000-000000000004", locale: "es", title: "Taller Digital Ciudadano — Cran-Gevrier", slug: "taller-digital-cran-gevrier", excerpt: "Trámites en línea y protección de datos personales.", content: "Sesión práctica en Cran-Gevrier." },
+  { id: "ct-num-ar", courseId: "crs-numerique-cran", organizationId: "a0000004-0000-4000-8000-000000000004", locale: "ar", title: "ورشة رقمية للمواطنين — كران جيفرييه", slug: "atelier-numerique-cran-ar", excerpt: "تعلم الإجراءات الإدارية عبر الإنترنت وحماية البيانات.", content: "جلسة تطبيقية في كران جيفرييه." },
+];

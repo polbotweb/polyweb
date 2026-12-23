@@ -1,13 +1,30 @@
 ════════════════════════════════════════════════════════════════════════════════
   PA11Y ACCESSIBILITY REPORT — WCAG 2.1 AAA
-  Generated: 2026-12-23 13:19:09
+  Generated: 2026-12-23 17:48:08
 ════════════════════════════════════════════════════════════════════════════════
 
   Total URLs tested:  392
-  Passed:             392/392  ✅
-  Failed:             0/392
+  Passed:             391/392  ❌
+  Failed:             1/392  (dont 1 non auditée(s) : erreur d'exécution)
 
 ────────────────────────────────────────────────────────────────────────────────
+
+  ISSUES BY RULE:
+────────────────────────────────────────────────────────────────────────────────
+  execution-error  (1 occurrence)
+
+════════════════════════════════════════════════════════════════════════════════
+  DETAILED FAILURES
+════════════════════════════════════════════════════════════════════════════════
+
+  URL: http://localhost:4321/fr/admin/stats
+  Issues: 1
+────────────────────────────────────────────────────────────────────────────────
+    Rule:     N/A
+    Message:  Navigation timeout of 30000 ms exceeded
+    Selector: N/A
+    Context:  N/A
+
 
 ════════════════════════════════════════════════════════════════════════════════
   PASSING URLS
@@ -26,13 +43,13 @@
   ✅ http://localhost:4321/fr/shop/a11y-t-shirt
   ✅ http://localhost:4321/fr/shop/cart
   ✅ http://localhost:4321/fr/shop/checkout
-  ✅ http://localhost:4321/fr/shop/order/3783e0b6-6e0d-4328-9656-d8d40ad9b475?t=REDACTED
-  ✅ http://localhost:4321/fr/shop/order/c0ef5dca-4d46-4b3d-b9a0-a42699211007?t=REDACTED
+  ✅ http://localhost:4321/fr/shop/order/288f87ec-ceb9-4020-9e07-eb6e46bebf88?t=REDACTED
+  ✅ http://localhost:4321/fr/shop/order/2704cbbf-4feb-47b4-9ccf-dbbfd2bd81ec?t=REDACTED
   ✅ http://localhost:4321/fr/search?q=a11y
   ✅ http://localhost:4321/fr/maintenance
   ✅ http://localhost:4321/fr/forums
   ✅ http://localhost:4321/fr/forums/communaute
-  ✅ http://localhost:4321/fr/forums/communaute/t/b1950cb4-2d56-4fdb-8d59-fefe97d9b523
+  ✅ http://localhost:4321/fr/forums/communaute/t/bc9d6964-6689-4f70-9745-1fec072af93d
   ✅ http://localhost:4321/fr/classifieds
   ✅ http://localhost:4321/fr/classifieds/c/dons
   ✅ http://localhost:4321/fr/classifieds/a/a11y-annonce-de-test
@@ -50,13 +67,13 @@
   ✅ http://localhost:4321/en/shop/a11y-t-shirt
   ✅ http://localhost:4321/en/shop/cart
   ✅ http://localhost:4321/en/shop/checkout
-  ✅ http://localhost:4321/en/shop/order/3783e0b6-6e0d-4328-9656-d8d40ad9b475?t=REDACTED
-  ✅ http://localhost:4321/en/shop/order/c0ef5dca-4d46-4b3d-b9a0-a42699211007?t=REDACTED
+  ✅ http://localhost:4321/en/shop/order/288f87ec-ceb9-4020-9e07-eb6e46bebf88?t=REDACTED
+  ✅ http://localhost:4321/en/shop/order/2704cbbf-4feb-47b4-9ccf-dbbfd2bd81ec?t=REDACTED
   ✅ http://localhost:4321/en/search?q=a11y
   ✅ http://localhost:4321/en/maintenance
   ✅ http://localhost:4321/en/forums
   ✅ http://localhost:4321/en/forums/communaute
-  ✅ http://localhost:4321/en/forums/communaute/t/b1950cb4-2d56-4fdb-8d59-fefe97d9b523
+  ✅ http://localhost:4321/en/forums/communaute/t/bc9d6964-6689-4f70-9745-1fec072af93d
   ✅ http://localhost:4321/en/classifieds
   ✅ http://localhost:4321/en/classifieds/c/dons
   ✅ http://localhost:4321/en/classifieds/a/a11y-annonce-de-test
@@ -74,13 +91,13 @@
   ✅ http://localhost:4321/es/shop/a11y-camiseta
   ✅ http://localhost:4321/es/shop/cart
   ✅ http://localhost:4321/es/shop/checkout
-  ✅ http://localhost:4321/es/shop/order/3783e0b6-6e0d-4328-9656-d8d40ad9b475?t=REDACTED
-  ✅ http://localhost:4321/es/shop/order/c0ef5dca-4d46-4b3d-b9a0-a42699211007?t=REDACTED
+  ✅ http://localhost:4321/es/shop/order/288f87ec-ceb9-4020-9e07-eb6e46bebf88?t=REDACTED
+  ✅ http://localhost:4321/es/shop/order/2704cbbf-4feb-47b4-9ccf-dbbfd2bd81ec?t=REDACTED
   ✅ http://localhost:4321/es/search?q=a11y
   ✅ http://localhost:4321/es/maintenance
   ✅ http://localhost:4321/es/forums
   ✅ http://localhost:4321/es/forums/communaute
-  ✅ http://localhost:4321/es/forums/communaute/t/b1950cb4-2d56-4fdb-8d59-fefe97d9b523
+  ✅ http://localhost:4321/es/forums/communaute/t/bc9d6964-6689-4f70-9745-1fec072af93d
   ✅ http://localhost:4321/es/classifieds
   ✅ http://localhost:4321/es/classifieds/c/dons
   ✅ http://localhost:4321/es/classifieds/a/a11y-annonce-de-test
@@ -98,13 +115,13 @@
   ✅ http://localhost:4321/ar/shop/a11y-qamis
   ✅ http://localhost:4321/ar/shop/cart
   ✅ http://localhost:4321/ar/shop/checkout
-  ✅ http://localhost:4321/ar/shop/order/3783e0b6-6e0d-4328-9656-d8d40ad9b475?t=REDACTED
-  ✅ http://localhost:4321/ar/shop/order/c0ef5dca-4d46-4b3d-b9a0-a42699211007?t=REDACTED
+  ✅ http://localhost:4321/ar/shop/order/288f87ec-ceb9-4020-9e07-eb6e46bebf88?t=REDACTED
+  ✅ http://localhost:4321/ar/shop/order/2704cbbf-4feb-47b4-9ccf-dbbfd2bd81ec?t=REDACTED
   ✅ http://localhost:4321/ar/search?q=a11y
   ✅ http://localhost:4321/ar/maintenance
   ✅ http://localhost:4321/ar/forums
   ✅ http://localhost:4321/ar/forums/communaute
-  ✅ http://localhost:4321/ar/forums/communaute/t/b1950cb4-2d56-4fdb-8d59-fefe97d9b523
+  ✅ http://localhost:4321/ar/forums/communaute/t/bc9d6964-6689-4f70-9745-1fec072af93d
   ✅ http://localhost:4321/ar/classifieds
   ✅ http://localhost:4321/ar/classifieds/c/dons
   ✅ http://localhost:4321/ar/classifieds/a/a11y-annonce-de-test
@@ -115,11 +132,11 @@
   ✅ http://localhost:4321/fr/messages
   ✅ http://localhost:4321/fr/notifications
   ✅ http://localhost:4321/fr/notifications/preferences
-  ✅ http://localhost:4321/fr/notifications/unsubscribe?token=eyJ1IjoiNlpVQmRsMFM2dkc2bzdINmd0ZTZHZEU2amRjOTM2WmwiLCJjIjoiY29tbWVudHMiLCJjaCI6ImVtYWlsIiwiZSI6MTgwMzIxNDg0NTIxNX0.RzFTk3UQvtIP_2rfM4FWcKDybnvo9lFO308f3qDhCU0
+  ✅ http://localhost:4321/fr/notifications/unsubscribe?token=eyJ1IjoiN1B0elBtZjMyZGhTR1JQUXdjYno5TVJJbU16b0JWbjMiLCJjIjoiY29tbWVudHMiLCJjaCI6ImVtYWlsIiwiZSI6MTgwMzIzMDkxMTMxOH0._vvDh6BD89KuO_zU00mr6wH84p7DjkW4hUnsPPH9D04
   ✅ http://localhost:4321/fr/forums/communaute?page=1
   ✅ http://localhost:4321/fr/forums/communaute/new
-  ✅ http://localhost:4321/fr/forums/communaute/t/b1950cb4-2d56-4fdb-8d59-fefe97d9b523?notice=replied
-  ✅ http://localhost:4321/fr/classifieds/new?categoryId=cfd3d299-b534-4dd9-bf51-bbc9d2021a3c
+  ✅ http://localhost:4321/fr/forums/communaute/t/bc9d6964-6689-4f70-9745-1fec072af93d?notice=replied
+  ✅ http://localhost:4321/fr/classifieds/new?categoryId=07c96c7f-7b84-4290-8aed-a787188990c2
   ✅ http://localhost:4321/fr/classifieds/mine
   ✅ http://localhost:4321/fr/classifieds/favorites
   ✅ http://localhost:4321/fr/classifieds/saved-searches
@@ -131,11 +148,11 @@
   ✅ http://localhost:4321/en/messages
   ✅ http://localhost:4321/en/notifications
   ✅ http://localhost:4321/en/notifications/preferences
-  ✅ http://localhost:4321/en/notifications/unsubscribe?token=eyJ1IjoiNlpVQmRsMFM2dkc2bzdINmd0ZTZHZEU2amRjOTM2WmwiLCJjIjoiY29tbWVudHMiLCJjaCI6ImVtYWlsIiwiZSI6MTgwMzIxNDg0NTIxNX0.RzFTk3UQvtIP_2rfM4FWcKDybnvo9lFO308f3qDhCU0
+  ✅ http://localhost:4321/en/notifications/unsubscribe?token=eyJ1IjoiN1B0elBtZjMyZGhTR1JQUXdjYno5TVJJbU16b0JWbjMiLCJjIjoiY29tbWVudHMiLCJjaCI6ImVtYWlsIiwiZSI6MTgwMzIzMDkxMTMxOH0._vvDh6BD89KuO_zU00mr6wH84p7DjkW4hUnsPPH9D04
   ✅ http://localhost:4321/en/forums/communaute?page=1
   ✅ http://localhost:4321/en/forums/communaute/new
-  ✅ http://localhost:4321/en/forums/communaute/t/b1950cb4-2d56-4fdb-8d59-fefe97d9b523?notice=replied
-  ✅ http://localhost:4321/en/classifieds/new?categoryId=cfd3d299-b534-4dd9-bf51-bbc9d2021a3c
+  ✅ http://localhost:4321/en/forums/communaute/t/bc9d6964-6689-4f70-9745-1fec072af93d?notice=replied
+  ✅ http://localhost:4321/en/classifieds/new?categoryId=07c96c7f-7b84-4290-8aed-a787188990c2
   ✅ http://localhost:4321/en/classifieds/mine
   ✅ http://localhost:4321/en/classifieds/favorites
   ✅ http://localhost:4321/en/classifieds/saved-searches
@@ -147,11 +164,11 @@
   ✅ http://localhost:4321/es/messages
   ✅ http://localhost:4321/es/notifications
   ✅ http://localhost:4321/es/notifications/preferences
-  ✅ http://localhost:4321/es/notifications/unsubscribe?token=eyJ1IjoiNlpVQmRsMFM2dkc2bzdINmd0ZTZHZEU2amRjOTM2WmwiLCJjIjoiY29tbWVudHMiLCJjaCI6ImVtYWlsIiwiZSI6MTgwMzIxNDg0NTIxNX0.RzFTk3UQvtIP_2rfM4FWcKDybnvo9lFO308f3qDhCU0
+  ✅ http://localhost:4321/es/notifications/unsubscribe?token=eyJ1IjoiN1B0elBtZjMyZGhTR1JQUXdjYno5TVJJbU16b0JWbjMiLCJjIjoiY29tbWVudHMiLCJjaCI6ImVtYWlsIiwiZSI6MTgwMzIzMDkxMTMxOH0._vvDh6BD89KuO_zU00mr6wH84p7DjkW4hUnsPPH9D04
   ✅ http://localhost:4321/es/forums/communaute?page=1
   ✅ http://localhost:4321/es/forums/communaute/new
-  ✅ http://localhost:4321/es/forums/communaute/t/b1950cb4-2d56-4fdb-8d59-fefe97d9b523?notice=replied
-  ✅ http://localhost:4321/es/classifieds/new?categoryId=cfd3d299-b534-4dd9-bf51-bbc9d2021a3c
+  ✅ http://localhost:4321/es/forums/communaute/t/bc9d6964-6689-4f70-9745-1fec072af93d?notice=replied
+  ✅ http://localhost:4321/es/classifieds/new?categoryId=07c96c7f-7b84-4290-8aed-a787188990c2
   ✅ http://localhost:4321/es/classifieds/mine
   ✅ http://localhost:4321/es/classifieds/favorites
   ✅ http://localhost:4321/es/classifieds/saved-searches
@@ -163,16 +180,15 @@
   ✅ http://localhost:4321/ar/messages
   ✅ http://localhost:4321/ar/notifications
   ✅ http://localhost:4321/ar/notifications/preferences
-  ✅ http://localhost:4321/ar/notifications/unsubscribe?token=eyJ1IjoiNlpVQmRsMFM2dkc2bzdINmd0ZTZHZEU2amRjOTM2WmwiLCJjIjoiY29tbWVudHMiLCJjaCI6ImVtYWlsIiwiZSI6MTgwMzIxNDg0NTIxNX0.RzFTk3UQvtIP_2rfM4FWcKDybnvo9lFO308f3qDhCU0
+  ✅ http://localhost:4321/ar/notifications/unsubscribe?token=eyJ1IjoiN1B0elBtZjMyZGhTR1JQUXdjYno5TVJJbU16b0JWbjMiLCJjIjoiY29tbWVudHMiLCJjaCI6ImVtYWlsIiwiZSI6MTgwMzIzMDkxMTMxOH0._vvDh6BD89KuO_zU00mr6wH84p7DjkW4hUnsPPH9D04
   ✅ http://localhost:4321/ar/forums/communaute?page=1
   ✅ http://localhost:4321/ar/forums/communaute/new
-  ✅ http://localhost:4321/ar/forums/communaute/t/b1950cb4-2d56-4fdb-8d59-fefe97d9b523?notice=replied
-  ✅ http://localhost:4321/ar/classifieds/new?categoryId=cfd3d299-b534-4dd9-bf51-bbc9d2021a3c
+  ✅ http://localhost:4321/ar/forums/communaute/t/bc9d6964-6689-4f70-9745-1fec072af93d?notice=replied
+  ✅ http://localhost:4321/ar/classifieds/new?categoryId=07c96c7f-7b84-4290-8aed-a787188990c2
   ✅ http://localhost:4321/ar/classifieds/mine
   ✅ http://localhost:4321/ar/classifieds/favorites
   ✅ http://localhost:4321/ar/classifieds/saved-searches
   ✅ http://localhost:4321/ar/classifieds/a/a11y-annonce-de-test?notice=inquired
-  ✅ http://localhost:4321/fr/admin/stats
   ✅ http://localhost:4321/fr/admin/site
   ✅ http://localhost:4321/fr/admin/navigation
   ✅ http://localhost:4321/fr/admin/theme
@@ -180,16 +196,16 @@
   ✅ http://localhost:4321/fr/admin/moderation
   ✅ http://localhost:4321/fr/admin/dashboard
   ✅ http://localhost:4321/fr/admin/orders
-  ✅ http://localhost:4321/fr/admin/orders/3783e0b6-6e0d-4328-9656-d8d40ad9b475
+  ✅ http://localhost:4321/fr/admin/orders/288f87ec-ceb9-4020-9e07-eb6e46bebf88
   ✅ http://localhost:4321/fr/admin/returns
-  ✅ http://localhost:4321/fr/admin/returns/2bed520e-dd25-4ee1-a009-184cf6ad8aab
-  ✅ http://localhost:4321/fr/admin/orders/c0ef5dca-4d46-4b3d-b9a0-a42699211007
+  ✅ http://localhost:4321/fr/admin/returns/e1316b21-a5af-402f-989d-d9bda6488537
+  ✅ http://localhost:4321/fr/admin/orders/2704cbbf-4feb-47b4-9ccf-dbbfd2bd81ec
   ✅ http://localhost:4321/fr/admin/logistics/inventories
   ✅ http://localhost:4321/fr/admin/logistics/movements
   ✅ http://localhost:4321/fr/admin/logistics/items
   ✅ http://localhost:4321/fr/admin/platform/api-tokens
-  ✅ http://localhost:4321/fr/admin/logistics/inventories/8d014622-2cf2-4584-a534-a3ad2b6a4dfb
-  ✅ http://localhost:4321/fr/admin/logistics/inventories/f56b2bb8-de90-4d8d-af09-8249cde3d15a
+  ✅ http://localhost:4321/fr/admin/logistics/inventories/f0da6510-2ffd-4579-b71e-93ddc5dc59ec
+  ✅ http://localhost:4321/fr/admin/logistics/inventories/96df74ec-e4fa-46ac-9dc1-2027d56ccd73
   ✅ http://localhost:4321/fr/admin/sales/fec
   ✅ http://localhost:4321/fr/admin/sales/fx
   ✅ http://localhost:4321/fr/admin/purchasing/settings
@@ -211,8 +227,8 @@
   ✅ http://localhost:4321/fr/admin/search?q=a11y
   ✅ http://localhost:4321/fr/admin/settings/search
   ✅ http://localhost:4321/fr/admin/subscriptions
-  ✅ http://localhost:4321/fr/admin/subscriptions/plans/5037f598-b087-4b5b-8ff7-270158ae54f9
-  ✅ http://localhost:4321/fr/admin/subscriptions/5f719a88-b62e-4c03-a34d-f67a9e029fc1
+  ✅ http://localhost:4321/fr/admin/subscriptions/plans/05bd5d05-30f4-4cf9-870b-9de7b3e9bb9c
+  ✅ http://localhost:4321/fr/admin/subscriptions/55021493-8a06-4f45-9e58-5b9ca758200c
   ✅ http://localhost:4321/fr/admin/operations
   ✅ http://localhost:4321/fr/organizations/a11y-roles-org/operations
   ✅ http://localhost:4321/fr/organizations/a11y-roles-org/roles
@@ -225,7 +241,7 @@
   ✅ http://localhost:4321/fr/organizations/a11y-roles-org/search-settings
   ✅ http://localhost:4321/fr/admin/forums
   ✅ http://localhost:4321/fr/admin/forums/sanctions
-  ✅ http://localhost:4321/fr/forums/communaute/t/b1950cb4-2d56-4fdb-8d59-fefe97d9b523?notice=moderated
+  ✅ http://localhost:4321/fr/forums/communaute/t/bc9d6964-6689-4f70-9745-1fec072af93d?notice=moderated
   ✅ http://localhost:4321/fr/admin/classifieds
   ✅ http://localhost:4321/fr/admin/classifieds/categories
   ✅ http://localhost:4321/fr/admin/classifieds/attributes
@@ -238,16 +254,16 @@
   ✅ http://localhost:4321/en/admin/moderation
   ✅ http://localhost:4321/en/admin/dashboard
   ✅ http://localhost:4321/en/admin/orders
-  ✅ http://localhost:4321/en/admin/orders/3783e0b6-6e0d-4328-9656-d8d40ad9b475
+  ✅ http://localhost:4321/en/admin/orders/288f87ec-ceb9-4020-9e07-eb6e46bebf88
   ✅ http://localhost:4321/en/admin/returns
-  ✅ http://localhost:4321/en/admin/returns/2bed520e-dd25-4ee1-a009-184cf6ad8aab
-  ✅ http://localhost:4321/en/admin/orders/c0ef5dca-4d46-4b3d-b9a0-a42699211007
+  ✅ http://localhost:4321/en/admin/returns/e1316b21-a5af-402f-989d-d9bda6488537
+  ✅ http://localhost:4321/en/admin/orders/2704cbbf-4feb-47b4-9ccf-dbbfd2bd81ec
   ✅ http://localhost:4321/en/admin/logistics/inventories
   ✅ http://localhost:4321/en/admin/logistics/movements
   ✅ http://localhost:4321/en/admin/logistics/items
   ✅ http://localhost:4321/en/admin/platform/api-tokens
-  ✅ http://localhost:4321/en/admin/logistics/inventories/8d014622-2cf2-4584-a534-a3ad2b6a4dfb
-  ✅ http://localhost:4321/en/admin/logistics/inventories/f56b2bb8-de90-4d8d-af09-8249cde3d15a
+  ✅ http://localhost:4321/en/admin/logistics/inventories/f0da6510-2ffd-4579-b71e-93ddc5dc59ec
+  ✅ http://localhost:4321/en/admin/logistics/inventories/96df74ec-e4fa-46ac-9dc1-2027d56ccd73
   ✅ http://localhost:4321/en/admin/sales/fec
   ✅ http://localhost:4321/en/admin/sales/fx
   ✅ http://localhost:4321/en/admin/purchasing/settings
@@ -269,8 +285,8 @@
   ✅ http://localhost:4321/en/admin/search?q=a11y
   ✅ http://localhost:4321/en/admin/settings/search
   ✅ http://localhost:4321/en/admin/subscriptions
-  ✅ http://localhost:4321/en/admin/subscriptions/plans/5037f598-b087-4b5b-8ff7-270158ae54f9
-  ✅ http://localhost:4321/en/admin/subscriptions/5f719a88-b62e-4c03-a34d-f67a9e029fc1
+  ✅ http://localhost:4321/en/admin/subscriptions/plans/05bd5d05-30f4-4cf9-870b-9de7b3e9bb9c
+  ✅ http://localhost:4321/en/admin/subscriptions/55021493-8a06-4f45-9e58-5b9ca758200c
   ✅ http://localhost:4321/en/admin/operations
   ✅ http://localhost:4321/en/organizations/a11y-roles-org/operations
   ✅ http://localhost:4321/en/organizations/a11y-roles-org/roles
@@ -283,7 +299,7 @@
   ✅ http://localhost:4321/en/organizations/a11y-roles-org/search-settings
   ✅ http://localhost:4321/en/admin/forums
   ✅ http://localhost:4321/en/admin/forums/sanctions
-  ✅ http://localhost:4321/en/forums/communaute/t/b1950cb4-2d56-4fdb-8d59-fefe97d9b523?notice=moderated
+  ✅ http://localhost:4321/en/forums/communaute/t/bc9d6964-6689-4f70-9745-1fec072af93d?notice=moderated
   ✅ http://localhost:4321/en/admin/classifieds
   ✅ http://localhost:4321/en/admin/classifieds/categories
   ✅ http://localhost:4321/en/admin/classifieds/attributes
@@ -296,16 +312,16 @@
   ✅ http://localhost:4321/es/admin/moderation
   ✅ http://localhost:4321/es/admin/dashboard
   ✅ http://localhost:4321/es/admin/orders
-  ✅ http://localhost:4321/es/admin/orders/3783e0b6-6e0d-4328-9656-d8d40ad9b475
+  ✅ http://localhost:4321/es/admin/orders/288f87ec-ceb9-4020-9e07-eb6e46bebf88
   ✅ http://localhost:4321/es/admin/returns
-  ✅ http://localhost:4321/es/admin/returns/2bed520e-dd25-4ee1-a009-184cf6ad8aab
-  ✅ http://localhost:4321/es/admin/orders/c0ef5dca-4d46-4b3d-b9a0-a42699211007
+  ✅ http://localhost:4321/es/admin/returns/e1316b21-a5af-402f-989d-d9bda6488537
+  ✅ http://localhost:4321/es/admin/orders/2704cbbf-4feb-47b4-9ccf-dbbfd2bd81ec
   ✅ http://localhost:4321/es/admin/logistics/inventories
   ✅ http://localhost:4321/es/admin/logistics/movements
   ✅ http://localhost:4321/es/admin/logistics/items
   ✅ http://localhost:4321/es/admin/platform/api-tokens
-  ✅ http://localhost:4321/es/admin/logistics/inventories/8d014622-2cf2-4584-a534-a3ad2b6a4dfb
-  ✅ http://localhost:4321/es/admin/logistics/inventories/f56b2bb8-de90-4d8d-af09-8249cde3d15a
+  ✅ http://localhost:4321/es/admin/logistics/inventories/f0da6510-2ffd-4579-b71e-93ddc5dc59ec
+  ✅ http://localhost:4321/es/admin/logistics/inventories/96df74ec-e4fa-46ac-9dc1-2027d56ccd73
   ✅ http://localhost:4321/es/admin/sales/fec
   ✅ http://localhost:4321/es/admin/sales/fx
   ✅ http://localhost:4321/es/admin/purchasing/settings
@@ -327,8 +343,8 @@
   ✅ http://localhost:4321/es/admin/search?q=a11y
   ✅ http://localhost:4321/es/admin/settings/search
   ✅ http://localhost:4321/es/admin/subscriptions
-  ✅ http://localhost:4321/es/admin/subscriptions/plans/5037f598-b087-4b5b-8ff7-270158ae54f9
-  ✅ http://localhost:4321/es/admin/subscriptions/5f719a88-b62e-4c03-a34d-f67a9e029fc1
+  ✅ http://localhost:4321/es/admin/subscriptions/plans/05bd5d05-30f4-4cf9-870b-9de7b3e9bb9c
+  ✅ http://localhost:4321/es/admin/subscriptions/55021493-8a06-4f45-9e58-5b9ca758200c
   ✅ http://localhost:4321/es/admin/operations
   ✅ http://localhost:4321/es/organizations/a11y-roles-org/operations
   ✅ http://localhost:4321/es/organizations/a11y-roles-org/roles
@@ -341,7 +357,7 @@
   ✅ http://localhost:4321/es/organizations/a11y-roles-org/search-settings
   ✅ http://localhost:4321/es/admin/forums
   ✅ http://localhost:4321/es/admin/forums/sanctions
-  ✅ http://localhost:4321/es/forums/communaute/t/b1950cb4-2d56-4fdb-8d59-fefe97d9b523?notice=moderated
+  ✅ http://localhost:4321/es/forums/communaute/t/bc9d6964-6689-4f70-9745-1fec072af93d?notice=moderated
   ✅ http://localhost:4321/es/admin/classifieds
   ✅ http://localhost:4321/es/admin/classifieds/categories
   ✅ http://localhost:4321/es/admin/classifieds/attributes
@@ -354,16 +370,16 @@
   ✅ http://localhost:4321/ar/admin/moderation
   ✅ http://localhost:4321/ar/admin/dashboard
   ✅ http://localhost:4321/ar/admin/orders
-  ✅ http://localhost:4321/ar/admin/orders/3783e0b6-6e0d-4328-9656-d8d40ad9b475
+  ✅ http://localhost:4321/ar/admin/orders/288f87ec-ceb9-4020-9e07-eb6e46bebf88
   ✅ http://localhost:4321/ar/admin/returns
-  ✅ http://localhost:4321/ar/admin/returns/2bed520e-dd25-4ee1-a009-184cf6ad8aab
-  ✅ http://localhost:4321/ar/admin/orders/c0ef5dca-4d46-4b3d-b9a0-a42699211007
+  ✅ http://localhost:4321/ar/admin/returns/e1316b21-a5af-402f-989d-d9bda6488537
+  ✅ http://localhost:4321/ar/admin/orders/2704cbbf-4feb-47b4-9ccf-dbbfd2bd81ec
   ✅ http://localhost:4321/ar/admin/logistics/inventories
   ✅ http://localhost:4321/ar/admin/logistics/movements
   ✅ http://localhost:4321/ar/admin/logistics/items
   ✅ http://localhost:4321/ar/admin/platform/api-tokens
-  ✅ http://localhost:4321/ar/admin/logistics/inventories/8d014622-2cf2-4584-a534-a3ad2b6a4dfb
-  ✅ http://localhost:4321/ar/admin/logistics/inventories/f56b2bb8-de90-4d8d-af09-8249cde3d15a
+  ✅ http://localhost:4321/ar/admin/logistics/inventories/f0da6510-2ffd-4579-b71e-93ddc5dc59ec
+  ✅ http://localhost:4321/ar/admin/logistics/inventories/96df74ec-e4fa-46ac-9dc1-2027d56ccd73
   ✅ http://localhost:4321/ar/admin/sales/fec
   ✅ http://localhost:4321/ar/admin/sales/fx
   ✅ http://localhost:4321/ar/admin/purchasing/settings
@@ -385,8 +401,8 @@
   ✅ http://localhost:4321/ar/admin/search?q=a11y
   ✅ http://localhost:4321/ar/admin/settings/search
   ✅ http://localhost:4321/ar/admin/subscriptions
-  ✅ http://localhost:4321/ar/admin/subscriptions/plans/5037f598-b087-4b5b-8ff7-270158ae54f9
-  ✅ http://localhost:4321/ar/admin/subscriptions/5f719a88-b62e-4c03-a34d-f67a9e029fc1
+  ✅ http://localhost:4321/ar/admin/subscriptions/plans/05bd5d05-30f4-4cf9-870b-9de7b3e9bb9c
+  ✅ http://localhost:4321/ar/admin/subscriptions/55021493-8a06-4f45-9e58-5b9ca758200c
   ✅ http://localhost:4321/ar/admin/operations
   ✅ http://localhost:4321/ar/organizations/a11y-roles-org/operations
   ✅ http://localhost:4321/ar/organizations/a11y-roles-org/roles
@@ -399,12 +415,12 @@
   ✅ http://localhost:4321/ar/organizations/a11y-roles-org/search-settings
   ✅ http://localhost:4321/ar/admin/forums
   ✅ http://localhost:4321/ar/admin/forums/sanctions
-  ✅ http://localhost:4321/ar/forums/communaute/t/b1950cb4-2d56-4fdb-8d59-fefe97d9b523?notice=moderated
+  ✅ http://localhost:4321/ar/forums/communaute/t/bc9d6964-6689-4f70-9745-1fec072af93d?notice=moderated
   ✅ http://localhost:4321/ar/admin/classifieds
   ✅ http://localhost:4321/ar/admin/classifieds/categories
   ✅ http://localhost:4321/ar/admin/classifieds/attributes
   ✅ http://localhost:4321/ar/admin/classifieds/ads
 
 ════════════════════════════════════════════════════════════════════════════════
-  END OF REPORT — 392/392 passed
+  END OF REPORT — 391/392 passed
 ════════════════════════════════════════════════════════════════════════════════
