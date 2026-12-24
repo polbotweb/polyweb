@@ -110,11 +110,4 @@ export const seedManifest: SeedEntry[] = [
   { dataFile: '59c-annecy-org-staff-profiles.data.ts', schemaExport: 'orgStaffProfiles', label: 'Annecy organization staff profiles' },
   { dataFile: '59d-annecy-org-roles.data.ts', schemaExport: 'organizationRole', label: 'Annecy pre-packaged business roles' },
   { dataFile: '60-annecy-org-legal-profiles.data.ts', schemaExport: 'orgLegalProfiles', label: 'Annecy organization legal profiles (LCEN + 2026)' },
-  { dataFile: '61-annecy-org-cms-site-settings.data.ts', schemaExport: 'siteSettings', label: 'Annecy per-org CMS site settings' },
-  { dataFile: '61b-annecy-org-cms-themes.data.ts', schemaExport: 'themeSettings', label: 'Annecy per-org CMS themes' },
-  { dataFile: '61c-annecy-org-cms-consent.data.ts', schemaExport: 'consentSettings', label: 'Annecy per-org CMS cookie consent' },
-  { dataFile: '61d-annecy-org-cms-nav-menus.data.ts', schemaExport: 'navigationMenus', label: 'Annecy per-org CMS navigation menus' },
-  { dataFile: '61e-annecy-org-cms-nav-items.data.ts', schemaExport: 'navigationItems', label: 'Annecy per-org CMS navigation items' },
-  { dataFile: '61f-annecy-org-cms-pages.data.ts', schemaExport: 'pages', label: 'Annecy per-org CMS legal pages' },
-  { dataFile: '61g-annecy-org-cms-page-sections.data.ts', schemaExport: 'pageSections', label: 'Annecy per-org CMS page sections' },
 ];

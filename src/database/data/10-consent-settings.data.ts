@@ -79,4 +79,9 @@ export default [
     privacyPolicyUrl: '/ar/\u0627\u0644\u0634\u0631\u0648\u0637-\u0627\u0644\u0642\u0627\u0646\u0648\u0646\u064a\u0629',
     isActive: true,
   },
+
+  // ── Annecy per-org CMS (Phase 0B, D5) ──
+  { id: "ocn-mairie-fr", organizationId: "a0000001-0000-4000-8000-000000000001", locale: "fr", title: "Cookies - Ville d'Annecy", description: "La Mairie d'Annecy utilise uniquement des cookies essentiels et une mesure d'audience respectueuse.", acceptAll: "Tout accepter", rejectAll: "Tout refuser", customize: "Personnaliser", savePreferences: "Enregistrer", necessaryLabel: "Essentiels", necessaryDescription: "Fonctionnement du portail citoyen.", analyticsLabel: "Audience", analyticsDescription: "Statistiques anonymisees.", marketingLabel: "Communication", marketingDescription: "Desactive par defaut.", privacyPolicyLabel: "Politique de confidentialite", privacyPolicyUrl: "/fr/o/mairie-annecy/politique-confidentialite", isActive: true },
+  { id: "ocn-librairie-fr", organizationId: "a0000005-0000-4000-8000-000000000005", locale: "fr", title: "Cookies - Librairie des Arcades", description: "Cookies necessaires au panier et au suivi de vos commandes de livres.", acceptAll: "Tout accepter", rejectAll: "Tout refuser", customize: "Personnaliser", savePreferences: "Enregistrer", necessaryLabel: "Essentiels", necessaryDescription: "Panier et session.", analyticsLabel: "Audience", analyticsDescription: "Amelioration du catalogue.", marketingLabel: "Nouveautes", marketingDescription: "Recommendations.", privacyPolicyLabel: "Confidentialite", privacyPolicyUrl: "/fr/o/librairie-arcades-sainte-claire/cgv", isActive: true },
+
 ];

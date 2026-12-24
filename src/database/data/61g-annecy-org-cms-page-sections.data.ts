@@ -1,8 +1,0 @@
-// Sections de contenu des pages autonomes des organisations d'Annecy (Phase 0B, D5)
-export default [
-  { id: "ops-mairie-ml-1", pageId: "opg-mairie-ml", type: "rich_text", content: { heading: "Editeur", body: "Commune d'Annecy (Mairie d'Annecy), Esplanade de l'Hotel de Ville, 74000 Annecy. SIREN 200063402 | SIRET 20006340200016." }, sortOrder: 0, isVisible: true },
-  { id: "ops-mairie-rgpd-1", pageId: "opg-mairie-rgpd", type: "rich_text", content: { heading: "Delegue a la protection des donnees (DPO)", body: "Contact DPO : dpo@mairie-annecy.demo. Vos donnees citoyennes sont traitees conformement au RGPD." }, sortOrder: 0, isVisible: true },
-  { id: "ops-librairie-ml-1", pageId: "opg-librairie-ml", type: "rich_text", content: { heading: "Editeur", body: "Librairie des Arcades Sainte-Claire SARL, capital 25 000 EUR, 18 Rue Sainte-Claire, 74000 Annecy. SIREN 900500505, RCS Annecy, TVA FR68900500505." }, sortOrder: 0, isVisible: true },
-  { id: "ops-librairie-cgv-1", pageId: "opg-librairie-cgv", type: "rich_text", content: { heading: "Droit de retractation en 1 clic (art. L. 221-21)", body: "Vous disposez de 14 jours calendaires a compter de la reception pour exercer votre droit de retractation en 1 clic depuis le pied de page ou votre espace client." }, sortOrder: 0, isVisible: true },
-  { id: "ops-boulangerie-ml-1", pageId: "opg-boulangerie-ml", type: "rich_text", content: { heading: "Artisan independant", body: "Camille Mercier (EI), Fournil de Meythet, 22 Route de Frangy, 74960 Meythet. SIREN 900700709, RM-74-900700709. TVA non applicable, art. 293 B du CGI." }, sortOrder: 0, isVisible: true },
-];
