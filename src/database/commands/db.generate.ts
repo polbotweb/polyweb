@@ -128,11 +128,23 @@ const program = Effect.gen(function* () {
 
   yield* step('en-tête extensions baseline', async () => {
     const baselinePath = path.join(migrationsDir, '0000_baseline.sql');
-    if (fs.existsSync(baselinePath)) {
-      const body = fs.readFileSync(baselinePath, 'utf8');
+    // Un seul descripteur pour lire puis réécrire : pas de course check-then-use (CodeQL js/file-system-race).
+    let fd: number;
+    try {
+      fd = fs.openSync(baselinePath, 'r+');
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return;
+      throw error;
+    }
+    try {
+      const body = fs.readFileSync(fd, 'utf8');
       if (!body.includes('CREATE EXTENSION IF NOT EXISTS pg_trgm')) {
-        fs.writeFileSync(baselinePath, BASELINE_HEADER + body, 'utf8');
+        const content = Buffer.from(BASELINE_HEADER + body, 'utf8');
+        fs.ftruncateSync(fd, 0);
+        fs.writeSync(fd, content, 0, content.length, 0);
       }
+    } finally {
+      fs.closeSync(fd);
     }
   });
 
