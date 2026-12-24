@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { Effect } from "effect";
 import { getDrizzle } from "@database/drizzle";
 import { cached } from "@database/cache";
@@ -10,7 +10,7 @@ import { dbTry, runOrThrow } from "@/lib/effect/run";
 const consentSettingsEffect = (locale: string) =>
   isValidLocale(locale)
     ? dbTry("consent.settings", () =>
-        getDrizzle().select().from(consentSettings).where(eq(consentSettings.locale, locale)).limit(1),
+        getDrizzle().select().from(consentSettings).where(and(isNull(consentSettings.organizationId), eq(consentSettings.locale, locale))).limit(1),
       ).pipe(Effect.map(([row]) => row ?? null))
     : Effect.succeed(null);
 

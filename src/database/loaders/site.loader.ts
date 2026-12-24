@@ -22,28 +22,28 @@ const first = <T>(rows: T[]): T | null => rows[0] ?? null;
 
 const siteSettingsEffect = (locale: string) =>
   isValidLocale(locale)
-    ? dbTry("site.settings", () => getDrizzle().select().from(siteSettings).where(eq(siteSettings.locale, locale)).limit(1)).pipe(
+    ? dbTry("site.settings", () => getDrizzle().select().from(siteSettings).where(and(isNull(siteSettings.organizationId), eq(siteSettings.locale, locale))).limit(1)).pipe(
         Effect.map(first),
       )
     : Effect.succeed(null);
 
 const socialLinksEffect = () =>
   dbTry("site.socialLinks", () =>
-    getDrizzle().select().from(socialLinks).where(eq(socialLinks.isActive, true)).orderBy(asc(socialLinks.sortOrder)).limit(100),
+    getDrizzle().select().from(socialLinks).where(and(isNull(socialLinks.organizationId), eq(socialLinks.isActive, true))).orderBy(asc(socialLinks.sortOrder)).limit(100),
   );
 
-const contactInfoEffect = () => dbTry("site.contactInfo", () => getDrizzle().select().from(contactInfo).limit(1)).pipe(Effect.map(first));
+const contactInfoEffect = () => dbTry("site.contactInfo", () => getDrizzle().select().from(contactInfo).where(isNull(contactInfo.organizationId)).limit(1)).pipe(Effect.map(first));
 
 const openingHoursEffect = () =>
-  dbTry("site.openingHours", () => getDrizzle().select().from(openingHours).orderBy(asc(openingHours.dayOfWeek)).limit(50));
+  dbTry("site.openingHours", () => getDrizzle().select().from(openingHours).where(isNull(openingHours.organizationId)).orderBy(asc(openingHours.dayOfWeek)).limit(50));
 
 const activeThemeEffect = () =>
-  dbTry("site.activeTheme", () => getDrizzle().select().from(themeSettings).where(eq(themeSettings.isActive, true)).limit(1)).pipe(
+  dbTry("site.activeTheme", () => getDrizzle().select().from(themeSettings).where(and(isNull(themeSettings.organizationId), eq(themeSettings.isActive, true))).limit(1)).pipe(
     Effect.map(first),
   );
 
 const allThemesEffect = () =>
-  dbTry("site.themes", () => getDrizzle().select().from(themeSettings).orderBy(asc(themeSettings.name)).limit(100));
+  dbTry("site.themes", () => getDrizzle().select().from(themeSettings).where(isNull(themeSettings.organizationId)).orderBy(asc(themeSettings.name)).limit(100));
 
 type Theme = typeof themeSettings.$inferSelect;
 

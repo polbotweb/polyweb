@@ -58,7 +58,7 @@ const pageEffect = (locale: string, slug: string): Effect.Effect<PageWithSection
           getDrizzle()
             .select()
             .from(pages)
-            .where(and(eq(pages.locale, locale), eq(pages.slug, slug), isNull(pages.deletedAt), publishedOrDue(now)))
+            .where(and(isNull(pages.organizationId), eq(pages.locale, locale), eq(pages.slug, slug), isNull(pages.deletedAt), publishedOrDue(now)))
             .limit(1),
         );
         if (!page) return null;
@@ -83,7 +83,7 @@ const pagesListEffect = (locale: string) =>
               publishedAt: pages.publishedAt,
             })
             .from(pages)
-            .where(and(eq(pages.locale, locale), isNull(pages.deletedAt), publishedOrDue(now)))
+            .where(and(isNull(pages.organizationId), eq(pages.locale, locale), isNull(pages.deletedAt), publishedOrDue(now)))
             .orderBy(asc(pages.sortOrder))
             .limit(500),
         );

@@ -29,7 +29,7 @@ export interface NavTreeItem {
 /** Conteneur de menu par nom (null si inconnu). */
 const menuByNameEffect = (menuName: string) =>
   dbTry("nav.menuByName", () =>
-    getDrizzle().select().from(navigationMenus).where(eq(navigationMenus.name, menuName)).limit(1),
+    getDrizzle().select().from(navigationMenus).where(and(isNull(navigationMenus.organizationId), eq(navigationMenus.name, menuName))).limit(1),
   ).pipe(Effect.map(([row]) => row ?? null));
 
 /**
@@ -124,7 +124,7 @@ export function buildNavTree(
 }
 
 const menusListEffect = (): Effect.Effect<NavMenu[], DbError> =>
-  dbTry("nav.menus", () => getDrizzle().select().from(navigationMenus).orderBy(asc(navigationMenus.name)).limit(100));
+  dbTry("nav.menus", () => getDrizzle().select().from(navigationMenus).where(isNull(navigationMenus.organizationId)).orderBy(asc(navigationMenus.name)).limit(100));
 
 /** Lectures navigation Effect-natives (non mises en cache ; les exports Promise le sont). */
 export const navigationLoaderEffects = {

@@ -1,0 +1,9 @@
+// Pages CMS et legales autonomes par organisation d'Annecy (Phase 0B, D5)
+const pub = new Date("2026-01-10T09:00:00.000Z");
+export default [
+  { id: "opg-mairie-ml", organizationId: "a0000001-0000-4000-8000-000000000001", locale: "fr", slug: "mentions-legales", title: "Mentions legales - Mairie d'Annecy", metaTitle: "Mentions legales - Mairie d'Annecy", metaDescription: "Mentions legales LCEN de la Commune d'Annecy.", isPublished: true, publishedAt: pub, sortOrder: 1 },
+  { id: "opg-mairie-rgpd", organizationId: "a0000001-0000-4000-8000-000000000001", locale: "fr", slug: "politique-confidentialite", title: "Politique de confidentialite - Mairie d'Annecy", metaTitle: "Confidentialite - Mairie d'Annecy", metaDescription: "Protection des donnees personnelles de la Ville d'Annecy.", isPublished: true, publishedAt: pub, sortOrder: 2 },
+  { id: "opg-librairie-ml", organizationId: "a0000005-0000-4000-8000-000000000005", locale: "fr", slug: "mentions-legales", title: "Mentions legales - Librairie des Arcades", metaTitle: "Mentions legales - Librairie des Arcades", metaDescription: "Mentions legales LCEN de la Librairie des Arcades Sainte-Claire.", isPublished: true, publishedAt: pub, sortOrder: 1 },
+  { id: "opg-librairie-cgv", organizationId: "a0000005-0000-4000-8000-000000000005", locale: "fr", slug: "cgv", title: "Conditions generales de vente - Librairie des Arcades", metaTitle: "CGV - Librairie des Arcades", metaDescription: "CGV et droit de retractation en 1 clic.", isPublished: true, publishedAt: pub, sortOrder: 2 },
+  { id: "opg-boulangerie-ml", organizationId: "a0000007-0000-4000-8000-000000000007", locale: "fr", slug: "mentions-legales", title: "Mentions legales - Fournil de Meythet", metaTitle: "Mentions legales - Fournil de Meythet", metaDescription: "Mentions legales de Camille Mercier (Boulangerie de Meythet).", isPublished: true, publishedAt: pub, sortOrder: 1 },
+];

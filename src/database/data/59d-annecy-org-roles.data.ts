@@ -1,0 +1,8 @@
+// Roles metier pre-packages installes sur les organisations d'Annecy (Phase 0B)
+export default [
+  { id: "aor-0001", organizationId: "a0000001-0000-4000-8000-000000000001", role: "agent-accueil-citoyen", permission: JSON.stringify({ bookings: ["create", "read", "update", "export"], form: ["read", "update"], formSubmission: ["read", "export"], service: ["read", "update"], forums: ["read", "moderate"] }) },
+  { id: "aor-0002", organizationId: "a0000001-0000-4000-8000-000000000001", role: "responsable-culture-evenements", permission: JSON.stringify({ events: ["create", "read", "update", "delete", "publish", "export"], blog: ["create", "read", "update", "publish"], page: ["create", "read", "update", "publish"], navigation: ["read", "update"], media: ["upload", "read", "delete"] }) },
+  { id: "aor-0003", organizationId: "a0000005-0000-4000-8000-000000000005", role: "vendeur-boutique", permission: JSON.stringify({ shop: ["create", "read", "update", "publish"], sales: ["create", "read", "update"], crm: ["create", "read", "update"], logistics: ["read"], media: ["upload", "read"] }) },
+  { id: "aor-0004", organizationId: "a0000006-0000-4000-8000-000000000006", role: "chef-atelier", permission: JSON.stringify({ shop: ["create", "read", "update", "publish"], logistics: ["create", "read", "update"], bookings: ["create", "read", "update"], purchasing: ["create", "read", "update"] }) },
+  { id: "aor-0005", organizationId: "a0000002-0000-4000-8000-000000000002", role: "tresorier", permission: JSON.stringify({ subscriptions: ["create", "read", "update", "export"], sales: ["create", "read", "update", "issue", "payment", "export"], accounting: ["read", "manage", "export"], banking: ["read", "import", "reconcile", "export"] }) },
+];
