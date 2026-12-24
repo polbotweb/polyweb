@@ -1,0 +1,103 @@
+---
+import { Effect } from 'effect';
+import { eq } from 'drizzle-orm';
+import { getDrizzle } from '@/database/drizzle';
+import { member, user } from '@/database/schemas/auth.schema';
+import { requireOrgPermission } from '@/lib/auth-guards';
+import { listOrgTeams } from '@/core/tenancy/staff';
+import { getPhase0BTranslations } from '@/core/tenancy/i18n-0b';
+import OrgAdminShell from '@/components/organizations/OrgAdminShell.astro';
+
+export const prerender = false;
+const guard = await requireOrgPermission(Astro, Astro.params.slug, { organization: ['update'] });
+if ('redirect' in guard) return guard.redirect;
+const { locale, authT, org, orgRole, isSupervising, moduleStates, governance } = guard;
+const orgMembers = await getDrizzle().select({ id: member.id, name: user.name, email: user.email }).from(member).innerJoin(user, eq(member.userId, user.id)).where(eq(member.organizationId, org.id));
+const t0b = getPhase0BTranslations(locale);
+const teams = await Effect.runPromise(listOrgTeams(org.id).pipe(Effect.orElseSucceed(() => [])));
+---
+<OrgAdminShell title={t0b.teams.title} t={authT} locale={locale} org={org} activeItem="teams" orgRole={orgRole} isSupervising={isSupervising} moduleStates={moduleStates} orgKind={governance.kind}>
+  <div class="space-y-6 p-6">
+    <div>
+      <h1 class="text-2xl font-bold">{t0b.teams.title}</h1>
+      <p class="text-sm text-muted-foreground">{t0b.teams.subtitle}</p>
+    </div>
+    <form id="create-team-form" class="grid gap-3 rounded-lg border bg-card p-4 md:grid-cols-4">
+      <div>
+        <label class="mb-1 block text-xs font-medium" for="team-name">{t0b.teams.name}</label>
+        <input id="team-name" name="name" required class="w-full rounded border px-3 py-1.5 text-sm" />
+      </div>
+      <div class="md:col-span-2">
+        <label class="mb-1 block text-xs font-medium" for="team-desc">{t0b.teams.description}</label>
+        <input id="team-desc" name="description" class="w-full rounded border px-3 py-1.5 text-sm" />
+      </div>
+      <div class="flex items-end gap-2">
+        <div>
+          <label class="mb-1 block text-xs font-medium" for="team-color">{t0b.teams.color}</label>
+          <input id="team-color" name="color" type="color" value="#2563eb" class="h-9 w-12 rounded border" />
+        </div>
+        <button type="submit" class="rounded bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">{t0b.teams.create}</button>
+      </div>
+    </form>
+    {teams.length === 0 ? (
+      <p class="rounded-lg border p-6 text-center text-sm text-muted-foreground">{t0b.teams.empty}</p>
+    ) : (
+      <div class="grid gap-4 md:grid-cols-2">
+        {teams.map((team) => (
+          <article class="rounded-lg border bg-card p-4 shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="inline-block size-3 rounded-full" style={{ background: team.color }}></span>
+                <h2 class="font-semibold">{team.name}</h2>
+                <span class="rounded bg-muted px-2 py-0.5 text-xs">{team.memberCount} {t0b.teams.members}</span>
+              </div>
+              <button type="button" class="js-delete-team text-xs text-destructive hover:underline" data-id={team.id}>{t0b.teams.delete}</button>
+            </div>
+            {team.description && <p class="mt-1 text-xs text-muted-foreground">{team.description}</p>}
+            <ul class="mt-3 space-y-1.5 text-sm">
+              {team.members.map((tm) => (
+                <li class="flex items-center justify-between rounded bg-muted/40 px-2.5 py-1">
+                  <span>{tm.userName} <span class="text-xs text-muted-foreground">({tm.role === "lead" ? t0b.teams.roleLead : t0b.teams.roleMember})</span></span>
+                  <button type="button" class="js-remove-member text-xs text-destructive hover:underline" data-team={team.id} data-member={tm.memberId}>{t0b.teams.remove}</button>
+                </li>
+              ))}
+            </ul>
+            <form class="js-assign-member mt-3 flex flex-wrap items-center gap-2" data-team={team.id}>
+              <select name="memberId" class="rounded border px-2 py-1 text-xs" aria-label={t0b.teams.assignMember}>
+                {orgMembers.map((m) => (<option value={m.id}>{m.name} ({m.email})</option>))}
+              </select>
+              <select name="role" class="rounded border px-2 py-1 text-xs" aria-label="Role">
+                <option value="member">{t0b.teams.roleMember}</option>
+                <option value="lead">{t0b.teams.roleLead}</option>
+              </select>
+              <button type="submit" class="rounded border px-2.5 py-1 text-xs font-medium hover:bg-muted">{t0b.teams.add}</button>
+            </form>
+          </article>
+        ))}
+      </div>
+    )}
+  </div>
+  <script define:vars={{ orgSlug: org.slug }}>
+    const api = "/api/organizations/" + encodeURIComponent(orgSlug) + "/teams";
+    document.getElementById("create-team-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.currentTarget);
+      const res = await fetch(api, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "create", name: fd.get("name"), description: fd.get("description"), color: fd.get("color") }) });
+      if (res.ok) window.location.reload();
+    });
+    document.querySelectorAll(".js-delete-team").forEach((btn) => btn.addEventListener("click", async () => {
+      const res = await fetch(api + "?id=" + encodeURIComponent(btn.getAttribute("data-id") || ""), { method: "DELETE" });
+      if (res.ok) window.location.reload();
+    }));
+    document.querySelectorAll(".js-assign-member").forEach((form) => form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.currentTarget);
+      const res = await fetch(api, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "assign", teamId: form.getAttribute("data-team"), memberId: fd.get("memberId"), role: fd.get("role") }) });
+      if (res.ok) window.location.reload();
+    }));
+    document.querySelectorAll(".js-remove-member").forEach((btn) => btn.addEventListener("click", async () => {
+      const res = await fetch(api, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "remove", teamId: btn.getAttribute("data-team"), memberId: btn.getAttribute("data-member") }) });
+      if (res.ok) window.location.reload();
+    }));
+  </script>
+</OrgAdminShell>

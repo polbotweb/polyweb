@@ -11,3 +11,4 @@ export * from './business-roles';
 export * from './legal';
 export * from './cms';
 export * from './withdrawal';
+export * from './i18n-0b';

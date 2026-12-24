@@ -1,0 +1,119 @@
+---
+import { Effect } from 'effect';
+import { eq } from 'drizzle-orm';
+import { getDrizzle } from '@/database/drizzle';
+import { member, user } from '@/database/schemas/auth.schema';
+import { requireOrgPermission } from '@/lib/auth-guards';
+import { listOrgStaffProfiles } from '@/core/tenancy/staff';
+import { STAFF_EMPLOYMENT_TYPES, STAFF_STATUSES, STAFF_VISIBILITIES } from '@/core/tenancy/staff.schema';
+import { getPhase0BTranslations } from '@/core/tenancy/i18n-0b';
+import OrgAdminShell from '@/components/organizations/OrgAdminShell.astro';
+
+export const prerender = false;
+const guard = await requireOrgPermission(Astro, Astro.params.slug, { organization: ['update'] });
+if ('redirect' in guard) return guard.redirect;
+const { locale, authT, org, orgRole, isSupervising, moduleStates, governance } = guard;
+const orgMembers = await getDrizzle().select({ id: member.id, name: user.name, email: user.email }).from(member).innerJoin(user, eq(member.userId, user.id)).where(eq(member.organizationId, org.id));
+const t0b = getPhase0BTranslations(locale);
+const staff = await Effect.runPromise(listOrgStaffProfiles(org.id, 'manager').pipe(Effect.orElseSucceed(() => [])));
+---
+<OrgAdminShell title={t0b.staff.title} t={authT} locale={locale} org={org} activeItem="staff" orgRole={orgRole} isSupervising={isSupervising} moduleStates={moduleStates} orgKind={governance.kind}>
+  <div class="space-y-6 p-6">
+    <div>
+      <h1 class="text-2xl font-bold">{t0b.staff.title}</h1>
+      <p class="text-sm text-muted-foreground">{t0b.staff.subtitle}</p>
+    </div>
+    <form id="staff-form" class="grid gap-3 rounded-lg border bg-card p-4 md:grid-cols-3">
+      <div>
+        <label class="mb-1 block text-xs font-medium" for="staff-member">{t0b.staff.member}</label>
+        <select id="staff-member" name="memberId" required class="w-full rounded border px-3 py-1.5 text-sm">
+          {orgMembers.map((m) => (<option value={m.id}>{m.name} ({m.email})</option>))}
+        </select>
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-medium" for="staff-job">{t0b.staff.jobTitle}</label>
+        <input id="staff-job" name="jobTitle" required class="w-full rounded border px-3 py-1.5 text-sm" />
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-medium" for="staff-dept">{t0b.staff.department}</label>
+        <input id="staff-dept" name="department" class="w-full rounded border px-3 py-1.5 text-sm" />
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-medium" for="staff-type">{t0b.staff.employmentType}</label>
+        <select id="staff-type" name="employmentType" class="w-full rounded border px-3 py-1.5 text-sm">
+          {STAFF_EMPLOYMENT_TYPES.map((et) => (<option value={et}>{t0b.staff.employmentTypes[et]}</option>))}
+        </select>
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-medium" for="staff-vis">{t0b.staff.visibility}</label>
+        <select id="staff-vis" name="visibility" class="w-full rounded border px-3 py-1.5 text-sm">
+          {STAFF_VISIBILITIES.map((v) => (<option value={v}>{t0b.staff.visibilities[v]}</option>))}
+        </select>
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-medium" for="staff-status">{t0b.staff.status}</label>
+        <select id="staff-status" name="status" class="w-full rounded border px-3 py-1.5 text-sm">
+          {STAFF_STATUSES.map((s) => (<option value={s}>{t0b.staff.statuses[s]}</option>))}
+        </select>
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-medium" for="staff-contract">{t0b.staff.contractReference}</label>
+        <input id="staff-contract" name="contractReference" class="w-full rounded border px-3 py-1.5 text-sm" />
+      </div>
+      <div>
+        <label class="mb-1 block text-xs font-medium" for="staff-phone">{t0b.staff.phone}</label>
+        <input id="staff-phone" name="phone" class="w-full rounded border px-3 py-1.5 text-sm" />
+      </div>
+      <div class="flex items-end">
+        <button type="submit" class="w-full rounded bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">{t0b.staff.save}</button>
+      </div>
+    </form>
+    {staff.length === 0 ? (
+      <p class="rounded-lg border p-6 text-center text-sm text-muted-foreground">{t0b.staff.empty}</p>
+    ) : (
+      <div class="overflow-x-auto rounded-lg border bg-card">
+        <table class="w-full text-left text-sm">
+          <thead class="border-b bg-muted/40 text-xs uppercase">
+            <tr>
+              <th class="px-4 py-2.5">{t0b.staff.member}</th>
+              <th class="px-4 py-2.5">{t0b.staff.jobTitle}</th>
+              <th class="px-4 py-2.5">{t0b.staff.department}</th>
+              <th class="px-4 py-2.5">{t0b.staff.employmentType}</th>
+              <th class="px-4 py-2.5">{t0b.staff.visibility}</th>
+              <th class="px-4 py-2.5">{t0b.staff.status}</th>
+              <th class="px-4 py-2.5"></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y">
+            {staff.map((sp) => (
+              <tr>
+                <td class="px-4 py-2.5 font-medium">{sp.userName}<div class="text-xs text-muted-foreground">{sp.userEmail}</div></td>
+                <td class="px-4 py-2.5">{sp.jobTitle}</td>
+                <td class="px-4 py-2.5">{sp.department ?? "-"}</td>
+                <td class="px-4 py-2.5">{t0b.staff.employmentTypes[sp.employmentType]}</td>
+                <td class="px-4 py-2.5">{t0b.staff.visibilities[sp.visibility]}</td>
+                <td class="px-4 py-2.5">{t0b.staff.statuses[sp.status]}</td>
+                <td class="px-4 py-2.5 text-right">
+                  <button type="button" class="js-delete-staff text-xs text-destructive hover:underline" data-id={sp.id}>{t0b.staff.delete}</button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </div>
+  <script define:vars={{ orgSlug: org.slug }}>
+    const api = "/api/organizations/" + encodeURIComponent(orgSlug) + "/staff";
+    document.getElementById("staff-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.currentTarget);
+      const res = await fetch(api, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ memberId: fd.get("memberId"), jobTitle: fd.get("jobTitle"), department: fd.get("department") || null, employmentType: fd.get("employmentType"), visibility: fd.get("visibility"), status: fd.get("status"), contractReference: fd.get("contractReference") || null, phone: fd.get("phone") || null }) });
+      if (res.ok) window.location.reload();
+    });
+    document.querySelectorAll(".js-delete-staff").forEach((btn) => btn.addEventListener("click", async () => {
+      const res = await fetch(api + "?id=" + encodeURIComponent(btn.getAttribute("data-id") || ""), { method: "DELETE" });
+      if (res.ok) window.location.reload();
+    }));
+  </script>
+</OrgAdminShell>
