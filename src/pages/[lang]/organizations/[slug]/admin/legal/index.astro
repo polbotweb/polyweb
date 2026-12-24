@@ -24,7 +24,7 @@ const profile = await Effect.runPromise(getOrgLegalProfile(org.id).pipe(Effect.o
         {t0b.legal.generatePages}
       </button>
     </div>
-    <p id="legal-feedback" class="text-sm text-emerald-700" role="status" aria-live="polite"></p>
+    <output id="legal-feedback" class="block text-sm text-emerald-700" aria-live="polite"></output>
     <form id="legal-profile-form" class="space-y-6 rounded-lg border bg-card p-6">
       <fieldset class="grid gap-3 md:grid-cols-3">
         <legend class="mb-2 font-semibold">{t0b.legal.identitySection}</legend>

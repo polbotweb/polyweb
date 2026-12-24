@@ -27,11 +27,11 @@ const withdrawnSubIds = new Set(pastWithdrawals.map((w) => w.subscriptionId).fil
       <p class="text-sm text-muted-foreground">{t0b.withdrawal.subtitle}</p>
       <p class="rounded-md border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">{t0b.withdrawal.legalNotice}</p>
     </header>
-    <div id="withdrawal-receipt" class="hidden rounded-lg border border-emerald-600 bg-emerald-50 p-5 text-sm text-emerald-950" role="status" aria-live="polite">
+    <output id="withdrawal-receipt" class="hidden block rounded-lg border border-emerald-600 bg-emerald-50 p-5 text-sm text-emerald-950" aria-live="polite">
       <h2 class="font-semibold">{t0b.withdrawal.receiptTitle}</h2>
       <p class="mt-1">{t0b.withdrawal.receiptRef} : <strong id="receipt-ref" class="font-mono"></strong></p>
       <p class="mt-1 text-xs">{t0b.withdrawal.receiptNotice}</p>
-    </div>
+    </output>
     {user && (userOrders.length > 0 || userSubs.length > 0) && (
       <section class="space-y-3">
         <h2 class="text-lg font-semibold">{t0b.withdrawal.yourContracts}</h2>

@@ -76,7 +76,7 @@ if (activeOrgRole !== 'admin' && activeOrgRole !== 'owner') {
           );
         })}
       </div>
-      <p id="role-preset-feedback" class="mt-3 text-sm text-emerald-700" role="status" aria-live="polite"></p>
+      <output id="role-preset-feedback" class="mt-3 block text-sm text-emerald-700" aria-live="polite"></output>
     </section>
     <script define:vars={{ orgSlug: org.slug, installedMsg: t0b.rolePresets.installed }}>
       const feedback = document.getElementById("role-preset-feedback");
