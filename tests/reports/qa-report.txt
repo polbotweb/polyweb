@@ -1,19 +1,19 @@
 ══════════════════════════════════════════════════════════════════════════════════
   POLYWEB — GLOBAL QA REPORT
-  Generated: 2026-12-23 14:08:29
+  Generated: 2026-12-24 00:57:19
 ══════════════════════════════════════════════════════════════════════════════════
 
   ✅ Type & Template Check (astro check)
-     0 errors, 0 warnings, 94 hints
+     0 errors, 0 warnings, 120 hints
 
   ✅ Lint (ESLint)
      0 errors, 0 warnings
 
   ✅ Unit & Integration Tests (Vitest)
-     2747/2748 passed, 1 skipped
+     2749/2750 passed, 1 skipped
 
   ✅ End-to-End Tests (Playwright)
-     318/426 passed, 108 skipped
+     320/432 passed, 112 skipped
 
   ✅ Accessibility Audit (Pa11y — WCAG 2.1 AAA)
      392/392 URLs clean
@@ -33,8 +33,8 @@
   ├─────────────────────────────────────────────┼──────────────┼─────────┤
   │ Astro check                                 │ GREEN        │ 0 error │
   │ ESLint                                      │ GREEN        │ 0 error │
-  │ Vitest (unit/integration)                   │ GREEN        │ 2747/27 │
-  │ Playwright (e2e)                            │ GREEN        │ 318/426 │
+  │ Vitest (unit/integration)                   │ GREEN        │ 2749/27 │
+  │ Playwright (e2e)                            │ GREEN        │ 320/432 │
   │ Pa11y (a11y)                                │ GREEN        │ 392/392 │
   │ Lighthouse (perf)                           │ GREEN        │ 348 pag │
   └─────────────────────────────────────────────┴──────────────┴─────────┘

@@ -1,4 +1,4 @@
 
-> polyweb@0.0.1 lint /workspace/upgrade-node26
+> polyweb@0.0.1 lint /workspace/polyweb-0a
 > eslint "src/**/*.{js,ts,astro}" --max-warnings 0
 

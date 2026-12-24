@@ -1,6 +1,6 @@
 ══════════════════════════════════════════════════════════════════════════════════════════════════════════════
   LIGHTHOUSE CI PERFORMANCE & QUALITY REPORT
-  Generated: 2026-12-23 14:08:12
+  Generated: 2026-12-24 00:57:02
   Pages audited: 348
 ══════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
@@ -14,44 +14,44 @@
   ✅ ar--admin--banking                    97    100   96    100
   ✅ ar--admin--blog                       96    100   96    100
   ✅ ar--admin--classifieds--ads           98    100   96    100
-  ✅ ar--admin--classifieds--attributes    98    100   92    100
-  ✅ ar--admin--classifieds--categories    93    100   96    100
+  ✅ ar--admin--classifieds--attributes    97    100   92    100
+  ✅ ar--admin--classifieds--categories    94    100   96    100
   ✅ ar--admin--classifieds                98    100   96    100
   ✅ ar--admin--dashboard                  100   100   96    100
   ✅ ar--admin--exports                    100   100   96    100
   ✅ ar--admin--forums--sanctions          98    100   96    100
   ✅ ar--admin--forums                     97    100   96    100
   ✅ ar--admin--imports                    100   100   96    100
-  ✅ ar--admin--logistics--inventories--8d014622-2cf2-4584-a534-a3ad2b6a4dfb98    100   96    100
-  ✅ ar--admin--logistics--inventories--f56b2bb8-de90-4d8d-af09-8249cde3d15a98    100   96    100
-  ✅ ar--admin--logistics--inventories     98    100   96    100
+  ✅ ar--admin--logistics--inventories--37b312ef-d15f-4bc6-86dd-f2791e9c8bf198    100   96    100
+  ✅ ar--admin--logistics--inventories--511c2f77-9d8c-4e3f-95b2-bf5a0ce0889398    100   96    100
+  ✅ ar--admin--logistics--inventories     97    100   96    100
   ✅ ar--admin--logistics--items           97    100   96    100
   ✅ ar--admin--logistics--movements       98    100   96    100
-  ✅ ar--admin--moderation                 98    100   96    100
-  ✅ ar--admin--navigation                 98    100   96    100
-  ✅ ar--admin--operations                 98    100   96    100
-  ✅ ar--admin--orders--detail-2           97    100   96    100
+  ✅ ar--admin--moderation                 97    100   96    100
+  ✅ ar--admin--navigation                 97    100   96    100
+  ✅ ar--admin--operations                 100   100   96    100
+  ✅ ar--admin--orders--detail-2           98    100   96    100
   ✅ ar--admin--orders--detail             98    100   96    100
   ✅ ar--admin--orders                     98    100   96    100
-  ✅ ar--admin--platform--api-tokens       97    100   96    100
-  ✅ ar--admin--purchasing--imports        97    100   96    100
+  ✅ ar--admin--platform--api-tokens       98    100   96    100
+  ✅ ar--admin--purchasing--imports        98    100   96    100
   ✅ ar--admin--purchasing--invoices       98    100   96    100
   ✅ ar--admin--purchasing--reorder        98    100   96    100
   ✅ ar--admin--purchasing--returns        98    100   96    100
   ✅ ar--admin--purchasing--sepa           98    100   96    100
   ✅ ar--admin--purchasing--settings       97    100   96    100
   ✅ ar--admin--purchasing                 97    100   96    100
-  ✅ ar--admin--returns--2bed520e-dd25-4ee1-a009-184cf6ad8aab98    100   96    100
+  ✅ ar--admin--returns--a0a3ea5a-152d-41bb-b2ff-71de124022ce98    100   96    100
   ✅ ar--admin--returns                    98    100   96    100
-  ✅ ar--admin--sales--fec                 98    100   96    100
+  ✅ ar--admin--sales--fec                 100   100   96    100
   ✅ ar--admin--sales--fx                  100   100   96    100
   ✅ ar--admin--search                     98    100   96    100
   ✅ ar--admin--settings--search           100   100   96    100
-  ✅ ar--admin--site                       95    100   96    100
+  ✅ ar--admin--site                       96    100   96    100
   ✅ ar--admin--stats                      98    100   96    100
-  ✅ ar--admin--subscriptions--5f719a88-b62e-4c03-a34d-f67a9e029fc198    100   96    100
-  ✅ ar--admin--subscriptions--plans--5037f598-b087-4b5b-8ff7-270158ae54f998    100   96    100
-  ✅ ar--admin--subscriptions              98    100   96    100
+  ✅ ar--admin--subscriptions--ffb201d7-9c04-44bb-8be9-c03a47828c5a97    100   96    100
+  ✅ ar--admin--subscriptions--plans--37fa8593-4702-49e4-952a-697d9ff1f91a98    100   96    100
+  ✅ ar--admin--subscriptions              97    100   96    100
   ✅ ar--admin--theme                      96    100   96    100
   ✅ ar--auth--الملف-الشخصي                99    100   96    100
   ✅ ar--auth--انشاء-حساب                  99    100   96    100
@@ -65,33 +65,33 @@
   ✅ ar--classifieds--c--dons              100   100   96    100
   ✅ ar--classifieds--favorites            99    100   96    100
   ✅ ar--classifieds--mine                 99    100   96    100
-  ✅ ar--classifieds--new                  100   100   92    100
+  ✅ ar--classifieds--new                  99    100   92    100
   ✅ ar--classifieds--saved-searches       99    100   96    100
   ✅ ar--classifieds                       100   100   96    100
-  ✅ ar--forums--communaute--new           100   100   96    100
-  ✅ ar--forums--communaute--t--b1950cb4-2d56-4fdb-8d59-fefe97d9b523100   100   96    100
-  ✅ ar--forums--communaute                100   100   96    100
+  ✅ ar--forums--forum-citoyen-annecy--new 100   100   96    100
+  ✅ ar--forums--forum-citoyen-annecy--t--1cb16e77-7899-46cd-b9c5-b5fa4368362e100   100   96    100
+  ✅ ar--forums--forum-citoyen-annecy      100   100   96    100
   ✅ ar--forums                            100   100   96    100
   ✅ ar--home                              97    100   96    100
   ✅ ar--messages                          99    100   96    100
   ✅ ar--notifications--preferences        99    100   96    100
   ✅ ar--notifications--unsubscribe        100   100   96    100
   ✅ ar--notifications                     99    100   96    100
-  ✅ ar--organizations--a11y-roles-org--audit99    100   96    100
-  ✅ ar--organizations--a11y-roles-org--exports100   100   96    100
+  ✅ ar--organizations--a11y-roles-org--audit98    100   96    100
+  ✅ ar--organizations--a11y-roles-org--exports98    100   96    100
   ✅ ar--organizations--a11y-roles-org--imports100   100   96    100
-  ✅ ar--organizations--a11y-roles-org--moderation99    100   96    100
+  ✅ ar--organizations--a11y-roles-org--moderation98    100   96    100
   ✅ ar--organizations--a11y-roles-org--operations100   100   96    100
-  ✅ ar--organizations--a11y-roles-org--roles98    100   96    100
+  ✅ ar--organizations--a11y-roles-org--roles97    100   96    100
   ✅ ar--organizations--a11y-roles-org--search-settings100   100   96    100
-  ✅ ar--organizations--a11y-roles-org--search99    100   96    100
-  ✅ ar--organizations--a11y-roles-org--sites99    100   96    100
+  ✅ ar--organizations--a11y-roles-org--search98    100   96    100
+  ✅ ar--organizations--a11y-roles-org--sites98    100   96    100
   ✅ ar--shop--a11y-qamis                  100   100   96    100
   ✅ ar--shop--cart                        100   100   96    100
   ✅ ar--shop--checkout                    100   100   96    100
   ✅ ar--shop--order-2                     100   100   96    100
   ✅ ar--shop--order                       100   100   96    100
-  ✅ ar--subscriptions                     99    100   96    100
+  ✅ ar--subscriptions                     100   100   96    100
   ✅ ar--اتصل-بنا                          100   100   96    100
   ✅ ar--الشروط-القانونية                  100   100   96    100
   ✅ ar--من-نحن                            100   100   96    100
@@ -103,23 +103,23 @@
   ✅ en--admin--blog                       96    100   96    100
   ✅ en--admin--classifieds--ads           98    100   96    100
   ✅ en--admin--classifieds--attributes    98    100   92    100
-  ✅ en--admin--classifieds--categories    94    100   96    100
+  ✅ en--admin--classifieds--categories    93    100   96    100
   ✅ en--admin--classifieds                98    100   96    100
-  ✅ en--admin--dashboard                  99    100   96    100
-  ✅ en--admin--exports                    99    100   96    100
-  ✅ en--admin--forums--sanctions          100   100   96    100
+  ✅ en--admin--dashboard                  100   100   96    100
+  ✅ en--admin--exports                    100   100   96    100
+  ✅ en--admin--forums--sanctions          98    100   96    100
   ✅ en--admin--forums                     97    100   96    100
-  ✅ en--admin--imports                    98    100   96    100
-  ✅ en--admin--logistics--inventories--8d014622-2cf2-4584-a534-a3ad2b6a4dfb97    100   96    100
-  ✅ en--admin--logistics--inventories--f56b2bb8-de90-4d8d-af09-8249cde3d15a97    100   96    100
+  ✅ en--admin--imports                    99    100   96    100
+  ✅ en--admin--logistics--inventories--37b312ef-d15f-4bc6-86dd-f2791e9c8bf197    100   96    100
+  ✅ en--admin--logistics--inventories--511c2f77-9d8c-4e3f-95b2-bf5a0ce0889397    100   96    100
   ✅ en--admin--logistics--inventories     97    100   96    100
   ✅ en--admin--logistics--items           97    100   96    100
-  ✅ en--admin--logistics--movements       98    100   96    100
+  ✅ en--admin--logistics--movements       97    100   96    100
   ✅ en--admin--moderation                 97    100   96    100
   ✅ en--admin--navigation                 97    100   96    100
-  ✅ en--admin--operations                 98    100   96    100
-  ✅ en--admin--orders--detail-2           98    100   96    100
-  ✅ en--admin--orders--detail             98    100   96    100
+  ✅ en--admin--operations                 99    100   96    100
+  ✅ en--admin--orders--detail-2           97    100   96    100
+  ✅ en--admin--orders--detail             97    100   96    100
   ✅ en--admin--orders                     98    100   96    100
   ✅ en--admin--platform--api-tokens       98    100   96    100
   ✅ en--admin--purchasing--imports        97    100   96    100
@@ -129,17 +129,17 @@
   ✅ en--admin--purchasing--sepa           97    100   96    100
   ✅ en--admin--purchasing--settings       97    100   96    100
   ✅ en--admin--purchasing                 97    100   96    100
-  ✅ en--admin--returns--2bed520e-dd25-4ee1-a009-184cf6ad8aab98    100   96    100
-  ✅ en--admin--returns                    98    100   96    100
+  ✅ en--admin--returns--a0a3ea5a-152d-41bb-b2ff-71de124022ce98    100   96    100
+  ✅ en--admin--returns                    97    100   96    100
   ✅ en--admin--sales--fec                 100   100   96    100
-  ✅ en--admin--sales--fx                  99    100   96    100
+  ✅ en--admin--sales--fx                  100   100   96    100
   ✅ en--admin--search                     98    100   96    100
   ✅ en--admin--settings--search           100   100   96    100
-  ✅ en--admin--site                       96    100   96    100
+  ✅ en--admin--site                       95    100   96    100
   ✅ en--admin--stats                      98    100   96    100
-  ✅ en--admin--subscriptions--5f719a88-b62e-4c03-a34d-f67a9e029fc197    100   96    100
-  ✅ en--admin--subscriptions--plans--5037f598-b087-4b5b-8ff7-270158ae54f997    100   96    100
-  ✅ en--admin--subscriptions              97    100   96    100
+  ✅ en--admin--subscriptions--ffb201d7-9c04-44bb-8be9-c03a47828c5a97    100   96    100
+  ✅ en--admin--subscriptions--plans--37fa8593-4702-49e4-952a-697d9ff1f91a97    100   96    100
+  ✅ en--admin--subscriptions              98    100   96    100
   ✅ en--admin--theme                      96    100   96    100
   ✅ en--auth--dashboard                   99    100   96    100
   ✅ en--auth--forgot-password             99    100   96    100
@@ -157,9 +157,9 @@
   ✅ en--classifieds--saved-searches       99    100   96    100
   ✅ en--classifieds                       100   100   96    100
   ✅ en--contact                           99    100   96    100
-  ✅ en--forums--communaute--new           100   100   96    100
-  ✅ en--forums--communaute--t--b1950cb4-2d56-4fdb-8d59-fefe97d9b523100   100   96    100
-  ✅ en--forums--communaute                100   100   96    100
+  ✅ en--forums--forum-citoyen-annecy--new 100   100   96    100
+  ✅ en--forums--forum-citoyen-annecy--t--1cb16e77-7899-46cd-b9c5-b5fa4368362e100   100   96    100
+  ✅ en--forums--forum-citoyen-annecy      100   100   96    100
   ✅ en--forums                            100   100   96    100
   ✅ en--home                              97    100   96    100
   ✅ en--legal-notice                      100   100   96    100
@@ -167,15 +167,15 @@
   ✅ en--notifications--preferences        99    100   96    100
   ✅ en--notifications--unsubscribe        100   100   96    100
   ✅ en--notifications                     99    100   96    100
-  ✅ en--organizations--a11y-roles-org--audit99    100   96    100
-  ✅ en--organizations--a11y-roles-org--exports99    100   96    100
+  ✅ en--organizations--a11y-roles-org--audit98    100   96    100
+  ✅ en--organizations--a11y-roles-org--exports100   100   96    100
   ✅ en--organizations--a11y-roles-org--imports100   100   96    100
-  ✅ en--organizations--a11y-roles-org--moderation99    100   96    100
+  ✅ en--organizations--a11y-roles-org--moderation98    100   96    100
   ✅ en--organizations--a11y-roles-org--operations100   100   96    100
-  ✅ en--organizations--a11y-roles-org--roles98    100   96    100
+  ✅ en--organizations--a11y-roles-org--roles97    100   96    100
   ✅ en--organizations--a11y-roles-org--search-settings100   100   96    100
-  ✅ en--organizations--a11y-roles-org--search99    100   96    100
-  ✅ en--organizations--a11y-roles-org--sites99    100   96    100
+  ✅ en--organizations--a11y-roles-org--search98    100   96    100
+  ✅ en--organizations--a11y-roles-org--sites98    100   96    100
   ✅ en--shop--a11y-t-shirt                100   100   96    100
   ✅ en--shop--cart                        100   100   96    100
   ✅ en--shop--checkout                    100   100   96    100
@@ -183,49 +183,49 @@
   ✅ en--shop--order                       100   100   96    100
   ✅ en--subscriptions                     100   100   96    100
   ✅ es--account                           99    100   96    100
-  ✅ es--acerca-de                         99    100   96    100
+  ✅ es--acerca-de                         100   100   96    100
   ✅ es--admin--accounting                 97    100   96    100
   ✅ es--admin--banking--settings          97    100   96    100
   ✅ es--admin--banking                    97    100   96    100
   ✅ es--admin--blog                       96    100   96    100
   ✅ es--admin--classifieds--ads           98    100   96    100
   ✅ es--admin--classifieds--attributes    98    100   92    100
-  ✅ es--admin--classifieds--categories    94    100   96    100
+  ✅ es--admin--classifieds--categories    93    100   96    100
   ✅ es--admin--classifieds                98    100   96    100
   ✅ es--admin--dashboard                  100   100   96    100
   ✅ es--admin--exports                    100   100   96    100
-  ✅ es--admin--forums--sanctions          99    100   96    100
+  ✅ es--admin--forums--sanctions          100   100   96    100
   ✅ es--admin--forums                     97    100   96    100
   ✅ es--admin--imports                    98    100   96    100
-  ✅ es--admin--logistics--inventories--8d014622-2cf2-4584-a534-a3ad2b6a4dfb97    100   96    100
-  ✅ es--admin--logistics--inventories--f56b2bb8-de90-4d8d-af09-8249cde3d15a98    100   96    100
+  ✅ es--admin--logistics--inventories--37b312ef-d15f-4bc6-86dd-f2791e9c8bf198    100   96    100
+  ✅ es--admin--logistics--inventories--511c2f77-9d8c-4e3f-95b2-bf5a0ce0889398    100   96    100
   ✅ es--admin--logistics--inventories     97    100   96    100
-  ✅ es--admin--logistics--items           98    100   96    100
+  ✅ es--admin--logistics--items           97    100   96    100
   ✅ es--admin--logistics--movements       98    100   96    100
   ✅ es--admin--moderation                 98    100   96    100
   ✅ es--admin--navigation                 97    100   96    100
   ✅ es--admin--operations                 100   100   96    100
-  ✅ es--admin--orders--detail-2           97    100   96    100
-  ✅ es--admin--orders--detail             98    100   96    100
+  ✅ es--admin--orders--detail-2           98    100   96    100
+  ✅ es--admin--orders--detail             97    100   96    100
   ✅ es--admin--orders                     98    100   96    100
   ✅ es--admin--platform--api-tokens       98    100   96    100
-  ✅ es--admin--purchasing--imports        97    100   96    100
+  ✅ es--admin--purchasing--imports        98    100   96    100
   ✅ es--admin--purchasing--invoices       98    100   96    100
-  ✅ es--admin--purchasing--reorder        97    100   96    100
+  ✅ es--admin--purchasing--reorder        98    100   96    100
   ✅ es--admin--purchasing--returns        98    100   96    100
   ✅ es--admin--purchasing--sepa           98    100   96    100
-  ✅ es--admin--purchasing--settings       97    100   96    100
+  ✅ es--admin--purchasing--settings       98    100   96    100
   ✅ es--admin--purchasing                 97    100   96    100
-  ✅ es--admin--returns--2bed520e-dd25-4ee1-a009-184cf6ad8aab98    100   96    100
+  ✅ es--admin--returns--a0a3ea5a-152d-41bb-b2ff-71de124022ce98    100   96    100
   ✅ es--admin--returns                    98    100   96    100
-  ✅ es--admin--sales--fec                 98    100   96    100
+  ✅ es--admin--sales--fec                 100   100   96    100
   ✅ es--admin--sales--fx                  100   100   96    100
   ✅ es--admin--search                     98    100   96    100
   ✅ es--admin--settings--search           100   100   96    100
   ✅ es--admin--site                       95    100   96    100
   ✅ es--admin--stats                      98    100   96    100
-  ✅ es--admin--subscriptions--5f719a88-b62e-4c03-a34d-f67a9e029fc198    100   96    100
-  ✅ es--admin--subscriptions--plans--5037f598-b087-4b5b-8ff7-270158ae54f997    100   96    100
+  ✅ es--admin--subscriptions--ffb201d7-9c04-44bb-8be9-c03a47828c5a97    100   96    100
+  ✅ es--admin--subscriptions--plans--37fa8593-4702-49e4-952a-697d9ff1f91a97    100   96    100
   ✅ es--admin--subscriptions              98    100   96    100
   ✅ es--admin--theme                      96    100   96    100
   ✅ es--auth--contrasena-olvidada         99    100   96    100
@@ -245,31 +245,31 @@
   ✅ es--classifieds--saved-searches       99    100   96    100
   ✅ es--classifieds                       100   100   96    100
   ✅ es--contacto                          99    100   96    100
-  ✅ es--forums--communaute--new           100   100   96    100
-  ✅ es--forums--communaute--t--b1950cb4-2d56-4fdb-8d59-fefe97d9b523100   100   96    100
-  ✅ es--forums--communaute                100   100   96    100
+  ✅ es--forums--forum-citoyen-annecy--new 100   100   96    100
+  ✅ es--forums--forum-citoyen-annecy--t--1cb16e77-7899-46cd-b9c5-b5fa4368362e100   100   96    100
+  ✅ es--forums--forum-citoyen-annecy      100   100   96    100
   ✅ es--forums                            100   100   96    100
   ✅ es--home                              97    100   96    100
   ✅ es--messages                          100   100   96    100
   ✅ es--notifications--preferences        99    100   96    100
   ✅ es--notifications--unsubscribe        100   100   96    100
   ✅ es--notifications                     99    100   96    100
-  ✅ es--organizations--a11y-roles-org--audit99    100   96    100
+  ✅ es--organizations--a11y-roles-org--audit98    100   96    100
   ✅ es--organizations--a11y-roles-org--exports100   100   96    100
   ✅ es--organizations--a11y-roles-org--imports100   100   96    100
-  ✅ es--organizations--a11y-roles-org--moderation99    100   96    100
-  ✅ es--organizations--a11y-roles-org--operations100   100   96    100
-  ✅ es--organizations--a11y-roles-org--roles98    100   96    100
+  ✅ es--organizations--a11y-roles-org--moderation98    100   96    100
+  ✅ es--organizations--a11y-roles-org--operations98    100   96    100
+  ✅ es--organizations--a11y-roles-org--roles97    100   96    100
   ✅ es--organizations--a11y-roles-org--search-settings100   100   96    100
-  ✅ es--organizations--a11y-roles-org--search99    100   96    100
-  ✅ es--organizations--a11y-roles-org--sites99    100   96    100
+  ✅ es--organizations--a11y-roles-org--search98    100   96    100
+  ✅ es--organizations--a11y-roles-org--sites98    100   96    100
   ✅ es--shop--a11y-camiseta               100   100   96    100
   ✅ es--shop--cart                        100   100   96    100
   ✅ es--shop--checkout                    100   100   96    100
   ✅ es--shop--order-2                     100   100   96    100
   ✅ es--shop--order                       100   100   96    100
   ✅ es--subscriptions                     100   100   96    100
-  ✅ fr--a-propos                          99    100   96    100
+  ✅ fr--a-propos                          100   100   96    100
   ✅ fr--account                           99    100   96    100
   ✅ fr--admin--accounting                 97    100   96    100
   ✅ fr--admin--banking--settings          97    100   96    100
@@ -278,43 +278,43 @@
   ✅ fr--admin--classifieds--ads           98    100   96    100
   ✅ fr--admin--classifieds--attributes    98    100   92    100
   ✅ fr--admin--classifieds--categories    93    100   96    100
-  ✅ fr--admin--classifieds                97    100   96    100
-  ✅ fr--admin--dashboard                  99    100   96    100
-  ✅ fr--admin--exports                    98    100   96    100
+  ✅ fr--admin--classifieds                98    100   96    100
+  ✅ fr--admin--dashboard                  100   100   96    100
+  ✅ fr--admin--exports                    100   100   96    100
   ✅ fr--admin--forums--sanctions          100   100   96    100
   ✅ fr--admin--forums                     97    100   96    100
-  ✅ fr--admin--imports                    100   100   96    100
-  ✅ fr--admin--logistics--inventories--8d014622-2cf2-4584-a534-a3ad2b6a4dfb98    100   96    100
-  ✅ fr--admin--logistics--inventories--f56b2bb8-de90-4d8d-af09-8249cde3d15a97    100   96    100
+  ✅ fr--admin--imports                    99    100   96    100
+  ✅ fr--admin--logistics--inventories--37b312ef-d15f-4bc6-86dd-f2791e9c8bf198    100   96    100
+  ✅ fr--admin--logistics--inventories--511c2f77-9d8c-4e3f-95b2-bf5a0ce0889398    100   96    100
   ✅ fr--admin--logistics--inventories     97    100   96    100
   ✅ fr--admin--logistics--items           97    100   96    100
-  ✅ fr--admin--logistics--movements       97    100   96    100
+  ✅ fr--admin--logistics--movements       98    100   96    100
   ✅ fr--admin--moderation                 97    100   96    100
   ✅ fr--admin--navigation                 97    100   96    100
-  ✅ fr--admin--operations                 98    100   96    100
+  ✅ fr--admin--operations                 100   100   96    100
   ✅ fr--admin--orders--detail-2           98    100   96    100
   ✅ fr--admin--orders--detail             98    100   96    100
   ✅ fr--admin--orders                     98    100   96    100
   ✅ fr--admin--platform--api-tokens       98    100   96    100
-  ✅ fr--admin--purchasing--imports        98    100   96    100
-  ✅ fr--admin--purchasing--invoices       97    100   96    100
+  ✅ fr--admin--purchasing--imports        97    100   96    100
+  ✅ fr--admin--purchasing--invoices       98    100   96    100
   ✅ fr--admin--purchasing--reorder        97    100   96    100
   ✅ fr--admin--purchasing--returns        98    100   96    100
   ✅ fr--admin--purchasing--sepa           97    100   96    100
-  ✅ fr--admin--purchasing--settings       98    100   96    100
+  ✅ fr--admin--purchasing--settings       97    100   96    100
   ✅ fr--admin--purchasing                 97    100   96    100
-  ✅ fr--admin--returns--2bed520e-dd25-4ee1-a009-184cf6ad8aab98    100   96    100
+  ✅ fr--admin--returns--a0a3ea5a-152d-41bb-b2ff-71de124022ce98    100   96    100
   ✅ fr--admin--returns                    98    100   96    100
-  ✅ fr--admin--sales--fec                 97    100   96    100
-  ✅ fr--admin--sales--fx                  98    100   96    100
+  ✅ fr--admin--sales--fec                 100   100   96    100
+  ✅ fr--admin--sales--fx                  100   100   96    100
   ✅ fr--admin--search                     98    100   96    100
-  ✅ fr--admin--settings--search           100   100   96    100
+  ✅ fr--admin--settings--search           98    100   96    100
   ✅ fr--admin--site                       95    100   96    100
   ✅ fr--admin--stats                      98    100   96    100
-  ✅ fr--admin--subscriptions--5f719a88-b62e-4c03-a34d-f67a9e029fc197    100   96    100
-  ✅ fr--admin--subscriptions--plans--5037f598-b087-4b5b-8ff7-270158ae54f997    100   96    100
-  ✅ fr--admin--subscriptions              97    100   96    100
-  ✅ fr--admin--theme                      96    100   96    100
+  ✅ fr--admin--subscriptions--ffb201d7-9c04-44bb-8be9-c03a47828c5a98    100   96    100
+  ✅ fr--admin--subscriptions--plans--37fa8593-4702-49e4-952a-697d9ff1f91a97    100   96    100
+  ✅ fr--admin--subscriptions              98    100   96    100
+  ✅ fr--admin--theme                      97    100   96    100
   ✅ fr--auth--connexion                   99    100   96    100
   ✅ fr--auth--inscription                 99    100   96    100
   ✅ fr--auth--mot-de-passe-oublie         99    100   96    100
@@ -327,13 +327,13 @@
   ✅ fr--classifieds--c--dons              100   100   96    100
   ✅ fr--classifieds--favorites            99    100   96    100
   ✅ fr--classifieds--mine                 99    100   96    100
-  ✅ fr--classifieds--new                  99    100   92    100
+  ✅ fr--classifieds--new                  100   100   92    100
   ✅ fr--classifieds--saved-searches       99    100   96    100
   ✅ fr--classifieds                       100   100   96    100
   ✅ fr--contact                           100   100   96    100
-  ✅ fr--forums--communaute--new           100   100   96    100
-  ✅ fr--forums--communaute--t--b1950cb4-2d56-4fdb-8d59-fefe97d9b523100   100   96    100
-  ✅ fr--forums--communaute                100   100   96    100
+  ✅ fr--forums--forum-citoyen-annecy--new 100   100   96    100
+  ✅ fr--forums--forum-citoyen-annecy--t--1cb16e77-7899-46cd-b9c5-b5fa4368362e100   100   96    100
+  ✅ fr--forums--forum-citoyen-annecy      100   100   96    100
   ✅ fr--forums                            100   100   96    100
   ✅ fr--home                              97    100   96    100
   ✅ fr--mentions-legales                  100   100   96    100
@@ -341,15 +341,15 @@
   ✅ fr--notifications--preferences        99    100   96    100
   ✅ fr--notifications--unsubscribe        100   100   96    100
   ✅ fr--notifications                     99    100   96    100
-  ✅ fr--organizations--a11y-roles-org--audit99    100   96    100
-  ✅ fr--organizations--a11y-roles-org--exports100   100   96    100
+  ✅ fr--organizations--a11y-roles-org--audit98    100   96    100
+  ✅ fr--organizations--a11y-roles-org--exports98    100   96    100
   ✅ fr--organizations--a11y-roles-org--imports100   100   96    100
-  ✅ fr--organizations--a11y-roles-org--moderation99    100   96    100
+  ✅ fr--organizations--a11y-roles-org--moderation98    100   96    100
   ✅ fr--organizations--a11y-roles-org--operations100   100   96    100
-  ✅ fr--organizations--a11y-roles-org--roles98    100   96    100
+  ✅ fr--organizations--a11y-roles-org--roles97    100   96    100
   ✅ fr--organizations--a11y-roles-org--search-settings100   100   96    100
-  ✅ fr--organizations--a11y-roles-org--search99    100   96    100
-  ✅ fr--organizations--a11y-roles-org--sites99    100   96    100
+  ✅ fr--organizations--a11y-roles-org--search98    100   96    100
+  ✅ fr--organizations--a11y-roles-org--sites98    100   96    100
   ✅ fr--shop--a11y-t-shirt                100   100   96    100
   ✅ fr--shop--cart                        100   100   96    100
   ✅ fr--shop--checkout                    100   100   96    100
@@ -362,353 +362,353 @@
   Page                                    FCP       LCP       SI        TBT       CLS
   ──────────────────────────────────────────────────────────────────────────────────────────────────────────
   ar--account                             🟢489ms   🟢929ms   🟢489ms   🟢0ms     🟢0.000   
-  ar--admin--accounting                   🟢728ms   🟢1.1s    🟢728ms   🟢0ms     🟢0.000   
-  ar--admin--banking--settings            🟢693ms   🟢1.2s    🟢693ms   🟢0ms     🟢0.000   
-  ar--admin--banking                      🟢686ms   🟢1.2s    🟢686ms   🟢0ms     🟢0.000   
-  ar--admin--blog                         🟢847ms   🟢1.3s    🟢847ms   🟢0ms     🟢0.000   
-  ar--admin--classifieds--ads             🟢685ms   🟢1.1s    🟢685ms   🟢0ms     🟢0.000   
-  ar--admin--classifieds--attributes      🟢687ms   🟢1.1s    🟢687ms   🟢0ms     🟢0.000   
-  ar--admin--classifieds--categories      🟢1.1s    🟢1.5s    🟢1.1s    🟢0ms     🟢0.000   
-  ar--admin--classifieds                  🟢689ms   🟢1.1s    🟢689ms   🟢0ms     🟢0.000   
-  ar--admin--dashboard                    🟢687ms   🟢687ms   🟢687ms   🟢0ms     🟢0.000   
-  ar--admin--exports                      🟢692ms   🟢692ms   🟢692ms   🟢0ms     🟢0.000   
-  ar--admin--forums--sanctions            🟢690ms   🟢1.1s    🟢690ms   🟢0ms     🟢0.000   
-  ar--admin--forums                       🟢769ms   🟢1.2s    🟢769ms   🟢0ms     🟢0.000   
-  ar--admin--imports                      🟢691ms   🟢691ms   🟢691ms   🟢0ms     🟢0.000   
-  ar--admin--logistics--inventories--8d014622-2cf2-4584-a534-a3ad2b6a4dfb🟢687ms   🟢1.1s    🟢687ms   🟢0ms     🟢0.000   
-  ar--admin--logistics--inventories--f56b2bb8-de90-4d8d-af09-8249cde3d15a🟢689ms   🟢1.1s    🟢689ms   🟢0ms     🟢0.000   
-  ar--admin--logistics--inventories       🟢696ms   🟢1.1s    🟢696ms   🟢0ms     🟢0.000   
-  ar--admin--logistics--items             🟢686ms   🟢1.2s    🟢686ms   🟢0ms     🟢0.000   
-  ar--admin--logistics--movements         🟢690ms   🟢1.1s    🟢690ms   🟢0ms     🟢0.000   
-  ar--admin--moderation                   🟢687ms   🟢1.1s    🟢687ms   🟢0ms     🟢0.000   
-  ar--admin--navigation                   🟢726ms   🟢1.1s    🟢726ms   🟢0ms     🟢0.000   
-  ar--admin--operations                   🟢696ms   🟢1.1s    🟢696ms   🟢0ms     🟢0.000   
-  ar--admin--orders--detail-2             🟢704ms   🟢1.1s    🟢704ms   🟢0ms     🟢0.000   
+  ar--admin--accounting                   🟢727ms   🟢1.2s    🟢727ms   🟢0ms     🟢0.000   
+  ar--admin--banking--settings            🟢687ms   🟢1.2s    🟢687ms   🟢0ms     🟢0.000   
+  ar--admin--banking                      🟢693ms   🟢1.2s    🟢693ms   🟢0ms     🟢0.000   
+  ar--admin--blog                         🟢845ms   🟢1.3s    🟢845ms   🟢0ms     🟢0.000   
+  ar--admin--classifieds--ads             🟢688ms   🟢1.1s    🟢688ms   🟢0ms     🟢0.000   
+  ar--admin--classifieds--attributes      🟢702ms   🟢1.1s    🟢702ms   🟢0ms     🟢0.000   
+  ar--admin--classifieds--categories      🟢1.0s    🟢1.4s    🟢1.0s    🟢0ms     🟢0.000   
+  ar--admin--classifieds                  🟢693ms   🟢1.1s    🟢693ms   🟢0ms     🟢0.000   
+  ar--admin--dashboard                    🟢692ms   🟢692ms   🟢692ms   🟢0ms     🟢0.000   
+  ar--admin--exports                      🟢686ms   🟢686ms   🟢686ms   🟢0ms     🟢0.000   
+  ar--admin--forums--sanctions            🟢702ms   🟢1.1s    🟢702ms   🟢0ms     🟢0.000   
+  ar--admin--forums                       🟢733ms   🟢1.2s    🟢733ms   🟢0ms     🟢0.000   
+  ar--admin--imports                      🟢696ms   🟢696ms   🟢696ms   🟢0ms     🟢0.000   
+  ar--admin--logistics--inventories--37b312ef-d15f-4bc6-86dd-f2791e9c8bf1🟢686ms   🟢1.1s    🟢686ms   🟢0ms     🟢0.000   
+  ar--admin--logistics--inventories--511c2f77-9d8c-4e3f-95b2-bf5a0ce08893🟢712ms   🟢1.1s    🟢712ms   🟢0ms     🟢0.000   
+  ar--admin--logistics--inventories       🟢690ms   🟢1.2s    🟢690ms   🟢0ms     🟢0.000   
+  ar--admin--logistics--items             🟢690ms   🟢1.2s    🟢690ms   🟢0ms     🟢0.000   
+  ar--admin--logistics--movements         🟢691ms   🟢1.1s    🟢691ms   🟢0ms     🟢0.000   
+  ar--admin--moderation                   🟢689ms   🟢1.2s    🟢689ms   🟢0ms     🟢0.000   
+  ar--admin--navigation                   🟢728ms   🟢1.2s    🟢728ms   🟢0ms     🟢0.000   
+  ar--admin--operations                   🟢695ms   🟢695ms   🟢695ms   🟢0ms     🟢0.000   
+  ar--admin--orders--detail-2             🟢690ms   🟢1.1s    🟢690ms   🟢0ms     🟢0.000   
   ar--admin--orders--detail               🟢691ms   🟢1.1s    🟢691ms   🟢0ms     🟢0.000   
-  ar--admin--orders                       🟢690ms   🟢1.1s    🟢690ms   🟢0ms     🟢0.000   
-  ar--admin--platform--api-tokens         🟢703ms   🟢1.1s    🟢703ms   🟢0ms     🟢0.000   
-  ar--admin--purchasing--imports          🟢690ms   🟢1.2s    🟢690ms   🟢0ms     🟢0.000   
-  ar--admin--purchasing--invoices         🟢690ms   🟢1.1s    🟢690ms   🟢0ms     🟢0.000   
-  ar--admin--purchasing--reorder          🟢687ms   🟢1.1s    🟢687ms   🟢0ms     🟢0.000   
-  ar--admin--purchasing--returns          🟢689ms   🟢1.1s    🟢689ms   🟢0ms     🟢0.000   
-  ar--admin--purchasing--sepa             🟢686ms   🟢1.1s    🟢686ms   🟢0ms     🟢0.000   
-  ar--admin--purchasing--settings         🟢689ms   🟢1.2s    🟢689ms   🟢0ms     🟢0.000   
-  ar--admin--purchasing                   🟢698ms   🟢1.2s    🟢698ms   🟢0ms     🟢0.000   
-  ar--admin--returns--2bed520e-dd25-4ee1-a009-184cf6ad8aab🟢691ms   🟢1.1s    🟢691ms   🟢0ms     🟢0.000   
-  ar--admin--returns                      🟢691ms   🟢1.1s    🟢691ms   🟢0ms     🟢0.000   
-  ar--admin--sales--fec                   🟢689ms   🟢1.1s    🟢689ms   🟢0ms     🟢0.000   
-  ar--admin--sales--fx                    🟢692ms   🟢692ms   🟢692ms   🟢0ms     🟢0.000   
-  ar--admin--search                       🟢690ms   🟢1.1s    🟢690ms   🟢0ms     🟢0.000   
-  ar--admin--settings--search             🟢686ms   🟢686ms   🟢686ms   🟢0ms     🟢0.000   
-  ar--admin--site                         🟢826ms   🟢1.5s    🟢826ms   🟢0ms     🟢0.000   
-  ar--admin--stats                        🟢701ms   🟢1.1s    🟢701ms   🟢0ms     🟢0.000   
-  ar--admin--subscriptions--5f719a88-b62e-4c03-a34d-f67a9e029fc1🟢690ms   🟢1.1s    🟢690ms   🟢0ms     🟢0.000   
-  ar--admin--subscriptions--plans--5037f598-b087-4b5b-8ff7-270158ae54f9🟢688ms   🟢1.1s    🟢688ms   🟢0ms     🟢0.000   
-  ar--admin--subscriptions                🟢695ms   🟢1.1s    🟢695ms   🟢0ms     🟢0.000   
-  ar--admin--theme                        🟢813ms   🟢1.3s    🟢813ms   🟢0ms     🟢0.000   
-  ar--auth--الملف-الشخصي                  🟢492ms   🟢972ms   🟢492ms   🟢0ms     🟢0.000   
-  ar--auth--انشاء-حساب                    🟢407ms   🟢887ms   🟢407ms   🟢0ms     🟢0.000   
-  ar--auth--تسجيل-الدخول                  🟢405ms   🟢885ms   🟢405ms   🟢0ms     🟢0.000   
-  ar--auth--لوحة-التحكم                   🟢493ms   🟢933ms   🟢493ms   🟢0ms     🟢0.000   
-  ar--auth--نسيت-كلمة-المرور              🟢416ms   🟢896ms   🟢416ms   🟢0ms     🟢0.000   
-  ar--blog                                🟢447ms   🟢887ms   🟢447ms   🟢0ms     🟢0.000   
-  ar--bookings--A11YROOM                  🟢413ms   🟢773ms   🟢413ms   🟢0ms     🟢0.000   
-  ar--bookings                            🟢413ms   🟢773ms   🟢413ms   🟢0ms     🟢0.000   
+  ar--admin--orders                       🟢686ms   🟢1.1s    🟢686ms   🟢0ms     🟢0.000   
+  ar--admin--platform--api-tokens         🟢687ms   🟢1.1s    🟢687ms   🟢0ms     🟢0.000   
+  ar--admin--purchasing--imports          🟢689ms   🟢1.1s    🟢689ms   🟢0ms     🟢0.000   
+  ar--admin--purchasing--invoices         🟢689ms   🟢1.1s    🟢689ms   🟢0ms     🟢0.000   
+  ar--admin--purchasing--reorder          🟢700ms   🟢1.1s    🟢700ms   🟢0ms     🟢0.000   
+  ar--admin--purchasing--returns          🟢698ms   🟢1.1s    🟢698ms   🟢0ms     🟢0.000   
+  ar--admin--purchasing--sepa             🟢687ms   🟢1.1s    🟢687ms   🟢0ms     🟢0.000   
+  ar--admin--purchasing--settings         🟢690ms   🟢1.2s    🟢690ms   🟢0ms     🟢0.000   
+  ar--admin--purchasing                   🟢686ms   🟢1.2s    🟢686ms   🟢0ms     🟢0.000   
+  ar--admin--returns--a0a3ea5a-152d-41bb-b2ff-71de124022ce🟢691ms   🟢1.1s    🟢691ms   🟢0ms     🟢0.000   
+  ar--admin--returns                      🟢689ms   🟢1.1s    🟢689ms   🟢0ms     🟢0.000   
+  ar--admin--sales--fec                   🟢687ms   🟢687ms   🟢687ms   🟢0ms     🟢0.000   
+  ar--admin--sales--fx                    🟢687ms   🟢687ms   🟢687ms   🟢0ms     🟢0.000   
+  ar--admin--search                       🟢688ms   🟢1.1s    🟢688ms   🟢0ms     🟢0.000   
+  ar--admin--settings--search             🟢687ms   🟢687ms   🟢687ms   🟢0ms     🟢0.000   
+  ar--admin--site                         🟢808ms   🟢1.4s    🟢808ms   🟢0ms     🟢0.000   
+  ar--admin--stats                        🟢687ms   🟢1.1s    🟢687ms   🟢0ms     🟢0.000   
+  ar--admin--subscriptions--ffb201d7-9c04-44bb-8be9-c03a47828c5a🟢686ms   🟢1.2s    🟢686ms   🟢0ms     🟢0.000   
+  ar--admin--subscriptions--plans--37fa8593-4702-49e4-952a-697d9ff1f91a🟢686ms   🟢1.1s    🟢686ms   🟢0ms     🟢0.000   
+  ar--admin--subscriptions                🟢690ms   🟢1.2s    🟢690ms   🟢0ms     🟢0.000   
+  ar--admin--theme                        🟢807ms   🟢1.3s    🟢807ms   🟢0ms     🟢0.000   
+  ar--auth--الملف-الشخصي                  🟢487ms   🟢967ms   🟢487ms   🟢0ms     🟢0.000   
+  ar--auth--انشاء-حساب                    🟢407ms   🟢847ms   🟢407ms   🟢0ms     🟢0.000   
+  ar--auth--تسجيل-الدخول                  🟢406ms   🟢886ms   🟢406ms   🟢0ms     🟢0.000   
+  ar--auth--لوحة-التحكم                   🟢494ms   🟢934ms   🟢494ms   🟢0ms     🟢0.000   
+  ar--auth--نسيت-كلمة-المرور              🟢408ms   🟢888ms   🟢408ms   🟢0ms     🟢0.000   
+  ar--blog                                🟢446ms   🟢886ms   🟢446ms   🟢0ms     🟢0.000   
+  ar--bookings--A11YROOM                  🟢408ms   🟢768ms   🟢408ms   🟢0ms     🟢0.000   
+  ar--bookings                            🟢407ms   🟢807ms   🟢407ms   🟢0ms     🟢0.000   
   ar--classifieds--a--a11y-annonce-de-test🟢408ms   🟢808ms   🟢408ms   🟢0ms     🟢0.000   
-  ar--classifieds--c--dons                🟢413ms   🟢813ms   🟢413ms   🟢0ms     🟢0.000   
-  ar--classifieds--favorites              🟢489ms   🟢889ms   🟢489ms   🟢0ms     🟢0.000   
-  ar--classifieds--mine                   🟢491ms   🟢851ms   🟢491ms   🟢0ms     🟢0.000   
-  ar--classifieds--new                    🟢448ms   🟢808ms   🟢448ms   🟢0ms     🟢0.000   
-  ar--classifieds--saved-searches         🟢488ms   🟢928ms   🟢488ms   🟢0ms     🟢0.000   
-  ar--classifieds                         🟢407ms   🟢807ms   🟢407ms   🟢0ms     🟢0.000   
-  ar--forums--communaute--new             🟢415ms   🟢815ms   🟢415ms   🟢0ms     🟢0.000   
-  ar--forums--communaute--t--b1950cb4-2d56-4fdb-8d59-fefe97d9b523🟢408ms   🟢808ms   🟢408ms   🟢0ms     🟢0.000   
-  ar--forums--communaute                  🟢413ms   🟢773ms   🟢413ms   🟢0ms     🟢0.000   
+  ar--classifieds--c--dons                🟢408ms   🟢808ms   🟢408ms   🟢0ms     🟢0.000   
+  ar--classifieds--favorites              🟢489ms   🟢929ms   🟢489ms   🟢0ms     🟢0.000   
+  ar--classifieds--mine                   🟢489ms   🟢929ms   🟢489ms   🟢0ms     🟢0.000   
+  ar--classifieds--new                    🟢446ms   🟢846ms   🟢446ms   🟢0ms     🟢0.000   
+  ar--classifieds--saved-searches         🟢497ms   🟢897ms   🟢497ms   🟢0ms     🟢0.000   
+  ar--classifieds                         🟢417ms   🟢817ms   🟢417ms   🟢0ms     🟢0.000   
+  ar--forums--forum-citoyen-annecy--new   🟢411ms   🟢811ms   🟢411ms   🟢0ms     🟢0.000   
+  ar--forums--forum-citoyen-annecy--t--1cb16e77-7899-46cd-b9c5-b5fa4368362e🟢408ms   🟢808ms   🟢408ms   🟢0ms     🟢0.000   
+  ar--forums--forum-citoyen-annecy        🟢412ms   🟢812ms   🟢412ms   🟢0ms     🟢0.000   
   ar--forums                              🟢409ms   🟢809ms   🟢409ms   🟢0ms     🟢0.000   
-  ar--home                                🟢496ms   🟢1.2s    🟢847ms   🟢0ms     🟢0.000   
-  ar--messages                            🟢491ms   🟢931ms   🟢491ms   🟢0ms     🟢0.000   
-  ar--notifications--preferences          🟢499ms   🟢939ms   🟢499ms   🟢0ms     🟢0.000   
+  ar--home                                🟢491ms   🟢1.2s    🟢891ms   🟢0ms     🟢0.000   
+  ar--messages                            🟢487ms   🟢927ms   🟢487ms   🟢0ms     🟢0.000   
+  ar--notifications--preferences          🟢490ms   🟢930ms   🟢490ms   🟢0ms     🟢0.000   
   ar--notifications--unsubscribe          🟢411ms   🟢771ms   🟢411ms   🟢0ms     🟢0.000   
-  ar--notifications                       🟢499ms   🟢939ms   🟢499ms   🟢0ms     🟢0.000   
-  ar--organizations--a11y-roles-org--audit🟢528ms   🟢968ms   🟢528ms   🟢0ms     🟢0.000   
-  ar--organizations--a11y-roles-org--exports🟢542ms   🟢542ms   🟢542ms   🟢0ms     🟢0.003   
-  ar--organizations--a11y-roles-org--imports🟢526ms   🟢526ms   🟢526ms   🟢0ms     🟢0.000   
-  ar--organizations--a11y-roles-org--moderation🟢617ms   🟢897ms   🟢617ms   🟢0ms     🟢0.000   
-  ar--organizations--a11y-roles-org--operations🟢540ms   🟢540ms   🟢540ms   🟢0ms     🟢0.000   
-  ar--organizations--a11y-roles-org--roles🟢607ms   🟢1.1s    🟢607ms   🟢0ms     🟢0.000   
-  ar--organizations--a11y-roles-org--search-settings🟢527ms   🟢527ms   🟢527ms   🟢0ms     🟢0.000   
-  ar--organizations--a11y-roles-org--search🟢534ms   🟢986ms   🟢534ms   🟢0ms     🟢0.000   
-  ar--organizations--a11y-roles-org--sites🟢526ms   🟢966ms   🟢526ms   🟢0ms     🟢0.000   
-  ar--shop--a11y-qamis                    🟢410ms   🟢810ms   🟢410ms   🟢0ms     🟢0.000   
-  ar--shop--cart                          🟢412ms   🟢812ms   🟢412ms   🟢0ms     🟢0.000   
-  ar--shop--checkout                      🟢407ms   🟢807ms   🟢407ms   🟢0ms     🟢0.000   
-  ar--shop--order-2                       🟢407ms   🟢767ms   🟢407ms   🟢0ms     🟢0.000   
-  ar--shop--order                         🟢414ms   🟢734ms   🟢414ms   🟢0ms     🟢0.000   
-  ar--subscriptions                       🟢410ms   🟢930ms   🟢410ms   🟢0ms     🟢0.000   
-  ar--اتصل-بنا                            🟢448ms   🟢808ms   🟢666ms   🟢0ms     🟢0.000   
-  ar--الشروط-القانونية                    🟢452ms   🟢452ms   🟢452ms   🟢0ms     🟢0.000   
-  ar--من-نحن                              🟢463ms   🟢768ms   🟢463ms   🟢0ms     🟢0.000   
-  en--about                               🟢463ms   🟢929ms   🟢463ms   🟢0ms     🟢0.000   
+  ar--notifications                       🟢489ms   🟢929ms   🟢489ms   🟢0ms     🟢0.000   
+  ar--organizations--a11y-roles-org--audit🟢657ms   🟢1.1s    🟢657ms   🟢0ms     🟢0.000   
+  ar--organizations--a11y-roles-org--exports🟢650ms   🟢1.0s    🟢650ms   🟢0ms     🟢0.011   
+  ar--organizations--a11y-roles-org--imports🟢660ms   🟢660ms   🟢660ms   🟢0ms     🟢0.000   
+  ar--organizations--a11y-roles-org--moderation🟢650ms   🟢1.1s    🟢650ms   🟢0ms     🟢0.000   
+  ar--organizations--a11y-roles-org--operations🟢650ms   🟢650ms   🟢650ms   🟢0ms     🟢0.000   
+  ar--organizations--a11y-roles-org--roles🟢732ms   🟢1.2s    🟢732ms   🟢0ms     🟢0.000   
+  ar--organizations--a11y-roles-org--search-settings🟢647ms   🟢647ms   🟢647ms   🟢0ms     🟢0.000   
+  ar--organizations--a11y-roles-org--search🟢657ms   🟢1.1s    🟢657ms   🟢0ms     🟢0.000   
+  ar--organizations--a11y-roles-org--sites🟢651ms   🟢1.1s    🟢651ms   🟢0ms     🟢0.000   
+  ar--shop--a11y-qamis                    🟢408ms   🟢808ms   🟢408ms   🟢0ms     🟢0.000   
+  ar--shop--cart                          🟢415ms   🟢815ms   🟢415ms   🟢0ms     🟢0.000   
+  ar--shop--checkout                      🟢408ms   🟢808ms   🟢408ms   🟢0ms     🟢0.000   
+  ar--shop--order-2                       🟢407ms   🟢807ms   🟢407ms   🟢0ms     🟢0.000   
+  ar--shop--order                         🟢410ms   🟢810ms   🟢410ms   🟢0ms     🟢0.000   
+  ar--subscriptions                       🟢412ms   🟢772ms   🟢412ms   🟢0ms     🟢0.000   
+  ar--اتصل-بنا                            🟢447ms   🟢807ms   🟢670ms   🟢0ms     🟢0.000   
+  ar--الشروط-القانونية                    🟢448ms   🟢448ms   🟢448ms   🟢0ms     🟢0.000   
+  ar--من-نحن                              🟢464ms   🟢770ms   🟢470ms   🟢0ms     🟢0.000   
+  en--about                               🟢467ms   🟢827ms   🟢467ms   🟢0ms     🟢0.000   
   en--account                             🟢489ms   🟢929ms   🟢489ms   🟢0ms     🟢0.000   
-  en--admin--accounting                   🟢728ms   🟢1.2s    🟢728ms   🟢0ms     🟢0.000   
-  en--admin--banking--settings            🟢688ms   🟢1.2s    🟢688ms   🟢0ms     🟢0.000   
-  en--admin--banking                      🟢700ms   🟢1.2s    🟢700ms   🟢0ms     🟢0.000   
+  en--admin--accounting                   🟢739ms   🟢1.2s    🟢739ms   🟢0ms     🟢0.000   
+  en--admin--banking--settings            🟢689ms   🟢1.2s    🟢689ms   🟢0ms     🟢0.000   
+  en--admin--banking                      🟢688ms   🟢1.2s    🟢688ms   🟢0ms     🟢0.000   
   en--admin--blog                         🟢845ms   🟢1.3s    🟢845ms   🟢0ms     🟢0.000   
-  en--admin--classifieds--ads             🟢693ms   🟢1.1s    🟢693ms   🟢0ms     🟢0.000   
-  en--admin--classifieds--attributes      🟢687ms   🟢1.1s    🟢687ms   🟢0ms     🟢0.000   
+  en--admin--classifieds--ads             🟢688ms   🟢1.1s    🟢688ms   🟢0ms     🟢0.000   
+  en--admin--classifieds--attributes      🟢689ms   🟢1.1s    🟢689ms   🟢0ms     🟢0.000   
   en--admin--classifieds--categories      🟢1.1s    🟢1.5s    🟢1.1s    🟢0ms     🟢0.000   
-  en--admin--classifieds                  🟢689ms   🟢1.1s    🟢689ms   🟢0ms     🟢0.000   
-  en--admin--dashboard                    🟢699ms   🟢699ms   🟢699ms   🟢0ms     🟢0.000   
-  en--admin--exports                      🟢700ms   🟢700ms   🟢700ms   🟢0ms     🟢0.000   
-  en--admin--forums--sanctions            🟢693ms   🟢693ms   🟢693ms   🟢0ms     🟢0.000   
-  en--admin--forums                       🟢776ms   🟢1.2s    🟢776ms   🟢0ms     🟢0.000   
-  en--admin--imports                      🟢701ms   🟢1.1s    🟢701ms   🟢0ms     🟢0.000   
-  en--admin--logistics--inventories--8d014622-2cf2-4584-a534-a3ad2b6a4dfb🟢688ms   🟢1.2s    🟢688ms   🟢0ms     🟢0.000   
-  en--admin--logistics--inventories--f56b2bb8-de90-4d8d-af09-8249cde3d15a🟢692ms   🟢1.2s    🟢692ms   🟢0ms     🟢0.000   
-  en--admin--logistics--inventories       🟢687ms   🟢1.2s    🟢687ms   🟢0ms     🟢0.000   
-  en--admin--logistics--items             🟢687ms   🟢1.2s    🟢687ms   🟢0ms     🟢0.000   
-  en--admin--logistics--movements         🟢692ms   🟢1.1s    🟢692ms   🟢0ms     🟢0.000   
-  en--admin--moderation                   🟢687ms   🟢1.2s    🟢687ms   🟢0ms     🟢0.000   
-  en--admin--navigation                   🟢729ms   🟢1.2s    🟢729ms   🟢0ms     🟢0.000   
-  en--admin--operations                   🟢684ms   🟢1.1s    🟢684ms   🟢0ms     🟢0.000   
-  en--admin--orders--detail-2             🟢693ms   🟢1.1s    🟢693ms   🟢0ms     🟢0.000   
-  en--admin--orders--detail               🟢690ms   🟢1.1s    🟢690ms   🟢0ms     🟢0.000   
-  en--admin--orders                       🟢691ms   🟢1.1s    🟢691ms   🟢0ms     🟢0.000   
-  en--admin--platform--api-tokens         🟢691ms   🟢1.1s    🟢691ms   🟢0ms     🟢0.000   
-  en--admin--purchasing--imports          🟢696ms   🟢1.2s    🟢696ms   🟢0ms     🟢0.000   
-  en--admin--purchasing--invoices         🟢690ms   🟢1.1s    🟢690ms   🟢0ms     🟢0.000   
-  en--admin--purchasing--reorder          🟢686ms   🟢1.2s    🟢686ms   🟢0ms     🟢0.000   
-  en--admin--purchasing--returns          🟢692ms   🟢1.1s    🟢692ms   🟢0ms     🟢0.000   
+  en--admin--classifieds                  🟢688ms   🟢1.1s    🟢688ms   🟢0ms     🟢0.000   
+  en--admin--dashboard                    🟢689ms   🟢689ms   🟢689ms   🟢0ms     🟢0.000   
+  en--admin--exports                      🟢687ms   🟢687ms   🟢687ms   🟢0ms     🟢0.000   
+  en--admin--forums--sanctions            🟢692ms   🟢1.1s    🟢692ms   🟢0ms     🟢0.000   
+  en--admin--forums                       🟢735ms   🟢1.2s    🟢735ms   🟢0ms     🟢0.000   
+  en--admin--imports                      🟢697ms   🟢697ms   🟢697ms   🟢0ms     🟢0.000   
+  en--admin--logistics--inventories--37b312ef-d15f-4bc6-86dd-f2791e9c8bf1🟢697ms   🟢1.1s    🟢697ms   🟢0ms     🟢0.000   
+  en--admin--logistics--inventories--511c2f77-9d8c-4e3f-95b2-bf5a0ce08893🟢689ms   🟢1.3s    🟢689ms   🟢0ms     🟢0.000   
+  en--admin--logistics--inventories       🟢698ms   🟢1.2s    🟢698ms   🟢0ms     🟢0.000   
+  en--admin--logistics--items             🟢699ms   🟢1.2s    🟢699ms   🟢0ms     🟢0.000   
+  en--admin--logistics--movements         🟢697ms   🟢1.1s    🟢697ms   🟢0ms     🟢0.000   
+  en--admin--moderation                   🟢706ms   🟢1.2s    🟢706ms   🟢0ms     🟢0.000   
+  en--admin--navigation                   🟢738ms   🟢1.2s    🟢738ms   🟢0ms     🟢0.000   
+  en--admin--operations                   🟢696ms   🟢696ms   🟢696ms   🟢0ms     🟢0.000   
+  en--admin--orders--detail-2             🟢700ms   🟢1.1s    🟢700ms   🟢0ms     🟢0.000   
+  en--admin--orders--detail               🟢699ms   🟢1.1s    🟢699ms   🟢0ms     🟢0.000   
+  en--admin--orders                       🟢690ms   🟢1.1s    🟢690ms   🟢0ms     🟢0.000   
+  en--admin--platform--api-tokens         🟢689ms   🟢1.1s    🟢689ms   🟢0ms     🟢0.000   
+  en--admin--purchasing--imports          🟢687ms   🟢1.2s    🟢687ms   🟢0ms     🟢0.000   
+  en--admin--purchasing--invoices         🟢689ms   🟢1.1s    🟢689ms   🟢0ms     🟢0.000   
+  en--admin--purchasing--reorder          🟢698ms   🟢1.2s    🟢698ms   🟢0ms     🟢0.000   
+  en--admin--purchasing--returns          🟢688ms   🟢1.1s    🟢688ms   🟢0ms     🟢0.000   
   en--admin--purchasing--sepa             🟢686ms   🟢1.2s    🟢686ms   🟢0ms     🟢0.000   
-  en--admin--purchasing--settings         🟢696ms   🟢1.2s    🟢696ms   🟢0ms     🟢0.000   
-  en--admin--purchasing                   🟢687ms   🟢1.2s    🟢687ms   🟢0ms     🟢0.000   
-  en--admin--returns--2bed520e-dd25-4ee1-a009-184cf6ad8aab🟢695ms   🟢1.1s    🟢695ms   🟢0ms     🟢0.000   
-  en--admin--returns                      🟢692ms   🟢1.1s    🟢692ms   🟢0ms     🟢0.000   
+  en--admin--purchasing--settings         🟢686ms   🟢1.2s    🟢686ms   🟢0ms     🟢0.000   
+  en--admin--purchasing                   🟢686ms   🟢1.2s    🟢686ms   🟢0ms     🟢0.000   
+  en--admin--returns--a0a3ea5a-152d-41bb-b2ff-71de124022ce🟢689ms   🟢1.1s    🟢689ms   🟢0ms     🟢0.000   
+  en--admin--returns                      🟢697ms   🟢1.1s    🟢697ms   🟢0ms     🟢0.000   
   en--admin--sales--fec                   🟢686ms   🟢686ms   🟢686ms   🟢0ms     🟢0.000   
-  en--admin--sales--fx                    🟢698ms   🟢698ms   🟢698ms   🟢0ms     🟢0.000   
-  en--admin--search                       🟢684ms   🟢1.1s    🟢684ms   🟢0ms     🟢0.000   
-  en--admin--settings--search             🟢687ms   🟢687ms   🟢687ms   🟢0ms     🟢0.000   
-  en--admin--site                         🟢809ms   🟢1.4s    🟢809ms   🟢0ms     🟢0.000   
+  en--admin--sales--fx                    🟢688ms   🟢688ms   🟢688ms   🟢0ms     🟢0.000   
+  en--admin--search                       🟢688ms   🟢1.1s    🟢688ms   🟢0ms     🟢0.000   
+  en--admin--settings--search             🟢693ms   🟢693ms   🟢693ms   🟢0ms     🟢0.000   
+  en--admin--site                         🟢812ms   🟢1.4s    🟢812ms   🟢0ms     🟢0.000   
   en--admin--stats                        🟢690ms   🟢1.1s    🟢690ms   🟢0ms     🟢0.000   
-  en--admin--subscriptions--5f719a88-b62e-4c03-a34d-f67a9e029fc1🟢686ms   🟢1.2s    🟢686ms   🟢0ms     🟢0.000   
-  en--admin--subscriptions--plans--5037f598-b087-4b5b-8ff7-270158ae54f9🟢686ms   🟢1.2s    🟢686ms   🟢0ms     🟢0.000   
-  en--admin--subscriptions                🟢688ms   🟢1.2s    🟢688ms   🟢0ms     🟢0.000   
-  en--admin--theme                        🟢808ms   🟢1.3s    🟢808ms   🟢0ms     🟢0.000   
-  en--auth--dashboard                     🟢487ms   🟢887ms   🟢487ms   🟢0ms     🟢0.000   
-  en--auth--forgot-password               🟢404ms   🟢884ms   🟢404ms   🟢0ms     🟢0.000   
-  en--auth--profile                       🟢489ms   🟢969ms   🟢489ms   🟢0ms     🟢0.000   
-  en--auth--sign-in                       🟢408ms   🟢848ms   🟢408ms   🟢0ms     🟢0.000   
-  en--auth--sign-up                       🟢405ms   🟢885ms   🟢405ms   🟢0ms     🟢0.000   
+  en--admin--subscriptions--ffb201d7-9c04-44bb-8be9-c03a47828c5a🟢688ms   🟢1.2s    🟢688ms   🟢0ms     🟢0.000   
+  en--admin--subscriptions--plans--37fa8593-4702-49e4-952a-697d9ff1f91a🟢687ms   🟢1.2s    🟢687ms   🟢0ms     🟢0.000   
+  en--admin--subscriptions                🟢687ms   🟢1.1s    🟢687ms   🟢0ms     🟢0.000   
+  en--admin--theme                        🟢807ms   🟢1.3s    🟢807ms   🟢0ms     🟢0.000   
+  en--auth--dashboard                     🟢501ms   🟢941ms   🟢501ms   🟢0ms     🟢0.000   
+  en--auth--forgot-password               🟢405ms   🟢885ms   🟢405ms   🟢0ms     🟢0.000   
+  en--auth--profile                       🟢495ms   🟢975ms   🟢495ms   🟢0ms     🟢0.000   
+  en--auth--sign-in                       🟢404ms   🟢884ms   🟢404ms   🟢0ms     🟢0.000   
+  en--auth--sign-up                       🟢406ms   🟢886ms   🟢406ms   🟢0ms     🟢0.000   
   en--blog                                🟢407ms   🟢847ms   🟢407ms   🟢0ms     🟢0.000   
-  en--bookings--A11YROOM                  🟢411ms   🟢811ms   🟢411ms   🟢0ms     🟢0.003   
-  en--bookings                            🟢414ms   🟢814ms   🟢414ms   🟢0ms     🟢0.000   
-  en--classifieds--a--a11y-annonce-de-test🟢408ms   🟢808ms   🟢408ms   🟢0ms     🟢0.000   
-  en--classifieds--c--dons                🟢412ms   🟢812ms   🟢412ms   🟢0ms     🟢0.000   
-  en--classifieds--favorites              🟢489ms   🟢929ms   🟢489ms   🟢0ms     🟢0.000   
+  en--bookings--A11YROOM                  🟢410ms   🟢810ms   🟢410ms   🟢0ms     🟢0.000   
+  en--bookings                            🟢407ms   🟢807ms   🟢407ms   🟢0ms     🟢0.000   
+  en--classifieds--a--a11y-annonce-de-test🟢412ms   🟢812ms   🟢412ms   🟢0ms     🟢0.000   
+  en--classifieds--c--dons                🟢408ms   🟢808ms   🟢408ms   🟢0ms     🟢0.000   
+  en--classifieds--favorites              🟢490ms   🟢930ms   🟢490ms   🟢0ms     🟢0.000   
   en--classifieds--mine                   🟢489ms   🟢929ms   🟢489ms   🟢0ms     🟢0.000   
-  en--classifieds--new                    🟢450ms   🟢850ms   🟢450ms   🟢0ms     🟢0.000   
-  en--classifieds--saved-searches         🟢492ms   🟢932ms   🟢492ms   🟢0ms     🟢0.000   
-  en--classifieds                         🟢409ms   🟢809ms   🟢409ms   🟢0ms     🟢0.000   
-  en--contact                             🟢451ms   🟢851ms   🟢598ms   🟢0ms     🟢0.000   
-  en--forums--communaute--new             🟢407ms   🟢807ms   🟢407ms   🟢0ms     🟢0.000   
-  en--forums--communaute--t--b1950cb4-2d56-4fdb-8d59-fefe97d9b523🟢408ms   🟢808ms   🟢408ms   🟢0ms     🟢0.000   
-  en--forums--communaute                  🟢412ms   🟢812ms   🟢412ms   🟢0ms     🟢0.000   
-  en--forums                              🟢406ms   🟢806ms   🟢406ms   🟢0ms     🟢0.000   
-  en--home                                🟢506ms   🟢1.2s    🟢800ms   🟢0ms     🟢0.000   
-  en--legal-notice                        🟢447ms   🟢447ms   🟢447ms   🟢0ms     🟢0.000   
-  en--messages                            🟢493ms   🟢973ms   🟢493ms   🟢0ms     🟢0.000   
-  en--notifications--preferences          🟢490ms   🟢930ms   🟢490ms   🟢0ms     🟢0.000   
-  en--notifications--unsubscribe          🟢414ms   🟢814ms   🟢414ms   🟢0ms     🟢0.000   
+  en--classifieds--new                    🟢453ms   🟢853ms   🟢453ms   🟢0ms     🟢0.000   
+  en--classifieds--saved-searches         🟢488ms   🟢928ms   🟢488ms   🟢0ms     🟢0.000   
+  en--classifieds                         🟢406ms   🟢806ms   🟢406ms   🟢0ms     🟢0.000   
+  en--contact                             🟢448ms   🟢848ms   🟢596ms   🟢0ms     🟢0.000   
+  en--forums--forum-citoyen-annecy--new   🟢414ms   🟢814ms   🟢414ms   🟢0ms     🟢0.000   
+  en--forums--forum-citoyen-annecy--t--1cb16e77-7899-46cd-b9c5-b5fa4368362e🟢408ms   🟢808ms   🟢408ms   🟢0ms     🟢0.000   
+  en--forums--forum-citoyen-annecy        🟢407ms   🟢807ms   🟢407ms   🟢0ms     🟢0.000   
+  en--forums                              🟢408ms   🟢808ms   🟢408ms   🟢0ms     🟢0.000   
+  en--home                                🟢500ms   🟢1.2s    🟢780ms   🟢0ms     🟢0.000   
+  en--legal-notice                        🟢451ms   🟢451ms   🟢451ms   🟢0ms     🟢0.000   
+  en--messages                            🟢487ms   🟢927ms   🟢487ms   🟢0ms     🟢0.000   
+  en--notifications--preferences          🟢492ms   🟢932ms   🟢492ms   🟢0ms     🟢0.000   
+  en--notifications--unsubscribe          🟢407ms   🟢807ms   🟢407ms   🟢0ms     🟢0.000   
   en--notifications                       🟢489ms   🟢929ms   🟢489ms   🟢0ms     🟢0.000   
-  en--organizations--a11y-roles-org--audit🟢530ms   🟢970ms   🟢530ms   🟢0ms     🟢0.000   
-  en--organizations--a11y-roles-org--exports🟢538ms   🟢938ms   🟢538ms   🟢0ms     🟢0.000   
-  en--organizations--a11y-roles-org--imports🟢529ms   🟢529ms   🟢529ms   🟢0ms     🟢0.000   
-  en--organizations--a11y-roles-org--moderation🟢527ms   🟢1.0s    🟢527ms   🟢0ms     🟢0.000   
-  en--organizations--a11y-roles-org--operations🟢526ms   🟢526ms   🟢526ms   🟢0ms     🟢0.000   
-  en--organizations--a11y-roles-org--roles🟢607ms   🟢1.1s    🟢607ms   🟢0ms     🟢0.000   
-  en--organizations--a11y-roles-org--search-settings🟢527ms   🟢527ms   🟢527ms   🟢0ms     🟢0.000   
-  en--organizations--a11y-roles-org--search🟢530ms   🟢970ms   🟢530ms   🟢0ms     🟢0.000   
-  en--organizations--a11y-roles-org--sites🟢526ms   🟢966ms   🟢526ms   🟢0ms     🟢0.000   
-  en--shop--a11y-t-shirt                  🟢408ms   🟢808ms   🟢408ms   🟢0ms     🟢0.000   
+  en--organizations--a11y-roles-org--audit🟢656ms   🟢1.1s    🟢656ms   🟢0ms     🟢0.000   
+  en--organizations--a11y-roles-org--exports🟢648ms   🟢648ms   🟢648ms   🟢0ms     🟢0.000   
+  en--organizations--a11y-roles-org--imports🟢650ms   🟢650ms   🟢650ms   🟢0ms     🟢0.000   
+  en--organizations--a11y-roles-org--moderation🟢648ms   🟢1.1s    🟢648ms   🟢0ms     🟢0.000   
+  en--organizations--a11y-roles-org--operations🟢646ms   🟢646ms   🟢646ms   🟢0ms     🟢0.000   
+  en--organizations--a11y-roles-org--roles🟢727ms   🟢1.2s    🟢727ms   🟢0ms     🟢0.000   
+  en--organizations--a11y-roles-org--search-settings🟢645ms   🟢645ms   🟢645ms   🟢0ms     🟢0.000   
+  en--organizations--a11y-roles-org--search🟢645ms   🟢1.1s    🟢645ms   🟢0ms     🟢0.000   
+  en--organizations--a11y-roles-org--sites🟢646ms   🟢1.1s    🟢646ms   🟢0ms     🟢0.000   
+  en--shop--a11y-t-shirt                  🟢415ms   🟢815ms   🟢415ms   🟢0ms     🟢0.000   
   en--shop--cart                          🟢407ms   🟢807ms   🟢407ms   🟢0ms     🟢0.000   
-  en--shop--checkout                      🟢412ms   🟢812ms   🟢412ms   🟢0ms     🟢0.000   
-  en--shop--order-2                       🟢411ms   🟢411ms   🟢411ms   🟢0ms     🟢0.000   
-  en--shop--order                         🟢409ms   🟢809ms   🟢409ms   🟢0ms     🟢0.000   
-  en--subscriptions                       🟢416ms   🟢816ms   🟢416ms   🟢0ms     🟢0.000   
-  es--account                             🟢487ms   🟢927ms   🟢487ms   🟢0ms     🟢0.000   
-  es--acerca-de                           🟢476ms   🟢836ms   🟢476ms   🟢0ms     🟢0.000   
-  es--admin--accounting                   🟢734ms   🟢1.1s    🟢734ms   🟢0ms     🟢0.000   
-  es--admin--banking--settings            🟢697ms   🟢1.2s    🟢697ms   🟢0ms     🟢0.000   
-  es--admin--banking                      🟢685ms   🟢1.2s    🟢685ms   🟢0ms     🟢0.000   
-  es--admin--blog                         🟢859ms   🟢1.3s    🟢859ms   🟢0ms     🟢0.000   
-  es--admin--classifieds--ads             🟢687ms   🟢1.1s    🟢687ms   🟢0ms     🟢0.000   
-  es--admin--classifieds--attributes      🟢690ms   🟢1.1s    🟢690ms   🟢0ms     🟢0.000   
-  es--admin--classifieds--categories      🟢1.0s    🟢1.4s    🟢1.0s    🟢0ms     🟢0.000   
-  es--admin--classifieds                  🟢689ms   🟢1.1s    🟢689ms   🟢0ms     🟢0.000   
-  es--admin--dashboard                    🟢692ms   🟢692ms   🟢692ms   🟢0ms     🟢0.000   
-  es--admin--exports                      🟢690ms   🟢690ms   🟢690ms   🟢0ms     🟢0.000   
-  es--admin--forums--sanctions            🟢706ms   🟢706ms   🟢706ms   🟢0ms     🟢0.000   
-  es--admin--forums                       🟢772ms   🟢1.1s    🟢772ms   🟢0ms     🟢0.000   
+  en--shop--checkout                      🟢407ms   🟢807ms   🟢407ms   🟢0ms     🟢0.000   
+  en--shop--order-2                       🟢407ms   🟢407ms   🟢407ms   🟢0ms     🟢0.000   
+  en--shop--order                         🟢417ms   🟢817ms   🟢417ms   🟢0ms     🟢0.000   
+  en--subscriptions                       🟢407ms   🟢807ms   🟢407ms   🟢0ms     🟢0.000   
+  es--account                             🟢490ms   🟢930ms   🟢490ms   🟢0ms     🟢0.000   
+  es--acerca-de                           🟢464ms   🟢810ms   🟢464ms   🟢0ms     🟢0.000   
+  es--admin--accounting                   🟢731ms   🟢1.2s    🟢731ms   🟢0ms     🟢0.000   
+  es--admin--banking--settings            🟢688ms   🟢1.2s    🟢688ms   🟢0ms     🟢0.000   
+  es--admin--banking                      🟢695ms   🟢1.2s    🟢695ms   🟢0ms     🟢0.000   
+  es--admin--blog                         🟢844ms   🟢1.3s    🟢844ms   🟢0ms     🟢0.000   
+  es--admin--classifieds--ads             🟢689ms   🟢1.1s    🟢689ms   🟢0ms     🟢0.000   
+  es--admin--classifieds--attributes      🟢692ms   🟢1.1s    🟢692ms   🟢0ms     🟢0.000   
+  es--admin--classifieds--categories      🟢1.0s    🟢1.5s    🟢1.0s    🟢0ms     🟢0.000   
+  es--admin--classifieds                  🟢688ms   🟢1.1s    🟢688ms   🟢0ms     🟢0.000   
+  es--admin--dashboard                    🟢686ms   🟢686ms   🟢686ms   🟢0ms     🟢0.000   
+  es--admin--exports                      🟢692ms   🟢692ms   🟢692ms   🟢0ms     🟢0.000   
+  es--admin--forums--sanctions            🟢687ms   🟢687ms   🟢687ms   🟢0ms     🟢0.000   
+  es--admin--forums                       🟢731ms   🟢1.1s    🟢731ms   🟢0ms     🟢0.000   
   es--admin--imports                      🟢698ms   🟢1.1s    🟢698ms   🟢0ms     🟢0.000   
-  es--admin--logistics--inventories--8d014622-2cf2-4584-a534-a3ad2b6a4dfb🟢687ms   🟢1.2s    🟢687ms   🟢0ms     🟢0.000   
-  es--admin--logistics--inventories--f56b2bb8-de90-4d8d-af09-8249cde3d15a🟢687ms   🟢1.1s    🟢687ms   🟢0ms     🟢0.000   
-  es--admin--logistics--inventories       🟢686ms   🟢1.2s    🟢686ms   🟢0ms     🟢0.000   
-  es--admin--logistics--items             🟢687ms   🟢1.1s    🟢687ms   🟢0ms     🟢0.000   
-  es--admin--logistics--movements         🟢693ms   🟢1.1s    🟢693ms   🟢0ms     🟢0.000   
-  es--admin--moderation                   🟢690ms   🟢1.1s    🟢690ms   🟢0ms     🟢0.000   
-  es--admin--navigation                   🟢729ms   🟢1.2s    🟢729ms   🟢0ms     🟢0.000   
-  es--admin--operations                   🟢690ms   🟢690ms   🟢690ms   🟢0ms     🟢0.000   
-  es--admin--orders--detail-2             🟢702ms   🟢1.1s    🟢702ms   🟢0ms     🟢0.000   
-  es--admin--orders--detail               🟢695ms   🟢1.1s    🟢695ms   🟢0ms     🟢0.000   
-  es--admin--orders                       🟢687ms   🟢1.1s    🟢687ms   🟢0ms     🟢0.000   
-  es--admin--platform--api-tokens         🟢691ms   🟢1.1s    🟢691ms   🟢0ms     🟢0.000   
-  es--admin--purchasing--imports          🟢687ms   🟢1.2s    🟢687ms   🟢0ms     🟢0.000   
-  es--admin--purchasing--invoices         🟢690ms   🟢1.1s    🟢690ms   🟢0ms     🟢0.000   
-  es--admin--purchasing--reorder          🟢687ms   🟢1.2s    🟢687ms   🟢0ms     🟢0.000   
-  es--admin--purchasing--returns          🟢687ms   🟢1.1s    🟢687ms   🟢0ms     🟢0.000   
+  es--admin--logistics--inventories--37b312ef-d15f-4bc6-86dd-f2791e9c8bf1🟢688ms   🟢1.1s    🟢688ms   🟢0ms     🟢0.000   
+  es--admin--logistics--inventories--511c2f77-9d8c-4e3f-95b2-bf5a0ce08893🟢687ms   🟢1.1s    🟢687ms   🟢0ms     🟢0.000   
+  es--admin--logistics--inventories       🟢687ms   🟢1.2s    🟢687ms   🟢0ms     🟢0.000   
+  es--admin--logistics--items             🟢690ms   🟢1.2s    🟢690ms   🟢0ms     🟢0.000   
+  es--admin--logistics--movements         🟢687ms   🟢1.1s    🟢687ms   🟢0ms     🟢0.000   
+  es--admin--moderation                   🟢687ms   🟢1.1s    🟢687ms   🟢0ms     🟢0.000   
+  es--admin--navigation                   🟢728ms   🟢1.2s    🟢728ms   🟢0ms     🟢0.000   
+  es--admin--operations                   🟢696ms   🟢696ms   🟢696ms   🟢0ms     🟢0.000   
+  es--admin--orders--detail-2             🟢690ms   🟢1.1s    🟢690ms   🟢0ms     🟢0.000   
+  es--admin--orders--detail               🟢690ms   🟢1.3s    🟢690ms   🟢0ms     🟢0.000   
+  es--admin--orders                       🟢690ms   🟢1.1s    🟢690ms   🟢0ms     🟢0.000   
+  es--admin--platform--api-tokens         🟢692ms   🟢1.1s    🟢692ms   🟢0ms     🟢0.000   
+  es--admin--purchasing--imports          🟢687ms   🟢1.1s    🟢687ms   🟢0ms     🟢0.000   
+  es--admin--purchasing--invoices         🟢694ms   🟢1.1s    🟢694ms   🟢0ms     🟢0.000   
+  es--admin--purchasing--reorder          🟢688ms   🟢1.1s    🟢688ms   🟢0ms     🟢0.000   
+  es--admin--purchasing--returns          🟢689ms   🟢1.0s    🟢689ms   🟢0ms     🟢0.000   
   es--admin--purchasing--sepa             🟢687ms   🟢1.1s    🟢687ms   🟢0ms     🟢0.000   
-  es--admin--purchasing--settings         🟢686ms   🟢1.2s    🟢686ms   🟢0ms     🟢0.000   
-  es--admin--purchasing                   🟢691ms   🟢1.2s    🟢691ms   🟢0ms     🟢0.000   
-  es--admin--returns--2bed520e-dd25-4ee1-a009-184cf6ad8aab🟢691ms   🟢1.1s    🟢691ms   🟢0ms     🟢0.000   
-  es--admin--returns                      🟢697ms   🟢1.1s    🟢697ms   🟢0ms     🟢0.000   
-  es--admin--sales--fec                   🟢696ms   🟢1.1s    🟢696ms   🟢0ms     🟢0.000   
-  es--admin--sales--fx                    🟢685ms   🟢685ms   🟢685ms   🟢0ms     🟢0.000   
-  es--admin--search                       🟢684ms   🟢1.1s    🟢684ms   🟢0ms     🟢0.000   
-  es--admin--settings--search             🟢688ms   🟢688ms   🟢688ms   🟢0ms     🟢0.000   
-  es--admin--site                         🟢822ms   🟢1.5s    🟢822ms   🟢0ms     🟢0.000   
-  es--admin--stats                        🟢691ms   🟢1.1s    🟢691ms   🟢0ms     🟢0.000   
-  es--admin--subscriptions--5f719a88-b62e-4c03-a34d-f67a9e029fc1🟢687ms   🟢1.1s    🟢687ms   🟢0ms     🟢0.000   
-  es--admin--subscriptions--plans--5037f598-b087-4b5b-8ff7-270158ae54f9🟢694ms   🟢1.2s    🟢694ms   🟢0ms     🟢0.000   
-  es--admin--subscriptions                🟢697ms   🟢1.1s    🟢697ms   🟢0ms     🟢0.000   
+  es--admin--purchasing--settings         🟢697ms   🟢1.1s    🟢697ms   🟢0ms     🟢0.000   
+  es--admin--purchasing                   🟢686ms   🟢1.2s    🟢686ms   🟢0ms     🟢0.000   
+  es--admin--returns--a0a3ea5a-152d-41bb-b2ff-71de124022ce🟢690ms   🟢1.1s    🟢690ms   🟢0ms     🟢0.000   
+  es--admin--returns                      🟢691ms   🟢1.1s    🟢691ms   🟢0ms     🟢0.000   
+  es--admin--sales--fec                   🟢687ms   🟢687ms   🟢687ms   🟢0ms     🟢0.000   
+  es--admin--sales--fx                    🟢687ms   🟢687ms   🟢687ms   🟢0ms     🟢0.000   
+  es--admin--search                       🟢690ms   🟢1.1s    🟢690ms   🟢0ms     🟢0.000   
+  es--admin--settings--search             🟢691ms   🟢691ms   🟢691ms   🟢0ms     🟢0.000   
+  es--admin--site                         🟢813ms   🟢1.4s    🟢813ms   🟢0ms     🟢0.000   
+  es--admin--stats                        🟢694ms   🟢1.1s    🟢694ms   🟢0ms     🟢0.000   
+  es--admin--subscriptions--ffb201d7-9c04-44bb-8be9-c03a47828c5a🟢691ms   🟢1.2s    🟢691ms   🟢0ms     🟢0.000   
+  es--admin--subscriptions--plans--37fa8593-4702-49e4-952a-697d9ff1f91a🟢686ms   🟢1.2s    🟢686ms   🟢0ms     🟢0.000   
+  es--admin--subscriptions                🟢688ms   🟢1.1s    🟢688ms   🟢0ms     🟢0.000   
   es--admin--theme                        🟢806ms   🟢1.3s    🟢806ms   🟢0ms     🟢0.000   
-  es--auth--contrasena-olvidada           🟢410ms   🟢890ms   🟢410ms   🟢0ms     🟢0.000   
+  es--auth--contrasena-olvidada           🟢406ms   🟢886ms   🟢406ms   🟢0ms     🟢0.000   
   es--auth--iniciar-sesion                🟢404ms   🟢884ms   🟢404ms   🟢0ms     🟢0.000   
-  es--auth--panel                         🟢488ms   🟢968ms   🟢488ms   🟢0ms     🟢0.000   
-  es--auth--perfil                        🟢487ms   🟢967ms   🟢487ms   🟢0ms     🟢0.000   
-  es--auth--registro                      🟢406ms   🟢886ms   🟢406ms   🟢0ms     🟢0.000   
-  es--aviso-legal                         🟢448ms   🟢448ms   🟢448ms   🟢0ms     🟢0.000   
-  es--blog                                🟢406ms   🟢846ms   🟢406ms   🟢0ms     🟢0.000   
-  es--bookings--A11YROOM                  🟢408ms   🟢808ms   🟢408ms   🟢0ms     🟢0.000   
-  es--bookings                            🟢409ms   🟢809ms   🟢409ms   🟢0ms     🟢0.000   
-  es--classifieds--a--a11y-annonce-de-test🟢411ms   🟢811ms   🟢411ms   🟢0ms     🟢0.000   
-  es--classifieds--c--dons                🟢407ms   🟢807ms   🟢407ms   🟢0ms     🟢0.000   
-  es--classifieds--favorites              🟢491ms   🟢931ms   🟢491ms   🟢0ms     🟢0.000   
+  es--auth--panel                         🟢491ms   🟢931ms   🟢491ms   🟢0ms     🟢0.000   
+  es--auth--perfil                        🟢489ms   🟢889ms   🟢489ms   🟢0ms     🟢0.000   
+  es--auth--registro                      🟢407ms   🟢847ms   🟢407ms   🟢0ms     🟢0.000   
+  es--aviso-legal                         🟢452ms   🟢452ms   🟢452ms   🟢0ms     🟢0.000   
+  es--blog                                🟢408ms   🟢848ms   🟢408ms   🟢0ms     🟢0.000   
+  es--bookings--A11YROOM                  🟢417ms   🟢777ms   🟢417ms   🟢0ms     🟢0.000   
+  es--bookings                            🟢421ms   🟢821ms   🟢421ms   🟢0ms     🟢0.000   
+  es--classifieds--a--a11y-annonce-de-test🟢412ms   🟢812ms   🟢412ms   🟢0ms     🟢0.000   
+  es--classifieds--c--dons                🟢409ms   🟢809ms   🟢409ms   🟢0ms     🟢0.000   
+  es--classifieds--favorites              🟢490ms   🟢930ms   🟢490ms   🟢0ms     🟢0.000   
   es--classifieds--mine                   🟢488ms   🟢928ms   🟢488ms   🟢0ms     🟢0.000   
-  es--classifieds--new                    🟢451ms   🟢851ms   🟢451ms   🟢0ms     🟢0.000   
+  es--classifieds--new                    🟢452ms   🟢852ms   🟢452ms   🟢0ms     🟢0.000   
   es--classifieds--saved-searches         🟢489ms   🟢929ms   🟢489ms   🟢0ms     🟢0.000   
   es--classifieds                         🟢407ms   🟢807ms   🟢407ms   🟢0ms     🟢0.000   
-  es--contacto                            🟢450ms   🟢850ms   🟢583ms   🟢0ms     🟢0.000   
-  es--forums--communaute--new             🟢412ms   🟢412ms   🟢412ms   🟢0ms     🟢0.000   
-  es--forums--communaute--t--b1950cb4-2d56-4fdb-8d59-fefe97d9b523🟢414ms   🟢814ms   🟢414ms   🟢0ms     🟢0.000   
-  es--forums--communaute                  🟢412ms   🟢812ms   🟢412ms   🟢0ms     🟢0.000   
-  es--forums                              🟢415ms   🟢815ms   🟢415ms   🟢0ms     🟢0.000   
-  es--home                                🟢496ms   🟢1.2s    🟢762ms   🟢0ms     🟢0.000   
-  es--messages                            🟢487ms   🟢487ms   🟢487ms   🟢0ms     🟢0.000   
-  es--notifications--preferences          🟢496ms   🟢856ms   🟢496ms   🟢0ms     🟢0.000   
-  es--notifications--unsubscribe          🟢420ms   🟢820ms   🟢420ms   🟢0ms     🟢0.000   
-  es--notifications                       🟢487ms   🟢927ms   🟢487ms   🟢0ms     🟢0.000   
-  es--organizations--a11y-roles-org--audit🟢529ms   🟢929ms   🟢529ms   🟢0ms     🟢0.000   
-  es--organizations--a11y-roles-org--exports🟢531ms   🟢531ms   🟢531ms   🟢0ms     🟢0.000   
-  es--organizations--a11y-roles-org--imports🟢527ms   🟢527ms   🟢527ms   🟢0ms     🟢0.000   
-  es--organizations--a11y-roles-org--moderation🟢530ms   🟢1.0s    🟢530ms   🟢0ms     🟢0.000   
-  es--organizations--a11y-roles-org--operations🟢528ms   🟢528ms   🟢528ms   🟢0ms     🟢0.000   
-  es--organizations--a11y-roles-org--roles🟢606ms   🟢1.1s    🟢606ms   🟢0ms     🟢0.000   
-  es--organizations--a11y-roles-org--search-settings🟢527ms   🟢527ms   🟢527ms   🟢0ms     🟢0.000   
-  es--organizations--a11y-roles-org--search🟢524ms   🟢964ms   🟢524ms   🟢0ms     🟢0.000   
-  es--organizations--a11y-roles-org--sites🟢532ms   🟢972ms   🟢532ms   🟢0ms     🟢0.000   
-  es--shop--a11y-camiseta                 🟢406ms   🟢806ms   🟢406ms   🟢0ms     🟢0.000   
-  es--shop--cart                          🟢405ms   🟢805ms   🟢405ms   🟢0ms     🟢0.000   
+  es--contacto                            🟢452ms   🟢852ms   🟢587ms   🟢0ms     🟢0.000   
+  es--forums--forum-citoyen-annecy--new   🟢410ms   🟢410ms   🟢410ms   🟢0ms     🟢0.000   
+  es--forums--forum-citoyen-annecy--t--1cb16e77-7899-46cd-b9c5-b5fa4368362e🟢407ms   🟢807ms   🟢407ms   🟢0ms     🟢0.000   
+  es--forums--forum-citoyen-annecy        🟢409ms   🟢809ms   🟢409ms   🟢0ms     🟢0.000   
+  es--forums                              🟢414ms   🟢814ms   🟢414ms   🟢0ms     🟢0.000   
+  es--home                                🟢497ms   🟢1.2s    🟢766ms   🟢0ms     🟢0.000   
+  es--messages                            🟢486ms   🟢486ms   🟢486ms   🟢0ms     🟢0.000   
+  es--notifications--preferences          🟢488ms   🟢928ms   🟢488ms   🟢0ms     🟢0.000   
+  es--notifications--unsubscribe          🟢416ms   🟢816ms   🟢416ms   🟢0ms     🟢0.000   
+  es--notifications                       🟢489ms   🟢929ms   🟢489ms   🟢0ms     🟢0.000   
+  es--organizations--a11y-roles-org--audit🟢647ms   🟢1.1s    🟢647ms   🟢0ms     🟢0.000   
+  es--organizations--a11y-roles-org--exports🟢654ms   🟢654ms   🟢654ms   🟢0ms     🟢0.000   
+  es--organizations--a11y-roles-org--imports🟢649ms   🟢649ms   🟢649ms   🟢0ms     🟢0.000   
+  es--organizations--a11y-roles-org--moderation🟢656ms   🟢1.1s    🟢656ms   🟢0ms     🟢0.000   
+  es--organizations--a11y-roles-org--operations🟢641ms   🟢1.0s    🟢641ms   🟢0ms     🟢0.000   
+  es--organizations--a11y-roles-org--roles🟢728ms   🟢1.2s    🟢728ms   🟢0ms     🟢0.000   
+  es--organizations--a11y-roles-org--search-settings🟢658ms   🟢658ms   🟢658ms   🟢0ms     🟢0.000   
+  es--organizations--a11y-roles-org--search🟢652ms   🟢1.1s    🟢652ms   🟢0ms     🟢0.000   
+  es--organizations--a11y-roles-org--sites🟢650ms   🟢1.1s    🟢650ms   🟢0ms     🟢0.000   
+  es--shop--a11y-camiseta                 🟢410ms   🟢810ms   🟢410ms   🟢0ms     🟢0.000   
+  es--shop--cart                          🟢407ms   🟢807ms   🟢407ms   🟢0ms     🟢0.000   
   es--shop--checkout                      🟢407ms   🟢807ms   🟢407ms   🟢0ms     🟢0.000   
-  es--shop--order-2                       🟢410ms   🟢410ms   🟢410ms   🟢0ms     🟢0.000   
-  es--shop--order                         🟢407ms   🟢807ms   🟢407ms   🟢0ms     🟢0.000   
-  es--subscriptions                       🟢408ms   🟢808ms   🟢408ms   🟢0ms     🟢0.000   
-  fr--a-propos                            🟢473ms   🟢833ms   🟢473ms   🟢0ms     🟢0.000   
-  fr--account                             🟢491ms   🟢931ms   🟢491ms   🟢0ms     🟢0.000   
-  fr--admin--accounting                   🟢727ms   🟢1.1s    🟢727ms   🟢0ms     🟢0.000   
-  fr--admin--banking--settings            🟢692ms   🟢1.2s    🟢692ms   🟢0ms     🟢0.000   
+  es--shop--order-2                       🟢417ms   🟢417ms   🟢417ms   🟢0ms     🟢0.000   
+  es--shop--order                         🟢406ms   🟢806ms   🟢406ms   🟢0ms     🟢0.000   
+  es--subscriptions                       🟢417ms   🟢817ms   🟢417ms   🟢0ms     🟢0.000   
+  fr--a-propos                            🟢464ms   🟢810ms   🟢464ms   🟢0ms     🟢0.000   
+  fr--account                             🟢490ms   🟢930ms   🟢490ms   🟢0ms     🟢0.000   
+  fr--admin--accounting                   🟢728ms   🟢1.2s    🟢728ms   🟢0ms     🟢0.000   
+  fr--admin--banking--settings            🟢687ms   🟢1.2s    🟢687ms   🟢0ms     🟢0.000   
   fr--admin--banking                      🟢689ms   🟢1.2s    🟢689ms   🟢0ms     🟢0.000   
-  fr--admin--blog                         🟢846ms   🟢1.3s    🟢846ms   🟢0ms     🟢0.000   
-  fr--admin--classifieds--ads             🟢688ms   🟢1.1s    🟢688ms   🟢0ms     🟢0.000   
-  fr--admin--classifieds--attributes      🟢689ms   🟢1.1s    🟢689ms   🟢0ms     🟢0.000   
+  fr--admin--blog                         🟢847ms   🟢1.3s    🟢847ms   🟢0ms     🟢0.000   
+  fr--admin--classifieds--ads             🟢691ms   🟢1.1s    🟢691ms   🟢0ms     🟢0.000   
+  fr--admin--classifieds--attributes      🟢687ms   🟢1.1s    🟢687ms   🟢0ms     🟢0.000   
   fr--admin--classifieds--categories      🟢1.0s    🟢1.5s    🟢1.0s    🟢0ms     🟢0.000   
-  fr--admin--classifieds                  🟢702ms   🟢1.1s    🟢702ms   🟢0ms     🟢0.000   
-  fr--admin--dashboard                    🟢696ms   🟢696ms   🟢696ms   🟢0ms     🟢0.000   
-  fr--admin--exports                      🟢707ms   🟢1.1s    🟢707ms   🟢0ms     🟢0.000   
-  fr--admin--forums--sanctions            🟢689ms   🟢689ms   🟢689ms   🟢0ms     🟢0.000   
-  fr--admin--forums                       🟢771ms   🟢1.2s    🟢771ms   🟢0ms     🟢0.000   
-  fr--admin--imports                      🟢688ms   🟢688ms   🟢688ms   🟢0ms     🟢0.000   
-  fr--admin--logistics--inventories--8d014622-2cf2-4584-a534-a3ad2b6a4dfb🟢697ms   🟢1.1s    🟢697ms   🟢0ms     🟢0.000   
-  fr--admin--logistics--inventories--f56b2bb8-de90-4d8d-af09-8249cde3d15a🟢692ms   🟢1.2s    🟢692ms   🟢0ms     🟢0.000   
-  fr--admin--logistics--inventories       🟢691ms   🟢1.2s    🟢691ms   🟢0ms     🟢0.000   
-  fr--admin--logistics--items             🟢686ms   🟢1.2s    🟢686ms   🟢0ms     🟢0.000   
-  fr--admin--logistics--movements         🟢690ms   🟢1.3s    🟢690ms   🟢0ms     🟢0.000   
-  fr--admin--moderation                   🟢692ms   🟢1.2s    🟢692ms   🟢0ms     🟢0.000   
-  fr--admin--navigation                   🟢729ms   🟢1.2s    🟢729ms   🟢0ms     🟢0.000   
-  fr--admin--operations                   🟢685ms   🟢1.1s    🟢685ms   🟢0ms     🟢0.000   
-  fr--admin--orders--detail-2             🟢687ms   🟢1.1s    🟢687ms   🟢0ms     🟢0.000   
-  fr--admin--orders--detail               🟢692ms   🟢1.1s    🟢692ms   🟢0ms     🟢0.000   
-  fr--admin--orders                       🟢689ms   🟢1.1s    🟢689ms   🟢0ms     🟢0.000   
-  fr--admin--platform--api-tokens         🟢693ms   🟢1.1s    🟢693ms   🟢0ms     🟢0.000   
-  fr--admin--purchasing--imports          🟢687ms   🟢1.1s    🟢687ms   🟢0ms     🟢0.000   
-  fr--admin--purchasing--invoices         🟢704ms   🟢1.1s    🟢704ms   🟢0ms     🟢0.000   
-  fr--admin--purchasing--reorder          🟢686ms   🟢1.2s    🟢686ms   🟢0ms     🟢0.000   
-  fr--admin--purchasing--returns          🟢688ms   🟢1.1s    🟢688ms   🟢0ms     🟢0.000   
-  fr--admin--purchasing--sepa             🟢687ms   🟢1.2s    🟢687ms   🟢0ms     🟢0.000   
-  fr--admin--purchasing--settings         🟢696ms   🟢1.1s    🟢696ms   🟢0ms     🟢0.000   
-  fr--admin--purchasing                   🟢685ms   🟢1.2s    🟢685ms   🟢0ms     🟢0.000   
-  fr--admin--returns--2bed520e-dd25-4ee1-a009-184cf6ad8aab🟢693ms   🟢1.1s    🟢693ms   🟢0ms     🟢0.000   
-  fr--admin--returns                      🟢691ms   🟢1.1s    🟢691ms   🟢0ms     🟢0.000   
-  fr--admin--sales--fec                   🟢686ms   🟢1.2s    🟢686ms   🟢0ms     🟢0.000   
-  fr--admin--sales--fx                    🟢686ms   🟢1.1s    🟢686ms   🟢0ms     🟢0.000   
-  fr--admin--search                       🟢684ms   🟢1.1s    🟢684ms   🟢0ms     🟢0.000   
-  fr--admin--settings--search             🟢692ms   🟢692ms   🟢692ms   🟢0ms     🟢0.000   
-  fr--admin--site                         🟢811ms   🟢1.4s    🟢811ms   🟢0ms     🟢0.000   
-  fr--admin--stats                        🟢691ms   🟢1.1s    🟢691ms   🟢0ms     🟢0.000   
-  fr--admin--subscriptions--5f719a88-b62e-4c03-a34d-f67a9e029fc1🟢687ms   🟢1.2s    🟢687ms   🟢0ms     🟢0.000   
-  fr--admin--subscriptions--plans--5037f598-b087-4b5b-8ff7-270158ae54f9🟢686ms   🟢1.2s    🟢686ms   🟢0ms     🟢0.000   
-  fr--admin--subscriptions                🟢686ms   🟢1.2s    🟢686ms   🟢0ms     🟢0.000   
-  fr--admin--theme                        🟢807ms   🟢1.3s    🟢807ms   🟢0ms     🟢0.000   
-  fr--auth--connexion                     🟢411ms   🟢931ms   🟢411ms   🟢0ms     🟢0.000   
-  fr--auth--inscription                   🟢407ms   🟢887ms   🟢407ms   🟢0ms     🟢0.000   
+  fr--admin--classifieds                  🟢699ms   🟢1.1s    🟢699ms   🟢0ms     🟢0.000   
+  fr--admin--dashboard                    🟢693ms   🟢693ms   🟢693ms   🟢0ms     🟢0.000   
+  fr--admin--exports                      🟢692ms   🟢692ms   🟢692ms   🟢0ms     🟢0.000   
+  fr--admin--forums--sanctions            🟢688ms   🟢688ms   🟢688ms   🟢0ms     🟢0.000   
+  fr--admin--forums                       🟢728ms   🟢1.1s    🟢728ms   🟢0ms     🟢0.000   
+  fr--admin--imports                      🟢697ms   🟢697ms   🟢697ms   🟢0ms     🟢0.000   
+  fr--admin--logistics--inventories--37b312ef-d15f-4bc6-86dd-f2791e9c8bf1🟢686ms   🟢1.1s    🟢686ms   🟢0ms     🟢0.000   
+  fr--admin--logistics--inventories--511c2f77-9d8c-4e3f-95b2-bf5a0ce08893🟢683ms   🟢1.1s    🟢683ms   🟢0ms     🟢0.000   
+  fr--admin--logistics--inventories       🟢690ms   🟢1.2s    🟢690ms   🟢0ms     🟢0.000   
+  fr--admin--logistics--items             🟢690ms   🟢1.2s    🟢690ms   🟢0ms     🟢0.000   
+  fr--admin--logistics--movements         🟢689ms   🟢1.1s    🟢689ms   🟢0ms     🟢0.000   
+  fr--admin--moderation                   🟢691ms   🟢1.2s    🟢691ms   🟢0ms     🟢0.000   
+  fr--admin--navigation                   🟢731ms   🟢1.1s    🟢731ms   🟢0ms     🟢0.000   
+  fr--admin--operations                   🟢687ms   🟢687ms   🟢687ms   🟢0ms     🟢0.000   
+  fr--admin--orders--detail-2             🟢690ms   🟢1.1s    🟢690ms   🟢0ms     🟢0.000   
+  fr--admin--orders--detail               🟢690ms   🟢1.1s    🟢690ms   🟢0ms     🟢0.000   
+  fr--admin--orders                       🟢688ms   🟢1.1s    🟢688ms   🟢0ms     🟢0.000   
+  fr--admin--platform--api-tokens         🟢690ms   🟢1.1s    🟢690ms   🟢0ms     🟢0.000   
+  fr--admin--purchasing--imports          🟢686ms   🟢1.2s    🟢686ms   🟢0ms     🟢0.000   
+  fr--admin--purchasing--invoices         🟢690ms   🟢1.1s    🟢690ms   🟢0ms     🟢0.000   
+  fr--admin--purchasing--reorder          🟢697ms   🟢1.2s    🟢697ms   🟢0ms     🟢0.000   
+  fr--admin--purchasing--returns          🟢695ms   🟢1.1s    🟢695ms   🟢0ms     🟢0.000   
+  fr--admin--purchasing--sepa             🟢688ms   🟢1.2s    🟢688ms   🟢0ms     🟢0.000   
+  fr--admin--purchasing--settings         🟢687ms   🟢1.2s    🟢687ms   🟢0ms     🟢0.000   
+  fr--admin--purchasing                   🟢688ms   🟢1.2s    🟢688ms   🟢0ms     🟢0.000   
+  fr--admin--returns--a0a3ea5a-152d-41bb-b2ff-71de124022ce🟢687ms   🟢1.0s    🟢687ms   🟢0ms     🟢0.000   
+  fr--admin--returns                      🟢692ms   🟢1.1s    🟢692ms   🟢0ms     🟢0.000   
+  fr--admin--sales--fec                   🟢685ms   🟢685ms   🟢685ms   🟢0ms     🟢0.000   
+  fr--admin--sales--fx                    🟢688ms   🟢688ms   🟢688ms   🟢0ms     🟢0.000   
+  fr--admin--search                       🟢688ms   🟢1.1s    🟢688ms   🟢0ms     🟢0.000   
+  fr--admin--settings--search             🟢697ms   🟢1.1s    🟢697ms   🟢0ms     🟢0.000   
+  fr--admin--site                         🟢812ms   🟢1.4s    🟢812ms   🟢0ms     🟢0.000   
+  fr--admin--stats                        🟢690ms   🟢1.1s    🟢690ms   🟢0ms     🟢0.000   
+  fr--admin--subscriptions--ffb201d7-9c04-44bb-8be9-c03a47828c5a🟢688ms   🟢1.1s    🟢688ms   🟢0ms     🟢0.000   
+  fr--admin--subscriptions--plans--37fa8593-4702-49e4-952a-697d9ff1f91a🟢687ms   🟢1.2s    🟢687ms   🟢0ms     🟢0.000   
+  fr--admin--subscriptions                🟢694ms   🟢1.1s    🟢694ms   🟢0ms     🟢0.000   
+  fr--admin--theme                        🟢808ms   🟢1.2s    🟢808ms   🟢0ms     🟢0.000   
+  fr--auth--connexion                     🟢405ms   🟢845ms   🟢405ms   🟢0ms     🟢0.000   
+  fr--auth--inscription                   🟢408ms   🟢888ms   🟢408ms   🟢0ms     🟢0.000   
   fr--auth--mot-de-passe-oublie           🟢407ms   🟢887ms   🟢407ms   🟢0ms     🟢0.000   
-  fr--auth--profil                        🟢491ms   🟢971ms   🟢491ms   🟢0ms     🟢0.000   
-  fr--auth--tableau-de-bord               🟢488ms   🟢928ms   🟢488ms   🟢0ms     🟢0.000   
-  fr--blog                                🟢408ms   🟢848ms   🟢408ms   🟢0ms     🟢0.000   
-  fr--bookings--A11YROOM                  🟢408ms   🟢808ms   🟢408ms   🟢0ms     🟢0.000   
-  fr--bookings                            🟢410ms   🟢810ms   🟢410ms   🟢0ms     🟢0.000   
+  fr--auth--profil                        🟢495ms   🟢975ms   🟢495ms   🟢0ms     🟢0.000   
+  fr--auth--tableau-de-bord               🟢489ms   🟢889ms   🟢489ms   🟢0ms     🟢0.000   
+  fr--blog                                🟢406ms   🟢846ms   🟢406ms   🟢0ms     🟢0.000   
+  fr--bookings--A11YROOM                  🟢411ms   🟢811ms   🟢411ms   🟢0ms     🟢0.000   
+  fr--bookings                            🟢408ms   🟢808ms   🟢408ms   🟢0ms     🟢0.000   
   fr--classifieds--a--a11y-annonce-de-test🟢407ms   🟢807ms   🟢407ms   🟢0ms     🟢0.000   
-  fr--classifieds--c--dons                🟢407ms   🟢807ms   🟢407ms   🟢0ms     🟢0.000   
-  fr--classifieds--favorites              🟢486ms   🟢926ms   🟢486ms   🟢0ms     🟢0.000   
-  fr--classifieds--mine                   🟢490ms   🟢930ms   🟢490ms   🟢0ms     🟢0.000   
-  fr--classifieds--new                    🟢450ms   🟢850ms   🟢450ms   🟢0ms     🟢0.000   
+  fr--classifieds--c--dons                🟢408ms   🟢808ms   🟢408ms   🟢0ms     🟢0.000   
+  fr--classifieds--favorites              🟢489ms   🟢929ms   🟢489ms   🟢0ms     🟢0.000   
+  fr--classifieds--mine                   🟢497ms   🟢937ms   🟢497ms   🟢0ms     🟢0.000   
+  fr--classifieds--new                    🟢450ms   🟢810ms   🟢450ms   🟢0ms     🟢0.000   
   fr--classifieds--saved-searches         🟢489ms   🟢929ms   🟢489ms   🟢0ms     🟢0.000   
-  fr--classifieds                         🟢408ms   🟢808ms   🟢408ms   🟢0ms     🟢0.000   
-  fr--contact                             🟢447ms   🟢807ms   🟢593ms   🟢0ms     🟢0.000   
-  fr--forums--communaute--new             🟢416ms   🟢416ms   🟢416ms   🟢0ms     🟢0.000   
-  fr--forums--communaute--t--b1950cb4-2d56-4fdb-8d59-fefe97d9b523🟢408ms   🟢808ms   🟢408ms   🟢0ms     🟢0.000   
-  fr--forums--communaute                  🟢410ms   🟢770ms   🟢410ms   🟢0ms     🟢0.000   
-  fr--forums                              🟢407ms   🟢807ms   🟢407ms   🟢0ms     🟢0.000   
-  fr--home                                🟢495ms   🟢1.2s    🟢778ms   🟢0ms     🟢0.000   
-  fr--mentions-legales                    🟢448ms   🟢448ms   🟢448ms   🟢0ms     🟢0.000   
+  fr--classifieds                         🟢406ms   🟢806ms   🟢406ms   🟢0ms     🟢0.000   
+  fr--contact                             🟢448ms   🟢808ms   🟢583ms   🟢0ms     🟢0.000   
+  fr--forums--forum-citoyen-annecy--new   🟢408ms   🟢408ms   🟢408ms   🟢0ms     🟢0.000   
+  fr--forums--forum-citoyen-annecy--t--1cb16e77-7899-46cd-b9c5-b5fa4368362e🟢407ms   🟢807ms   🟢407ms   🟢0ms     🟢0.000   
+  fr--forums--forum-citoyen-annecy        🟢409ms   🟢809ms   🟢409ms   🟢0ms     🟢0.000   
+  fr--forums                              🟢408ms   🟢808ms   🟢408ms   🟢0ms     🟢0.000   
+  fr--home                                🟢508ms   🟢1.2s    🟢774ms   🟢0ms     🟢0.000   
+  fr--mentions-legales                    🟢450ms   🟢450ms   🟢450ms   🟢0ms     🟢0.000   
   fr--messages                            🟢494ms   🟢494ms   🟢494ms   🟢0ms     🟢0.000   
-  fr--notifications--preferences          🟢492ms   🟢932ms   🟢492ms   🟢0ms     🟢0.000   
-  fr--notifications--unsubscribe          🟢411ms   🟢811ms   🟢411ms   🟢0ms     🟢0.000   
+  fr--notifications--preferences          🟢493ms   🟢853ms   🟢493ms   🟢0ms     🟢0.000   
+  fr--notifications--unsubscribe          🟢408ms   🟢808ms   🟢408ms   🟢0ms     🟢0.000   
   fr--notifications                       🟢489ms   🟢929ms   🟢489ms   🟢0ms     🟢0.000   
-  fr--organizations--a11y-roles-org--audit🟢528ms   🟢968ms   🟢528ms   🟢0ms     🟢0.000   
-  fr--organizations--a11y-roles-org--exports🟢526ms   🟢526ms   🟢526ms   🟢0ms     🟢0.000   
-  fr--organizations--a11y-roles-org--imports🟢534ms   🟢534ms   🟢534ms   🟢0ms     🟢0.000   
-  fr--organizations--a11y-roles-org--moderation🟢527ms   🟢927ms   🟢527ms   🟢0ms     🟢0.000   
-  fr--organizations--a11y-roles-org--operations🟢533ms   🟢533ms   🟢533ms   🟢0ms     🟢0.000   
-  fr--organizations--a11y-roles-org--roles🟢608ms   🟢1.1s    🟢608ms   🟢0ms     🟢0.000   
-  fr--organizations--a11y-roles-org--search-settings🟢536ms   🟢536ms   🟢536ms   🟢0ms     🟢0.000   
-  fr--organizations--a11y-roles-org--search🟢541ms   🟢901ms   🟢541ms   🟢0ms     🟢0.000   
-  fr--organizations--a11y-roles-org--sites🟢530ms   🟢970ms   🟢530ms   🟢0ms     🟢0.000   
-  fr--shop--a11y-t-shirt                  🟢409ms   🟢809ms   🟢409ms   🟢0ms     🟢0.000   
-  fr--shop--cart                          🟢405ms   🟢765ms   🟢405ms   🟢0ms     🟢0.000   
-  fr--shop--checkout                      🟢407ms   🟢807ms   🟢407ms   🟢0ms     🟢0.000   
-  fr--shop--order-2                       🟢411ms   🟢411ms   🟢411ms   🟢0ms     🟢0.000   
-  fr--shop--order                         🟢411ms   🟢811ms   🟢411ms   🟢0ms     🟢0.000   
-  fr--subscriptions                       🟢412ms   🟢812ms   🟢412ms   🟢0ms     🟢0.000   
+  fr--organizations--a11y-roles-org--audit🟢648ms   🟢1.1s    🟢648ms   🟢0ms     🟢0.000   
+  fr--organizations--a11y-roles-org--exports🟢645ms   🟢1.0s    🟢645ms   🟢0ms     🟢0.000   
+  fr--organizations--a11y-roles-org--imports🟢655ms   🟢655ms   🟢655ms   🟢0ms     🟢0.000   
+  fr--organizations--a11y-roles-org--moderation🟢647ms   🟢1.1s    🟢647ms   🟢0ms     🟢0.000   
+  fr--organizations--a11y-roles-org--operations🟢646ms   🟢646ms   🟢646ms   🟢0ms     🟢0.000   
+  fr--organizations--a11y-roles-org--roles🟢727ms   🟢1.2s    🟢727ms   🟢0ms     🟢0.000   
+  fr--organizations--a11y-roles-org--search-settings🟢646ms   🟢646ms   🟢646ms   🟢0ms     🟢0.000   
+  fr--organizations--a11y-roles-org--search🟢649ms   🟢1.0s    🟢649ms   🟢0ms     🟢0.000   
+  fr--organizations--a11y-roles-org--sites🟢648ms   🟢1.1s    🟢648ms   🟢0ms     🟢0.000   
+  fr--shop--a11y-t-shirt                  🟢411ms   🟢811ms   🟢411ms   🟢0ms     🟢0.000   
+  fr--shop--cart                          🟢421ms   🟢821ms   🟢421ms   🟢0ms     🟢0.000   
+  fr--shop--checkout                      🟢419ms   🟢819ms   🟢419ms   🟢0ms     🟢0.000   
+  fr--shop--order-2                       🟢407ms   🟢407ms   🟢407ms   🟢0ms     🟢0.000   
+  fr--shop--order                         🟢405ms   🟢805ms   🟢405ms   🟢0ms     🟢0.000   
+  fr--subscriptions                       🟢417ms   🟢817ms   🟢417ms   🟢0ms     🟢0.000   
 
   Thresholds: 🟢 Good  🟡 Needs Improvement  🔴 Poor
     Largest Contentful Paint: 🟢 ≤2500ms  🟡 ≤4000ms  🔴 >4000ms
@@ -750,6 +750,7 @@
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     89  Largest Contentful Paint (1.2 s)
 
   📄 ar--admin--banking--settings
   ──────────────────────────────────────────────────────────────────────
@@ -776,17 +777,17 @@
   📄 ar--admin--classifieds--ads
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 ar--admin--classifieds--attributes
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
       0  Issues were logged in the `Issues` panel in Chrome Devtools
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 ar--admin--classifieds--categories
   ──────────────────────────────────────────────────────────────────────
@@ -794,8 +795,8 @@
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
      50  Reduce unused JavaScript (Est savings of 38 KiB)
-     81  Largest Contentful Paint (1.5 s)
-     84  First Contentful Paint (1.1 s)
+     82  Largest Contentful Paint (1.4 s)
+     84  First Contentful Paint (1.0 s)
 
   📄 ar--admin--classifieds
   ──────────────────────────────────────────────────────────────────────
@@ -821,17 +822,16 @@
   📄 ar--admin--forums--sanctions
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused CSS (Est savings of 14 KiB)
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
+     50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 ar--admin--forums
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
-     89  Largest Contentful Paint (1.2 s)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 ar--admin--imports
   ──────────────────────────────────────────────────────────────────────
@@ -840,19 +840,19 @@
      50  Reduce unused CSS (Est savings of 14 KiB)
      50  Reduce unused JavaScript (Est savings of 38 KiB)
 
-  📄 ar--admin--logistics--inventories--8d014622-2cf2-4584-a534-a3ad2b6a4dfb
-  ──────────────────────────────────────────────────────────────────────
-      0  Browser errors were logged to the console
-      0  Reduce unused CSS (Est savings of 14 KiB)
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
-     50  Image elements do not have explicit `width` and `height`
-
-  📄 ar--admin--logistics--inventories--f56b2bb8-de90-4d8d-af09-8249cde3d15a
+  📄 ar--admin--logistics--inventories--37b312ef-d15f-4bc6-86dd-f2791e9c8bf1
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+
+  📄 ar--admin--logistics--inventories--511c2f77-9d8c-4e3f-95b2-bf5a0ce08893
+  ──────────────────────────────────────────────────────────────────────
+      0  Browser errors were logged to the console
+     50  Image elements do not have explicit `width` and `height`
+     50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 ar--admin--logistics--inventories
   ──────────────────────────────────────────────────────────────────────
@@ -878,44 +878,45 @@
   📄 ar--admin--moderation
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
-     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 ar--admin--navigation
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
-     50  Reduce unused JavaScript (Est savings of 38 KiB)
+     89  Largest Contentful Paint (1.2 s)
 
   📄 ar--admin--operations
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused CSS (Est savings of 14 KiB)
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
+     50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 ar--admin--orders--detail-2
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 ar--admin--orders--detail
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 ar--admin--orders
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 ar--admin--platform--api-tokens
   ──────────────────────────────────────────────────────────────────────
@@ -927,23 +928,23 @@
   📄 ar--admin--purchasing--imports
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
-     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 ar--admin--purchasing--invoices
-  ──────────────────────────────────────────────────────────────────────
-      0  Browser errors were logged to the console
-     50  Image elements do not have explicit `width` and `height`
-     50  Reduce unused CSS (Est savings of 14 KiB)
-     50  Reduce unused JavaScript (Est savings of 38 KiB)
-
-  📄 ar--admin--purchasing--reorder
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+
+  📄 ar--admin--purchasing--reorder
+  ──────────────────────────────────────────────────────────────────────
+      0  Browser errors were logged to the console
+     50  Image elements do not have explicit `width` and `height`
+     50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 ar--admin--purchasing--returns
   ──────────────────────────────────────────────────────────────────────
@@ -955,9 +956,9 @@
   📄 ar--admin--purchasing--sepa
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused CSS (Est savings of 14 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
+     50  Reduce unused CSS (Est savings of 14 KiB)
 
   📄 ar--admin--purchasing--settings
   ──────────────────────────────────────────────────────────────────────
@@ -973,12 +974,12 @@
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
 
-  📄 ar--admin--returns--2bed520e-dd25-4ee1-a009-184cf6ad8aab
+  📄 ar--admin--returns--a0a3ea5a-152d-41bb-b2ff-71de124022ce
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 ar--admin--returns
   ──────────────────────────────────────────────────────────────────────
@@ -990,9 +991,9 @@
   📄 ar--admin--sales--fec
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 95 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 95 KiB)
 
   📄 ar--admin--sales--fx
   ──────────────────────────────────────────────────────────────────────
@@ -1018,26 +1019,26 @@
   📄 ar--admin--site
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
-     50  Reduce unused JavaScript (Est savings of 38 KiB)
-     81  Largest Contentful Paint (1.5 s)
+     85  Largest Contentful Paint (1.4 s)
 
   📄 ar--admin--stats
-  ──────────────────────────────────────────────────────────────────────
-      0  Browser errors were logged to the console
-     50  Image elements do not have explicit `width` and `height`
-     50  Reduce unused CSS (Est savings of 14 KiB)
-     50  Reduce unused JavaScript (Est savings of 38 KiB)
-
-  📄 ar--admin--subscriptions--5f719a88-b62e-4c03-a34d-f67a9e029fc1
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
 
-  📄 ar--admin--subscriptions--plans--5037f598-b087-4b5b-8ff7-270158ae54f9
+  📄 ar--admin--subscriptions--ffb201d7-9c04-44bb-8be9-c03a47828c5a
+  ──────────────────────────────────────────────────────────────────────
+      0  Browser errors were logged to the console
+      0  Reduce unused JavaScript (Est savings of 38 KiB)
+     50  Image elements do not have explicit `width` and `height`
+     50  Reduce unused CSS (Est savings of 14 KiB)
+
+  📄 ar--admin--subscriptions--plans--37fa8593-4702-49e4-952a-697d9ff1f91a
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Reduce unused JavaScript (Est savings of 38 KiB)
@@ -1047,9 +1048,9 @@
   📄 ar--admin--subscriptions
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 ar--admin--theme
   ──────────────────────────────────────────────────────────────────────
@@ -1085,9 +1086,9 @@
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Elements with visible text labels do not have matching accessible names.
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 ar--auth--نسيت-كلمة-المرور
   ──────────────────────────────────────────────────────────────────────
@@ -1099,9 +1100,9 @@
   📄 ar--blog
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
-     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 ar--bookings--A11YROOM
   ──────────────────────────────────────────────────────────────────────
@@ -1135,43 +1136,43 @@
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Elements with visible text labels do not have matching accessible names.
-      0  Reduce unused CSS (Est savings of 14 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
+     50  Reduce unused CSS (Est savings of 14 KiB)
 
   📄 ar--classifieds--mine
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Elements with visible text labels do not have matching accessible names.
+      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
-     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 ar--classifieds--new
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Elements with visible text labels do not have matching accessible names.
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
       0  Issues were logged in the `Issues` panel in Chrome Devtools
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 ar--classifieds--saved-searches
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Elements with visible text labels do not have matching accessible names.
+      0  Reduce unused CSS (Est savings of 14 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
-     50  Reduce unused CSS (Est savings of 14 KiB)
 
   📄 ar--classifieds
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused CSS (Est savings of 14 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
-     50  Reduce unused CSS (Est savings of 14 KiB)
 
-  📄 ar--forums--communaute--new
+  📄 ar--forums--forum-citoyen-annecy--new
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Elements with visible text labels do not have matching accessible names.
@@ -1179,14 +1180,14 @@
      50  Reduce unused CSS (Est savings of 14 KiB)
      50  Reduce unused JavaScript (Est savings of 38 KiB)
 
-  📄 ar--forums--communaute--t--b1950cb4-2d56-4fdb-8d59-fefe97d9b523
+  📄 ar--forums--forum-citoyen-annecy--t--1cb16e77-7899-46cd-b9c5-b5fa4368362e
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
 
-  📄 ar--forums--communaute
+  📄 ar--forums--forum-citoyen-annecy
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Elements with visible text labels do not have matching accessible names.
@@ -1207,7 +1208,7 @@
       0  Reduce unused CSS (Est savings of 13 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
-     88  Largest Contentful Paint (1.2 s)
+     89  Largest Contentful Paint (1.2 s)
 
   📄 ar--messages
   ──────────────────────────────────────────────────────────────────────
@@ -1229,31 +1230,31 @@
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Elements with visible text labels do not have matching accessible names.
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 ar--notifications
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Elements with visible text labels do not have matching accessible names.
+      0  Reduce unused JavaScript (Est savings of 38 KiB)
+     50  Image elements do not have explicit `width` and `height`
+     50  Reduce unused CSS (Est savings of 14 KiB)
+
+  📄 ar--organizations--a11y-roles-org--audit
+  ──────────────────────────────────────────────────────────────────────
+      0  Browser errors were logged to the console
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
      50  Reduce unused JavaScript (Est savings of 38 KiB)
 
-  📄 ar--organizations--a11y-roles-org--audit
+  📄 ar--organizations--a11y-roles-org--exports
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
-
-  📄 ar--organizations--a11y-roles-org--exports
-  ──────────────────────────────────────────────────────────────────────
-      0  Browser errors were logged to the console
-     50  Image elements do not have explicit `width` and `height`
-     50  Reduce unused CSS (Est savings of 14 KiB)
-     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 ar--organizations--a11y-roles-org--imports
   ──────────────────────────────────────────────────────────────────────
@@ -1279,9 +1280,10 @@
   📄 ar--organizations--a11y-roles-org--roles
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
+     89  Largest Contentful Paint (1.2 s)
 
   📄 ar--organizations--a11y-roles-org--search-settings
   ──────────────────────────────────────────────────────────────────────
@@ -1293,16 +1295,16 @@
   📄 ar--organizations--a11y-roles-org--search
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
-     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 ar--organizations--a11y-roles-org--sites
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 ar--shop--a11y-qamis
   ──────────────────────────────────────────────────────────────────────
@@ -1335,16 +1337,16 @@
   📄 ar--shop--order
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
-     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 ar--subscriptions
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
-     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 ar--اتصل-بنا
   ──────────────────────────────────────────────────────────────────────
@@ -1415,17 +1417,17 @@
   📄 en--admin--classifieds--ads
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused CSS (Est savings of 14 KiB)
+      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
-     50  Reduce unused CSS (Est savings of 14 KiB)
-     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 en--admin--classifieds--attributes
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
       0  Issues were logged in the `Issues` panel in Chrome Devtools
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 en--admin--classifieds--categories
   ──────────────────────────────────────────────────────────────────────
@@ -1433,7 +1435,7 @@
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
      50  Reduce unused JavaScript (Est savings of 38 KiB)
-     82  Largest Contentful Paint (1.5 s)
+     81  Largest Contentful Paint (1.5 s)
      84  First Contentful Paint (1.1 s)
 
   📄 en--admin--classifieds
@@ -1460,38 +1462,38 @@
   📄 en--admin--forums--sanctions
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused CSS (Est savings of 14 KiB)
+      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
-     50  Reduce unused CSS (Est savings of 14 KiB)
-     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 en--admin--forums
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
-     89  Largest Contentful Paint (1.2 s)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 en--admin--imports
+  ──────────────────────────────────────────────────────────────────────
+      0  Browser errors were logged to the console
+     50  Image elements do not have explicit `width` and `height`
+     50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
+
+  📄 en--admin--logistics--inventories--37b312ef-d15f-4bc6-86dd-f2791e9c8bf1
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Reduce unused CSS (Est savings of 14 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
 
-  📄 en--admin--logistics--inventories--8d014622-2cf2-4584-a534-a3ad2b6a4dfb
+  📄 en--admin--logistics--inventories--511c2f77-9d8c-4e3f-95b2-bf5a0ce08893
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
-
-  📄 en--admin--logistics--inventories--f56b2bb8-de90-4d8d-af09-8249cde3d15a
-  ──────────────────────────────────────────────────────────────────────
-      0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
-     50  Image elements do not have explicit `width` and `height`
-     50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
+     87  Largest Contentful Paint (1.3 s)
 
   📄 en--admin--logistics--inventories
   ──────────────────────────────────────────────────────────────────────
@@ -1510,16 +1512,16 @@
   📄 en--admin--logistics--movements
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 en--admin--moderation
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused CSS (Est savings of 14 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
-     50  Reduce unused CSS (Est savings of 14 KiB)
 
   📄 en--admin--navigation
   ──────────────────────────────────────────────────────────────────────
@@ -1532,23 +1534,23 @@
   📄 en--admin--operations
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused CSS (Est savings of 14 KiB)
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
+     50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 en--admin--orders--detail-2
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 en--admin--orders--detail
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 en--admin--orders
   ──────────────────────────────────────────────────────────────────────
@@ -1581,23 +1583,23 @@
   📄 en--admin--purchasing--reorder
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 en--admin--purchasing--returns
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 en--admin--purchasing--sepa
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 en--admin--purchasing--settings
   ──────────────────────────────────────────────────────────────────────
@@ -1613,7 +1615,7 @@
      50  Reduce unused CSS (Est savings of 14 KiB)
      50  Reduce unused JavaScript (Est savings of 38 KiB)
 
-  📄 en--admin--returns--2bed520e-dd25-4ee1-a009-184cf6ad8aab
+  📄 en--admin--returns--a0a3ea5a-152d-41bb-b2ff-71de124022ce
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
      50  Image elements do not have explicit `width` and `height`
@@ -1623,9 +1625,9 @@
   📄 en--admin--returns
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 en--admin--sales--fec
   ──────────────────────────────────────────────────────────────────────
@@ -1644,9 +1646,9 @@
   📄 en--admin--search
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
-     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 en--admin--settings--search
   ──────────────────────────────────────────────────────────────────────
@@ -1661,7 +1663,7 @@
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
-     85  Largest Contentful Paint (1.4 s)
+     84  Largest Contentful Paint (1.4 s)
 
   📄 en--admin--stats
   ──────────────────────────────────────────────────────────────────────
@@ -1670,14 +1672,14 @@
      50  Reduce unused CSS (Est savings of 14 KiB)
      50  Reduce unused JavaScript (Est savings of 38 KiB)
 
-  📄 en--admin--subscriptions--5f719a88-b62e-4c03-a34d-f67a9e029fc1
+  📄 en--admin--subscriptions--ffb201d7-9c04-44bb-8be9-c03a47828c5a
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
 
-  📄 en--admin--subscriptions--plans--5037f598-b087-4b5b-8ff7-270158ae54f9
+  📄 en--admin--subscriptions--plans--37fa8593-4702-49e4-952a-697d9ff1f91a
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Reduce unused JavaScript (Est savings of 38 KiB)
@@ -1718,9 +1720,9 @@
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Elements with visible text labels do not have matching accessible names.
+      0  Reduce unused CSS (Est savings of 14 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
-     50  Reduce unused CSS (Est savings of 14 KiB)
 
   📄 en--auth--sign-in
   ──────────────────────────────────────────────────────────────────────
@@ -1746,9 +1748,9 @@
   📄 en--bookings--A11YROOM
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused CSS (Est savings of 14 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
-     50  Reduce unused CSS (Est savings of 14 KiB)
 
   📄 en--bookings
   ──────────────────────────────────────────────────────────────────────
@@ -1760,9 +1762,9 @@
   📄 en--classifieds--a--a11y-annonce-de-test
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused CSS (Est savings of 14 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
-     50  Reduce unused CSS (Est savings of 14 KiB)
 
   📄 en--classifieds--c--dons
   ──────────────────────────────────────────────────────────────────────
@@ -1818,7 +1820,7 @@
      50  Reduce unused CSS (Est savings of 14 KiB)
      50  Reduce unused JavaScript (Est savings of 38 KiB)
 
-  📄 en--forums--communaute--new
+  📄 en--forums--forum-citoyen-annecy--new
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Elements with visible text labels do not have matching accessible names.
@@ -1826,34 +1828,35 @@
      50  Reduce unused CSS (Est savings of 14 KiB)
      50  Reduce unused JavaScript (Est savings of 38 KiB)
 
-  📄 en--forums--communaute--t--b1950cb4-2d56-4fdb-8d59-fefe97d9b523
+  📄 en--forums--forum-citoyen-annecy--t--1cb16e77-7899-46cd-b9c5-b5fa4368362e
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
 
-  📄 en--forums--communaute
+  📄 en--forums--forum-citoyen-annecy
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Elements with visible text labels do not have matching accessible names.
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 en--forums
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused CSS (Est savings of 14 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
+     50  Reduce unused CSS (Est savings of 14 KiB)
 
   📄 en--home
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused CSS (Est savings of 13 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
+     50  Reduce unused CSS (Est savings of 13 KiB)
+     89  Largest Contentful Paint (1.2 s)
 
   📄 en--legal-notice
   ──────────────────────────────────────────────────────────────────────
@@ -1882,9 +1885,9 @@
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Elements with visible text labels do not have matching accessible names.
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 en--notifications
   ──────────────────────────────────────────────────────────────────────
@@ -1904,9 +1907,9 @@
   📄 en--organizations--a11y-roles-org--exports
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused CSS (Est savings of 14 KiB)
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
+     50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 en--organizations--a11y-roles-org--imports
   ──────────────────────────────────────────────────────────────────────
@@ -1918,9 +1921,9 @@
   📄 en--organizations--a11y-roles-org--moderation
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 en--organizations--a11y-roles-org--operations
   ──────────────────────────────────────────────────────────────────────
@@ -1935,6 +1938,7 @@
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     89  Largest Contentful Paint (1.2 s)
 
   📄 en--organizations--a11y-roles-org--search-settings
   ──────────────────────────────────────────────────────────────────────
@@ -1967,16 +1971,16 @@
   📄 en--shop--cart
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused CSS (Est savings of 14 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
-     50  Reduce unused CSS (Est savings of 14 KiB)
 
   📄 en--shop--checkout
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused CSS (Est savings of 14 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
-     50  Reduce unused CSS (Est savings of 14 KiB)
 
   📄 en--shop--order-2
   ──────────────────────────────────────────────────────────────────────
@@ -1988,9 +1992,9 @@
   📄 en--shop--order
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused CSS (Est savings of 14 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
+     50  Reduce unused CSS (Est savings of 14 KiB)
 
   📄 en--subscriptions
   ──────────────────────────────────────────────────────────────────────
@@ -2020,6 +2024,7 @@
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     89  Largest Contentful Paint (1.2 s)
 
   📄 es--admin--banking--settings
   ──────────────────────────────────────────────────────────────────────
@@ -2031,9 +2036,9 @@
   📄 es--admin--banking
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 es--admin--blog
   ──────────────────────────────────────────────────────────────────────
@@ -2053,18 +2058,18 @@
   📄 es--admin--classifieds--attributes
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
       0  Issues were logged in the `Issues` panel in Chrome Devtools
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 es--admin--classifieds--categories
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
-     50  Reduce unused JavaScript (Est savings of 38 KiB)
-     82  Largest Contentful Paint (1.4 s)
+     81  Largest Contentful Paint (1.5 s)
      84  First Contentful Paint (1.0 s)
 
   📄 es--admin--classifieds
@@ -2109,19 +2114,19 @@
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
 
-  📄 es--admin--logistics--inventories--8d014622-2cf2-4584-a534-a3ad2b6a4dfb
+  📄 es--admin--logistics--inventories--37b312ef-d15f-4bc6-86dd-f2791e9c8bf1
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
 
-  📄 es--admin--logistics--inventories--f56b2bb8-de90-4d8d-af09-8249cde3d15a
+  📄 es--admin--logistics--inventories--511c2f77-9d8c-4e3f-95b2-bf5a0ce08893
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused CSS (Est savings of 14 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
+     50  Reduce unused CSS (Est savings of 14 KiB)
 
   📄 es--admin--logistics--inventories
   ──────────────────────────────────────────────────────────────────────
@@ -2140,9 +2145,9 @@
   📄 es--admin--logistics--movements
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 es--admin--moderation
   ──────────────────────────────────────────────────────────────────────
@@ -2154,9 +2159,9 @@
   📄 es--admin--navigation
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused CSS (Est savings of 14 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
-     50  Reduce unused CSS (Est savings of 14 KiB)
      89  Largest Contentful Paint (1.2 s)
 
   📄 es--admin--operations
@@ -2169,44 +2174,45 @@
   📄 es--admin--orders--detail-2
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
-     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 es--admin--orders--detail
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused CSS (Est savings of 14 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
-     50  Reduce unused CSS (Est savings of 14 KiB)
+     87  Largest Contentful Paint (1.3 s)
 
   📄 es--admin--orders
-  ──────────────────────────────────────────────────────────────────────
-      0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
-     50  Image elements do not have explicit `width` and `height`
-     50  Reduce unused CSS (Est savings of 14 KiB)
-
-  📄 es--admin--platform--api-tokens
-  ──────────────────────────────────────────────────────────────────────
-      0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
-     50  Image elements do not have explicit `width` and `height`
-     50  Reduce unused CSS (Est savings of 14 KiB)
-
-  📄 es--admin--purchasing--imports
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
      50  Reduce unused JavaScript (Est savings of 38 KiB)
 
-  📄 es--admin--purchasing--invoices
+  📄 es--admin--platform--api-tokens
+  ──────────────────────────────────────────────────────────────────────
+      0  Browser errors were logged to the console
+     50  Image elements do not have explicit `width` and `height`
+     50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
+
+  📄 es--admin--purchasing--imports
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+
+  📄 es--admin--purchasing--invoices
+  ──────────────────────────────────────────────────────────────────────
+      0  Browser errors were logged to the console
+     50  Image elements do not have explicit `width` and `height`
+     50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 es--admin--purchasing--reorder
   ──────────────────────────────────────────────────────────────────────
@@ -2218,37 +2224,37 @@
   📄 es--admin--purchasing--returns
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 es--admin--purchasing--sepa
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
-     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 es--admin--purchasing--settings
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
-     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 es--admin--purchasing
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
-  📄 es--admin--returns--2bed520e-dd25-4ee1-a009-184cf6ad8aab
+  📄 es--admin--returns--a0a3ea5a-152d-41bb-b2ff-71de124022ce
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 es--admin--returns
   ──────────────────────────────────────────────────────────────────────
@@ -2260,9 +2266,9 @@
   📄 es--admin--sales--fec
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 95 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 95 KiB)
 
   📄 es--admin--sales--fx
   ──────────────────────────────────────────────────────────────────────
@@ -2291,7 +2297,7 @@
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
      50  Reduce unused JavaScript (Est savings of 38 KiB)
-     81  Largest Contentful Paint (1.5 s)
+     84  Largest Contentful Paint (1.4 s)
 
   📄 es--admin--stats
   ──────────────────────────────────────────────────────────────────────
@@ -2300,19 +2306,19 @@
      50  Reduce unused CSS (Est savings of 14 KiB)
      50  Reduce unused JavaScript (Est savings of 38 KiB)
 
-  📄 es--admin--subscriptions--5f719a88-b62e-4c03-a34d-f67a9e029fc1
+  📄 es--admin--subscriptions--ffb201d7-9c04-44bb-8be9-c03a47828c5a
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
      50  Reduce unused JavaScript (Est savings of 38 KiB)
 
-  📄 es--admin--subscriptions--plans--5037f598-b087-4b5b-8ff7-270158ae54f9
+  📄 es--admin--subscriptions--plans--37fa8593-4702-49e4-952a-697d9ff1f91a
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
-     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 es--admin--subscriptions
   ──────────────────────────────────────────────────────────────────────
@@ -2355,9 +2361,9 @@
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Elements with visible text labels do not have matching accessible names.
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 es--auth--registro
   ──────────────────────────────────────────────────────────────────────
@@ -2390,9 +2396,9 @@
   📄 es--bookings
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused CSS (Est savings of 14 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
-     50  Reduce unused CSS (Est savings of 14 KiB)
 
   📄 es--classifieds--a--a11y-annonce-de-test
   ──────────────────────────────────────────────────────────────────────
@@ -2428,10 +2434,10 @@
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Elements with visible text labels do not have matching accessible names.
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
       0  Issues were logged in the `Issues` panel in Chrome Devtools
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 es--classifieds--saved-searches
   ──────────────────────────────────────────────────────────────────────
@@ -2455,7 +2461,7 @@
      50  Reduce unused CSS (Est savings of 14 KiB)
      50  Reduce unused JavaScript (Est savings of 38 KiB)
 
-  📄 es--forums--communaute--new
+  📄 es--forums--forum-citoyen-annecy--new
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Elements with visible text labels do not have matching accessible names.
@@ -2463,14 +2469,14 @@
      50  Reduce unused CSS (Est savings of 14 KiB)
      50  Reduce unused JavaScript (Est savings of 38 KiB)
 
-  📄 es--forums--communaute--t--b1950cb4-2d56-4fdb-8d59-fefe97d9b523
+  📄 es--forums--forum-citoyen-annecy--t--1cb16e77-7899-46cd-b9c5-b5fa4368362e
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
 
-  📄 es--forums--communaute
+  📄 es--forums--forum-citoyen-annecy
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Elements with visible text labels do not have matching accessible names.
@@ -2488,10 +2494,9 @@
   📄 es--home
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused CSS (Est savings of 13 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
-     50  Reduce unused CSS (Est savings of 13 KiB)
-     89  Largest Contentful Paint (1.2 s)
 
   📄 es--messages
   ──────────────────────────────────────────────────────────────────────
@@ -2505,9 +2510,9 @@
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Elements with visible text labels do not have matching accessible names.
+      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
-     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 es--notifications--unsubscribe
   ──────────────────────────────────────────────────────────────────────
@@ -2528,9 +2533,9 @@
   📄 es--organizations--a11y-roles-org--audit
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
-     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 es--organizations--a11y-roles-org--exports
   ──────────────────────────────────────────────────────────────────────
@@ -2556,9 +2561,9 @@
   📄 es--organizations--a11y-roles-org--operations
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
-     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 es--organizations--a11y-roles-org--roles
   ──────────────────────────────────────────────────────────────────────
@@ -2566,6 +2571,7 @@
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     89  Largest Contentful Paint (1.2 s)
 
   📄 es--organizations--a11y-roles-org--search-settings
   ──────────────────────────────────────────────────────────────────────
@@ -2584,16 +2590,16 @@
   📄 es--organizations--a11y-roles-org--sites
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 es--shop--a11y-camiseta
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused CSS (Est savings of 14 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
-     50  Reduce unused CSS (Est savings of 14 KiB)
 
   📄 es--shop--cart
   ──────────────────────────────────────────────────────────────────────
@@ -2619,16 +2625,16 @@
   📄 es--shop--order
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused CSS (Est savings of 14 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
+     50  Reduce unused CSS (Est savings of 14 KiB)
 
   📄 es--subscriptions
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused CSS (Est savings of 14 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
-     50  Reduce unused CSS (Est savings of 14 KiB)
 
   📄 fr--a-propos
   ──────────────────────────────────────────────────────────────────────
@@ -2651,6 +2657,7 @@
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     89  Largest Contentful Paint (1.2 s)
 
   📄 fr--admin--banking--settings
   ──────────────────────────────────────────────────────────────────────
@@ -2670,8 +2677,8 @@
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Reduce unused CSS (Est savings of 28 KiB)
+      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
-     50  Reduce unused JavaScript (Est savings of 38 KiB)
      87  Largest Contentful Paint (1.3 s)
 
   📄 fr--admin--classifieds--ads
@@ -2715,9 +2722,9 @@
   📄 fr--admin--exports
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused CSS (Est savings of 14 KiB)
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
+     50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 fr--admin--forums--sanctions
   ──────────────────────────────────────────────────────────────────────
@@ -2732,7 +2739,6 @@
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
      50  Reduce unused JavaScript (Est savings of 38 KiB)
-     89  Largest Contentful Paint (1.2 s)
 
   📄 fr--admin--imports
   ──────────────────────────────────────────────────────────────────────
@@ -2741,14 +2747,14 @@
      50  Reduce unused CSS (Est savings of 14 KiB)
      50  Reduce unused JavaScript (Est savings of 38 KiB)
 
-  📄 fr--admin--logistics--inventories--8d014622-2cf2-4584-a534-a3ad2b6a4dfb
+  📄 fr--admin--logistics--inventories--37b312ef-d15f-4bc6-86dd-f2791e9c8bf1
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
 
-  📄 fr--admin--logistics--inventories--f56b2bb8-de90-4d8d-af09-8249cde3d15a
+  📄 fr--admin--logistics--inventories--511c2f77-9d8c-4e3f-95b2-bf5a0ce08893
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Reduce unused JavaScript (Est savings of 38 KiB)
@@ -2758,9 +2764,9 @@
   📄 fr--admin--logistics--inventories
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
-     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 fr--admin--logistics--items
   ──────────────────────────────────────────────────────────────────────
@@ -2772,10 +2778,9 @@
   📄 fr--admin--logistics--movements
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused CSS (Est savings of 14 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
-     87  Largest Contentful Paint (1.3 s)
+     50  Reduce unused CSS (Est savings of 14 KiB)
 
   📄 fr--admin--moderation
   ──────────────────────────────────────────────────────────────────────
@@ -2790,21 +2795,20 @@
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
-     89  Largest Contentful Paint (1.2 s)
 
   📄 fr--admin--operations
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused CSS (Est savings of 14 KiB)
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
+     50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 fr--admin--orders--detail-2
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 fr--admin--orders--detail
   ──────────────────────────────────────────────────────────────────────
@@ -2816,9 +2820,9 @@
   📄 fr--admin--orders
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 fr--admin--platform--api-tokens
   ──────────────────────────────────────────────────────────────────────
@@ -2851,23 +2855,23 @@
   📄 fr--admin--purchasing--returns
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 fr--admin--purchasing--sepa
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 fr--admin--purchasing--settings
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 fr--admin--purchasing
   ──────────────────────────────────────────────────────────────────────
@@ -2876,7 +2880,7 @@
      50  Reduce unused CSS (Est savings of 14 KiB)
      50  Reduce unused JavaScript (Est savings of 38 KiB)
 
-  📄 fr--admin--returns--2bed520e-dd25-4ee1-a009-184cf6ad8aab
+  📄 fr--admin--returns--a0a3ea5a-152d-41bb-b2ff-71de124022ce
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
      50  Image elements do not have explicit `width` and `height`
@@ -2893,37 +2897,37 @@
   📄 fr--admin--sales--fec
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 95 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 95 KiB)
 
   📄 fr--admin--sales--fx
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 95 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 95 KiB)
 
   📄 fr--admin--search
-  ──────────────────────────────────────────────────────────────────────
-      0  Browser errors were logged to the console
-      0  Reduce unused CSS (Est savings of 14 KiB)
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
-     50  Image elements do not have explicit `width` and `height`
-
-  📄 fr--admin--settings--search
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
      50  Reduce unused JavaScript (Est savings of 38 KiB)
 
+  📄 fr--admin--settings--search
+  ──────────────────────────────────────────────────────────────────────
+      0  Browser errors were logged to the console
+      0  Reduce unused CSS (Est savings of 14 KiB)
+      0  Reduce unused JavaScript (Est savings of 38 KiB)
+     50  Image elements do not have explicit `width` and `height`
+
   📄 fr--admin--site
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
      84  Largest Contentful Paint (1.4 s)
 
   📄 fr--admin--stats
@@ -2933,14 +2937,14 @@
      50  Reduce unused CSS (Est savings of 14 KiB)
      50  Reduce unused JavaScript (Est savings of 38 KiB)
 
-  📄 fr--admin--subscriptions--5f719a88-b62e-4c03-a34d-f67a9e029fc1
+  📄 fr--admin--subscriptions--ffb201d7-9c04-44bb-8be9-c03a47828c5a
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
 
-  📄 fr--admin--subscriptions--plans--5037f598-b087-4b5b-8ff7-270158ae54f9
+  📄 fr--admin--subscriptions--plans--37fa8593-4702-49e4-952a-697d9ff1f91a
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Reduce unused JavaScript (Est savings of 38 KiB)
@@ -2950,9 +2954,9 @@
   📄 fr--admin--subscriptions
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused CSS (Est savings of 14 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
-     50  Reduce unused CSS (Est savings of 14 KiB)
 
   📄 fr--admin--theme
   ──────────────────────────────────────────────────────────────────────
@@ -2960,7 +2964,7 @@
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
      50  Reduce unused JavaScript (Est savings of 38 KiB)
-     87  Largest Contentful Paint (1.3 s)
+     89  Largest Contentful Paint (1.2 s)
 
   📄 fr--auth--connexion
   ──────────────────────────────────────────────────────────────────────
@@ -2995,9 +2999,9 @@
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Elements with visible text labels do not have matching accessible names.
+      0  Reduce unused CSS (Est savings of 14 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
-     50  Reduce unused CSS (Est savings of 14 KiB)
 
   📄 fr--blog
   ──────────────────────────────────────────────────────────────────────
@@ -3054,10 +3058,10 @@
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Elements with visible text labels do not have matching accessible names.
+      0  Reduce unused JavaScript (Est savings of 38 KiB)
       0  Issues were logged in the `Issues` panel in Chrome Devtools
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
-     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 fr--classifieds--saved-searches
   ──────────────────────────────────────────────────────────────────────
@@ -3081,7 +3085,7 @@
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
 
-  📄 fr--forums--communaute--new
+  📄 fr--forums--forum-citoyen-annecy--new
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Elements with visible text labels do not have matching accessible names.
@@ -3089,34 +3093,34 @@
      50  Reduce unused CSS (Est savings of 14 KiB)
      50  Reduce unused JavaScript (Est savings of 38 KiB)
 
-  📄 fr--forums--communaute--t--b1950cb4-2d56-4fdb-8d59-fefe97d9b523
+  📄 fr--forums--forum-citoyen-annecy--t--1cb16e77-7899-46cd-b9c5-b5fa4368362e
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
 
-  📄 fr--forums--communaute
+  📄 fr--forums--forum-citoyen-annecy
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Elements with visible text labels do not have matching accessible names.
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 fr--forums
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused CSS (Est savings of 14 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
+     50  Reduce unused CSS (Est savings of 14 KiB)
 
   📄 fr--home
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
-      0  Reduce unused CSS (Est savings of 13 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
+     50  Reduce unused CSS (Est savings of 13 KiB)
      89  Largest Contentful Paint (1.2 s)
 
   📄 fr--mentions-legales
@@ -3138,25 +3142,25 @@
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Elements with visible text labels do not have matching accessible names.
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 fr--notifications--unsubscribe
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Elements with visible text labels do not have matching accessible names.
-      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 fr--notifications
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
       0  Elements with visible text labels do not have matching accessible names.
-      0  Reduce unused CSS (Est savings of 14 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
+     50  Reduce unused CSS (Est savings of 14 KiB)
 
   📄 fr--organizations--a11y-roles-org--audit
   ──────────────────────────────────────────────────────────────────────
@@ -3168,9 +3172,9 @@
   📄 fr--organizations--a11y-roles-org--exports
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused CSS (Est savings of 14 KiB)
+      0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
-     50  Reduce unused CSS (Est savings of 14 KiB)
-     50  Reduce unused JavaScript (Est savings of 38 KiB)
 
   📄 fr--organizations--a11y-roles-org--imports
   ──────────────────────────────────────────────────────────────────────
@@ -3199,6 +3203,7 @@
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
      50  Reduce unused CSS (Est savings of 14 KiB)
+     89  Largest Contentful Paint (1.2 s)
 
   📄 fr--organizations--a11y-roles-org--search-settings
   ──────────────────────────────────────────────────────────────────────
@@ -3231,9 +3236,9 @@
   📄 fr--shop--cart
   ──────────────────────────────────────────────────────────────────────
       0  Browser errors were logged to the console
+      0  Reduce unused CSS (Est savings of 14 KiB)
       0  Reduce unused JavaScript (Est savings of 38 KiB)
      50  Image elements do not have explicit `width` and `height`
-     50  Reduce unused CSS (Est savings of 14 KiB)
 
   📄 fr--shop--checkout
   ──────────────────────────────────────────────────────────────────────
@@ -3337,7 +3342,7 @@
   Text inside the element is not included in the accessible name
 
 
-  📄 ar--forums--communaute--new  (1 issue)
+  📄 ar--forums--forum-citoyen-annecy--new  (1 issue)
   ──────────────────────────────────────────────────────────────────────
     Rule:     label-content-name-mismatch
     Title:    Elements with visible text labels do not have matching accessible names.
@@ -3347,7 +3352,7 @@
   Text inside the element is not included in the accessible name
 
 
-  📄 ar--forums--communaute  (1 issue)
+  📄 ar--forums--forum-citoyen-annecy  (1 issue)
   ──────────────────────────────────────────────────────────────────────
     Rule:     label-content-name-mismatch
     Title:    Elements with visible text labels do not have matching accessible names.
@@ -3467,7 +3472,7 @@
   Text inside the element is not included in the accessible name
 
 
-  📄 en--forums--communaute--new  (1 issue)
+  📄 en--forums--forum-citoyen-annecy--new  (1 issue)
   ──────────────────────────────────────────────────────────────────────
     Rule:     label-content-name-mismatch
     Title:    Elements with visible text labels do not have matching accessible names.
@@ -3477,7 +3482,7 @@
   Text inside the element is not included in the accessible name
 
 
-  📄 en--forums--communaute  (1 issue)
+  📄 en--forums--forum-citoyen-annecy  (1 issue)
   ──────────────────────────────────────────────────────────────────────
     Rule:     label-content-name-mismatch
     Title:    Elements with visible text labels do not have matching accessible names.
@@ -3597,7 +3602,7 @@
   Text inside the element is not included in the accessible name
 
 
-  📄 es--forums--communaute--new  (1 issue)
+  📄 es--forums--forum-citoyen-annecy--new  (1 issue)
   ──────────────────────────────────────────────────────────────────────
     Rule:     label-content-name-mismatch
     Title:    Elements with visible text labels do not have matching accessible names.
@@ -3607,7 +3612,7 @@
   Text inside the element is not included in the accessible name
 
 
-  📄 es--forums--communaute  (1 issue)
+  📄 es--forums--forum-citoyen-annecy  (1 issue)
   ──────────────────────────────────────────────────────────────────────
     Rule:     label-content-name-mismatch
     Title:    Elements with visible text labels do not have matching accessible names.
@@ -3727,7 +3732,7 @@
   Text inside the element is not included in the accessible name
 
 
-  📄 fr--forums--communaute--new  (1 issue)
+  📄 fr--forums--forum-citoyen-annecy--new  (1 issue)
   ──────────────────────────────────────────────────────────────────────
     Rule:     label-content-name-mismatch
     Title:    Elements with visible text labels do not have matching accessible names.
@@ -3737,7 +3742,7 @@
   Text inside the element is not included in the accessible name
 
 
-  📄 fr--forums--communaute  (1 issue)
+  📄 fr--forums--forum-citoyen-annecy  (1 issue)
   ──────────────────────────────────────────────────────────────────────
     Rule:     label-content-name-mismatch
     Title:    Elements with visible text labels do not have matching accessible names.
@@ -3796,44 +3801,44 @@
   ✅ ar--admin--banking  (97/100/96/100)
   ✅ ar--admin--blog  (96/100/96/100)
   ✅ ar--admin--classifieds--ads  (98/100/96/100)
-  ✅ ar--admin--classifieds--attributes  (98/100/92/100)
-  ✅ ar--admin--classifieds--categories  (93/100/96/100)
+  ✅ ar--admin--classifieds--attributes  (97/100/92/100)
+  ✅ ar--admin--classifieds--categories  (94/100/96/100)
   ✅ ar--admin--classifieds  (98/100/96/100)
   ✅ ar--admin--dashboard  (100/100/96/100)
   ✅ ar--admin--exports  (100/100/96/100)
   ✅ ar--admin--forums--sanctions  (98/100/96/100)
   ✅ ar--admin--forums  (97/100/96/100)
   ✅ ar--admin--imports  (100/100/96/100)
-  ✅ ar--admin--logistics--inventories--8d014622-2cf2-4584-a534-a3ad2b6a4dfb  (98/100/96/100)
-  ✅ ar--admin--logistics--inventories--f56b2bb8-de90-4d8d-af09-8249cde3d15a  (98/100/96/100)
-  ✅ ar--admin--logistics--inventories  (98/100/96/100)
+  ✅ ar--admin--logistics--inventories--37b312ef-d15f-4bc6-86dd-f2791e9c8bf1  (98/100/96/100)
+  ✅ ar--admin--logistics--inventories--511c2f77-9d8c-4e3f-95b2-bf5a0ce08893  (98/100/96/100)
+  ✅ ar--admin--logistics--inventories  (97/100/96/100)
   ✅ ar--admin--logistics--items  (97/100/96/100)
   ✅ ar--admin--logistics--movements  (98/100/96/100)
-  ✅ ar--admin--moderation  (98/100/96/100)
-  ✅ ar--admin--navigation  (98/100/96/100)
-  ✅ ar--admin--operations  (98/100/96/100)
-  ✅ ar--admin--orders--detail-2  (97/100/96/100)
+  ✅ ar--admin--moderation  (97/100/96/100)
+  ✅ ar--admin--navigation  (97/100/96/100)
+  ✅ ar--admin--operations  (100/100/96/100)
+  ✅ ar--admin--orders--detail-2  (98/100/96/100)
   ✅ ar--admin--orders--detail  (98/100/96/100)
   ✅ ar--admin--orders  (98/100/96/100)
-  ✅ ar--admin--platform--api-tokens  (97/100/96/100)
-  ✅ ar--admin--purchasing--imports  (97/100/96/100)
+  ✅ ar--admin--platform--api-tokens  (98/100/96/100)
+  ✅ ar--admin--purchasing--imports  (98/100/96/100)
   ✅ ar--admin--purchasing--invoices  (98/100/96/100)
   ✅ ar--admin--purchasing--reorder  (98/100/96/100)
   ✅ ar--admin--purchasing--returns  (98/100/96/100)
   ✅ ar--admin--purchasing--sepa  (98/100/96/100)
   ✅ ar--admin--purchasing--settings  (97/100/96/100)
   ✅ ar--admin--purchasing  (97/100/96/100)
-  ✅ ar--admin--returns--2bed520e-dd25-4ee1-a009-184cf6ad8aab  (98/100/96/100)
+  ✅ ar--admin--returns--a0a3ea5a-152d-41bb-b2ff-71de124022ce  (98/100/96/100)
   ✅ ar--admin--returns  (98/100/96/100)
-  ✅ ar--admin--sales--fec  (98/100/96/100)
+  ✅ ar--admin--sales--fec  (100/100/96/100)
   ✅ ar--admin--sales--fx  (100/100/96/100)
   ✅ ar--admin--search  (98/100/96/100)
   ✅ ar--admin--settings--search  (100/100/96/100)
-  ✅ ar--admin--site  (95/100/96/100)
+  ✅ ar--admin--site  (96/100/96/100)
   ✅ ar--admin--stats  (98/100/96/100)
-  ✅ ar--admin--subscriptions--5f719a88-b62e-4c03-a34d-f67a9e029fc1  (98/100/96/100)
-  ✅ ar--admin--subscriptions--plans--5037f598-b087-4b5b-8ff7-270158ae54f9  (98/100/96/100)
-  ✅ ar--admin--subscriptions  (98/100/96/100)
+  ✅ ar--admin--subscriptions--ffb201d7-9c04-44bb-8be9-c03a47828c5a  (97/100/96/100)
+  ✅ ar--admin--subscriptions--plans--37fa8593-4702-49e4-952a-697d9ff1f91a  (98/100/96/100)
+  ✅ ar--admin--subscriptions  (97/100/96/100)
   ✅ ar--admin--theme  (96/100/96/100)
   ✅ ar--auth--الملف-الشخصي  (99/100/96/100)
   ✅ ar--auth--انشاء-حساب  (99/100/96/100)
@@ -3847,33 +3852,33 @@
   ✅ ar--classifieds--c--dons  (100/100/96/100)
   ✅ ar--classifieds--favorites  (99/100/96/100)
   ✅ ar--classifieds--mine  (99/100/96/100)
-  ✅ ar--classifieds--new  (100/100/92/100)
+  ✅ ar--classifieds--new  (99/100/92/100)
   ✅ ar--classifieds--saved-searches  (99/100/96/100)
   ✅ ar--classifieds  (100/100/96/100)
-  ✅ ar--forums--communaute--new  (100/100/96/100)
-  ✅ ar--forums--communaute--t--b1950cb4-2d56-4fdb-8d59-fefe97d9b523  (100/100/96/100)
-  ✅ ar--forums--communaute  (100/100/96/100)
+  ✅ ar--forums--forum-citoyen-annecy--new  (100/100/96/100)
+  ✅ ar--forums--forum-citoyen-annecy--t--1cb16e77-7899-46cd-b9c5-b5fa4368362e  (100/100/96/100)
+  ✅ ar--forums--forum-citoyen-annecy  (100/100/96/100)
   ✅ ar--forums  (100/100/96/100)
   ✅ ar--home  (97/100/96/100)
   ✅ ar--messages  (99/100/96/100)
   ✅ ar--notifications--preferences  (99/100/96/100)
   ✅ ar--notifications--unsubscribe  (100/100/96/100)
   ✅ ar--notifications  (99/100/96/100)
-  ✅ ar--organizations--a11y-roles-org--audit  (99/100/96/100)
-  ✅ ar--organizations--a11y-roles-org--exports  (100/100/96/100)
+  ✅ ar--organizations--a11y-roles-org--audit  (98/100/96/100)
+  ✅ ar--organizations--a11y-roles-org--exports  (98/100/96/100)
   ✅ ar--organizations--a11y-roles-org--imports  (100/100/96/100)
-  ✅ ar--organizations--a11y-roles-org--moderation  (99/100/96/100)
+  ✅ ar--organizations--a11y-roles-org--moderation  (98/100/96/100)
   ✅ ar--organizations--a11y-roles-org--operations  (100/100/96/100)
-  ✅ ar--organizations--a11y-roles-org--roles  (98/100/96/100)
+  ✅ ar--organizations--a11y-roles-org--roles  (97/100/96/100)
   ✅ ar--organizations--a11y-roles-org--search-settings  (100/100/96/100)
-  ✅ ar--organizations--a11y-roles-org--search  (99/100/96/100)
-  ✅ ar--organizations--a11y-roles-org--sites  (99/100/96/100)
+  ✅ ar--organizations--a11y-roles-org--search  (98/100/96/100)
+  ✅ ar--organizations--a11y-roles-org--sites  (98/100/96/100)
   ✅ ar--shop--a11y-qamis  (100/100/96/100)
   ✅ ar--shop--cart  (100/100/96/100)
   ✅ ar--shop--checkout  (100/100/96/100)
   ✅ ar--shop--order-2  (100/100/96/100)
   ✅ ar--shop--order  (100/100/96/100)
-  ✅ ar--subscriptions  (99/100/96/100)
+  ✅ ar--subscriptions  (100/100/96/100)
   ✅ ar--اتصل-بنا  (100/100/96/100)
   ✅ ar--الشروط-القانونية  (100/100/96/100)
   ✅ ar--من-نحن  (100/100/96/100)
@@ -3885,23 +3890,23 @@
   ✅ en--admin--blog  (96/100/96/100)
   ✅ en--admin--classifieds--ads  (98/100/96/100)
   ✅ en--admin--classifieds--attributes  (98/100/92/100)
-  ✅ en--admin--classifieds--categories  (94/100/96/100)
+  ✅ en--admin--classifieds--categories  (93/100/96/100)
   ✅ en--admin--classifieds  (98/100/96/100)
-  ✅ en--admin--dashboard  (99/100/96/100)
-  ✅ en--admin--exports  (99/100/96/100)
-  ✅ en--admin--forums--sanctions  (100/100/96/100)
+  ✅ en--admin--dashboard  (100/100/96/100)
+  ✅ en--admin--exports  (100/100/96/100)
+  ✅ en--admin--forums--sanctions  (98/100/96/100)
   ✅ en--admin--forums  (97/100/96/100)
-  ✅ en--admin--imports  (98/100/96/100)
-  ✅ en--admin--logistics--inventories--8d014622-2cf2-4584-a534-a3ad2b6a4dfb  (97/100/96/100)
-  ✅ en--admin--logistics--inventories--f56b2bb8-de90-4d8d-af09-8249cde3d15a  (97/100/96/100)
+  ✅ en--admin--imports  (99/100/96/100)
+  ✅ en--admin--logistics--inventories--37b312ef-d15f-4bc6-86dd-f2791e9c8bf1  (97/100/96/100)
+  ✅ en--admin--logistics--inventories--511c2f77-9d8c-4e3f-95b2-bf5a0ce08893  (97/100/96/100)
   ✅ en--admin--logistics--inventories  (97/100/96/100)
   ✅ en--admin--logistics--items  (97/100/96/100)
-  ✅ en--admin--logistics--movements  (98/100/96/100)
+  ✅ en--admin--logistics--movements  (97/100/96/100)
   ✅ en--admin--moderation  (97/100/96/100)
   ✅ en--admin--navigation  (97/100/96/100)
-  ✅ en--admin--operations  (98/100/96/100)
-  ✅ en--admin--orders--detail-2  (98/100/96/100)
-  ✅ en--admin--orders--detail  (98/100/96/100)
+  ✅ en--admin--operations  (99/100/96/100)
+  ✅ en--admin--orders--detail-2  (97/100/96/100)
+  ✅ en--admin--orders--detail  (97/100/96/100)
   ✅ en--admin--orders  (98/100/96/100)
   ✅ en--admin--platform--api-tokens  (98/100/96/100)
   ✅ en--admin--purchasing--imports  (97/100/96/100)
@@ -3911,17 +3916,17 @@
   ✅ en--admin--purchasing--sepa  (97/100/96/100)
   ✅ en--admin--purchasing--settings  (97/100/96/100)
   ✅ en--admin--purchasing  (97/100/96/100)
-  ✅ en--admin--returns--2bed520e-dd25-4ee1-a009-184cf6ad8aab  (98/100/96/100)
-  ✅ en--admin--returns  (98/100/96/100)
+  ✅ en--admin--returns--a0a3ea5a-152d-41bb-b2ff-71de124022ce  (98/100/96/100)
+  ✅ en--admin--returns  (97/100/96/100)
   ✅ en--admin--sales--fec  (100/100/96/100)
-  ✅ en--admin--sales--fx  (99/100/96/100)
+  ✅ en--admin--sales--fx  (100/100/96/100)
   ✅ en--admin--search  (98/100/96/100)
   ✅ en--admin--settings--search  (100/100/96/100)
-  ✅ en--admin--site  (96/100/96/100)
+  ✅ en--admin--site  (95/100/96/100)
   ✅ en--admin--stats  (98/100/96/100)
-  ✅ en--admin--subscriptions--5f719a88-b62e-4c03-a34d-f67a9e029fc1  (97/100/96/100)
-  ✅ en--admin--subscriptions--plans--5037f598-b087-4b5b-8ff7-270158ae54f9  (97/100/96/100)
-  ✅ en--admin--subscriptions  (97/100/96/100)
+  ✅ en--admin--subscriptions--ffb201d7-9c04-44bb-8be9-c03a47828c5a  (97/100/96/100)
+  ✅ en--admin--subscriptions--plans--37fa8593-4702-49e4-952a-697d9ff1f91a  (97/100/96/100)
+  ✅ en--admin--subscriptions  (98/100/96/100)
   ✅ en--admin--theme  (96/100/96/100)
   ✅ en--auth--dashboard  (99/100/96/100)
   ✅ en--auth--forgot-password  (99/100/96/100)
@@ -3939,9 +3944,9 @@
   ✅ en--classifieds--saved-searches  (99/100/96/100)
   ✅ en--classifieds  (100/100/96/100)
   ✅ en--contact  (99/100/96/100)
-  ✅ en--forums--communaute--new  (100/100/96/100)
-  ✅ en--forums--communaute--t--b1950cb4-2d56-4fdb-8d59-fefe97d9b523  (100/100/96/100)
-  ✅ en--forums--communaute  (100/100/96/100)
+  ✅ en--forums--forum-citoyen-annecy--new  (100/100/96/100)
+  ✅ en--forums--forum-citoyen-annecy--t--1cb16e77-7899-46cd-b9c5-b5fa4368362e  (100/100/96/100)
+  ✅ en--forums--forum-citoyen-annecy  (100/100/96/100)
   ✅ en--forums  (100/100/96/100)
   ✅ en--home  (97/100/96/100)
   ✅ en--legal-notice  (100/100/96/100)
@@ -3949,15 +3954,15 @@
   ✅ en--notifications--preferences  (99/100/96/100)
   ✅ en--notifications--unsubscribe  (100/100/96/100)
   ✅ en--notifications  (99/100/96/100)
-  ✅ en--organizations--a11y-roles-org--audit  (99/100/96/100)
-  ✅ en--organizations--a11y-roles-org--exports  (99/100/96/100)
+  ✅ en--organizations--a11y-roles-org--audit  (98/100/96/100)
+  ✅ en--organizations--a11y-roles-org--exports  (100/100/96/100)
   ✅ en--organizations--a11y-roles-org--imports  (100/100/96/100)
-  ✅ en--organizations--a11y-roles-org--moderation  (99/100/96/100)
+  ✅ en--organizations--a11y-roles-org--moderation  (98/100/96/100)
   ✅ en--organizations--a11y-roles-org--operations  (100/100/96/100)
-  ✅ en--organizations--a11y-roles-org--roles  (98/100/96/100)
+  ✅ en--organizations--a11y-roles-org--roles  (97/100/96/100)
   ✅ en--organizations--a11y-roles-org--search-settings  (100/100/96/100)
-  ✅ en--organizations--a11y-roles-org--search  (99/100/96/100)
-  ✅ en--organizations--a11y-roles-org--sites  (99/100/96/100)
+  ✅ en--organizations--a11y-roles-org--search  (98/100/96/100)
+  ✅ en--organizations--a11y-roles-org--sites  (98/100/96/100)
   ✅ en--shop--a11y-t-shirt  (100/100/96/100)
   ✅ en--shop--cart  (100/100/96/100)
   ✅ en--shop--checkout  (100/100/96/100)
@@ -3965,49 +3970,49 @@
   ✅ en--shop--order  (100/100/96/100)
   ✅ en--subscriptions  (100/100/96/100)
   ✅ es--account  (99/100/96/100)
-  ✅ es--acerca-de  (99/100/96/100)
+  ✅ es--acerca-de  (100/100/96/100)
   ✅ es--admin--accounting  (97/100/96/100)
   ✅ es--admin--banking--settings  (97/100/96/100)
   ✅ es--admin--banking  (97/100/96/100)
   ✅ es--admin--blog  (96/100/96/100)
   ✅ es--admin--classifieds--ads  (98/100/96/100)
   ✅ es--admin--classifieds--attributes  (98/100/92/100)
-  ✅ es--admin--classifieds--categories  (94/100/96/100)
+  ✅ es--admin--classifieds--categories  (93/100/96/100)
   ✅ es--admin--classifieds  (98/100/96/100)
   ✅ es--admin--dashboard  (100/100/96/100)
   ✅ es--admin--exports  (100/100/96/100)
-  ✅ es--admin--forums--sanctions  (99/100/96/100)
+  ✅ es--admin--forums--sanctions  (100/100/96/100)
   ✅ es--admin--forums  (97/100/96/100)
   ✅ es--admin--imports  (98/100/96/100)
-  ✅ es--admin--logistics--inventories--8d014622-2cf2-4584-a534-a3ad2b6a4dfb  (97/100/96/100)
-  ✅ es--admin--logistics--inventories--f56b2bb8-de90-4d8d-af09-8249cde3d15a  (98/100/96/100)
+  ✅ es--admin--logistics--inventories--37b312ef-d15f-4bc6-86dd-f2791e9c8bf1  (98/100/96/100)
+  ✅ es--admin--logistics--inventories--511c2f77-9d8c-4e3f-95b2-bf5a0ce08893  (98/100/96/100)
   ✅ es--admin--logistics--inventories  (97/100/96/100)
-  ✅ es--admin--logistics--items  (98/100/96/100)
+  ✅ es--admin--logistics--items  (97/100/96/100)
   ✅ es--admin--logistics--movements  (98/100/96/100)
   ✅ es--admin--moderation  (98/100/96/100)
   ✅ es--admin--navigation  (97/100/96/100)
   ✅ es--admin--operations  (100/100/96/100)
-  ✅ es--admin--orders--detail-2  (97/100/96/100)
-  ✅ es--admin--orders--detail  (98/100/96/100)
+  ✅ es--admin--orders--detail-2  (98/100/96/100)
+  ✅ es--admin--orders--detail  (97/100/96/100)
   ✅ es--admin--orders  (98/100/96/100)
   ✅ es--admin--platform--api-tokens  (98/100/96/100)
-  ✅ es--admin--purchasing--imports  (97/100/96/100)
+  ✅ es--admin--purchasing--imports  (98/100/96/100)
   ✅ es--admin--purchasing--invoices  (98/100/96/100)
-  ✅ es--admin--purchasing--reorder  (97/100/96/100)
+  ✅ es--admin--purchasing--reorder  (98/100/96/100)
   ✅ es--admin--purchasing--returns  (98/100/96/100)
   ✅ es--admin--purchasing--sepa  (98/100/96/100)
-  ✅ es--admin--purchasing--settings  (97/100/96/100)
+  ✅ es--admin--purchasing--settings  (98/100/96/100)
   ✅ es--admin--purchasing  (97/100/96/100)
-  ✅ es--admin--returns--2bed520e-dd25-4ee1-a009-184cf6ad8aab  (98/100/96/100)
+  ✅ es--admin--returns--a0a3ea5a-152d-41bb-b2ff-71de124022ce  (98/100/96/100)
   ✅ es--admin--returns  (98/100/96/100)
-  ✅ es--admin--sales--fec  (98/100/96/100)
+  ✅ es--admin--sales--fec  (100/100/96/100)
   ✅ es--admin--sales--fx  (100/100/96/100)
   ✅ es--admin--search  (98/100/96/100)
   ✅ es--admin--settings--search  (100/100/96/100)
   ✅ es--admin--site  (95/100/96/100)
   ✅ es--admin--stats  (98/100/96/100)
-  ✅ es--admin--subscriptions--5f719a88-b62e-4c03-a34d-f67a9e029fc1  (98/100/96/100)
-  ✅ es--admin--subscriptions--plans--5037f598-b087-4b5b-8ff7-270158ae54f9  (97/100/96/100)
+  ✅ es--admin--subscriptions--ffb201d7-9c04-44bb-8be9-c03a47828c5a  (97/100/96/100)
+  ✅ es--admin--subscriptions--plans--37fa8593-4702-49e4-952a-697d9ff1f91a  (97/100/96/100)
   ✅ es--admin--subscriptions  (98/100/96/100)
   ✅ es--admin--theme  (96/100/96/100)
   ✅ es--auth--contrasena-olvidada  (99/100/96/100)
@@ -4027,31 +4032,31 @@
   ✅ es--classifieds--saved-searches  (99/100/96/100)
   ✅ es--classifieds  (100/100/96/100)
   ✅ es--contacto  (99/100/96/100)
-  ✅ es--forums--communaute--new  (100/100/96/100)
-  ✅ es--forums--communaute--t--b1950cb4-2d56-4fdb-8d59-fefe97d9b523  (100/100/96/100)
-  ✅ es--forums--communaute  (100/100/96/100)
+  ✅ es--forums--forum-citoyen-annecy--new  (100/100/96/100)
+  ✅ es--forums--forum-citoyen-annecy--t--1cb16e77-7899-46cd-b9c5-b5fa4368362e  (100/100/96/100)
+  ✅ es--forums--forum-citoyen-annecy  (100/100/96/100)
   ✅ es--forums  (100/100/96/100)
   ✅ es--home  (97/100/96/100)
   ✅ es--messages  (100/100/96/100)
   ✅ es--notifications--preferences  (99/100/96/100)
   ✅ es--notifications--unsubscribe  (100/100/96/100)
   ✅ es--notifications  (99/100/96/100)
-  ✅ es--organizations--a11y-roles-org--audit  (99/100/96/100)
+  ✅ es--organizations--a11y-roles-org--audit  (98/100/96/100)
   ✅ es--organizations--a11y-roles-org--exports  (100/100/96/100)
   ✅ es--organizations--a11y-roles-org--imports  (100/100/96/100)
-  ✅ es--organizations--a11y-roles-org--moderation  (99/100/96/100)
-  ✅ es--organizations--a11y-roles-org--operations  (100/100/96/100)
-  ✅ es--organizations--a11y-roles-org--roles  (98/100/96/100)
+  ✅ es--organizations--a11y-roles-org--moderation  (98/100/96/100)
+  ✅ es--organizations--a11y-roles-org--operations  (98/100/96/100)
+  ✅ es--organizations--a11y-roles-org--roles  (97/100/96/100)
   ✅ es--organizations--a11y-roles-org--search-settings  (100/100/96/100)
-  ✅ es--organizations--a11y-roles-org--search  (99/100/96/100)
-  ✅ es--organizations--a11y-roles-org--sites  (99/100/96/100)
+  ✅ es--organizations--a11y-roles-org--search  (98/100/96/100)
+  ✅ es--organizations--a11y-roles-org--sites  (98/100/96/100)
   ✅ es--shop--a11y-camiseta  (100/100/96/100)
   ✅ es--shop--cart  (100/100/96/100)
   ✅ es--shop--checkout  (100/100/96/100)
   ✅ es--shop--order-2  (100/100/96/100)
   ✅ es--shop--order  (100/100/96/100)
   ✅ es--subscriptions  (100/100/96/100)
-  ✅ fr--a-propos  (99/100/96/100)
+  ✅ fr--a-propos  (100/100/96/100)
   ✅ fr--account  (99/100/96/100)
   ✅ fr--admin--accounting  (97/100/96/100)
   ✅ fr--admin--banking--settings  (97/100/96/100)
@@ -4060,43 +4065,43 @@
   ✅ fr--admin--classifieds--ads  (98/100/96/100)
   ✅ fr--admin--classifieds--attributes  (98/100/92/100)
   ✅ fr--admin--classifieds--categories  (93/100/96/100)
-  ✅ fr--admin--classifieds  (97/100/96/100)
-  ✅ fr--admin--dashboard  (99/100/96/100)
-  ✅ fr--admin--exports  (98/100/96/100)
+  ✅ fr--admin--classifieds  (98/100/96/100)
+  ✅ fr--admin--dashboard  (100/100/96/100)
+  ✅ fr--admin--exports  (100/100/96/100)
   ✅ fr--admin--forums--sanctions  (100/100/96/100)
   ✅ fr--admin--forums  (97/100/96/100)
-  ✅ fr--admin--imports  (100/100/96/100)
-  ✅ fr--admin--logistics--inventories--8d014622-2cf2-4584-a534-a3ad2b6a4dfb  (98/100/96/100)
-  ✅ fr--admin--logistics--inventories--f56b2bb8-de90-4d8d-af09-8249cde3d15a  (97/100/96/100)
+  ✅ fr--admin--imports  (99/100/96/100)
+  ✅ fr--admin--logistics--inventories--37b312ef-d15f-4bc6-86dd-f2791e9c8bf1  (98/100/96/100)
+  ✅ fr--admin--logistics--inventories--511c2f77-9d8c-4e3f-95b2-bf5a0ce08893  (98/100/96/100)
   ✅ fr--admin--logistics--inventories  (97/100/96/100)
   ✅ fr--admin--logistics--items  (97/100/96/100)
-  ✅ fr--admin--logistics--movements  (97/100/96/100)
+  ✅ fr--admin--logistics--movements  (98/100/96/100)
   ✅ fr--admin--moderation  (97/100/96/100)
   ✅ fr--admin--navigation  (97/100/96/100)
-  ✅ fr--admin--operations  (98/100/96/100)
+  ✅ fr--admin--operations  (100/100/96/100)
   ✅ fr--admin--orders--detail-2  (98/100/96/100)
   ✅ fr--admin--orders--detail  (98/100/96/100)
   ✅ fr--admin--orders  (98/100/96/100)
   ✅ fr--admin--platform--api-tokens  (98/100/96/100)
-  ✅ fr--admin--purchasing--imports  (98/100/96/100)
-  ✅ fr--admin--purchasing--invoices  (97/100/96/100)
+  ✅ fr--admin--purchasing--imports  (97/100/96/100)
+  ✅ fr--admin--purchasing--invoices  (98/100/96/100)
   ✅ fr--admin--purchasing--reorder  (97/100/96/100)
   ✅ fr--admin--purchasing--returns  (98/100/96/100)
   ✅ fr--admin--purchasing--sepa  (97/100/96/100)
-  ✅ fr--admin--purchasing--settings  (98/100/96/100)
+  ✅ fr--admin--purchasing--settings  (97/100/96/100)
   ✅ fr--admin--purchasing  (97/100/96/100)
-  ✅ fr--admin--returns--2bed520e-dd25-4ee1-a009-184cf6ad8aab  (98/100/96/100)
+  ✅ fr--admin--returns--a0a3ea5a-152d-41bb-b2ff-71de124022ce  (98/100/96/100)
   ✅ fr--admin--returns  (98/100/96/100)
-  ✅ fr--admin--sales--fec  (97/100/96/100)
-  ✅ fr--admin--sales--fx  (98/100/96/100)
+  ✅ fr--admin--sales--fec  (100/100/96/100)
+  ✅ fr--admin--sales--fx  (100/100/96/100)
   ✅ fr--admin--search  (98/100/96/100)
-  ✅ fr--admin--settings--search  (100/100/96/100)
+  ✅ fr--admin--settings--search  (98/100/96/100)
   ✅ fr--admin--site  (95/100/96/100)
   ✅ fr--admin--stats  (98/100/96/100)
-  ✅ fr--admin--subscriptions--5f719a88-b62e-4c03-a34d-f67a9e029fc1  (97/100/96/100)
-  ✅ fr--admin--subscriptions--plans--5037f598-b087-4b5b-8ff7-270158ae54f9  (97/100/96/100)
-  ✅ fr--admin--subscriptions  (97/100/96/100)
-  ✅ fr--admin--theme  (96/100/96/100)
+  ✅ fr--admin--subscriptions--ffb201d7-9c04-44bb-8be9-c03a47828c5a  (98/100/96/100)
+  ✅ fr--admin--subscriptions--plans--37fa8593-4702-49e4-952a-697d9ff1f91a  (97/100/96/100)
+  ✅ fr--admin--subscriptions  (98/100/96/100)
+  ✅ fr--admin--theme  (97/100/96/100)
   ✅ fr--auth--connexion  (99/100/96/100)
   ✅ fr--auth--inscription  (99/100/96/100)
   ✅ fr--auth--mot-de-passe-oublie  (99/100/96/100)
@@ -4109,13 +4114,13 @@
   ✅ fr--classifieds--c--dons  (100/100/96/100)
   ✅ fr--classifieds--favorites  (99/100/96/100)
   ✅ fr--classifieds--mine  (99/100/96/100)
-  ✅ fr--classifieds--new  (99/100/92/100)
+  ✅ fr--classifieds--new  (100/100/92/100)
   ✅ fr--classifieds--saved-searches  (99/100/96/100)
   ✅ fr--classifieds  (100/100/96/100)
   ✅ fr--contact  (100/100/96/100)
-  ✅ fr--forums--communaute--new  (100/100/96/100)
-  ✅ fr--forums--communaute--t--b1950cb4-2d56-4fdb-8d59-fefe97d9b523  (100/100/96/100)
-  ✅ fr--forums--communaute  (100/100/96/100)
+  ✅ fr--forums--forum-citoyen-annecy--new  (100/100/96/100)
+  ✅ fr--forums--forum-citoyen-annecy--t--1cb16e77-7899-46cd-b9c5-b5fa4368362e  (100/100/96/100)
+  ✅ fr--forums--forum-citoyen-annecy  (100/100/96/100)
   ✅ fr--forums  (100/100/96/100)
   ✅ fr--home  (97/100/96/100)
   ✅ fr--mentions-legales  (100/100/96/100)
@@ -4123,15 +4128,15 @@
   ✅ fr--notifications--preferences  (99/100/96/100)
   ✅ fr--notifications--unsubscribe  (100/100/96/100)
   ✅ fr--notifications  (99/100/96/100)
-  ✅ fr--organizations--a11y-roles-org--audit  (99/100/96/100)
-  ✅ fr--organizations--a11y-roles-org--exports  (100/100/96/100)
+  ✅ fr--organizations--a11y-roles-org--audit  (98/100/96/100)
+  ✅ fr--organizations--a11y-roles-org--exports  (98/100/96/100)
   ✅ fr--organizations--a11y-roles-org--imports  (100/100/96/100)
-  ✅ fr--organizations--a11y-roles-org--moderation  (99/100/96/100)
+  ✅ fr--organizations--a11y-roles-org--moderation  (98/100/96/100)
   ✅ fr--organizations--a11y-roles-org--operations  (100/100/96/100)
-  ✅ fr--organizations--a11y-roles-org--roles  (98/100/96/100)
+  ✅ fr--organizations--a11y-roles-org--roles  (97/100/96/100)
   ✅ fr--organizations--a11y-roles-org--search-settings  (100/100/96/100)
-  ✅ fr--organizations--a11y-roles-org--search  (99/100/96/100)
-  ✅ fr--organizations--a11y-roles-org--sites  (99/100/96/100)
+  ✅ fr--organizations--a11y-roles-org--search  (98/100/96/100)
+  ✅ fr--organizations--a11y-roles-org--sites  (98/100/96/100)
   ✅ fr--shop--a11y-t-shirt  (100/100/96/100)
   ✅ fr--shop--cart  (100/100/96/100)
   ✅ fr--shop--checkout  (100/100/96/100)

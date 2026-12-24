@@ -1,12 +1,12 @@
 
-> polyweb@0.0.1 check /workspace/upgrade-node26
-> astro check
+> polyweb@0.0.1 check /workspace/polyweb-0a
+> NODE_OPTIONS=--max-old-space-size=4096 astro check
 
-12:48:40 [@astrojs/node] Enabling sessions with filesystem storage
-12:48:40 [content] Syncing content
-12:48:40 [content] Synced content
-12:48:40 [types] Generated 100ms
-12:48:40 [check] Getting diagnostics for Astro files in /workspace/upgrade-node26...
+23:36:31 [@astrojs/node] Enabling sessions with filesystem storage
+23:36:31 [content] Syncing content
+23:36:31 [content] Synced content
+23:36:31 [types] Generated 118ms
+23:36:32 [check] Getting diagnostics for Astro files in /workspace/polyweb-0a...
 [96msrc/actions/admin/pages.ts[0m:[93m4[0m:[93m38[0m - [93mwarning[0m[90m ts(6133): [0m'isNotNull' is declared but its value is never read.
 
 [7m4[0m import { eq, and, asc, desc, isNull, isNotNull, inArray, max } from "drizzle-orm";
@@ -99,21 +99,21 @@
 [7m94[0m       let n = z.coerce.number().finite();
 [7m  [0m [93m                                ~~~~~~[0m
 
-[96msrc/core/crud/engine.ts[0m:[93m65[0m:[93m33[0m - [93mwarning[0m[90m ts(6385): [0m'ZodTypeAny' is deprecated.
+[96msrc/core/crud/engine.ts[0m:[93m66[0m:[93m33[0m - [93mwarning[0m[90m ts(6385): [0m'ZodTypeAny' is deprecated.
 
-[7m65[0m   const shape: Record<string, z.ZodTypeAny> = {};
+[7m66[0m   const shape: Record<string, z.ZodTypeAny> = {};
 [7m  [0m [93m                                ~~~~~~~~~~[0m
-[96msrc/core/crud/engine.ts[0m:[93m53[0m:[93m40[0m - [93mwarning[0m[90m ts(6385): [0m'(params?: unknown): ZodNumber' is deprecated.
+[96msrc/core/crud/engine.ts[0m:[93m54[0m:[93m40[0m - [93mwarning[0m[90m ts(6385): [0m'(params?: unknown): ZodNumber' is deprecated.
 
-[7m53[0m     case "number": schema = z.number().finite(); break;
+[7m54[0m     case "number": schema = z.number().finite(); break;
 [7m  [0m [93m                                       ~~~~~~[0m
-[96msrc/core/crud/engine.ts[0m:[93m51[0m:[93m17[0m - [93mwarning[0m[90m ts(6385): [0m'ZodTypeAny' is deprecated.
+[96msrc/core/crud/engine.ts[0m:[93m52[0m:[93m17[0m - [93mwarning[0m[90m ts(6385): [0m'ZodTypeAny' is deprecated.
 
-[7m51[0m   let schema: z.ZodTypeAny;
+[7m52[0m   let schema: z.ZodTypeAny;
 [7m  [0m [93m                ~~~~~~~~~~[0m
-[96msrc/core/crud/engine.ts[0m:[93m50[0m:[93m46[0m - [93mwarning[0m[90m ts(6385): [0m'ZodTypeAny' is deprecated.
+[96msrc/core/crud/engine.ts[0m:[93m51[0m:[93m46[0m - [93mwarning[0m[90m ts(6385): [0m'ZodTypeAny' is deprecated.
 
-[7m50[0m function columnSchema(column: CrudColumn): z.ZodTypeAny {
+[7m51[0m function columnSchema(column: CrudColumn): z.ZodTypeAny {
 [7m  [0m [93m                                             ~~~~~~~~~~[0m
 
 [96msrc/database/loaders/pages-admin.loader.ts[0m:[93m38[0m:[93m7[0m - [93mwarning[0m[90m ts(6133): [0m'escapeLike' is declared but its value is never read.
@@ -381,10 +381,113 @@
 [7m37[0m const escapeLike = (value: string) => value.replace(/[\\%_]/g, (c) => "\\" + c);
 [7m  [0m [93m      ~~~~~~~~~~[0m
 
+[96msrc/pages/[lang]/[organization]/admin/blog/index.astro[0m:[93m6[0m:[93m7[0m - [93mwarning[0m[90m ts(6133): [0m'id' is declared but its value is never read.
+
+[7m6[0m const id = Astro.params.id ?? '';
+[7m [0m [93m      ~~[0m
+
+[96msrc/pages/[lang]/[organization]/admin/blog/new.astro[0m:[93m6[0m:[93m7[0m - [93mwarning[0m[90m ts(6133): [0m'id' is declared but its value is never read.
+
+[7m6[0m const id = Astro.params.id ?? '';
+[7m [0m [93m      ~~[0m
+
+[96msrc/pages/[lang]/[organization]/admin/services/index.astro[0m:[93m6[0m:[93m7[0m - [93mwarning[0m[90m ts(6133): [0m'id' is declared but its value is never read.
+
+[7m6[0m const id = Astro.params.id ?? '';
+[7m [0m [93m      ~~[0m
+
+[96msrc/pages/[lang]/[organization]/admin/services/new.astro[0m:[93m6[0m:[93m7[0m - [93mwarning[0m[90m ts(6133): [0m'id' is declared but its value is never read.
+
+[7m6[0m const id = Astro.params.id ?? '';
+[7m [0m [93m      ~~[0m
+
+[96msrc/pages/[lang]/admin/accounting/index.astro[0m:[93m16[0m:[93m40[0m - [93mwarning[0m[90m ts(6133): [0m'adminBase' is declared but its value is never read.
+
+[7m16[0m const { locale, authT, organizationId, adminBase } = result;
+[7m  [0m [93m                                       ~~~~~~~~~[0m
+
+[96msrc/pages/[lang]/admin/banking/ledger.astro[0m:[93m16[0m:[93m40[0m - [93mwarning[0m[90m ts(6133): [0m'adminBase' is declared but its value is never read.
+
+[7m16[0m const { locale, authT, organizationId, adminBase } = result;
+[7m  [0m [93m                                       ~~~~~~~~~[0m
+
+[96msrc/pages/[lang]/admin/banking/settings.astro[0m:[93m18[0m:[93m40[0m - [93mwarning[0m[90m ts(6133): [0m'adminBase' is declared but its value is never read.
+
+[7m18[0m const { locale, authT, organizationId, adminBase } = result;
+[7m  [0m [93m                                       ~~~~~~~~~[0m
+
+[96msrc/pages/[lang]/admin/crm/companies/new.astro[0m:[93m14[0m:[93m24[0m - [93mwarning[0m[90m ts(6133): [0m'organizationId' is declared but its value is never read.
+
+[7m14[0m const { locale, authT, organizationId, adminBase } = result;
+[7m  [0m [93m                       ~~~~~~~~~~~~~~[0m
+
+[96msrc/pages/[lang]/admin/orders/[id].astro[0m:[93m14[0m:[93m24[0m - [93mwarning[0m[90m ts(6133): [0m'organizationId' is declared but its value is never read.
+
+[7m14[0m const { locale, authT, organizationId, adminBase } = result;
+[7m  [0m [93m                       ~~~~~~~~~~~~~~[0m
+
+[96msrc/pages/[lang]/admin/orders/index.astro[0m:[93m15[0m:[93m24[0m - [93mwarning[0m[90m ts(6133): [0m'organizationId' is declared but its value is never read.
+
+[7m15[0m const { locale, authT, organizationId, adminBase } = result;
+[7m  [0m [93m                       ~~~~~~~~~~~~~~[0m
+
+[96msrc/pages/[lang]/admin/purchasing/imports.astro[0m:[93m17[0m:[93m40[0m - [93mwarning[0m[90m ts(6133): [0m'adminBase' is declared but its value is never read.
+
+[7m17[0m const { locale, authT, organizationId, adminBase } = result;
+[7m  [0m [93m                                       ~~~~~~~~~[0m
+
+[96msrc/pages/[lang]/admin/purchasing/reorder.astro[0m:[93m17[0m:[93m40[0m - [93mwarning[0m[90m ts(6133): [0m'adminBase' is declared but its value is never read.
+
+[7m17[0m const { locale, authT, organizationId, adminBase } = result;
+[7m  [0m [93m                                       ~~~~~~~~~[0m
+
+[96msrc/pages/[lang]/admin/purchasing/sepa.astro[0m:[93m18[0m:[93m40[0m - [93mwarning[0m[90m ts(6133): [0m'adminBase' is declared but its value is never read.
+
+[7m18[0m const { locale, authT, organizationId, adminBase } = result;
+[7m  [0m [93m                                       ~~~~~~~~~[0m
+
 [96msrc/pages/[lang]/admin/purchasing/settings.astro[0m:[93m104[0m:[93m40[0m - [93mwarning[0m[90m ts(6133): [0m'index' is declared but its value is never read.
 
 [7m104[0m             {approval.bands.map((band, index) => (
 [7m   [0m [93m                                       ~~~~~[0m
+[96msrc/pages/[lang]/admin/purchasing/settings.astro[0m:[93m16[0m:[93m40[0m - [93mwarning[0m[90m ts(6133): [0m'adminBase' is declared but its value is never read.
+
+[7m16[0m const { locale, authT, organizationId, adminBase } = result;
+[7m  [0m [93m                                       ~~~~~~~~~[0m
+
+[96msrc/pages/[lang]/admin/purchasing/invoices/[id].astro[0m:[93m17[0m:[93m40[0m - [93mwarning[0m[90m ts(6133): [0m'adminBase' is declared but its value is never read.
+
+[7m17[0m const { locale, authT, organizationId, adminBase } = result;
+[7m  [0m [93m                                       ~~~~~~~~~[0m
+[96msrc/pages/[lang]/admin/purchasing/invoices/[id].astro[0m:[93m17[0m:[93m24[0m - [93mwarning[0m[90m ts(6133): [0m'organizationId' is declared but its value is never read.
+
+[7m17[0m const { locale, authT, organizationId, adminBase } = result;
+[7m  [0m [93m                       ~~~~~~~~~~~~~~[0m
+
+[96msrc/pages/[lang]/admin/purchasing/returns/index.astro[0m:[93m15[0m:[93m40[0m - [93mwarning[0m[90m ts(6133): [0m'adminBase' is declared but its value is never read.
+
+[7m15[0m const { locale, authT, organizationId, adminBase } = result;
+[7m  [0m [93m                                       ~~~~~~~~~[0m
+
+[96msrc/pages/[lang]/admin/returns/[id].astro[0m:[93m15[0m:[93m24[0m - [93mwarning[0m[90m ts(6133): [0m'organizationId' is declared but its value is never read.
+
+[7m15[0m const { locale, authT, organizationId, adminBase } = result;
+[7m  [0m [93m                       ~~~~~~~~~~~~~~[0m
+
+[96msrc/pages/[lang]/admin/returns/index.astro[0m:[93m15[0m:[93m24[0m - [93mwarning[0m[90m ts(6133): [0m'organizationId' is declared but its value is never read.
+
+[7m15[0m const { locale, authT, organizationId, adminBase } = result;
+[7m  [0m [93m                       ~~~~~~~~~~~~~~[0m
+
+[96msrc/pages/[lang]/admin/sales/new.astro[0m:[93m13[0m:[93m24[0m - [93mwarning[0m[90m ts(6133): [0m'organizationId' is declared but its value is never read.
+
+[7m13[0m const { locale, authT, organizationId, adminBase } = result;
+[7m  [0m [93m                       ~~~~~~~~~~~~~~[0m
+
+[96msrc/pages/[lang]/admin/sales/fec/index.astro[0m:[93m19[0m:[93m24[0m - [93mwarning[0m[90m ts(6133): [0m'organizationId' is declared but its value is never read.
+
+[7m19[0m const { locale, authT, organizationId, adminBase } = result;
+[7m  [0m [93m                       ~~~~~~~~~~~~~~[0m
 
 [96msrc/pages/[lang]/admin/sales/fx/index.astro[0m:[93m3[0m:[93m1[0m - [93mwarning[0m[90m ts(6133): [0m'Effect' is declared but its value is never read.
 
@@ -400,6 +503,21 @@
 
 [7m13[0m import type { Locale } from "@i18n/config";
 [7m  [0m [93m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[96msrc/pages/[lang]/admin/subscriptions/[id].astro[0m:[93m19[0m:[93m24[0m - [93mwarning[0m[90m ts(6133): [0m'organizationId' is declared but its value is never read.
+
+[7m19[0m const { locale, authT, organizationId, adminBase } = result;
+[7m  [0m [93m                       ~~~~~~~~~~~~~~[0m
+
+[96msrc/pages/[lang]/admin/subscriptions/plans/[id].astro[0m:[93m18[0m:[93m24[0m - [93mwarning[0m[90m ts(6133): [0m'organizationId' is declared but its value is never read.
+
+[7m18[0m const { locale, authT, organizationId, adminBase } = result;
+[7m  [0m [93m                       ~~~~~~~~~~~~~~[0m
+
+[96msrc/pages/[lang]/admin/tax/new.astro[0m:[93m14[0m:[93m24[0m - [93mwarning[0m[90m ts(6133): [0m'organizationId' is declared but its value is never read.
+
+[7m14[0m const { locale, authT, organizationId, adminBase } = result;
+[7m  [0m [93m                       ~~~~~~~~~~~~~~[0m
 
 [96mtests/integration/audit.test.ts[0m:[93m109[0m:[93m11[0m - [93mwarning[0m[90m ts(6133): [0m'db' is declared but its value is never read.
 
@@ -433,8 +551,17 @@
 [7m23[0m import { bookings, bookingsResources } from '@/modules/bookings/schema';
 [7m  [0m [93m                   ~~~~~~~~~~~~~~~~~[0m
 
-Result (2331 files): 
+[96mtests/unit/tenancy-rls-solo-deployment.test.ts[0m:[93m12[0m:[93m34[0m - [93mwarning[0m[90m ts(6133): [0m'user' is declared but its value is never read.
+
+[7m12[0m import { orgModuleSettings, tax, user } from '@/database/schemas';
+[7m  [0m [93m                                 ~~~~[0m
+[96mtests/unit/tenancy-rls-solo-deployment.test.ts[0m:[93m12[0m:[93m29[0m - [93mwarning[0m[90m ts(6133): [0m'tax' is declared but its value is never read.
+
+[7m12[0m import { orgModuleSettings, tax, user } from '@/database/schemas';
+[7m  [0m [93m                            ~~~[0m
+
+Result (2392 files): 
 - 0 errors
 - 0 warnings
-- 94 hints
+- 120 hints
 
