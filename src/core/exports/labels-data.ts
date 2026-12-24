@@ -17,6 +17,13 @@ const parse = (table: string): Readonly<Record<string, Labels>> => {
 };
 
 export const KEY_LABELS = parse(`
+withdrawalExempt|Exempté rétractation|Withdrawal exempt|Exento desistimiento|معفى من الانسحاب
+withdrawalExemptReason|Motif exemption rétractation|Withdrawal exempt reason|Motivo exención desistimiento|سبب الإعفاء من الانسحاب
+sellerSiren|SIREN vendeur|Seller SIREN|SIREN vendedor|رقم SIREN للبائع
+customerSiren|SIREN client|Customer SIREN|SIREN cliente|رقم SIREN للعميل
+deliveryAddress|Adresse de livraison|Delivery address|Dirección de entrega|عنوان التسليم
+operationNature|Nature de opération|Operation nature|Naturaleza de operación|طبيعة العملية
+vatOnDebits|TVA sur les débits|VAT on debits|IVA sobre débitos|ضريبة على المدين
 acceptedAnswers|Réponses acceptées|Accepted answers|Respuestas aceptadas|الإجابات المقبولة
 acceptedPostId|Réponse acceptée (id)|Accepted answer (id)|Respuesta aceptada (id)|الإجابة المقبولة (معرّف)
 account|Compte|Account|Cuenta|الحساب
