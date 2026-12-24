@@ -57,12 +57,10 @@ describe('Phase 0B integration DB & RLS', () => {
     expect(staffA.some((s) => s.jobTitle === 'Directrice')).toBe(true);
 
     // Preuve RLS SQL via polyweb_tenant NOBYPASSRLS
-    const rlsTeamsFromA = await Effect.runPromise(
-      withRlsClient(orgA, async (client) => {
+    const rlsTeamsFromA = await withRlsClient(orgA, async (client) => {
         const r = await client.query<{ id: string }>('SELECT id FROM org_teams WHERE id = ANY($1::text[])', [[teamA.id, teamB.id]]);
         return r.rows.map((row) => row.id);
-      }),
-    );
+      });
     expect(rlsTeamsFromA).toEqual([teamA.id]);
   });
 
@@ -105,12 +103,10 @@ describe('Phase 0B integration DB & RLS', () => {
     expect(orgAPages.map((p) => p.slug)).toContain('cgv');
 
     // Preuve RLS SQL sur pages CMS par org
-    const rlsPagesFromB = await Effect.runPromise(
-      withRlsClient(orgB, async (client) => {
+    const rlsPagesFromB = await withRlsClient(orgB, async (client) => {
         const r = await client.query<{ id: string }>('SELECT id FROM pages WHERE organization_id = $1', [orgA]);
         return r.rows;
-      }),
-    );
+      });
     expect(rlsPagesFromB).toEqual([]);
     expect(pages).toBeDefined();
   });
