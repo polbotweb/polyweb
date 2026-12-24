@@ -2,7 +2,7 @@
 import { requirePermission } from '@/lib/auth-guards';
 import { getDrizzle } from '@database/drizzle';
 import { navigationMenus, navigationItems } from '@database/schemas';
-import { asc, eq, and } from 'drizzle-orm';
+import { asc, eq, and, isNull } from 'drizzle-orm';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import AuthLayout from '@organisms/AuthLayout/AuthLayout.astro';
 import AdminSidebar from '@organisms/AdminSidebar/AdminSidebar.astro';
@@ -16,7 +16,7 @@ const { locale, authT } = result;
 
 const db = getDrizzle();
 
-const menus = await db.select().from(navigationMenus).orderBy(asc(navigationMenus.name));
+const menus = await db.select().from(navigationMenus).where(isNull(navigationMenus.organizationId)).orderBy(asc(navigationMenus.name));
 
 const selectedMenu = Astro.url.searchParams.get('menu') ?? menus[0]?.id ?? '';
 const selectedLocale = Astro.url.searchParams.get('locale') ?? locale;

@@ -2,7 +2,7 @@
 import { requirePermission } from '@/lib/auth-guards';
 import { getDrizzle } from '@database/drizzle';
 import { themeSettings } from '@database/schemas';
-import { asc } from 'drizzle-orm';
+import { asc, isNull } from 'drizzle-orm';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import AuthLayout from '@organisms/AuthLayout/AuthLayout.astro';
 import AdminSidebar from '@organisms/AdminSidebar/AdminSidebar.astro';
@@ -15,7 +15,7 @@ if ('redirect' in result) return result.redirect;
 const { locale, authT } = result;
 
 const db = getDrizzle();
-const themes = await db.select().from(themeSettings).orderBy(asc(themeSettings.name));
+const themes = await db.select().from(themeSettings).where(isNull(themeSettings.organizationId)).orderBy(asc(themeSettings.name));
 ---
 
 <BaseLayout title={authT.admin.cms.theme.title} description={authT.admin.cms.theme.description}>
