@@ -45,6 +45,7 @@ export const sellerProfileOf = (organizationId: string | null) =>
       email: legal.email,
       iban: legal.bankIban,
       bic: legal.bankBic,
+      updatedBy: null,
       createdAt: legal.createdAt,
       updatedAt: legal.updatedAt,
     } satisfies SellerProfileRow;
