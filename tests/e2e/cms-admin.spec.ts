@@ -25,7 +25,8 @@ async function signInAsAdmin(page: import('@playwright/test').Page) {
 
 async function signInWithForm(page: import('@playwright/test').Page) {
   for (let attempt = 0; attempt < 2; attempt++) {
-    await page.goto('/fr/auth/connexion', { waitUntil: 'networkidle' });
+    await page.goto('/fr/auth/connexion', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('input[name="email"]')).toBeVisible({ timeout: 10000 });
     await page.locator('input[name="email"]').fill(SEED_EMAIL);
     await page.locator('input[name="password"]').fill(SEED_PASSWORD);
     const submitBtn = page.locator('button[type="submit"], form button').first();
@@ -34,7 +35,7 @@ async function signInWithForm(page: import('@playwright/test').Page) {
         page.waitForURL(/tableau-de-bord|dashboard/, { timeout: 12000 }),
         submitBtn.click(),
       ]);
-      await page.waitForLoadState('networkidle');
+      await page.waitForLoadState('domcontentloaded');
       return;
     } catch {
       if (attempt === 1) throw new Error('Sign-in failed after 2 attempts');
@@ -59,23 +60,22 @@ test.describe('CMS Site settings page', () => {
   });
 
   test('site page loads successfully', async ({ page }) => {
-    const response = await page.goto('/fr/admin/site');
+    const response = await page.goto('/fr/admin/site', { waitUntil: 'domcontentloaded' });
     expect(response?.ok()).toBeTruthy();
     expect(response?.status()).toBe(200);
   });
 
   test('site page contains settings form', async ({ page }) => {
-    await page.goto('/fr/admin/site');
+    await page.goto('/fr/admin/site', { waitUntil: 'domcontentloaded' });
     // Forms are inside JS-activated tab panels — verify they exist in the DOM
     await expect(page.locator('form').first()).toBeAttached({ timeout: 10000 });
   });
 
   test('site page has tabs for settings and hours', async ({ page }) => {
-    await page.goto('/fr/admin/site');
+    await page.goto('/fr/admin/site', { waitUntil: 'domcontentloaded' });
     // Look for tab-like elements with role or data-attributes
     const tabs = page.locator('[role="tab"], [data-tab], button:has-text("Heures"), button:has-text("Contact"), button:has-text("Social"), a[role="tab"]');
-    const count = await tabs.count();
-    expect(count).toBeGreaterThanOrEqual(1);
+    await expect(tabs.first()).toBeVisible({ timeout: 10000 });
   });
 });
 
@@ -87,13 +87,13 @@ test.describe('CMS Navigation page', () => {
   });
 
   test('navigation page loads successfully', async ({ page }) => {
-    const response = await page.goto('/fr/admin/navigation');
+    const response = await page.goto('/fr/admin/navigation', { waitUntil: 'domcontentloaded' });
     expect(response?.ok()).toBeTruthy();
     expect(response?.status()).toBe(200);
   });
 
   test('navigation page contains management UI', async ({ page }) => {
-    await page.goto('/fr/admin/navigation');
+    await page.goto('/fr/admin/navigation', { waitUntil: 'domcontentloaded' });
     // Navigation uses JS-driven inline editing, not traditional forms
     await expect(page.locator('#cms-nav-data').first()).toBeVisible({ timeout: 10000 });
   });
@@ -107,13 +107,13 @@ test.describe('CMS Theme page', () => {
   });
 
   test('theme page loads successfully', async ({ page }) => {
-    const response = await page.goto('/fr/admin/theme');
+    const response = await page.goto('/fr/admin/theme', { waitUntil: 'domcontentloaded' });
     expect(response?.ok()).toBeTruthy();
     expect(response?.status()).toBe(200);
   });
 
   test('theme page contains form', async ({ page }) => {
-    await page.goto('/fr/admin/theme');
+    await page.goto('/fr/admin/theme', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('form').first()).toBeVisible({ timeout: 10000 });
   });
 });
