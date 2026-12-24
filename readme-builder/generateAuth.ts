@@ -89,6 +89,7 @@ const MULTI_ORG_AND_SOLO: Record<Lang, string> = {
     '#### Defense-in-Depth Isolation (D1)',
     '- **Application layer**: `tenantScope()`, `assertTenantOwnership()`, `tenantPermission()`.',
     '- **PostgreSQL Row-Level Security (`src/database/infra/04-rls.sql`)**: `polyweb_tenant` (`NOBYPASSRLS`), `ENABLE + FORCE ROW LEVEL SECURITY` on all **129+ tenant tables** with `organization_id`. Cross-org reads return 0 rows; cross-org writes fail with SQLSTATE `42501`.',
+"\n#### Phase 0B: Teams, Staff, Pre-packaged Business Roles, Legal Profile, Per-Org CMS & France 2026 Compliance\n- **Teams & Staff (`org_teams`, `org_team_members`, `org_staff_profiles`)**: internal departments and employee profiles (job title, contract type, hourly cost, billable rate, weekly capacity, visibility `public` / `org_only` / `managers_only`) under `/[lang]/organizations/[slug]/admin/{teams,staff}`.\n- **Pre-packaged business roles**: 14 sector presets (`commerce`, `mairie`, `association`, `artisan`, `general`) validated against `statement`, installable in 1 click into `organization_role` and customizable.\n- **Organization legal profile (`org_legal_profiles`)**: full LCEN & fiscal identity feeding 1-click legal page generation (Legal notice, Terms of sale, Privacy, Withdrawal) and invoices.\n- **Per-org CMS (D5)**: `organization_id` + `site_id` on `pages`, `site_settings`, `theme_settings`, `navigation_menus`, and `consent_settings`, rendered on an isolated public frontend `/[lang]/o/[slug]/[pageSlug]`.\n- **France 2026 compliance**: 4 mandatory B2B invoice mentions (seller/buyer SIREN, delivery address if different, operation nature, VAT on debits) in PDF/HTML & Factur-X CII EN 16931; **1-click contract withdrawal button** (EU Directive 2023/2673, mandatory since June 19, 2026) in footer & `/[lang]/withdrawal` with 14-day check, L. 221-28 exemptions, durable receipt & automatic RMA.",
   ].join('\n'),
   es: [
     '### Arquitectura Multi-Organización, Modo Solo, Perfiles de despliegue y RLS PostgreSQL (Fase 0A)',
@@ -97,6 +98,7 @@ const MULTI_ORG_AND_SOLO: Record<Lang, string> = {
     '- **Modo Solo** : espacio personal (`kind = "personal"`) creado automáticamente al registrarse (y backfill en migración `0062`), barra lateral simplificada sin miembros/roles/sitios, y paso a organización de equipo en 1 clic sin migración.',
     '- **14 módulos de negocio + bloques plataforma** disponibles en `/[lang]/organizations/[slug]/admin/*` bajo `requireOrgPermission` y `OrgSidebar` dinámico, con consola Super-Admin (gobernanza, cuotas, módulos por organización y modo supervisión auditado).',
     '- **Aislamiento RLS PostgreSQL (`04-rls.sql`)** : `tenantScope()` + `ENABLE/FORCE ROW LEVEL SECURITY` en las **129+ tablas** con `organization_id` (rol `polyweb_tenant` `NOBYPASSRLS`).',
+"\n- **Fase 0B** : equipos y personal (`org_teams`, `org_staff_profiles`), 14 roles de negocio sectoriales en 1 clic, perfil legal (`org_legal_profiles`) con generador de paginas legales, CMS aislado por organizacion (`/[lang]/o/[slug]`), 4 menciones B2B 2026 en Factur-X y boton de desistimiento en 1 clic (`/[lang]/withdrawal`, junio 2026).",
   ].join('\n'),
   ar: [
     '### بنية تعدد المنظمات، الوضع الفردي، ملفات النشر وعزل PostgreSQL RLS (المرحلة 0A)',
@@ -105,6 +107,7 @@ const MULTI_ORG_AND_SOLO: Record<Lang, string> = {
     '- **الوضع الفردي (Solo)** : مساحة شخصية تُنشأ تلقائياً عند التسجيل (`kind = "personal"`) مع إخفاء واجهات الأعضاء والأدوار، وترقية بنقرة واحدة إلى منظمة فريق دون ترحيل.',
     '- **14 وحدة أعمال + أدوات المنصة** متاحة في `/[lang]/organizations/[slug]/admin/*` عبر `requireOrgPermission` وقائمة `OrgSidebar` ديناميكية، مع وضع إشراف المشرف العام الموثق في سجل التدقيق.',
     '- **عزل PostgreSQL RLS (`04-rls.sql`)** : `tenantScope()` + `ENABLE/FORCE ROW LEVEL SECURITY` على أكثر من **129 جدولاً** يحمل `organization_id`.',
+"\n- **المرحلة 0B** : الفرق والموظفون (`org_teams`, `org_staff_profiles`)، 14 دوراً مهنياً جاهزاً بنقرة واحدة، الملف القانوني (`org_legal_profiles`) مع توليد الصفحات القانونية، نظام محتوى معزول لكل منظمة (`/[lang]/o/[slug]`)، بيانات الفواتير B2B 2026 في Factur-X وزر الانسحاب بنقرة واحدة (`/[lang]/withdrawal`).",
   ].join('\n'),
 };
 

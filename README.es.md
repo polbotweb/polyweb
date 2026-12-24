@@ -512,6 +512,11 @@ data/
   58-annecy-classified-categories.data.ts
   58b-annecy-classified-category-translations.data.ts
   58c-annecy-classified-ads.data.ts
+  59-annecy-org-teams.data.ts
+  59b-annecy-org-team-members.data.ts
+  59c-annecy-org-staff-profiles.data.ts
+  59d-annecy-org-roles.data.ts
+  60-annecy-org-legal-profiles.data.ts
   manifest.ts
 drizzle.ts
 env.ts
@@ -825,6 +830,8 @@ src/middleware.ts
 - **14 módulos de negocio + bloques plataforma** disponibles en `/[lang]/organizations/[slug]/admin/*` bajo `requireOrgPermission` y `OrgSidebar` dinámico, con consola Super-Admin (gobernanza, cuotas, módulos por organización y modo supervisión auditado).
 - **Aislamiento RLS PostgreSQL (`04-rls.sql`)** : `tenantScope()` + `ENABLE/FORCE ROW LEVEL SECURITY` en las **129+ tablas** con `organization_id` (rol `polyweb_tenant` `NOBYPASSRLS`).
 
+- **Fase 0B** : equipos y personal (`org_teams`, `org_staff_profiles`), 14 roles de negocio sectoriales en 1 clic, perfil legal (`org_legal_profiles`) con generador de paginas legales, CMS aislado por organizacion (`/[lang]/o/[slug]`), 4 menciones B2B 2026 en Factur-X y boton de desistimiento en 1 clic (`/[lang]/withdrawal`, junio 2026).
+
 ### Seguridad y auditoría
 
 - Audit trail automático en todas las acciones sensibles
@@ -860,6 +867,7 @@ src/middleware.ts
 - `tests/unit/middleware-timeout.test.ts`
 - `tests/unit/permissions-registry.test.ts`
 - `tests/unit/permissions.test.ts`
+- `tests/unit/phase-0b-tenancy-compliance.test.ts`
 - `tests/unit/production-hardening.test.ts`
 - `tests/unit/rate-limit.test.ts`
 - `tests/unit/tenancy-rls-solo-deployment.test.ts`
@@ -1172,9 +1180,11 @@ taxonomy/
   categories.ts
   index.ts
 tenancy/
+  api-guard.ts
   business-roles.ts
   cms.ts
   deployment.ts
+  i18n-0b.ts
   i18n.ts
   index.ts
   legal.schema.ts
@@ -2094,6 +2104,8 @@ src/pages/
     index.astro
     preferences.astro
     unsubscribe.astro
+  o/
+    [slug]/
   organizations/
     [slug]/
   pay/
@@ -2114,6 +2126,8 @@ src/pages/
     order/
   subscriptions/
     checkout.ts
+    index.astro
+  withdrawal/
     index.astro
 api/
   account/
@@ -2195,6 +2209,8 @@ api/
     index.ts
     openapi.json.ts
     search.ts
+  withdrawal/
+    confirm.ts
 index.astro
 robots.txt.ts
 rss.xml.ts

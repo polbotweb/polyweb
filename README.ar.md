@@ -512,6 +512,11 @@ data/
   58-annecy-classified-categories.data.ts
   58b-annecy-classified-category-translations.data.ts
   58c-annecy-classified-ads.data.ts
+  59-annecy-org-teams.data.ts
+  59b-annecy-org-team-members.data.ts
+  59c-annecy-org-staff-profiles.data.ts
+  59d-annecy-org-roles.data.ts
+  60-annecy-org-legal-profiles.data.ts
   manifest.ts
 drizzle.ts
 env.ts
@@ -825,6 +830,8 @@ src/middleware.ts
 - **14 وحدة أعمال + أدوات المنصة** متاحة في `/[lang]/organizations/[slug]/admin/*` عبر `requireOrgPermission` وقائمة `OrgSidebar` ديناميكية، مع وضع إشراف المشرف العام الموثق في سجل التدقيق.
 - **عزل PostgreSQL RLS (`04-rls.sql`)** : `tenantScope()` + `ENABLE/FORCE ROW LEVEL SECURITY` على أكثر من **129 جدولاً** يحمل `organization_id`.
 
+- **المرحلة 0B** : الفرق والموظفون (`org_teams`, `org_staff_profiles`)، 14 دوراً مهنياً جاهزاً بنقرة واحدة، الملف القانوني (`org_legal_profiles`) مع توليد الصفحات القانونية، نظام محتوى معزول لكل منظمة (`/[lang]/o/[slug]`)، بيانات الفواتير B2B 2026 في Factur-X وزر الانسحاب بنقرة واحدة (`/[lang]/withdrawal`).
+
 ### الأمان والتدقيق
 
 - سجل تدقيق تلقائي على جميع الإجراءات الحساسة
@@ -860,6 +867,7 @@ src/middleware.ts
 - `tests/unit/middleware-timeout.test.ts`
 - `tests/unit/permissions-registry.test.ts`
 - `tests/unit/permissions.test.ts`
+- `tests/unit/phase-0b-tenancy-compliance.test.ts`
 - `tests/unit/production-hardening.test.ts`
 - `tests/unit/rate-limit.test.ts`
 - `tests/unit/tenancy-rls-solo-deployment.test.ts`
@@ -1172,9 +1180,11 @@ taxonomy/
   categories.ts
   index.ts
 tenancy/
+  api-guard.ts
   business-roles.ts
   cms.ts
   deployment.ts
+  i18n-0b.ts
   i18n.ts
   index.ts
   legal.schema.ts
@@ -2094,6 +2104,8 @@ src/pages/
     index.astro
     preferences.astro
     unsubscribe.astro
+  o/
+    [slug]/
   organizations/
     [slug]/
   pay/
@@ -2114,6 +2126,8 @@ src/pages/
     order/
   subscriptions/
     checkout.ts
+    index.astro
+  withdrawal/
     index.astro
 api/
   account/
@@ -2195,6 +2209,8 @@ api/
     index.ts
     openapi.json.ts
     search.ts
+  withdrawal/
+    confirm.ts
 index.astro
 robots.txt.ts
 rss.xml.ts

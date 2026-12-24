@@ -512,6 +512,11 @@ data/
   58-annecy-classified-categories.data.ts
   58b-annecy-classified-category-translations.data.ts
   58c-annecy-classified-ads.data.ts
+  59-annecy-org-teams.data.ts
+  59b-annecy-org-team-members.data.ts
+  59c-annecy-org-staff-profiles.data.ts
+  59d-annecy-org-roles.data.ts
+  60-annecy-org-legal-profiles.data.ts
   manifest.ts
 drizzle.ts
 env.ts
@@ -889,6 +894,7 @@ Accessibles sous `/[lang]/organizations/[slug]/admin/<module>/*`, protégés par
 - `tests/unit/middleware-timeout.test.ts`
 - `tests/unit/permissions-registry.test.ts`
 - `tests/unit/permissions.test.ts`
+- `tests/unit/phase-0b-tenancy-compliance.test.ts`
 - `tests/unit/production-hardening.test.ts`
 - `tests/unit/rate-limit.test.ts`
 - `tests/unit/tenancy-rls-solo-deployment.test.ts`
@@ -1201,9 +1207,11 @@ taxonomy/
   categories.ts
   index.ts
 tenancy/
+  api-guard.ts
   business-roles.ts
   cms.ts
   deployment.ts
+  i18n-0b.ts
   i18n.ts
   index.ts
   legal.schema.ts
@@ -2123,6 +2131,8 @@ src/pages/
     index.astro
     preferences.astro
     unsubscribe.astro
+  o/
+    [slug]/
   organizations/
     [slug]/
   pay/
@@ -2143,6 +2153,8 @@ src/pages/
     order/
   subscriptions/
     checkout.ts
+    index.astro
+  withdrawal/
     index.astro
 api/
   account/
@@ -2224,6 +2236,8 @@ api/
     index.ts
     openapi.json.ts
     search.ts
+  withdrawal/
+    confirm.ts
 index.astro
 robots.txt.ts
 rss.xml.ts
