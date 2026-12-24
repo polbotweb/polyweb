@@ -163,7 +163,7 @@ describe('Phase 0B — Teams, Staff, Business Roles, Legal, 1-Click Withdrawal, 
     expect(xml).toContain('<ram:ShipToTradeParty>');
     expect(xml).toContain('Entrepot Meythet');
     expect(xml).toContain('livraison de biens et prestation de services');
-    expect(xml).toContain("Option pour le paiement de la taxe d'après les débits");
+    expect(xml).toContain("Option pour le paiement de la taxe d&apos;après les débits");
 
     const html = renderSalesDocumentHtml(
       {
