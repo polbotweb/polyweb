@@ -10,7 +10,8 @@ import {
   check,
   jsonb,
 } from "drizzle-orm/pg-core";
-import { user } from "./auth.schema";
+import { organization, user } from "./auth.schema";
+import { sites } from "./content.schema";
 
 // ─── Pages ───────────────────────────────────────────────────────────────────
 // CMS pages. One row per page × locale. Unique on (locale, slug).
@@ -20,6 +21,8 @@ export const pages = pgTable(
     id: text("id")
       .primaryKey()
       .$defaultFn(() => crypto.randomUUID()),
+    organizationId: text("organization_id").references(() => organization.id, { onDelete: "cascade" }),
+    siteId: text("site_id").references(() => sites.id, { onDelete: "cascade" }),
     locale: text("locale").notNull(),
     slug: text("slug").notNull(),
     title: text("title").notNull(),
@@ -45,7 +48,9 @@ export const pages = pgTable(
       .notNull(),
   },
   (table) => [
-    uniqueIndex("pages_locale_slug_uidx").on(table.locale, table.slug),
+    uniqueIndex("pages_tenant_locale_slug_uidx").on(sql`coalesce(${table.organizationId}, '')`, sql`coalesce(${table.siteId}, '')`, table.locale, table.slug),
+    index("pages_org_idx").on(table.organizationId),
+    index("pages_site_idx").on(table.siteId),
     index("pages_locale_idx").on(table.locale),
     index("pages_locale_published_idx").on(table.locale, table.isPublished, table.sortOrder),
     index("pages_deletedAt_idx").on(table.deletedAt),

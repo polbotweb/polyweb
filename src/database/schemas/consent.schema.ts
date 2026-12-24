@@ -1,10 +1,14 @@
+import { sql } from "drizzle-orm";
 import {
   pgTable,
+  index,
   text,
   timestamp,
   boolean,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
+import { organization } from "./auth.schema";
+import { sites } from "./content.schema";
 
 // ─── Cookie Consent Settings ────────────────────────────────────────────────
 // One row per locale. Stores all CMS-editable texts for the cookie consent banner.
@@ -14,6 +18,8 @@ export const consentSettings = pgTable(
     id: text("id")
       .primaryKey()
       .$defaultFn(() => crypto.randomUUID()),
+    organizationId: text("organization_id").references(() => organization.id, { onDelete: "cascade" }),
+    siteId: text("site_id").references(() => sites.id, { onDelete: "cascade" }),
     locale: text("locale").notNull(),
 
     // ── Banner content ──
@@ -47,5 +53,8 @@ export const consentSettings = pgTable(
       .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
   },
-  (table) => [uniqueIndex("consent_settings_locale_uidx").on(table.locale)],
+  (table) => [
+    uniqueIndex("consent_settings_tenant_locale_uidx").on(sql`coalesce(${table.organizationId}, '')`, sql`coalesce(${table.siteId}, '')`, table.locale),
+    index("consent_settings_org_idx").on(table.organizationId),
+  ],
 );

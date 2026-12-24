@@ -9,6 +9,8 @@ import {
   check,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
+import { organization } from "./auth.schema";
+import { sites } from "./content.schema";
 
 // ─── Site Settings ───────────────────────────────────────────────────────────
 // One row per locale. Stores site identity, SEO defaults, and branding assets.
@@ -18,6 +20,8 @@ export const siteSettings = pgTable(
     id: text("id")
       .primaryKey()
       .$defaultFn(() => crypto.randomUUID()),
+    organizationId: text("organization_id").references(() => organization.id, { onDelete: "cascade" }),
+    siteId: text("site_id").references(() => sites.id, { onDelete: "cascade" }),
     locale: text("locale").notNull(),
     siteName: text("site_name").notNull(),
     siteDescription: text("site_description"),
@@ -47,7 +51,10 @@ export const siteSettings = pgTable(
       .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
   },
-  (table) => [uniqueIndex("site_settings_locale_uidx").on(table.locale)],
+  (table) => [
+    uniqueIndex("site_settings_tenant_locale_uidx").on(sql`coalesce(${table.organizationId}, '')`, sql`coalesce(${table.siteId}, '')`, table.locale),
+    index("site_settings_org_idx").on(table.organizationId),
+  ],
 );
 
 // ─── Social Links ────────────────────────────────────────────────────────────
@@ -58,6 +65,8 @@ export const socialLinks = pgTable(
     id: text("id")
       .primaryKey()
       .$defaultFn(() => crypto.randomUUID()),
+    organizationId: text("organization_id").references(() => organization.id, { onDelete: "cascade" }),
+    siteId: text("site_id").references(() => sites.id, { onDelete: "cascade" }),
     platform: text("platform").notNull(),
     url: text("url").notNull(),
     icon: text("icon"),
@@ -71,17 +80,22 @@ export const socialLinks = pgTable(
       .notNull(),
   },
   (table) => [
-    uniqueIndex("social_links_platform_uidx").on(table.platform),
+    uniqueIndex("social_links_tenant_platform_uidx").on(sql`coalesce(${table.organizationId}, '')`, sql`coalesce(${table.siteId}, '')`, table.platform),
+    index("social_links_org_idx").on(table.organizationId),
     index("social_links_sortOrder_idx").on(table.sortOrder),
   ],
 );
 
 // ─── Contact Info ────────────────────────────────────────────────────────────
 // Single row. Global contact details for the business.
-export const contactInfo = pgTable("contact_info", {
+export const contactInfo = pgTable(
+  "contact_info",
+  {
   id: text("id")
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID()),
+  organizationId: text("organization_id").references(() => organization.id, { onDelete: "cascade" }),
+  siteId: text("site_id").references(() => sites.id, { onDelete: "cascade" }),
   email: text("email"),
   phone: text("phone"),
   address: text("address"),
@@ -96,7 +110,9 @@ export const contactInfo = pgTable("contact_info", {
     .defaultNow()
     .$onUpdate(() => /* @__PURE__ */ new Date())
     .notNull(),
-});
+  },
+  (table) => [index("contact_info_org_idx").on(table.organizationId)],
+);
 
 // ─── Opening Hours ───────────────────────────────────────────────────────────
 // One row per day of the week (0=Monday … 6=Sunday).
@@ -107,6 +123,8 @@ export const openingHours = pgTable(
     id: text("id")
       .primaryKey()
       .$defaultFn(() => crypto.randomUUID()),
+    organizationId: text("organization_id").references(() => organization.id, { onDelete: "cascade" }),
+    siteId: text("site_id").references(() => sites.id, { onDelete: "cascade" }),
     dayOfWeek: integer("day_of_week").notNull(),
     openTime: text("open_time"),
     closeTime: text("close_time"),
@@ -123,7 +141,8 @@ export const openingHours = pgTable(
       .notNull(),
   },
   (table) => [
-    uniqueIndex("opening_hours_day_uidx").on(table.dayOfWeek),
+    uniqueIndex("opening_hours_tenant_day_uidx").on(sql`coalesce(${table.organizationId}, '')`, sql`coalesce(${table.siteId}, '')`, table.dayOfWeek),
+    index("opening_hours_org_idx").on(table.organizationId),
     check("opening_hours_day_range", sql`${table.dayOfWeek} >= 0 AND ${table.dayOfWeek} <= 6`),
     check("opening_hours_midday_consistency",
       sql`NOT ${table.hasMiddayBreak} OR (${table.afternoonOpen} IS NOT NULL AND ${table.afternoonClose} IS NOT NULL)`),
@@ -139,6 +158,8 @@ export const themeSettings = pgTable(
     id: text("id")
       .primaryKey()
       .$defaultFn(() => crypto.randomUUID()),
+    organizationId: text("organization_id").references(() => organization.id, { onDelete: "cascade" }),
+    siteId: text("site_id").references(() => sites.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     isActive: boolean("is_active").default(false).notNull(),
     // Full token maps stored as JSON — the primary source of truth
@@ -162,8 +183,9 @@ export const themeSettings = pgTable(
       .notNull(),
   },
   (table) => [
-    uniqueIndex("theme_settings_name_uidx").on(table.name),
+    uniqueIndex("theme_settings_tenant_name_uidx").on(sql`coalesce(${table.organizationId}, '')`, sql`coalesce(${table.siteId}, '')`, table.name),
+    index("theme_settings_org_idx").on(table.organizationId),
     index("theme_settings_isActive_idx").on(table.isActive),
-    uniqueIndex("theme_one_active_uidx").on(table.isActive).where(sql`${table.isActive} = true`),
+    uniqueIndex("theme_one_active_uidx").on(sql`coalesce(${table.organizationId}, '')`, sql`coalesce(${table.siteId}, '')`, table.isActive).where(sql`${table.isActive} = true`),
   ],
 );

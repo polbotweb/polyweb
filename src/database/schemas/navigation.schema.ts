@@ -1,4 +1,6 @@
 import { relations, sql } from "drizzle-orm";
+import { organization } from "./auth.schema";
+import { sites } from "./content.schema";
 import {
   pgTable,
   text,
@@ -19,6 +21,8 @@ export const navigationMenus = pgTable(
     id: text("id")
       .primaryKey()
       .$defaultFn(() => crypto.randomUUID()),
+    organizationId: text("organization_id").references(() => organization.id, { onDelete: "cascade" }),
+    siteId: text("site_id").references(() => sites.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     description: text("description"),
     isVisible: boolean("is_visible").default(true).notNull(),
@@ -30,7 +34,10 @@ export const navigationMenus = pgTable(
       .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
   },
-  (table) => [uniqueIndex("navigation_menus_name_uidx").on(table.name)],
+  (table) => [
+    uniqueIndex("navigation_menus_tenant_name_uidx").on(sql`coalesce(${table.organizationId}, '')`, sql`coalesce(${table.siteId}, '')`, table.name),
+    index("navigation_menus_org_idx").on(table.organizationId),
+  ],
 );
 
 // ─── Navigation Items ────────────────────────────────────────────────────────

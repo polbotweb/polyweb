@@ -6,3 +6,8 @@ export * from './personal';
 export * from './deployment';
 export * from './supervision';
 export * from './i18n';
+export * from './staff';
+export * from './business-roles';
+export * from './legal';
+export * from './cms';
+export * from './withdrawal';
