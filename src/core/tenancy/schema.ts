@@ -85,3 +85,7 @@ export const platformDeploymentSettings = pgTable('platform_deployment_settings'
 });
 
 export type PlatformDeploymentSettingsRow = typeof platformDeploymentSettings.$inferSelect;
+
+export * from './staff.schema';
+export * from './legal.schema';
+export * from './withdrawal.schema';

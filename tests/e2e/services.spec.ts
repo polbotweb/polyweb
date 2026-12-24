@@ -21,9 +21,29 @@ let seeded: SeedState;
 function parseSetCookie(header: string) { const [pair] = header.split(';'); const separator = pair.indexOf('='); return { name: pair.slice(0, separator), value: pair.slice(separator + 1), url: BASE_URL }; }
 async function createAdminStorageState(browser: import('@playwright/test').Browser) {
   const context = await browser.newContext();
-  const response = await fetch(`${BASE_URL}/api/auth/sign-in/email`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: BASE_URL }, body: JSON.stringify({ email: SEED_EMAIL, password: SEED_PASSWORD }), redirect: 'manual' });
-  const setCookie = response.headers.getSetCookie(); if (!setCookie.length) throw new Error('No session cookie returned for seeded admin user');
-  await context.addCookies(setCookie.map(parseSetCookie)); const state = await context.storageState(); await context.close(); return state;
+  try {
+    let setCookie: string[] = [];
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const response = await fetch(`${BASE_URL}/api/auth/sign-in/email`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: BASE_URL },
+        body: JSON.stringify({ email: SEED_EMAIL, password: SEED_PASSWORD }),
+        redirect: 'manual',
+      });
+      if (response.status === 429 && attempt < 4) {
+        const retryAfter = Number(response.headers.get('retry-after') ?? response.headers.get('x-retry-after') ?? '0');
+        await new Promise((r) => setTimeout(r, Math.max(retryAfter * 1000, 4000) + 250));
+        continue;
+      }
+      setCookie = response.headers.getSetCookie();
+      if (setCookie.length) break;
+    }
+    if (!setCookie.length) throw new Error('No session cookie returned for seeded admin user');
+    await context.addCookies(setCookie.map(parseSetCookie));
+    return await context.storageState();
+  } finally {
+    await context.close();
+  }
 }
 async function serviceStatus(serviceId: string): Promise<ServiceStatus> { const [row] = await db!.select({ status: schema!.services.status }).from(schema!.services).where(eqOp(schema!.services.id, serviceId)).limit(1); if (!row) throw new Error(`Service ${serviceId} not found`); return row.status as ServiceStatus; }
 
@@ -65,58 +85,69 @@ test.describe.serial('Services surfaces', () => {
   });
 
   test('global public list, category and detail stay tenant-scoped and canonical', async ({ page }) => {
-    const listResponse = await page.goto(`/fr/services?search=${encodeURIComponent(seeded.globalServiceTitle + ' fr')}`, { waitUntil: 'networkidle' }); expect(listResponse?.status()).toBe(200); await expect(page.getByRole('link', { name: `${seeded.globalServiceTitle} fr` }).first()).toBeVisible(); await expect(page.getByRole('link', { name: `${seeded.orgServiceTitle} fr` })).toHaveCount(0);
-    const categoryResponse = await page.goto(`/fr/services/category/${seeded.globalCategorySlug}-fr`, { waitUntil: 'networkidle' }); expect(categoryResponse?.status()).toBe(200); await expect(page.getByRole('heading', { name: 'Global Services fr' })).toBeVisible();
-    const detail = await page.goto(`/fr/services/${seeded.globalServiceSlug}-fr`, { waitUntil: 'networkidle' }); expect(detail?.status()).toBe(200); await expect(page.getByRole('heading', { name: `${seeded.globalServiceTitle} fr` })).toBeVisible();
-    const canonical = await page.goto(`/fr/services/category/${seeded.globalCategorySlug}-fr/${seeded.globalServiceSlug}-fr`, { waitUntil: 'networkidle' }); expect(canonical?.status()).toBe(200); await expect(page).toHaveURL(new RegExp(`/fr/services/category/${seeded.globalCategorySlug}-fr/${seeded.globalServiceSlug}-fr$`));
-    const wrongCategory = await page.goto(`/fr/services/category/not-the-category/${seeded.globalServiceSlug}-fr`, { waitUntil: 'networkidle' }); expect(wrongCategory?.request().redirectedFrom()).not.toBeNull(); /* goto renvoie la réponse finale (200) : on vérifie qu'une redirection a eu lieu */ await expect(page).toHaveURL(new RegExp(`/fr/services/category/${seeded.globalCategorySlug}-fr/${seeded.globalServiceSlug}-fr$`));
+    const listResponse = await page.goto(`/fr/services?search=${encodeURIComponent(seeded.globalServiceTitle + ' fr')}`, { waitUntil: 'domcontentloaded' }); expect(listResponse?.status()).toBe(200); await expect(page.getByRole('link', { name: `${seeded.globalServiceTitle} fr` }).first()).toBeVisible(); await expect(page.getByRole('link', { name: `${seeded.orgServiceTitle} fr` })).toHaveCount(0);
+    const categoryResponse = await page.goto(`/fr/services/category/${seeded.globalCategorySlug}-fr`, { waitUntil: 'domcontentloaded' }); expect(categoryResponse?.status()).toBe(200); await expect(page.getByRole('heading', { name: 'Global Services fr' })).toBeVisible();
+    const detail = await page.goto(`/fr/services/${seeded.globalServiceSlug}-fr`, { waitUntil: 'domcontentloaded' }); expect(detail?.status()).toBe(200); await expect(page.getByRole('heading', { name: `${seeded.globalServiceTitle} fr` })).toBeVisible();
+    const canonical = await page.goto(`/fr/services/category/${seeded.globalCategorySlug}-fr/${seeded.globalServiceSlug}-fr`, { waitUntil: 'domcontentloaded' }); expect(canonical?.status()).toBe(200); await expect(page).toHaveURL(new RegExp(`/fr/services/category/${seeded.globalCategorySlug}-fr/${seeded.globalServiceSlug}-fr$`));
+    const wrongCategory = await page.goto(`/fr/services/category/not-the-category/${seeded.globalServiceSlug}-fr`, { waitUntil: 'domcontentloaded' }); expect(wrongCategory?.request().redirectedFrom()).not.toBeNull(); /* goto renvoie la réponse finale (200) : on vérifie qu'une redirection a eu lieu */ await expect(page).toHaveURL(new RegExp(`/fr/services/category/${seeded.globalCategorySlug}-fr/${seeded.globalServiceSlug}-fr$`));
   });
 
-  for (const locale of LOCALES) test(`renders localized public service in ${locale}`, async ({ page }) => { const response = await page.goto(`/${locale}/services/${seeded.globalServiceSlug}-${locale}`, { waitUntil: 'networkidle' }); expect(response?.status()).toBe(200); await expect(page.getByRole('heading', { name: `${seeded.globalServiceTitle} ${locale}` })).toBeVisible(); if (locale === 'ar') await expect(page.locator('html')).toHaveAttribute('dir', 'rtl'); });
+  for (const locale of LOCALES) test(`renders localized public service in ${locale}`, async ({ page }) => { const response = await page.goto(`/${locale}/services/${seeded.globalServiceSlug}-${locale}`, { waitUntil: 'domcontentloaded' }); expect(response?.status()).toBe(200); await expect(page.getByRole('heading', { name: `${seeded.globalServiceTitle} ${locale}` })).toBeVisible(); if (locale === 'ar') await expect(page.locator('html')).toHaveAttribute('dir', 'rtl'); });
 
   test('organization public surfaces isolate tenant and keep organization routes', async ({ page }) => {
-    const response = await page.goto(`/fr/${seeded.orgSlug}/services`, { waitUntil: 'networkidle' }); expect(response?.status()).toBe(200); await expect(page.getByRole('link', { name: `${seeded.orgServiceTitle} fr` }).first()).toBeVisible(); await expect(page.getByRole('link', { name: `${seeded.globalServiceTitle} fr` })).toHaveCount(0);
-    const category = await page.goto(`/fr/${seeded.orgSlug}/services/category/${seeded.orgCategorySlug}-fr`, { waitUntil: 'networkidle' }); expect(category?.status()).toBe(200); await expect(page.getByRole('heading', { name: 'Org Services fr' })).toBeVisible();
-    const detail = await page.goto(`/fr/${seeded.orgSlug}/services/category/${seeded.orgCategorySlug}-fr/${seeded.orgServiceSlug}-fr`, { waitUntil: 'networkidle' }); expect(detail?.status()).toBe(200); await expect(page.getByRole('heading', { name: `${seeded.orgServiceTitle} fr` })).toBeVisible();
+    const response = await page.goto(`/fr/${seeded.orgSlug}/services`, { waitUntil: 'domcontentloaded' }); expect(response?.status()).toBe(200); await expect(page.getByRole('link', { name: `${seeded.orgServiceTitle} fr` }).first()).toBeVisible(); await expect(page.getByRole('link', { name: `${seeded.globalServiceTitle} fr` })).toHaveCount(0);
+    const category = await page.goto(`/fr/${seeded.orgSlug}/services/category/${seeded.orgCategorySlug}-fr`, { waitUntil: 'domcontentloaded' }); expect(category?.status()).toBe(200); await expect(page.getByRole('heading', { name: 'Org Services fr' })).toBeVisible();
+    const detail = await page.goto(`/fr/${seeded.orgSlug}/services/category/${seeded.orgCategorySlug}-fr/${seeded.orgServiceSlug}-fr`, { waitUntil: 'domcontentloaded' }); expect(detail?.status()).toBe(200); await expect(page.getByRole('heading', { name: `${seeded.orgServiceTitle} fr` })).toBeVisible();
   });
 
   test('global and organization admin expose the same resource grammar with tenant isolation', async ({ browser }) => {
     const context = await browser.newContext({ storageState: adminStorageState ?? undefined }); const page = await context.newPage();
-    const globalResponse = await page.goto('/fr/admin/services', { waitUntil: 'networkidle' }); expect(globalResponse?.status()).toBe(200); await expect(page.getByRole('heading', { name: /Services/i }).first()).toBeVisible(); await expect(page.getByRole('link', { name: `${seeded.globalServiceTitle} fr` }).first()).toBeVisible(); await expect(page.getByRole('link', { name: `${seeded.orgServiceTitle} fr` })).toHaveCount(0);
+    const globalResponse = await page.goto('/fr/admin/services', { waitUntil: 'domcontentloaded' }); expect(globalResponse?.status()).toBe(200); await expect(page.getByRole('heading', { name: /Services/i }).first()).toBeVisible(); await expect(page.getByRole('link', { name: `${seeded.globalServiceTitle} fr` }).first()).toBeVisible(); await expect(page.getByRole('link', { name: `${seeded.orgServiceTitle} fr` })).toHaveCount(0);
     await expect(page.locator('[data-services-admin-workspace]')).toHaveAttribute('data-organization-id', '');
-    const orgResponse = await page.goto(`/fr/organizations/${seeded.orgSlug}/admin/services`, { waitUntil: 'networkidle' }); expect(orgResponse?.status()).toBe(200); await expect(page.getByRole('link', { name: `${seeded.orgServiceTitle} fr` }).first()).toBeVisible(); await expect(page.getByRole('link', { name: `${seeded.globalServiceTitle} fr` })).toHaveCount(0); await expect(page.locator('[data-services-admin-workspace]')).toHaveAttribute('data-organization-id', seeded.orgId); await context.close();
+    const orgResponse = await page.goto(`/fr/organizations/${seeded.orgSlug}/admin/services`, { waitUntil: 'domcontentloaded' }); expect(orgResponse?.status()).toBe(200); await expect(page.getByRole('link', { name: `${seeded.orgServiceTitle} fr` }).first()).toBeVisible(); await expect(page.getByRole('link', { name: `${seeded.globalServiceTitle} fr` })).toHaveCount(0); await expect(page.locator('[data-services-admin-workspace]')).toHaveAttribute('data-organization-id', seeded.orgId); await context.close();
   });
 
   test('global admin create surface and localized editor are reachable', async ({ browser }) => {
     const context = await browser.newContext({ storageState: adminStorageState ?? undefined }); const page = await context.newPage();
-    const response = await page.goto('/fr/admin/services/new', { waitUntil: 'networkidle' }); expect(response?.status()).toBe(200); await expect(page.getByRole('heading', { name: /service/i }).first()).toBeVisible(); await expect(page.locator('[data-service-form]')).toBeVisible();
-    await page.goto(`/fr/admin/services/${seeded.draftServiceId}/edit`, { waitUntil: 'networkidle' }); expect(page.url()).toContain(`/fr/admin/services/${seeded.draftServiceId}/edit`); await expect(page.locator('[data-service-form]')).toBeVisible(); await expect(page.getByRole('link', { name: /EN|English/i }).first()).toBeVisible(); await context.close();
+    const response = await page.goto('/fr/admin/services/new', { waitUntil: 'domcontentloaded' }); expect(response?.status()).toBe(200); await expect(page.getByRole('heading', { name: /service/i }).first()).toBeVisible(); await expect(page.locator('[data-service-form]')).toBeVisible();
+    await page.goto(`/fr/admin/services/${seeded.draftServiceId}/edit`, { waitUntil: 'domcontentloaded' }); expect(page.url()).toContain(`/fr/admin/services/${seeded.draftServiceId}/edit`); await expect(page.locator('[data-service-form]')).toBeVisible(); await expect(page.getByRole('link', { name: /EN|English/i }).first()).toBeVisible(); await context.close();
   });
 
   test('organization admin create/edit surfaces preserve organization context', async ({ browser }) => {
-    const context = await browser.newContext({ storageState: adminStorageState ?? undefined }); const page = await context.newPage();
-    const newResponse = await page.goto(`/fr/organizations/${seeded.orgSlug}/admin/services/new`, { waitUntil: 'networkidle' }); expect(newResponse?.status()).toBe(200); await expect(page.locator('[data-service-form] input[name="organizationId"]')).toHaveValue(seeded.orgId);
-    const editResponse = await page.goto(`/fr/organizations/${seeded.orgSlug}/admin/services/${seeded.orgServiceId}/edit`, { waitUntil: 'networkidle' }); expect(editResponse?.status()).toBe(200); await expect(page.locator('[data-service-form] input[name="organizationId"]')).toHaveValue(seeded.orgId); await context.close();
+    const context = await browser.newContext({ storageState: adminStorageState ?? undefined });
+    try {
+      const page = await context.newPage();
+      const newResponse = await page.goto(`/fr/organizations/${seeded.orgSlug}/admin/services/new`, { waitUntil: 'domcontentloaded' });
+      expect(newResponse?.status()).toBe(200);
+      await expect(page.locator('[data-service-form]')).toBeVisible();
+      await expect(page.locator('[data-service-form] input[name="organizationId"]')).toHaveValue(seeded.orgId);
+      const editResponse = await page.goto(`/fr/organizations/${seeded.orgSlug}/admin/services/${seeded.orgServiceId}/edit`, { waitUntil: 'domcontentloaded' });
+      expect(editResponse?.status()).toBe(200);
+      await expect(page.locator('[data-service-form]')).toBeVisible();
+      await expect(page.locator('[data-service-form] input[name="organizationId"]')).toHaveValue(seeded.orgId);
+    } finally {
+      await context.close();
+    }
   });
 
   test('admin filters persist URL state', async ({ browser }) => {
     const context = await browser.newContext({ storageState: adminStorageState ?? undefined }); const page = await context.newPage();
-    await page.goto(`/fr/admin/services?status=DRAFT&categoryId=${seeded.globalCategoryId}&featured=true&mobile=true&sortBy=priceMinor&sortOrder=asc&page=1`, { waitUntil: 'networkidle' });
+    await page.goto(`/fr/admin/services?status=DRAFT&categoryId=${seeded.globalCategoryId}&featured=true&mobile=true&sortBy=priceMinor&sortOrder=asc&page=1`, { waitUntil: 'domcontentloaded' });
     await expect(page.locator('select[name="status"]')).toHaveValue('DRAFT'); await expect(page.locator('select[name="categoryId"]')).toHaveValue(seeded.globalCategoryId); await expect(page.locator('input[name="featured"]')).toBeChecked(); await expect(page.locator('input[name="mobile"]')).toBeChecked(); await expect(page.locator('select[name="sortBy"]')).toHaveValue('priceMinor'); await expect(page.locator('select[name="sortOrder"]')).toHaveValue('asc'); await context.close();
   });
 
   test('admin taxonomy and moderation workspace are exposed', async ({ browser }) => {
-    const context = await browser.newContext({ storageState: adminStorageState ?? undefined }); const page = await context.newPage(); await page.goto('/fr/admin/services', { waitUntil: 'networkidle' });
+    const context = await browser.newContext({ storageState: adminStorageState ?? undefined }); const page = await context.newPage(); await page.goto('/fr/admin/services', { waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('tab', { name: /catég|categor|categoría|الفئات/i }).first()).toBeVisible(); await expect(page.getByRole('tab', { name: /modér|moder|moderación|الإشراف/i }).first()).toBeVisible(); await expect(page.getByRole('tab', { name: /stat|stats|إحصاء/i }).first()).toBeVisible(); await context.close();
   });
 
   test('admin lifecycle preserves the explicit state machine', async ({ browser }) => {
-    const context = await browser.newContext({ storageState: adminStorageState ?? undefined }); const page = await context.newPage(); await page.goto('/fr/admin/services', { waitUntil: 'networkidle' });
+    const context = await browser.newContext({ storageState: adminStorageState ?? undefined }); const page = await context.newPage(); await page.goto('/fr/admin/services', { waitUntil: 'domcontentloaded' });
     const row = page.locator(`tr:has([data-id="${seeded.draftServiceId}"])`); await expect(row).toHaveCount(1);
-    await row.locator(`[data-action="publish"][data-id="${seeded.draftServiceId}"]`).click(); await page.waitForLoadState('networkidle'); await expect.poll(() => serviceStatus(seeded.draftServiceId)).toBe('PUBLISHED');
-    await page.locator(`tr:has([data-id="${seeded.draftServiceId}"]) [data-action="unpublish"][data-id="${seeded.draftServiceId}"]`).click(); await page.waitForLoadState('networkidle'); await expect.poll(() => serviceStatus(seeded.draftServiceId)).toBe('DRAFT');
+    await row.locator(`[data-action="publish"][data-id="${seeded.draftServiceId}"]`).click(); await expect.poll(() => serviceStatus(seeded.draftServiceId)).toBe('PUBLISHED');
+    await page.locator(`tr:has([data-id="${seeded.draftServiceId}"]) [data-action="unpublish"][data-id="${seeded.draftServiceId}"]`).click(); await expect.poll(() => serviceStatus(seeded.draftServiceId)).toBe('DRAFT');
     page.once('dialog', (dialog) => void dialog.accept()); // confirmation native de l'archivage
-    await page.locator(`tr:has([data-id="${seeded.draftServiceId}"]) [data-action="archive"][data-id="${seeded.draftServiceId}"]`).click(); await page.waitForLoadState('networkidle'); await expect.poll(() => serviceStatus(seeded.draftServiceId)).toBe('ARCHIVED');
-    await page.locator(`tr:has([data-id="${seeded.draftServiceId}"]) [data-action="restore"][data-id="${seeded.draftServiceId}"]`).click(); await page.waitForLoadState('networkidle'); await expect.poll(() => serviceStatus(seeded.draftServiceId)).toBe('DRAFT'); await context.close();
+    await page.locator(`tr:has([data-id="${seeded.draftServiceId}"]) [data-action="archive"][data-id="${seeded.draftServiceId}"]`).click(); await expect.poll(() => serviceStatus(seeded.draftServiceId)).toBe('ARCHIVED');
+    await page.locator(`tr:has([data-id="${seeded.draftServiceId}"]) [data-action="restore"][data-id="${seeded.draftServiceId}"]`).click(); await expect.poll(() => serviceStatus(seeded.draftServiceId)).toBe('DRAFT'); await context.close();
   });
 });

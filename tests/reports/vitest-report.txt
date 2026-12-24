@@ -1,6 +1,6 @@
 ════════════════════════════════════════════════════════════════════════════════
   VITEST UNIT & INTEGRATION TEST REPORT
-  Generated: 2026-12-23 23:38:17
+  Generated: 2026-12-24 11:51:09
 ════════════════════════════════════════════════════════════════════════════════
 
   ✅ tests/integration/audit-append-only.test.ts  (4/4 passed)
@@ -54,6 +54,7 @@
   ✅ tests/integration/pages-bulk-core.test.ts  (4/4 passed)
   ✅ tests/integration/pages-facets.test.ts  (5/5 passed)
   ✅ tests/integration/payments.test.ts  (7/7 passed)
+  ✅ tests/integration/phase-0b-rls-cms-compliance.test.ts  (3/3 passed)
   ✅ tests/integration/portal.test.ts  (8/8 passed)
   ✅ tests/integration/purchasing-invoices.test.ts  (4/4 passed)
   ✅ tests/integration/purchasing-module.test.ts  (5/5 passed)
@@ -168,6 +169,7 @@
   ✅ tests/unit/pdf-puppeteer.test.ts  (3/3 passed)
   ✅ tests/unit/permissions-registry.test.ts  (3/3 passed)
   ✅ tests/unit/permissions.test.ts  (37/37 passed)
+  ✅ tests/unit/phase-0b-tenancy-compliance.test.ts  (7/7 passed)
   ✅ tests/unit/port-guard.test.ts  (2/2 passed)
   ✅ tests/unit/portal-ownership.test.ts  (6/6 passed)
   ✅ tests/unit/production-hardening.test.ts  (9/9 passed)
@@ -226,6 +228,8 @@
   ✅ tests/unit/bookings/domain.test.ts  (5/5 passed)
   ✅ tests/unit/bookings/guest.test.ts  (7/7 passed)
   ✅ tests/unit/bookings/scheduling.test.ts  (5/5 passed)
+  ✅ tests/unit/classifieds/i18n.test.ts  (1/1 passed)
+  ✅ tests/unit/classifieds/rules.test.ts  (7/7 passed)
   ✅ tests/unit/cms/admin-filter-contract.test.ts  (2/2 passed)
   ✅ tests/unit/cms/admin-module-contract.test.ts  (3/3 passed)
   ✅ tests/unit/cms/capabilities.test.ts  (2/2 passed)
@@ -234,8 +238,6 @@
   ✅ tests/unit/cms/module-registry.test.ts  (2/2 passed)
   ✅ tests/unit/cms/resource-contract.test.ts  (6/6 passed)
   ✅ tests/unit/cms/workflow.test.ts  (4/4 passed)
-  ✅ tests/unit/classifieds/i18n.test.ts  (1/1 passed)
-  ✅ tests/unit/classifieds/rules.test.ts  (7/7 passed)
   ✅ tests/unit/core/category-taxonomy.test.ts  (5/5 passed)
   ✅ tests/unit/core/documents.test.ts  (9/9 passed)
   ✅ tests/unit/core/einvoice-pdfa.test.ts  (4/4 passed)
@@ -261,7 +263,7 @@
   ✅ tests/unit/forums/rules.test.ts  (11/11 passed)
   ✅ tests/unit/fx/fx.test.ts  (6/6 passed)
   ✅ tests/unit/hardening/backup-schedule.test.ts  (4/4 passed)
-  ✅ tests/unit/hardening/csrf-contract.test.ts  (51/51 passed)
+  ✅ tests/unit/hardening/csrf-contract.test.ts  (62/62 passed)
   ✅ tests/unit/hardening/deliverability.test.ts  (7/7 passed)
   ✅ tests/unit/hardening/headers-boot.test.ts  (14/14 passed)
   ✅ tests/unit/hardening/ops-core.test.ts  (24/24 passed)
@@ -301,21 +303,21 @@
   ✅ tests/unit/services/urls.test.ts  (3/3 passed)
   ✅ tests/unit/services/validation.test.ts  (6/6 passed)
   ✅ tests/unit/services/workflow.test.ts  (3/3 passed)
-  ✅ tests/unit/subscriptions/lifecycle.test.ts  (8/8 passed)
   ✅ tests/unit/shop/checkout-domain.test.ts  (12/12 passed)
   ✅ tests/unit/shop/returns-domain.test.ts  (7/7 passed)
+  ✅ tests/unit/subscriptions/lifecycle.test.ts  (8/8 passed)
   ✅ tests/unit/webhooks/signing-ssrf.test.ts  (7/7 passed)
 
 ════════════════════════════════════════════════════════════════════════════════
   SUMMARY
 ════════════════════════════════════════════════════════════════════════════════
 
-  Total tests:   2750
-  Passed:        2749  ✅
+  Total tests:   2771
+  Passed:        2770  ✅
   Failed:        0  
   Skipped:       1
-  Duration:      43s
+  Duration:      44s
 
 ════════════════════════════════════════════════════════════════════════════════
-  END OF REPORT — 2749/2750 passed
+  END OF REPORT — 2770/2771 passed
 ════════════════════════════════════════════════════════════════════════════════

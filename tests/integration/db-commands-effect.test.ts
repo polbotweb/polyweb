@@ -14,7 +14,9 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
-import { readdirSync } from 'node:fs';
+import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import pg from 'pg';
 import 'dotenv/config';
 
@@ -133,9 +135,14 @@ describe('commandes db:* Effect (base jetable)', () => {
   }, 180_000);
 
   it('db:generate : régénère la baseline unique pré-production 0000_baseline.sql', () => {
-    expect(cmd('db.generate.ts', '\n').replace(/\x1b\[[0-9;]*m/g, '')).toContain('Baseline unique générée');
-    const sqlFiles = readdirSync('src/database/migrations').filter((f) => f.endsWith('.sql'));
-    expect(sqlFiles).toEqual(['0000_baseline.sql']);
+    const outDir = mkdtempSync(join(tmpdir(), 'polyweb-db-gen-'));
+    try {
+      expect(cmd('db.generate.ts', '\n', [], { DRIZZLE_OUT_DIR: outDir }).replace(/\x1b\[[0-9;]*m/g, '')).toContain('Baseline unique générée');
+      const sqlFiles = readdirSync(outDir).filter((f) => f.endsWith('.sql'));
+      expect(sqlFiles).toEqual(['0000_baseline.sql']);
+    } finally {
+      rmSync(outDir, { recursive: true, force: true });
+    }
   }, 120_000);
 
   it('db:check : OK sur la base migrée ; URL invalide → échec (code 1)', () => {

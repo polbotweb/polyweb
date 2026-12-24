@@ -92,7 +92,20 @@ export const renderFacturXml = (invoice: EInvoice, totals: EInvoiceTotals): stri
         : ""))
     : "";
 
-  const notes = (invoice.notes ?? []).filter((note) => note.trim()).map((note) => el("ram:IncludedNote", text("ram:Content", note))).join("");
+  const OPERATION_NATURE_NOTE: Record<"goods" | "services" | "mixed", string> = {
+  goods: "Nature de l'opération : livraison de biens",
+  services: "Nature de l'opération : prestation de services",
+  mixed: "Nature de l'opération : livraison de biens et prestation de services",
+};
+const VAT_ON_DEBITS_NOTE = "Option pour le paiement de la taxe d'après les débits";
+  const extraNotes: string[] = [];
+  if (invoice.operationNature) extraNotes.push(OPERATION_NATURE_NOTE[invoice.operationNature]);
+  if (invoice.vatOnDebits) extraNotes.push(VAT_ON_DEBITS_NOTE);
+  const allNotes = [...(invoice.notes ?? []), ...extraNotes.filter((n) => !(invoice.notes ?? []).includes(n))];
+  const notes = allNotes.filter((note) => note.trim()).map((note) => el("ram:IncludedNote", text("ram:Content", note))).join("");
+  const deliveryXml = invoice.deliveryAddress
+    ? el("ram:ApplicableHeaderTradeDelivery", el("ram:ShipToTradeParty", address(invoice.deliveryAddress)))
+    : "<ram:ApplicableHeaderTradeDelivery/>";
 
   return '<?xml version="1.0" encoding="UTF-8"?>\n'
     + `<rsm:CrossIndustryInvoice xmlns:rsm="${NS.rsm}" xmlns:qdt="${NS.qdt}" xmlns:ram="${NS.ram}" xmlns:udt="${NS.udt}">`
@@ -102,7 +115,7 @@ export const renderFacturXml = (invoice: EInvoice, totals: EInvoiceTotals): stri
     + el("rsm:SupplyChainTradeTransaction",
       lines.join("")
       + el("ram:ApplicableHeaderTradeAgreement", party("ram:SellerTradeParty", invoice.seller) + party("ram:BuyerTradeParty", invoice.buyer))
-      + "<ram:ApplicableHeaderTradeDelivery/>"
+      + deliveryXml
       + el("ram:ApplicableHeaderTradeSettlement",
         text("ram:PaymentReference", invoice.paymentReference) + el("ram:InvoiceCurrencyCode", invoice.currency)
         + paymentMeans + vat + terms

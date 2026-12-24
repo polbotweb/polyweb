@@ -1,0 +1,92 @@
+---
+import { Effect } from 'effect';
+import { eq } from 'drizzle-orm';
+import { getDrizzle } from '@/database/drizzle';
+import { organization } from '@/database/schemas/auth.schema';
+import { toLocale } from '@i18n/utils';
+import { getOrgActiveTheme, getOrgConsentSettings, getOrgSiteSettings, listOrgNavigation, listOrgPages } from '@/core/tenancy/cms';
+import { getOrgLegalProfile } from '@/core/tenancy/legal';
+import { listOrgStaffProfiles } from '@/core/tenancy/staff';
+import { getPhase0BTranslations } from '@/core/tenancy/i18n-0b';
+import BaseLayout from '@layouts/BaseLayout.astro';
+
+export const prerender = false;
+const locale = toLocale(Astro.params.lang);
+const slug = Astro.params.slug ?? '';
+const [org] = await getDrizzle().select().from(organization).where(eq(organization.slug, slug)).limit(1);
+if (!org) return new Response(null, { status: 404 });
+
+const scope = { organizationId: org.id };
+const [site, theme, consent, navMenus, orgPages, legal, publicStaff] = await Effect.runPromise(Effect.all([
+  getOrgSiteSettings(scope, locale).pipe(Effect.orElseSucceed(() => null)),
+  getOrgActiveTheme(scope).pipe(Effect.orElseSucceed(() => null)),
+  getOrgConsentSettings(scope, locale).pipe(Effect.orElseSucceed(() => null)),
+  listOrgNavigation(scope, locale).pipe(Effect.orElseSucceed(() => [])),
+  listOrgPages(scope, locale).pipe(Effect.orElseSucceed(() => [])),
+  getOrgLegalProfile(org.id).pipe(Effect.orElseSucceed(() => null)),
+  listOrgStaffProfiles(org.id, 'public').pipe(Effect.orElseSucceed(() => [])),
+]));
+const t0b = getPhase0BTranslations(locale);
+const publishedPages = orgPages.filter((p) => p.isPublished);
+const headerMenu = navMenus.find((m) => m.name === 'header');
+---
+<BaseLayout title={site?.siteName ?? org.name} description={site?.siteDescription ?? org.name}>
+  <div class="mx-auto max-w-5xl space-y-8 px-4 py-10" data-org-theme-primary={theme?.primaryColor ?? ""} data-org-public={org.slug}>
+    <header class="rounded-xl border border-t-4 border-t-primary p-8 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="text-3xl font-bold">{site?.siteName ?? org.name}</h1>
+          {site?.siteSlogan && <p class="mt-1 text-lg text-muted-foreground">{site.siteSlogan}</p>}
+        </div>
+        {headerMenu && headerMenu.items.length > 0 && (
+          <nav aria-label={org.name} class="flex flex-wrap gap-3 text-sm font-medium">
+            {headerMenu.items.map((item) => (<a href={item.url ?? "#"} class="rounded px-2.5 py-1 hover:bg-muted">{item.label}</a>))}
+          </nav>
+        )}
+      </div>
+      {site?.siteDescription && <p class="mt-4 max-w-3xl text-sm text-muted-foreground">{site.siteDescription}</p>}
+    </header>
+    {publishedPages.length > 0 && (
+      <section class="space-y-3">
+        <h2 class="text-xl font-semibold">{t0b.cms.pagesTitle}</h2>
+        <div class="grid gap-4 md:grid-cols-2">
+          {publishedPages.map((p) => (
+            <a href={`/${locale}/o/${org.slug}/${p.slug}`} class="block rounded-lg border bg-card p-4 transition hover:border-primary">
+              <h3 class="font-semibold">{p.title}</h3>
+              {p.metaDescription && <p class="mt-1 text-xs text-muted-foreground">{p.metaDescription}</p>}
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+    {publicStaff.length > 0 && (
+      <section class="space-y-3">
+        <h2 class="text-xl font-semibold">{t0b.staff.title}</h2>
+        <div class="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+          {publicStaff.map((sp) => (
+            <article class="rounded-lg border bg-card p-4">
+              <div class="font-semibold">{sp.userName}</div>
+              <div class="text-xs text-muted-foreground">{sp.jobTitle}{sp.department ? ` - ${sp.department}` : ""}</div>
+              {sp.bio && <p class="mt-2 text-xs text-muted-foreground">{sp.bio}</p>}
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+    {consent && consent.isActive && (
+      <aside class="rounded-lg border bg-muted/40 p-4 text-xs" aria-label={consent.title}>
+        <strong>{consent.title}</strong>: {consent.description}
+      </aside>
+    )}
+    <footer class="border-t pt-6 text-xs text-muted-foreground">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <strong>{legal?.legalName ?? org.name}</strong>
+          {legal?.siren && <span> | SIREN {legal.siren}</span>}
+          {legal?.headquartersCity && <span> | {legal.headquartersCity}</span>}
+        </div>
+        <a href={`/${locale}/withdrawal`} class="underline hover:text-foreground">{t0b.withdrawal.footerLink}</a>
+      </div>
+    </footer>
+  </div>
+</BaseLayout>

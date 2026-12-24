@@ -1,0 +1,99 @@
+---
+import { Effect } from 'effect';
+import { requireOrgPermission } from '@/lib/auth-guards';
+import { getOrgActiveTheme, getOrgConsentSettings, getOrgSiteSettings, listOrgNavigation, listOrgPages } from '@/core/tenancy/cms';
+import { getPhase0BTranslations } from '@/core/tenancy/i18n-0b';
+import OrgAdminShell from '@/components/organizations/OrgAdminShell.astro';
+
+export const prerender = false;
+const guard = await requireOrgPermission(Astro, Astro.params.slug, { page: ['read'] });
+if ('redirect' in guard) return guard.redirect;
+const { locale, authT, org, orgRole, isSupervising, moduleStates, governance } = guard;
+const t0b = getPhase0BTranslations(locale);
+const scope = { organizationId: org.id };
+const [site, theme, consent, navMenus, orgPages] = await Effect.runPromise(Effect.all([
+  getOrgSiteSettings(scope, locale).pipe(Effect.orElseSucceed(() => null)),
+  getOrgActiveTheme(scope).pipe(Effect.orElseSucceed(() => null)),
+  getOrgConsentSettings(scope, locale).pipe(Effect.orElseSucceed(() => null)),
+  listOrgNavigation(scope, locale).pipe(Effect.orElseSucceed(() => [])),
+  listOrgPages(scope, locale).pipe(Effect.orElseSucceed(() => [])),
+]));
+const publicSiteUrl = `/${locale}/o/${org.slug}`;
+---
+<OrgAdminShell title={t0b.cms.title} t={authT} locale={locale} org={org} activeItem="cms" orgRole={orgRole} isSupervising={isSupervising} moduleStates={moduleStates} orgKind={governance.kind}>
+  <div class="space-y-6 p-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-2xl font-bold">{t0b.cms.title}</h1>
+        <p class="text-sm text-muted-foreground">{t0b.cms.subtitle}</p>
+      </div>
+      <a href={publicSiteUrl} class="rounded border bg-secondary px-4 py-2 text-sm font-medium hover:bg-secondary/80">{t0b.cms.viewPublicSite}</a>
+    </div>
+    <div class="grid gap-6 lg:grid-cols-2">
+      <form id="cms-site-form" class="space-y-3 rounded-lg border bg-card p-4">
+        <h2 class="font-semibold">{t0b.cms.siteSettingsTitle}</h2>
+        <div><label class="mb-1 block text-xs font-medium" for="cms-site-name">{t0b.cms.siteName}</label><input id="cms-site-name" name="siteName" required value={site?.siteName ?? org.name} class="w-full rounded border px-3 py-1.5 text-sm" /></div>
+        <div><label class="mb-1 block text-xs font-medium" for="cms-slogan">{t0b.cms.siteSlogan}</label><input id="cms-slogan" name="siteSlogan" value={site?.siteSlogan ?? ""} class="w-full rounded border px-3 py-1.5 text-sm" /></div>
+        <div><label class="mb-1 block text-xs font-medium" for="cms-desc">{t0b.cms.siteDescription}</label><textarea id="cms-desc" name="siteDescription" rows="2" class="w-full rounded border px-3 py-1.5 text-sm">{site?.siteDescription ?? ""}</textarea></div>
+        <button type="submit" class="rounded bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground">{t0b.cms.save}</button>
+      </form>
+      <form id="cms-theme-form" class="space-y-3 rounded-lg border bg-card p-4">
+        <h2 class="font-semibold">{t0b.cms.themeTitle}</h2>
+        <div class="grid grid-cols-3 gap-3">
+          <div><label class="mb-1 block text-xs font-medium" for="cms-c1">{t0b.cms.primaryColor}</label><input id="cms-c1" name="primaryColor" type="color" value={theme?.primaryColor ?? "#1d4ed8"} class="h-10 w-full rounded border" /></div>
+          <div><label class="mb-1 block text-xs font-medium" for="cms-c2">{t0b.cms.secondaryColor}</label><input id="cms-c2" name="secondaryColor" type="color" value={theme?.secondaryColor ?? "#0f172a"} class="h-10 w-full rounded border" /></div>
+          <div><label class="mb-1 block text-xs font-medium" for="cms-c3">{t0b.cms.accentColor}</label><input id="cms-c3" name="accentColor" type="color" value={theme?.accentColor ?? "#f59e0b"} class="h-10 w-full rounded border" /></div>
+        </div>
+        <button type="submit" class="rounded bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground">{t0b.cms.save}</button>
+      </form>
+      <form id="cms-consent-form" class="space-y-3 rounded-lg border bg-card p-4">
+        <h2 class="font-semibold">{t0b.cms.consentTitle}</h2>
+        <div><label class="mb-1 block text-xs font-medium" for="cms-ctitle">{t0b.cms.bannerTitle}</label><input id="cms-ctitle" name="title" required value={consent?.title ?? "Gestion des cookies"} class="w-full rounded border px-3 py-1.5 text-sm" /></div>
+        <div><label class="mb-1 block text-xs font-medium" for="cms-cdesc">{t0b.cms.bannerDescription}</label><textarea id="cms-cdesc" name="description" required rows="2" class="w-full rounded border px-3 py-1.5 text-sm">{consent?.description ?? "Nous respectons votre vie privee."}</textarea></div>
+        <button type="submit" class="rounded bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground">{t0b.cms.save}</button>
+      </form>
+      <form id="cms-nav-form" class="space-y-3 rounded-lg border bg-card p-4">
+        <h2 class="font-semibold">{t0b.cms.navTitle} ({navMenus.reduce((n, m) => n + m.items.length, 0)})</h2>
+        <div class="grid gap-2 sm:grid-cols-3">
+          <input name="menuName" value="header" placeholder={t0b.cms.navMenu} class="rounded border px-2 py-1.5 text-sm" aria-label={t0b.cms.navMenu} />
+          <input name="label" required placeholder={t0b.cms.navLabel} class="rounded border px-2 py-1.5 text-sm" aria-label={t0b.cms.navLabel} />
+          <input name="url" required placeholder={t0b.cms.navUrl} class="rounded border px-2 py-1.5 text-sm" aria-label={t0b.cms.navUrl} />
+        </div>
+        <button type="submit" class="rounded bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground">{t0b.cms.add}</button>
+      </form>
+    </div>
+    <section class="space-y-4 rounded-lg border bg-card p-4">
+      <h2 class="font-semibold">{t0b.cms.pagesTitle} ({orgPages.length})</h2>
+      <form id="cms-page-form" class="grid gap-3 md:grid-cols-4">
+        <input name="slug" required placeholder={t0b.cms.pageSlug} class="rounded border px-3 py-1.5 text-sm" aria-label={t0b.cms.pageSlug} />
+        <input name="title" required placeholder={t0b.cms.pageTitle} class="rounded border px-3 py-1.5 text-sm" aria-label={t0b.cms.pageTitle} />
+        <input name="body" required placeholder={t0b.cms.pageBody} class="rounded border px-3 py-1.5 text-sm" aria-label={t0b.cms.pageBody} />
+        <button type="submit" class="rounded bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground">{t0b.cms.save}</button>
+      </form>
+      {orgPages.length === 0 ? (
+        <p class="text-sm text-muted-foreground">{t0b.cms.emptyPages}</p>
+      ) : (
+        <ul class="divide-y text-sm">
+          {orgPages.map((p) => (
+            <li class="flex items-center justify-between py-2">
+              <div><span class="font-medium">{p.title}</span> <code class="text-xs text-muted-foreground">/{p.slug}</code></div>
+              <a href={`/${locale}/o/${org.slug}/${p.slug}`} class="text-xs text-primary hover:underline">{t0b.cms.viewPublicSite}</a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  </div>
+  <script define:vars={{ orgSlug: org.slug, locale }}>
+    const api = "/api/organizations/" + encodeURIComponent(orgSlug) + "/cms";
+    async function postCms(payload) {
+      const res = await fetch(api, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      if (res.ok) window.location.reload();
+    }
+    document.getElementById("cms-site-form")?.addEventListener("submit", (e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); postCms({ kind: "site_settings", locale, siteName: fd.get("siteName"), siteSlogan: fd.get("siteSlogan"), siteDescription: fd.get("siteDescription") }); });
+    document.getElementById("cms-theme-form")?.addEventListener("submit", (e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); postCms({ kind: "theme", name: "default", primaryColor: fd.get("primaryColor"), secondaryColor: fd.get("secondaryColor"), accentColor: fd.get("accentColor") }); });
+    document.getElementById("cms-consent-form")?.addEventListener("submit", (e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); postCms({ kind: "consent", locale, title: fd.get("title"), description: fd.get("description") }); });
+    document.getElementById("cms-nav-form")?.addEventListener("submit", (e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); postCms({ kind: "nav_item", locale, menuName: fd.get("menuName"), label: fd.get("label"), url: fd.get("url") }); });
+    document.getElementById("cms-page-form")?.addEventListener("submit", (e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); postCms({ kind: "page", locale, slug: fd.get("slug"), title: fd.get("title"), body: fd.get("body"), isPublished: true }); });
+  </script>
+</OrgAdminShell>

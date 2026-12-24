@@ -105,4 +105,9 @@ export const seedManifest: SeedEntry[] = [
   { dataFile: '58-annecy-classified-categories.data.ts', schemaExport: 'classifiedCategories', label: 'Annecy classified categories' },
   { dataFile: '58b-annecy-classified-category-translations.data.ts', schemaExport: 'classifiedCategoryTranslations', label: 'Annecy classified category translations (4 locales)' },
   { dataFile: '58c-annecy-classified-ads.data.ts', schemaExport: 'classifiedAds', label: 'Annecy classified ads' },
+  { dataFile: '59-annecy-org-teams.data.ts', schemaExport: 'orgTeams', label: 'Annecy organization teams (Phase 0B)' },
+  { dataFile: '59b-annecy-org-team-members.data.ts', schemaExport: 'orgTeamMembers', label: 'Annecy organization team members' },
+  { dataFile: '59c-annecy-org-staff-profiles.data.ts', schemaExport: 'orgStaffProfiles', label: 'Annecy organization staff profiles' },
+  { dataFile: '59d-annecy-org-roles.data.ts', schemaExport: 'organizationRole', label: 'Annecy pre-packaged business roles' },
+  { dataFile: '60-annecy-org-legal-profiles.data.ts', schemaExport: 'orgLegalProfiles', label: 'Annecy organization legal profiles (LCEN + 2026)' },
 ];

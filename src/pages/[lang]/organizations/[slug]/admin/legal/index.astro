@@ -1,0 +1,85 @@
+---
+import { Effect } from 'effect';
+import { requireOrgPermission } from '@/lib/auth-guards';
+import { getOrgLegalProfile } from '@/core/tenancy/legal';
+import { OPERATION_NATURES, VAT_REGIMES } from '@/core/tenancy/legal.schema';
+import { getPhase0BTranslations } from '@/core/tenancy/i18n-0b';
+import OrgAdminShell from '@/components/organizations/OrgAdminShell.astro';
+
+export const prerender = false;
+const guard = await requireOrgPermission(Astro, Astro.params.slug, { organization: ['update'] });
+if ('redirect' in guard) return guard.redirect;
+const { locale, authT, org, orgRole, isSupervising, moduleStates, governance } = guard;
+const t0b = getPhase0BTranslations(locale);
+const profile = await Effect.runPromise(getOrgLegalProfile(org.id).pipe(Effect.orElseSucceed(() => null)));
+---
+<OrgAdminShell title={t0b.legal.title} t={authT} locale={locale} org={org} activeItem="legal" orgRole={orgRole} isSupervising={isSupervising} moduleStates={moduleStates} orgKind={governance.kind}>
+  <div class="space-y-6 p-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-2xl font-bold">{t0b.legal.title}</h1>
+        <p class="text-sm text-muted-foreground">{t0b.legal.subtitle}</p>
+      </div>
+      <button id="generate-legal-pages-btn" type="button" class="rounded bg-secondary px-4 py-2 text-sm font-medium hover:bg-secondary/80">
+        {t0b.legal.generatePages}
+      </button>
+    </div>
+    <output id="legal-feedback" class="block text-sm text-emerald-700" aria-live="polite"></output>
+    <form id="legal-profile-form" class="space-y-6 rounded-lg border bg-card p-6">
+      <fieldset class="grid gap-3 md:grid-cols-3">
+        <legend class="mb-2 font-semibold">{t0b.legal.identitySection}</legend>
+        <div><label class="mb-1 block text-xs font-medium" for="lp-legalName">{t0b.legal.legalName}</label><input id="lp-legalName" name="legalName" required value={profile?.legalName ?? org.name} class="w-full rounded border px-3 py-1.5 text-sm" /></div>
+        <div><label class="mb-1 block text-xs font-medium" for="lp-tradeName">{t0b.legal.tradeName}</label><input id="lp-tradeName" name="tradeName" value={profile?.tradeName ?? ""} class="w-full rounded border px-3 py-1.5 text-sm" /></div>
+        <div><label class="mb-1 block text-xs font-medium" for="lp-legalForm">{t0b.legal.legalForm}</label><input id="lp-legalForm" name="legalForm" value={profile?.legalForm ?? ""} class="w-full rounded border px-3 py-1.5 text-sm" /></div>
+        <div><label class="mb-1 block text-xs font-medium" for="lp-capital">{t0b.legal.shareCapitalText}</label><input id="lp-capital" name="shareCapitalText" value={profile?.shareCapitalText ?? ""} class="w-full rounded border px-3 py-1.5 text-sm" /></div>
+        <div><label class="mb-1 block text-xs font-medium" for="lp-address">{t0b.legal.address}</label><input id="lp-address" name="headquartersAddress" value={profile?.headquartersAddress ?? ""} class="w-full rounded border px-3 py-1.5 text-sm" /></div>
+        <div><label class="mb-1 block text-xs font-medium" for="lp-postcode">{t0b.legal.postcode}</label><input id="lp-postcode" name="headquartersPostcode" value={profile?.headquartersPostcode ?? ""} class="w-full rounded border px-3 py-1.5 text-sm" /></div>
+        <div><label class="mb-1 block text-xs font-medium" for="lp-city">{t0b.legal.city}</label><input id="lp-city" name="headquartersCity" value={profile?.headquartersCity ?? ""} class="w-full rounded border px-3 py-1.5 text-sm" /></div>
+        <div><label class="mb-1 block text-xs font-medium" for="lp-email">{t0b.legal.email}</label><input id="lp-email" name="email" type="email" value={profile?.email ?? ""} class="w-full rounded border px-3 py-1.5 text-sm" /></div>
+        <div><label class="mb-1 block text-xs font-medium" for="lp-phone">{t0b.legal.phone}</label><input id="lp-phone" name="phone" value={profile?.phone ?? ""} class="w-full rounded border px-3 py-1.5 text-sm" /></div>
+      </fieldset>
+      <fieldset class="grid gap-3 border-t pt-4 md:grid-cols-3">
+        <legend class="mb-2 font-semibold">{t0b.legal.fiscalSection}</legend>
+        <div><label class="mb-1 block text-xs font-medium" for="lp-siren">{t0b.legal.siren}</label><input id="lp-siren" name="siren" value={profile?.siren ?? ""} class="w-full rounded border px-3 py-1.5 text-sm" /></div>
+        <div><label class="mb-1 block text-xs font-medium" for="lp-siret">{t0b.legal.siret}</label><input id="lp-siret" name="siret" value={profile?.siret ?? ""} class="w-full rounded border px-3 py-1.5 text-sm" /></div>
+        <div><label class="mb-1 block text-xs font-medium" for="lp-vat">{t0b.legal.vatNumber}</label><input id="lp-vat" name="vatNumber" value={profile?.vatNumber ?? ""} class="w-full rounded border px-3 py-1.5 text-sm" /></div>
+        <div><label class="mb-1 block text-xs font-medium" for="lp-rcs">{t0b.legal.rcsNumber}</label><input id="lp-rcs" name="rcsNumber" value={profile?.rcsNumber ?? ""} class="w-full rounded border px-3 py-1.5 text-sm" /></div>
+        <div><label class="mb-1 block text-xs font-medium" for="lp-rcsCity">{t0b.legal.rcsCity}</label><input id="lp-rcsCity" name="rcsCity" value={profile?.rcsCity ?? ""} class="w-full rounded border px-3 py-1.5 text-sm" /></div>
+        <div><label class="mb-1 block text-xs font-medium" for="lp-rm">{t0b.legal.rmNumber}</label><input id="lp-rm" name="rmNumber" value={profile?.rmNumber ?? ""} class="w-full rounded border px-3 py-1.5 text-sm" /></div>
+        <div><label class="mb-1 block text-xs font-medium" for="lp-ape">{t0b.legal.apeCode}</label><input id="lp-ape" name="apeCode" value={profile?.apeCode ?? ""} class="w-full rounded border px-3 py-1.5 text-sm" /></div>
+        <div><label class="mb-1 block text-xs font-medium" for="lp-regime">{t0b.legal.vatRegime}</label><select id="lp-regime" name="vatRegime" class="w-full rounded border px-3 py-1.5 text-sm">{VAT_REGIMES.map((r) => (<option value={r} selected={profile?.vatRegime === r}>{t0b.legal.vatRegimes[r]}</option>))}</select></div>
+        <div><label class="mb-1 block text-xs font-medium" for="lp-op">{t0b.legal.defaultOperationNature}</label><select id="lp-op" name="defaultOperationNature" class="w-full rounded border px-3 py-1.5 text-sm">{OPERATION_NATURES.map((o) => (<option value={o} selected={profile?.defaultOperationNature === o}>{t0b.legal.operationNatures[o]}</option>))}</select></div>
+        <div><label class="mb-1 block text-xs font-medium" for="lp-iban">{t0b.legal.bankIban}</label><input id="lp-iban" name="bankIban" value={profile?.bankIban ?? ""} class="w-full rounded border px-3 py-1.5 text-sm" /></div>
+        <div><label class="mb-1 block text-xs font-medium" for="lp-bic">{t0b.legal.bankBic}</label><input id="lp-bic" name="bankBic" value={profile?.bankBic ?? ""} class="w-full rounded border px-3 py-1.5 text-sm" /></div>
+        <label class="flex items-center gap-2 pt-5 text-sm"><input type="checkbox" name="vatOnDebits" checked={Boolean(profile?.vatOnDebits)} /><span>{t0b.legal.vatOnDebits}</span></label>
+      </fieldset>
+      <fieldset class="grid gap-3 border-t pt-4 md:grid-cols-3">
+        <legend class="mb-2 font-semibold">{t0b.legal.lcenSection}</legend>
+        <div><label class="mb-1 block text-xs font-medium" for="lp-pub">{t0b.legal.publicationDirector}</label><input id="lp-pub" name="publicationDirector" value={profile?.publicationDirector ?? ""} class="w-full rounded border px-3 py-1.5 text-sm" /></div>
+        <div><label class="mb-1 block text-xs font-medium" for="lp-host">{t0b.legal.hostName}</label><input id="lp-host" name="hostName" value={profile?.hostName ?? ""} class="w-full rounded border px-3 py-1.5 text-sm" /></div>
+        <div><label class="mb-1 block text-xs font-medium" for="lp-hostAddr">{t0b.legal.hostAddress}</label><input id="lp-hostAddr" name="hostAddress" value={profile?.hostAddress ?? ""} class="w-full rounded border px-3 py-1.5 text-sm" /></div>
+        <div><label class="mb-1 block text-xs font-medium" for="lp-med">{t0b.legal.mediatorName}</label><input id="lp-med" name="mediatorName" value={profile?.mediatorName ?? ""} class="w-full rounded border px-3 py-1.5 text-sm" /></div>
+        <div><label class="mb-1 block text-xs font-medium" for="lp-medUrl">{t0b.legal.mediatorWebsite}</label><input id="lp-medUrl" name="mediatorWebsite" value={profile?.mediatorWebsite ?? ""} class="w-full rounded border px-3 py-1.5 text-sm" /></div>
+        <div><label class="mb-1 block text-xs font-medium" for="lp-dpo">{t0b.legal.dpoName}</label><input id="lp-dpo" name="dpoName" value={profile?.dpoName ?? ""} class="w-full rounded border px-3 py-1.5 text-sm" /></div>
+        <div><label class="mb-1 block text-xs font-medium" for="lp-dpoEmail">{t0b.legal.dpoEmail}</label><input id="lp-dpoEmail" name="dpoEmail" type="email" value={profile?.dpoEmail ?? ""} class="w-full rounded border px-3 py-1.5 text-sm" /></div>
+      </fieldset>
+      <button type="submit" class="rounded bg-primary px-5 py-2 text-sm font-medium text-primary-foreground">{t0b.legal.save}</button>
+    </form>
+  </div>
+  <script define:vars={{ orgSlug: org.slug, locale, savedMsg: t0b.legal.saved, genMsg: t0b.legal.pagesGenerated }}>
+    const api = "/api/organizations/" + encodeURIComponent(orgSlug) + "/legal";
+    const fb = document.getElementById("legal-feedback");
+    document.getElementById("legal-profile-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.currentTarget);
+      const payload = Object.fromEntries(fd.entries());
+      payload.vatOnDebits = fd.get("vatOnDebits") === "on";
+      const res = await fetch(api, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      if (res.ok && fb) fb.textContent = savedMsg;
+    });
+    document.getElementById("generate-legal-pages-btn")?.addEventListener("click", async () => {
+      const res = await fetch(api, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ locale }) });
+      if (res.ok && fb) fb.textContent = genMsg;
+    });
+  </script>
+</OrgAdminShell>

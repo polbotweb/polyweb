@@ -146,6 +146,8 @@ CREATE TABLE "audit_log" (
 --> statement-breakpoint
 CREATE TABLE "contact_info" (
 	"id" text PRIMARY KEY NOT NULL,
+	"organization_id" text,
+	"site_id" text,
 	"email" text,
 	"phone" text,
 	"address" text,
@@ -161,6 +163,8 @@ CREATE TABLE "contact_info" (
 --> statement-breakpoint
 CREATE TABLE "opening_hours" (
 	"id" text PRIMARY KEY NOT NULL,
+	"organization_id" text,
+	"site_id" text,
 	"day_of_week" integer NOT NULL,
 	"open_time" text,
 	"close_time" text,
@@ -178,6 +182,8 @@ CREATE TABLE "opening_hours" (
 --> statement-breakpoint
 CREATE TABLE "site_settings" (
 	"id" text PRIMARY KEY NOT NULL,
+	"organization_id" text,
+	"site_id" text,
 	"locale" text NOT NULL,
 	"site_name" text NOT NULL,
 	"site_description" text,
@@ -205,6 +211,8 @@ CREATE TABLE "site_settings" (
 --> statement-breakpoint
 CREATE TABLE "social_links" (
 	"id" text PRIMARY KEY NOT NULL,
+	"organization_id" text,
+	"site_id" text,
 	"platform" text NOT NULL,
 	"url" text NOT NULL,
 	"icon" text,
@@ -217,6 +225,8 @@ CREATE TABLE "social_links" (
 --> statement-breakpoint
 CREATE TABLE "theme_settings" (
 	"id" text PRIMARY KEY NOT NULL,
+	"organization_id" text,
+	"site_id" text,
 	"name" text NOT NULL,
 	"is_active" boolean DEFAULT false NOT NULL,
 	"light_tokens" text,
@@ -254,6 +264,8 @@ CREATE TABLE "navigation_items" (
 --> statement-breakpoint
 CREATE TABLE "navigation_menus" (
 	"id" text PRIMARY KEY NOT NULL,
+	"organization_id" text,
+	"site_id" text,
 	"name" text NOT NULL,
 	"description" text,
 	"is_visible" boolean DEFAULT true NOT NULL,
@@ -288,6 +300,8 @@ CREATE TABLE "page_sections" (
 --> statement-breakpoint
 CREATE TABLE "pages" (
 	"id" text PRIMARY KEY NOT NULL,
+	"organization_id" text,
+	"site_id" text,
 	"locale" text NOT NULL,
 	"slug" text NOT NULL,
 	"title" text NOT NULL,
@@ -355,6 +369,8 @@ CREATE TABLE "media_folders" (
 --> statement-breakpoint
 CREATE TABLE "consent_settings" (
 	"id" text PRIMARY KEY NOT NULL,
+	"organization_id" text,
+	"site_id" text,
 	"locale" text NOT NULL,
 	"title" text NOT NULL,
 	"description" text NOT NULL,
@@ -1518,6 +1534,8 @@ CREATE TABLE "products" (
 	"status" text DEFAULT 'DRAFT' NOT NULL,
 	"cover_image_id" text,
 	"published_at" timestamp,
+	"withdrawal_exempt" boolean DEFAULT false NOT NULL,
+	"withdrawal_exempt_reason" text,
 	"created_by" text,
 	"created_at" timestamp DEFAULT now() NOT NULL,
 	"updated_at" timestamp DEFAULT now() NOT NULL
@@ -1784,6 +1802,11 @@ CREATE TABLE "sales_documents" (
 	"customer_country" text NOT NULL,
 	"customer_type" text DEFAULT 'B2B' NOT NULL,
 	"customer_vat_number" text,
+	"seller_siren" text,
+	"customer_siren" text,
+	"delivery_address" text,
+	"operation_nature" text DEFAULT 'services' NOT NULL,
+	"vat_on_debits" boolean DEFAULT false NOT NULL,
 	"seller_country" text NOT NULL,
 	"supply_type" text DEFAULT 'services' NOT NULL,
 	"oss_registered" boolean DEFAULT false NOT NULL,
@@ -2800,6 +2823,8 @@ CREATE TABLE "subscription_plans" (
 	"tax_category" text DEFAULT 'standard' NOT NULL,
 	"supply_type" text DEFAULT 'services' NOT NULL,
 	"active" boolean DEFAULT true NOT NULL,
+	"withdrawal_exempt" boolean DEFAULT false NOT NULL,
+	"withdrawal_exempt_reason" text,
 	"sort_order" integer DEFAULT 0 NOT NULL,
 	"created_by" text,
 	"created_at" timestamp DEFAULT now() NOT NULL,
@@ -3986,6 +4011,121 @@ CREATE TABLE "platform_deployment_settings" (
 	"updated_at" timestamp DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
+CREATE TABLE "org_staff_profiles" (
+	"id" text PRIMARY KEY NOT NULL,
+	"organization_id" text NOT NULL,
+	"member_id" text NOT NULL,
+	"user_id" text NOT NULL,
+	"employee_number" text,
+	"job_title" text NOT NULL,
+	"department" text,
+	"manager_staff_id" text,
+	"employment_type" text DEFAULT 'cdi' NOT NULL,
+	"contract_reference" text,
+	"hourly_cost_minor" integer,
+	"billable_rate_minor" integer,
+	"weekly_capacity_minutes" integer DEFAULT 2100 NOT NULL,
+	"skills" jsonb DEFAULT '[]'::jsonb NOT NULL,
+	"work_schedule" jsonb DEFAULT '{}'::jsonb NOT NULL,
+	"visibility" text DEFAULT 'org_only' NOT NULL,
+	"bio" text,
+	"phone" text,
+	"status" text DEFAULT 'active' NOT NULL,
+	"hired_at" timestamp,
+	"left_at" timestamp,
+	"created_at" timestamp DEFAULT now() NOT NULL,
+	"updated_at" timestamp DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "org_team_members" (
+	"id" text PRIMARY KEY NOT NULL,
+	"organization_id" text NOT NULL,
+	"team_id" text NOT NULL,
+	"member_id" text NOT NULL,
+	"role" text DEFAULT 'member' NOT NULL,
+	"joined_at" timestamp DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "org_teams" (
+	"id" text PRIMARY KEY NOT NULL,
+	"organization_id" text NOT NULL,
+	"name" text NOT NULL,
+	"slug" text NOT NULL,
+	"description" text,
+	"color" text DEFAULT '#2563eb' NOT NULL,
+	"parent_team_id" text,
+	"lead_member_id" text,
+	"is_default" boolean DEFAULT false NOT NULL,
+	"created_at" timestamp DEFAULT now() NOT NULL,
+	"updated_at" timestamp DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "org_legal_profiles" (
+	"organization_id" text PRIMARY KEY NOT NULL,
+	"legal_name" text NOT NULL,
+	"trade_name" text,
+	"legal_form" text,
+	"share_capital_minor" bigint,
+	"share_capital_text" text,
+	"siren" text,
+	"siret" text,
+	"vat_number" text,
+	"vat_regime" text DEFAULT 'normal' NOT NULL,
+	"vat_on_debits" boolean DEFAULT false NOT NULL,
+	"default_operation_nature" text DEFAULT 'services' NOT NULL,
+	"rcs_number" text,
+	"rcs_city" text,
+	"rm_number" text,
+	"ape_code" text,
+	"country" text DEFAULT 'FR' NOT NULL,
+	"headquarters_address" text,
+	"headquarters_postcode" text,
+	"headquarters_city" text,
+	"email" text,
+	"phone" text,
+	"website" text,
+	"publication_director" text,
+	"host_name" text,
+	"host_address" text,
+	"host_phone" text,
+	"host_website" text,
+	"mediator_name" text,
+	"mediator_address" text,
+	"mediator_website" text,
+	"mediator_email" text,
+	"rep_identifiers" jsonb DEFAULT '{}'::jsonb NOT NULL,
+	"dpo_name" text,
+	"dpo_email" text,
+	"dpo_address" text,
+	"bank_iban" text,
+	"bank_bic" text,
+	"created_at" timestamp DEFAULT now() NOT NULL,
+	"updated_at" timestamp DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "contract_withdrawals" (
+	"id" text PRIMARY KEY NOT NULL,
+	"organization_id" text,
+	"user_id" text,
+	"target_type" text NOT NULL,
+	"order_id" text,
+	"subscription_id" text,
+	"reference_number" text NOT NULL,
+	"status" text DEFAULT 'CONFIRMED' NOT NULL,
+	"customer_email" text NOT NULL,
+	"customer_name" text NOT NULL,
+	"reason" text,
+	"delivered_at" timestamp,
+	"deadline_at" timestamp NOT NULL,
+	"withdrawn_at" timestamp DEFAULT now() NOT NULL,
+	"durable_receipt_sent_at" timestamp,
+	"return_id" text,
+	"refund_id" text,
+	"metadata" jsonb DEFAULT '{}'::jsonb NOT NULL,
+	"created_at" timestamp DEFAULT now() NOT NULL,
+	"updated_at" timestamp DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
 ALTER TABLE "account" ADD CONSTRAINT "account_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "invitation" ADD CONSTRAINT "invitation_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "invitation" ADD CONSTRAINT "invitation_inviter_id_user_id_fk" FOREIGN KEY ("inviter_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
@@ -3997,12 +4137,26 @@ ALTER TABLE "session" ADD CONSTRAINT "session_user_id_user_id_fk" FOREIGN KEY ("
 ALTER TABLE "session" ADD CONSTRAINT "session_active_organization_id_organization_id_fk" FOREIGN KEY ("active_organization_id") REFERENCES "public"."organization"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "two_factor" ADD CONSTRAINT "two_factor_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "audit_log" ADD CONSTRAINT "audit_log_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "contact_info" ADD CONSTRAINT "contact_info_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "contact_info" ADD CONSTRAINT "contact_info_site_id_sites_id_fk" FOREIGN KEY ("site_id") REFERENCES "public"."sites"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "opening_hours" ADD CONSTRAINT "opening_hours_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "opening_hours" ADD CONSTRAINT "opening_hours_site_id_sites_id_fk" FOREIGN KEY ("site_id") REFERENCES "public"."sites"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "site_settings" ADD CONSTRAINT "site_settings_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "site_settings" ADD CONSTRAINT "site_settings_site_id_sites_id_fk" FOREIGN KEY ("site_id") REFERENCES "public"."sites"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "social_links" ADD CONSTRAINT "social_links_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "social_links" ADD CONSTRAINT "social_links_site_id_sites_id_fk" FOREIGN KEY ("site_id") REFERENCES "public"."sites"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "theme_settings" ADD CONSTRAINT "theme_settings_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "theme_settings" ADD CONSTRAINT "theme_settings_site_id_sites_id_fk" FOREIGN KEY ("site_id") REFERENCES "public"."sites"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "navigation_items" ADD CONSTRAINT "navigation_items_menu_id_navigation_menus_id_fk" FOREIGN KEY ("menu_id") REFERENCES "public"."navigation_menus"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "navigation_items" ADD CONSTRAINT "navigation_items_parent_id_navigation_items_id_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."navigation_items"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "navigation_menus" ADD CONSTRAINT "navigation_menus_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "navigation_menus" ADD CONSTRAINT "navigation_menus_site_id_sites_id_fk" FOREIGN KEY ("site_id") REFERENCES "public"."sites"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "page_locks" ADD CONSTRAINT "page_locks_page_id_pages_id_fk" FOREIGN KEY ("page_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "page_locks" ADD CONSTRAINT "page_locks_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "page_sections" ADD CONSTRAINT "page_sections_page_id_pages_id_fk" FOREIGN KEY ("page_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "page_sections" ADD CONSTRAINT "page_sections_updated_by_user_id_fk" FOREIGN KEY ("updated_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "pages" ADD CONSTRAINT "pages_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "pages" ADD CONSTRAINT "pages_site_id_sites_id_fk" FOREIGN KEY ("site_id") REFERENCES "public"."sites"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "pages" ADD CONSTRAINT "pages_updated_by_user_id_fk" FOREIGN KEY ("updated_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "page_versions" ADD CONSTRAINT "page_versions_page_id_pages_id_fk" FOREIGN KEY ("page_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "page_versions" ADD CONSTRAINT "page_versions_created_by_user_id_fk" FOREIGN KEY ("created_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
@@ -4010,6 +4164,8 @@ ALTER TABLE "media_file_alts" ADD CONSTRAINT "media_file_alts_file_id_media_file
 ALTER TABLE "media_files" ADD CONSTRAINT "media_files_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "media_files" ADD CONSTRAINT "media_files_folder_id_media_folders_id_fk" FOREIGN KEY ("folder_id") REFERENCES "public"."media_folders"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "media_folders" ADD CONSTRAINT "media_folders_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "consent_settings" ADD CONSTRAINT "consent_settings_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "consent_settings" ADD CONSTRAINT "consent_settings_site_id_sites_id_fk" FOREIGN KEY ("site_id") REFERENCES "public"."sites"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "blog_categories" ADD CONSTRAINT "blog_categories_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "blog_categories" ADD CONSTRAINT "blog_categories_parent_id_blog_categories_id_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."blog_categories"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "blog_category_translations" ADD CONSTRAINT "blog_category_translations_category_id_blog_categories_id_fk" FOREIGN KEY ("category_id") REFERENCES "public"."blog_categories"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
@@ -4583,6 +4739,19 @@ ALTER TABLE "org_module_settings" ADD CONSTRAINT "org_module_settings_organizati
 ALTER TABLE "org_module_settings" ADD CONSTRAINT "org_module_settings_updated_by_user_id_fk" FOREIGN KEY ("updated_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "platform_deployment_settings" ADD CONSTRAINT "platform_deployment_settings_default_solo_org_id_organization_id_fk" FOREIGN KEY ("default_solo_org_id") REFERENCES "public"."organization"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "platform_deployment_settings" ADD CONSTRAINT "platform_deployment_settings_updated_by_user_id_fk" FOREIGN KEY ("updated_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "org_staff_profiles" ADD CONSTRAINT "org_staff_profiles_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "org_staff_profiles" ADD CONSTRAINT "org_staff_profiles_member_id_member_id_fk" FOREIGN KEY ("member_id") REFERENCES "public"."member"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "org_staff_profiles" ADD CONSTRAINT "org_staff_profiles_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "org_staff_profiles" ADD CONSTRAINT "org_staff_profiles_manager_staff_id_org_staff_profiles_id_fk" FOREIGN KEY ("manager_staff_id") REFERENCES "public"."org_staff_profiles"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "org_team_members" ADD CONSTRAINT "org_team_members_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "org_team_members" ADD CONSTRAINT "org_team_members_team_id_org_teams_id_fk" FOREIGN KEY ("team_id") REFERENCES "public"."org_teams"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "org_team_members" ADD CONSTRAINT "org_team_members_member_id_member_id_fk" FOREIGN KEY ("member_id") REFERENCES "public"."member"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "org_teams" ADD CONSTRAINT "org_teams_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "org_teams" ADD CONSTRAINT "org_teams_parent_team_id_org_teams_id_fk" FOREIGN KEY ("parent_team_id") REFERENCES "public"."org_teams"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "org_teams" ADD CONSTRAINT "org_teams_lead_member_id_member_id_fk" FOREIGN KEY ("lead_member_id") REFERENCES "public"."member"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "org_legal_profiles" ADD CONSTRAINT "org_legal_profiles_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "contract_withdrawals" ADD CONSTRAINT "contract_withdrawals_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "contract_withdrawals" ADD CONSTRAINT "contract_withdrawals_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "account_userId_idx" ON "account" USING btree ("user_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "account_issuer_account_id_uidx" ON "account" USING btree ("issuer","account_id");--> statement-breakpoint
 CREATE INDEX "invitation_organizationId_idx" ON "invitation" USING btree ("organization_id");--> statement-breakpoint
@@ -4606,21 +4775,29 @@ CREATE INDEX "audit_log_action_idx" ON "audit_log" USING btree ("action");--> st
 CREATE INDEX "audit_log_createdAt_idx" ON "audit_log" USING btree ("created_at");--> statement-breakpoint
 CREATE INDEX "audit_log_resource_idx" ON "audit_log" USING btree ("resource","resource_id");--> statement-breakpoint
 CREATE INDEX "audit_log_org_created_idx" ON "audit_log" USING btree ("organization_id","created_at");--> statement-breakpoint
-CREATE UNIQUE INDEX "opening_hours_day_uidx" ON "opening_hours" USING btree ("day_of_week");--> statement-breakpoint
-CREATE UNIQUE INDEX "site_settings_locale_uidx" ON "site_settings" USING btree ("locale");--> statement-breakpoint
-CREATE UNIQUE INDEX "social_links_platform_uidx" ON "social_links" USING btree ("platform");--> statement-breakpoint
+CREATE INDEX "contact_info_org_idx" ON "contact_info" USING btree ("organization_id");--> statement-breakpoint
+CREATE UNIQUE INDEX "opening_hours_tenant_day_uidx" ON "opening_hours" USING btree (coalesce("organization_id", ''),coalesce("site_id", ''),"day_of_week");--> statement-breakpoint
+CREATE INDEX "opening_hours_org_idx" ON "opening_hours" USING btree ("organization_id");--> statement-breakpoint
+CREATE UNIQUE INDEX "site_settings_tenant_locale_uidx" ON "site_settings" USING btree (coalesce("organization_id", ''),coalesce("site_id", ''),"locale");--> statement-breakpoint
+CREATE INDEX "site_settings_org_idx" ON "site_settings" USING btree ("organization_id");--> statement-breakpoint
+CREATE UNIQUE INDEX "social_links_tenant_platform_uidx" ON "social_links" USING btree (coalesce("organization_id", ''),coalesce("site_id", ''),"platform");--> statement-breakpoint
+CREATE INDEX "social_links_org_idx" ON "social_links" USING btree ("organization_id");--> statement-breakpoint
 CREATE INDEX "social_links_sortOrder_idx" ON "social_links" USING btree ("sort_order");--> statement-breakpoint
-CREATE UNIQUE INDEX "theme_settings_name_uidx" ON "theme_settings" USING btree ("name");--> statement-breakpoint
+CREATE UNIQUE INDEX "theme_settings_tenant_name_uidx" ON "theme_settings" USING btree (coalesce("organization_id", ''),coalesce("site_id", ''),"name");--> statement-breakpoint
+CREATE INDEX "theme_settings_org_idx" ON "theme_settings" USING btree ("organization_id");--> statement-breakpoint
 CREATE INDEX "theme_settings_isActive_idx" ON "theme_settings" USING btree ("is_active");--> statement-breakpoint
-CREATE UNIQUE INDEX "theme_one_active_uidx" ON "theme_settings" USING btree ("is_active") WHERE "theme_settings"."is_active" = true;--> statement-breakpoint
+CREATE UNIQUE INDEX "theme_one_active_uidx" ON "theme_settings" USING btree (coalesce("organization_id", ''),coalesce("site_id", ''),"is_active") WHERE "theme_settings"."is_active" = true;--> statement-breakpoint
 CREATE INDEX "nav_items_menuId_idx" ON "navigation_items" USING btree ("menu_id");--> statement-breakpoint
 CREATE INDEX "nav_items_parentId_idx" ON "navigation_items" USING btree ("parent_id");--> statement-breakpoint
 CREATE INDEX "nav_items_menu_locale_idx" ON "navigation_items" USING btree ("menu_id","locale","sort_order");--> statement-breakpoint
-CREATE UNIQUE INDEX "navigation_menus_name_uidx" ON "navigation_menus" USING btree ("name");--> statement-breakpoint
+CREATE UNIQUE INDEX "navigation_menus_tenant_name_uidx" ON "navigation_menus" USING btree (coalesce("organization_id", ''),coalesce("site_id", ''),"name");--> statement-breakpoint
+CREATE INDEX "navigation_menus_org_idx" ON "navigation_menus" USING btree ("organization_id");--> statement-breakpoint
 CREATE INDEX "page_locks_user_idx" ON "page_locks" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "page_sections_pageId_idx" ON "page_sections" USING btree ("page_id");--> statement-breakpoint
 CREATE INDEX "page_sections_pageId_visible_sort_idx" ON "page_sections" USING btree ("page_id","is_visible","sort_order");--> statement-breakpoint
-CREATE UNIQUE INDEX "pages_locale_slug_uidx" ON "pages" USING btree ("locale","slug");--> statement-breakpoint
+CREATE UNIQUE INDEX "pages_tenant_locale_slug_uidx" ON "pages" USING btree (coalesce("organization_id", ''),coalesce("site_id", ''),"locale","slug");--> statement-breakpoint
+CREATE INDEX "pages_org_idx" ON "pages" USING btree ("organization_id");--> statement-breakpoint
+CREATE INDEX "pages_site_idx" ON "pages" USING btree ("site_id");--> statement-breakpoint
 CREATE INDEX "pages_locale_idx" ON "pages" USING btree ("locale");--> statement-breakpoint
 CREATE INDEX "pages_locale_published_idx" ON "pages" USING btree ("locale","is_published","sort_order");--> statement-breakpoint
 CREATE INDEX "pages_deletedAt_idx" ON "pages" USING btree ("deleted_at");--> statement-breakpoint
@@ -4637,7 +4814,8 @@ CREATE UNIQUE INDEX "media_files_url_uidx" ON "media_files" USING btree ("url");
 CREATE INDEX "media_folders_parentId_idx" ON "media_folders" USING btree ("parent_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "media_folders_org_parent_name_uidx" ON "media_folders" USING btree ("organization_id","parent_id","name");--> statement-breakpoint
 CREATE INDEX "media_folders_organizationId_idx" ON "media_folders" USING btree ("organization_id");--> statement-breakpoint
-CREATE UNIQUE INDEX "consent_settings_locale_uidx" ON "consent_settings" USING btree ("locale");--> statement-breakpoint
+CREATE UNIQUE INDEX "consent_settings_tenant_locale_uidx" ON "consent_settings" USING btree (coalesce("organization_id", ''),coalesce("site_id", ''),"locale");--> statement-breakpoint
+CREATE INDEX "consent_settings_org_idx" ON "consent_settings" USING btree ("organization_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "blog_categories_org_slug_uidx" ON "blog_categories" USING btree ("organization_id","slug");--> statement-breakpoint
 CREATE INDEX "blog_categories_org_idx" ON "blog_categories" USING btree ("organization_id");--> statement-breakpoint
 CREATE INDEX "blog_categories_parent_idx" ON "blog_categories" USING btree ("parent_id");--> statement-breakpoint
@@ -5093,4 +5271,20 @@ CREATE INDEX "org_governance_status_idx" ON "org_governance" USING btree ("statu
 CREATE INDEX "org_governance_kind_idx" ON "org_governance" USING btree ("kind");--> statement-breakpoint
 CREATE INDEX "org_governance_owner_idx" ON "org_governance" USING btree ("owner_user_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "org_module_settings_org_mod_uidx" ON "org_module_settings" USING btree ("organization_id","module_id");--> statement-breakpoint
-CREATE INDEX "org_module_settings_org_idx" ON "org_module_settings" USING btree ("organization_id");
+CREATE INDEX "org_module_settings_org_idx" ON "org_module_settings" USING btree ("organization_id");--> statement-breakpoint
+CREATE UNIQUE INDEX "org_staff_profiles_org_member_uidx" ON "org_staff_profiles" USING btree ("organization_id","member_id");--> statement-breakpoint
+CREATE INDEX "org_staff_profiles_org_idx" ON "org_staff_profiles" USING btree ("organization_id");--> statement-breakpoint
+CREATE INDEX "org_staff_profiles_user_idx" ON "org_staff_profiles" USING btree ("user_id");--> statement-breakpoint
+CREATE INDEX "org_staff_profiles_status_idx" ON "org_staff_profiles" USING btree ("organization_id","status");--> statement-breakpoint
+CREATE UNIQUE INDEX "org_team_members_team_member_uidx" ON "org_team_members" USING btree ("team_id","member_id");--> statement-breakpoint
+CREATE INDEX "org_team_members_org_idx" ON "org_team_members" USING btree ("organization_id");--> statement-breakpoint
+CREATE INDEX "org_team_members_member_idx" ON "org_team_members" USING btree ("member_id");--> statement-breakpoint
+CREATE UNIQUE INDEX "org_teams_org_slug_uidx" ON "org_teams" USING btree ("organization_id","slug");--> statement-breakpoint
+CREATE INDEX "org_teams_org_idx" ON "org_teams" USING btree ("organization_id");--> statement-breakpoint
+CREATE INDEX "org_teams_parent_idx" ON "org_teams" USING btree ("parent_team_id");--> statement-breakpoint
+CREATE INDEX "org_legal_profiles_siren_idx" ON "org_legal_profiles" USING btree ("siren");--> statement-breakpoint
+CREATE UNIQUE INDEX "contract_withdrawals_ref_uidx" ON "contract_withdrawals" USING btree ("reference_number");--> statement-breakpoint
+CREATE INDEX "contract_withdrawals_org_idx" ON "contract_withdrawals" USING btree ("organization_id");--> statement-breakpoint
+CREATE INDEX "contract_withdrawals_user_idx" ON "contract_withdrawals" USING btree ("user_id");--> statement-breakpoint
+CREATE INDEX "contract_withdrawals_order_idx" ON "contract_withdrawals" USING btree ("order_id");--> statement-breakpoint
+CREATE INDEX "contract_withdrawals_sub_idx" ON "contract_withdrawals" USING btree ("subscription_id");

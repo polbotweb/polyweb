@@ -1,5 +1,5 @@
 import { describe, it, expect, afterAll } from 'vitest';
-import { eq } from 'drizzle-orm';
+import { and, eq, isNotNull, isNull } from 'drizzle-orm';
 import { getDrizzle } from '@database/drizzle';
 import { consentSettings } from '@database/schemas';
 import { getConsentSettings } from '@database/loaders/consent.loader';
@@ -22,21 +22,40 @@ const expectedPrivacyUrls: Record<string, string> = {
 // ─── Seed data presence ──────────────────────────────────────────────
 
 describe('Consent CMS — Seed data', () => {
-  it('has exactly 4 consent rows (one per locale)', async () => {
-    const rows = await db
+  it('has exactly 4 global consent rows (one per locale) and organization consent overrides', async () => {
+    const globalRows = await db
       .select({ id: consentSettings.id, locale: consentSettings.locale })
-      .from(consentSettings);
+      .from(consentSettings)
+      .where(isNull(consentSettings.organizationId));
 
-    expect(rows).toHaveLength(4);
-    const locales = rows.map((r) => r.locale).sort();
+    expect(globalRows).toHaveLength(4);
+    const locales = globalRows.map((r) => r.locale).sort();
     expect(locales).toEqual([...LOCALES].sort());
+
+    const orgRows = await db
+      .select({
+        id: consentSettings.id,
+        organizationId: consentSettings.organizationId,
+        locale: consentSettings.locale,
+        title: consentSettings.title,
+        isActive: consentSettings.isActive,
+      })
+      .from(consentSettings)
+      .where(isNotNull(consentSettings.organizationId));
+
+    expect(orgRows.length).toBeGreaterThanOrEqual(2);
+    for (const row of orgRows) {
+      expect(row.organizationId).toBeTruthy();
+      expect(row.title.length).toBeGreaterThan(0);
+      expect(row.isActive).toBe(true);
+    }
   });
 
   it.each([...LOCALES])('locale %s has all required text fields populated', async (locale) => {
     const [row] = await db
       .select()
       .from(consentSettings)
-      .where(eq(consentSettings.locale, locale))
+      .where(and(isNull(consentSettings.organizationId), eq(consentSettings.locale, locale)))
       .limit(1);
 
     expect(row).toBeDefined();
@@ -69,7 +88,7 @@ describe('Consent CMS — Seed data', () => {
     const [row] = await db
       .select({ privacyPolicyUrl: consentSettings.privacyPolicyUrl })
       .from(consentSettings)
-      .where(eq(consentSettings.locale, locale))
+      .where(and(isNull(consentSettings.organizationId), eq(consentSettings.locale, locale)))
       .limit(1);
 
     expect(row.privacyPolicyUrl).toBe(expectedPrivacyUrls[locale]);
@@ -79,7 +98,7 @@ describe('Consent CMS — Seed data', () => {
     const [row] = await db
       .select({ isActive: consentSettings.isActive })
       .from(consentSettings)
-      .where(eq(consentSettings.locale, locale))
+      .where(and(isNull(consentSettings.organizationId), eq(consentSettings.locale, locale)))
       .limit(1);
 
     expect(row.isActive).toBe(true);

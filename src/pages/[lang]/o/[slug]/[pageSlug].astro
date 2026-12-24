@@ -1,0 +1,46 @@
+---
+import { Effect } from 'effect';
+import { eq } from 'drizzle-orm';
+import { getDrizzle } from '@/database/drizzle';
+import { organization } from '@/database/schemas/auth.schema';
+import { toLocale } from '@i18n/utils';
+import { getOrgActiveTheme, getOrgPublishedPage, getOrgSiteSettings } from '@/core/tenancy/cms';
+import { getPhase0BTranslations } from '@/core/tenancy/i18n-0b';
+import BaseLayout from '@layouts/BaseLayout.astro';
+
+export const prerender = false;
+const locale = toLocale(Astro.params.lang);
+const slug = Astro.params.slug ?? '';
+const pageSlug = Astro.params.pageSlug ?? '';
+const [org] = await getDrizzle().select().from(organization).where(eq(organization.slug, slug)).limit(1);
+if (!org) return new Response(null, { status: 404 });
+
+const scope = { organizationId: org.id };
+const [page, site, theme] = await Effect.runPromise(Effect.all([
+  getOrgPublishedPage(scope, locale, pageSlug).pipe(Effect.orElseSucceed(() => null)),
+  getOrgSiteSettings(scope, locale).pipe(Effect.orElseSucceed(() => null)),
+  getOrgActiveTheme(scope).pipe(Effect.orElseSucceed(() => null)),
+]));
+if (!page) return new Response(null, { status: 404 });
+const t0b = getPhase0BTranslations(locale);
+---
+<BaseLayout title={`${page.title} - ${site?.siteName ?? org.name}`} description={page.metaDescription ?? page.title}>
+  <article class="mx-auto max-w-4xl space-y-6 border-t-4 border-t-primary px-4 py-10">
+    <nav class="text-xs text-muted-foreground"><a href={`/${locale}/o/${org.slug}`} class="hover:underline">{site?.siteName ?? org.name}</a> / {page.title}</nav>
+    <h1 class="text-3xl font-bold">{page.title}</h1>
+    <div class="space-y-6">
+      {page.sections.map((section) => {
+        const content = (section.content ?? {}) as { heading?: string; body?: string };
+        return (
+          <section class="rounded-lg border bg-card p-6">
+            {content.heading && <h2 class="mb-2 text-lg font-semibold">{content.heading}</h2>}
+            {content.body && <p class="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{content.body}</p>}
+          </section>
+        );
+      })}
+    </div>
+    <div class="border-t pt-4 text-xs text-muted-foreground">
+      <a href={`/${locale}/withdrawal`} class="underline hover:text-foreground">{t0b.withdrawal.footerLink}</a>
+    </div>
+  </article>
+</BaseLayout>

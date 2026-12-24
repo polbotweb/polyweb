@@ -5,6 +5,8 @@ import BaseLayout from '@layouts/BaseLayout.astro';
 import AuthLayout from '@organisms/AuthLayout/AuthLayout.astro';
 import OrgSidebar from '@organisms/OrgSidebar/OrgSidebar.astro';
 import OrgRolesPage from '@pages/org/OrgRolesPage.astro';
+import { BUSINESS_ROLE_SECTORS, listBusinessRolePresets } from '@/core/tenancy/business-roles';
+import { getPhase0BTranslations } from '@/core/tenancy/i18n-0b';
 
 export const prerender = false;
 
@@ -20,6 +22,7 @@ if (!orgData) return Astro.redirect(`/${locale}/auth/${authT.routes['dashboard']
 
 const { org, members } = orgData;
 const activeOrgRole = getUserOrgRole(members, user.id);
+const t0b = getPhase0BTranslations(locale);
 
 // Only admin/owner can access roles
 if (activeOrgRole !== 'admin' && activeOrgRole !== 'owner') {
@@ -37,5 +40,63 @@ if (activeOrgRole !== 'admin' && activeOrgRole !== 'owner') {
       activeOrg={org}
       activeOrgRole={activeOrgRole}
     />
+    <section class="mt-8 rounded-lg border bg-card p-6 shadow-sm" data-testid="business-role-presets">
+      <div class="mb-4">
+        <h2 class="text-lg font-semibold">{t0b.rolePresets.title}</h2>
+        <p class="text-sm text-muted-foreground">{t0b.rolePresets.subtitle}</p>
+      </div>
+      <div class="space-y-6">
+        {BUSINESS_ROLE_SECTORS.map((sector) => {
+          const sectorPresets = listBusinessRolePresets(sector);
+          return (
+            <div class="rounded-md border p-4">
+              <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h3 class="font-medium">{t0b.rolePresets.sectors[sector]}</h3>
+                <button type="button" class="js-install-sector rounded-md border bg-secondary px-3 py-1.5 text-xs font-medium hover:bg-secondary/80" data-sector={sector}>
+                  {t0b.rolePresets.installSectorPack}
+                </button>
+              </div>
+              <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+                {sectorPresets.map((preset) => (
+                  <div class="flex flex-col justify-between rounded border p-3 text-sm">
+                    <div>
+                      <div class="font-medium">{preset.labels[locale]}</div>
+                      <p class="mt-1 text-xs text-muted-foreground">{preset.descriptions[locale]}</p>
+                    </div>
+                    <div class="mt-3 flex items-center justify-between">
+                      <code class="text-xs text-muted-foreground">{preset.roleSlug}</code>
+                      <button type="button" class="js-install-preset rounded bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground hover:opacity-90" data-preset={preset.key}>
+                        {t0b.rolePresets.installPreset}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <output id="role-preset-feedback" class="mt-3 block text-sm text-emerald-700" aria-live="polite"></output>
+    </section>
+    <script define:vars={{ orgSlug: org.slug, installedMsg: t0b.rolePresets.installed }}>
+      const feedback = document.getElementById("role-preset-feedback");
+      async function installPreset(payload) {
+        const res = await fetch("/api/organizations/" + encodeURIComponent(orgSlug) + "/role-presets", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (res.ok) {
+          if (feedback) feedback.textContent = installedMsg;
+          window.location.reload();
+        }
+      }
+      document.querySelectorAll(".js-install-preset").forEach((btn) => {
+        btn.addEventListener("click", () => installPreset({ presetKey: btn.getAttribute("data-preset") }));
+      });
+      document.querySelectorAll(".js-install-sector").forEach((btn) => {
+        btn.addEventListener("click", () => installPreset({ sector: btn.getAttribute("data-sector") }));
+      });
+    </script>
   </AuthLayout>
 </BaseLayout>

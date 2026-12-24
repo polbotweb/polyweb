@@ -13,6 +13,7 @@ import { organization, user } from "@database/schemas/auth.schema";
 import { CUSTOMER_TYPES, SUPPLY_TYPES, TAX_CATEGORIES } from "@/modules/tax/domain/rules";
 import { SALES_DOCUMENT_KINDS, SALES_STATUSES } from "../domain/workflow";
 import { PAYMENT_METHODS } from "../domain/payments";
+import { OPERATION_NATURES } from "@/core/tenancy/legal.schema";
 
 export const sales = pgTable("sales_documents", {
   id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
@@ -39,6 +40,12 @@ export const sales = pgTable("sales_documents", {
   customerCountry: text("customer_country").notNull(),
   customerType: text("customer_type", { enum: CUSTOMER_TYPES }).default("B2B").notNull(),
   customerVatNumber: text("customer_vat_number"),
+  /** Mentions B2B obligatoires 2026 (décret n° 2022-1299) : SIREN vendeur/client, adresse livraison, nature opération, TVA débits. */
+  sellerSiren: text("seller_siren"),
+  customerSiren: text("customer_siren"),
+  deliveryAddress: text("delivery_address"),
+  operationNature: text("operation_nature", { enum: OPERATION_NATURES }).default("services").notNull(),
+  vatOnDebits: boolean("vat_on_debits").default(false).notNull(),
   sellerCountry: text("seller_country").notNull(),
   supplyType: text("supply_type", { enum: SUPPLY_TYPES }).default("services").notNull(),
   ossRegistered: boolean("oss_registered").default(false).notNull(),

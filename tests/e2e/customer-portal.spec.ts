@@ -7,8 +7,12 @@ import { expect, test } from "@playwright/test";
 import { signInAsAdmin } from "./helpers/admin";
 import { SEED_EMAIL } from "./global-setup";
 
-test("portail client : liste du compte, IDOR sur factures/commandes/réservations", async ({ page, browserName }) => {
-  test.skip(browserName !== "chromium", "Parcours portail : Chromium");
+// Skip déclaratif : évalué avant les fixtures, donc Firefox/WebKit ne lancent
+// jamais de page pour ce parcours Chromium (un skip dans le corps du test crée
+// d'abord la page, et un lancement lent de Firefox dépassait le timeout de 30 s).
+test.skip(({ browserName }) => browserName !== "chromium", "Parcours portail : Chromium");
+
+test("portail client : liste du compte, IDOR sur factures/commandes/réservations", async ({ page }) => {
   test.setTimeout(90_000);
   const { getDrizzle, schema } = await import("../../src/database/drizzle");
   const { appRuntime } = await import("../../src/lib/effect/runtime");

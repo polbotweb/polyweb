@@ -6,6 +6,8 @@ import { tv } from "tailwind-variants";
 import { Button } from "@atoms/button";
 import { Container } from "@atoms/container";
 import { Separator } from "@atoms/separator";
+import { getPhase0BTranslations } from "@/core/tenancy/i18n-0b";
+import { toLocale } from "@i18n/utils";
 
 export interface FooterLink {
   label: string;
@@ -172,6 +174,16 @@ const gridCols =
         </div>
       )}
 
+    </div>
+
+    <div class="mt-6 flex justify-center">
+      <a
+        href={`/${toLocale(Astro.params.lang)}/withdrawal`}
+        data-testid="footer-withdrawal-link"
+        class="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-xs underline underline-offset-4 transition-colors"
+      >
+        {getPhase0BTranslations(toLocale(Astro.params.lang)).withdrawal.footerLink}
+      </a>
     </div>
 
     {showCopyright && (

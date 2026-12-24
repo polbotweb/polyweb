@@ -1,0 +1,63 @@
+---
+import { Effect } from 'effect';
+import { requireOrgPermission } from '@/lib/auth-guards';
+import { listOrgWithdrawals } from '@/core/tenancy/withdrawal';
+import { getPhase0BTranslations } from '@/core/tenancy/i18n-0b';
+import OrgAdminShell from '@/components/organizations/OrgAdminShell.astro';
+
+export const prerender = false;
+const guard = await requireOrgPermission(Astro, Astro.params.slug, { shop: ['read'] });
+if ('redirect' in guard) return guard.redirect;
+const { locale, authT, org, orgRole, isSupervising, moduleStates, governance } = guard;
+const t0b = getPhase0BTranslations(locale);
+const withdrawals = await Effect.runPromise(listOrgWithdrawals(org.id).pipe(Effect.orElseSucceed(() => [])));
+---
+<OrgAdminShell title={t0b.withdrawal.adminTitle} t={authT} locale={locale} org={org} activeItem="withdrawals" orgRole={orgRole} isSupervising={isSupervising} moduleStates={moduleStates} orgKind={governance.kind}>
+  <div class="space-y-6 p-6">
+    <div>
+      <h1 class="text-2xl font-bold">{t0b.withdrawal.adminTitle}</h1>
+      <p class="text-sm text-muted-foreground">{t0b.withdrawal.adminSubtitle}</p>
+    </div>
+    {withdrawals.length === 0 ? (
+      <p class="rounded-lg border p-6 text-center text-sm text-muted-foreground">{t0b.withdrawal.empty}</p>
+    ) : (
+      <div class="overflow-x-auto rounded-lg border bg-card">
+        <table class="w-full text-left text-sm">
+          <thead class="border-b bg-muted/40 text-xs uppercase">
+            <tr>
+              <th class="px-4 py-2.5">Ref</th>
+              <th class="px-4 py-2.5">{t0b.withdrawal.targetType}</th>
+              <th class="px-4 py-2.5">Client</th>
+              <th class="px-4 py-2.5">Statut</th>
+              <th class="px-4 py-2.5">Date</th>
+              <th class="px-4 py-2.5"></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y">
+            {withdrawals.map((w) => (
+              <tr>
+                <td class="px-4 py-2.5 font-mono text-xs">{w.referenceNumber}</td>
+                <td class="px-4 py-2.5">{w.targetType}</td>
+                <td class="px-4 py-2.5">{w.customerName}<div class="text-xs text-muted-foreground">{w.customerEmail}</div></td>
+                <td class="px-4 py-2.5"><span class="rounded bg-muted px-2 py-0.5 text-xs">{w.status}</span></td>
+                <td class="px-4 py-2.5 text-xs">{w.withdrawnAt.toISOString().slice(0, 10)}</td>
+                <td class="px-4 py-2.5 text-right">
+                  {w.status === "CONFIRMED" && (
+                    <button type="button" class="js-mark-processed rounded border px-2.5 py-1 text-xs hover:bg-muted" data-id={w.id}>{t0b.withdrawal.markProcessed}</button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </div>
+  <script define:vars={{ orgSlug: org.slug }}>
+    const api = "/api/organizations/" + encodeURIComponent(orgSlug) + "/withdrawals";
+    document.querySelectorAll(".js-mark-processed").forEach((btn) => btn.addEventListener("click", async () => {
+      const res = await fetch(api, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: btn.getAttribute("data-id"), status: "PROCESSED" }) });
+      if (res.ok) window.location.reload();
+    }));
+  </script>
+</OrgAdminShell>

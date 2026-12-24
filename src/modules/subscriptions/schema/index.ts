@@ -23,6 +23,9 @@ export const subscriptionPlans = pgTable("subscription_plans", {
   taxCategory: text("tax_category", { enum: TAX_CATEGORIES }).default("standard").notNull(),
   supplyType: text("supply_type", { enum: SUPPLY_TYPES }).default("services").notNull(),
   active: boolean("active").default(true).notNull(),
+  /** Exception légale au droit de rétractation de 14 j (art. L. 221-28 C. conso). */
+  withdrawalExempt: boolean("withdrawal_exempt").default(false).notNull(),
+  withdrawalExemptReason: text("withdrawal_exempt_reason"),
   sortOrder: integer("sort_order").default(0).notNull(),
   createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at").defaultNow().notNull(),

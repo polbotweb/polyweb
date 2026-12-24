@@ -25,6 +25,9 @@ export const products = pgTable("products", {
   status: text("status", { enum: SHOP_STATUSES }).default("DRAFT").notNull(),
   coverImageId: text("cover_image_id").references(() => mediaFiles.id, { onDelete: "set null" }),
   publishedAt: timestamp("published_at"),
+  /** Exception légale au droit de rétractation de 14 j (art. L. 221-28 C. conso). */
+  withdrawalExempt: boolean("withdrawal_exempt").default(false).notNull(),
+  withdrawalExemptReason: text("withdrawal_exempt_reason"),
   createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().$onUpdate(() => new Date()).notNull(),

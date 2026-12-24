@@ -8,6 +8,7 @@ import { getOrgGovernance, getOrgModuleStates, ORG_MODULES, type OrgModuleGroup,
 import type { OrgKind } from '@/core/tenancy/schema';
 import { deploymentUiFlags, getDeploymentProfile } from '@/core/tenancy/deployment';
 import { getTenancyTranslations } from '@/core/tenancy/i18n';
+import { getPhase0BTranslations } from '@/core/tenancy/i18n-0b';
 import ArrowLeftIcon from '@tabler/icons/outline/arrow-left.svg';
 import FileTextIcon from '@tabler/icons/outline/file-text.svg';
 import PhotoIcon from '@tabler/icons/outline/photo.svg';
@@ -51,6 +52,7 @@ interface Props {
 
 const { t, locale, org, activeItem, orgRole } = Astro.props;
 const tt = getTenancyTranslations(locale);
+const t0b = getPhase0BTranslations(locale);
 const dashboardUrl = getAuthUrl(locale, 'dashboard', t);
 const user = Astro.locals.user;
 const isSuperAdmin = isGlobalAdmin(user);
@@ -154,6 +156,11 @@ const iconFor = (id: OrgModuleId): IconComp => {
 
 const orgItems: NavItem[] = [
   { id: 'members', title: t.organizations.members.title, url: getOrgUrl(locale, org.slug, 'members'), icon: UsersIcon, show: !isSolo },
+  { id: 'teams', title: t0b.nav.teams, url: getOrgUrl(locale, org.slug, 'teams'), icon: UsersIcon, show: !isSolo && canManage },
+  { id: 'staff', title: t0b.nav.staff, url: getOrgUrl(locale, org.slug, 'staff'), icon: BriefcaseIcon, show: !isSolo && canManage },
+  { id: 'legal', title: t0b.nav.legal, url: getOrgUrl(locale, org.slug, 'legal'), icon: FileTextIcon, show: canManage },
+  { id: 'cms', title: t0b.nav.cms, url: getOrgUrl(locale, org.slug, 'cms'), icon: WorldIcon, show: canManage },
+  { id: 'withdrawals', title: t0b.nav.withdrawals, url: getOrgUrl(locale, org.slug, 'withdrawals'), icon: ReceiptIcon, show: canManage },
   { id: 'roles', title: t.organizations.roles.title, url: getOrgUrl(locale, org.slug, 'roles'), icon: ShieldIcon, show: !isSolo && canManage },
   { id: 'sites', title: t.organizations.siteAccess.title, url: getOrgUrl(locale, org.slug, 'sites'), icon: WorldIcon, show: !isSolo && canManage },
   { id: 'audit', title: t.organizations.audit.title, url: getOrgUrl(locale, org.slug, 'audit'), icon: HistoryIcon, show: canManage },
