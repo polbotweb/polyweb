@@ -3,6 +3,7 @@ import { SidebarProvider, SidebarInset, SidebarTrigger } from '@atoms/sidebar';
 import Separator from '@atoms/separator/Separator.astro';
 import { opsI18n } from '@/core/ops/i18n';
 import { toLocale, getAuthTranslations, getAuthUrl } from '@i18n/utils';
+import SupervisionBanner from '@/components/organizations/SupervisionBanner.astro';
 
 interface Props {
   title?: string;
@@ -14,6 +15,7 @@ const graceUntil = Astro.locals.twoFactorGraceUntil;
 const locale = toLocale(Astro.currentLocale);
 const graceText = graceUntil ? opsI18n(locale).account.twoFactorGrace(new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'Europe/Paris' }).format(new Date(graceUntil))) : null;
 const securityUrl = graceUntil ? `${getAuthUrl(locale, 'profile', await getAuthTranslations(locale))}#security` : null;
+const orgAdmin = Astro.locals.orgAdmin;
 ---
 
 <div class="auth-layout">
@@ -31,6 +33,7 @@ const securityUrl = graceUntil ? `${getAuthUrl(locale, 'profile', await getAuthT
       </header>
       <div class="flex-1 p-4 md:p-6">
         {graceText && <output class="mb-4 block rounded-md border border-amber-600/50 bg-amber-50 p-3 text-sm dark:bg-amber-950" data-two-factor-grace>{graceText} <a href={securityUrl} class="underline">{opsI18n(locale).account.twoFactorSetup}</a></output>}
+        {orgAdmin?.ctx.isSupervising && <SupervisionBanner locale={locale} orgSlug={orgAdmin.orgSlug} orgName={orgAdmin.ctx.org.name} />}
         <slot />
       </div>
     </SidebarInset>

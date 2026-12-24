@@ -6,6 +6,7 @@
  */
 import type { ActionAPIContext } from "astro:actions";
 import { Effect } from "effect";
+import { hasTenantPermissionEffect, type Permissions } from "@/lib/auth-guards";
 import { eq } from "drizzle-orm";
 import { getDrizzle } from "@database/drizzle";
 import { actionTry, requireTenantPermission, requireTenantResourcePermission } from "@/lib/effect/action";
@@ -43,14 +44,9 @@ export const requireInventoryPermission = (context: ActionAPIContext, permission
   });
 
 /** Page back-office : RBAC global (`userHasPermission`) ; toute erreur → refus. */
-export const hasLogisticsPermissionEffect = (context: Pick<ActionAPIContext, "locals">, permissions: readonly LogisticsPermission[]): Effect.Effect<boolean> => {
-  const currentUser = context.locals.user;
-  if (!currentUser || currentUser.banned) return Effect.succeed(false);
-  return Effect.tryPromise(async () => {
-    const { auth } = await import("@/lib/auth");
-    const result = await auth.api.userHasPermission({ body: { userId: currentUser.id, permissions: { logistics: [...permissions] } } });
-    return result.success;
-  }).pipe(Effect.orElseSucceed(() => false));
+export const hasLogisticsPermissionEffect = (context: Pick<ActionAPIContext, "locals">, permissions: readonly LogisticsPermission[], organizationId?: string | null): Effect.Effect<boolean> => {
+  const scopedOrg = organizationId !== undefined ? organizationId : (context.locals.orgAdmin?.organizationId ?? null);
+  return hasTenantPermissionEffect(context, { logistics: [...permissions] } as Permissions, scopedOrg);
 };
 export const hasLogisticsPermission = (context: Pick<ActionAPIContext, "locals">, permissions: readonly LogisticsPermission[]): Promise<boolean> =>
   Effect.runPromise(hasLogisticsPermissionEffect(context, permissions));

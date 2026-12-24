@@ -4,17 +4,17 @@ import BaseLayout from "@layouts/BaseLayout.astro";
 import AuthLayout from "@organisms/AuthLayout/AuthLayout.astro";
 import AdminSidebar from "@organisms/AdminSidebar/AdminSidebar.astro";
 import { Effect } from "effect";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import PurchasingAdminNav from "@/components/purchasing/admin/PurchasingAdminNav.astro";
 import { getPurchasingTranslations } from "@/modules/purchasing/i18n";
 import { listReturns } from "@/modules/purchasing/loaders";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { purchasing: ["read"] });
+const result = await resolveAdminTenant(Astro, { purchasing: ["read"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getPurchasingTranslations(locale);
-const rows = await Effect.runPromise(listReturns(null));
+const rows = await Effect.runPromise(listReturns(organizationId));
 ---
 <BaseLayout title={t.admin.returns} description={t.meta.description}>
   <AuthLayout title={t.admin.returns}>

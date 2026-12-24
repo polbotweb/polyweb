@@ -1,4 +1,5 @@
 ---
+import { adminBaseOf } from "@/lib/admin/tenant-context";
 /**
  * Navigation interne du module achats (admin organisation uniquement).
  * Réutilise le même motif de liens que les listes existantes (commandes, fournisseurs, réceptions).
@@ -13,7 +14,7 @@ interface Props {
 
 const { locale, active } = Astro.props;
 const t = getPurchasingTranslations(locale);
-const base = `/${locale}/admin/purchasing`;
+const base = `${adminBaseOf(Astro, locale)}/purchasing`;
 const items = [
   { id: "orders", href: base, label: t.admin.orders },
   { id: "suppliers", href: `${base}/suppliers`, label: t.admin.suppliers },

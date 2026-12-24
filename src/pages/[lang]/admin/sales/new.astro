@@ -3,18 +3,18 @@
 import BaseLayout from "@layouts/BaseLayout.astro";
 import AuthLayout from "@organisms/AuthLayout/AuthLayout.astro";
 import AdminSidebar from "@organisms/AdminSidebar/AdminSidebar.astro";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import SalesDocumentForm from "@/components/sales/admin/SalesDocumentForm.astro";
 import { getSalesTranslations } from "@/modules/sales/i18n";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { sales: ["create"] });
+const result = await resolveAdminTenant(Astro, { sales: ["create"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getSalesTranslations(locale);
 const kind = Astro.url.searchParams.get("kind") === "quote" ? "quote" : "invoice";
 const title = kind === "quote" ? t.admin.newQuote : t.admin.newInvoice;
-const baseAdminUrl = `/${locale}/admin/sales`;
+const baseAdminUrl = `${adminBase}/sales`;
 ---
 <BaseLayout title={title} description={t.meta.description}>
   <AuthLayout title={title}>

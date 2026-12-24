@@ -5,7 +5,7 @@ import AuthLayout from "@organisms/AuthLayout/AuthLayout.astro";
 import AdminSidebar from "@organisms/AdminSidebar/AdminSidebar.astro";
 import AdminPagination from "@molecules/AdminPagination/AdminPagination.astro";
 import { Effect } from "effect";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import { loadSavedViews } from "@/lib/admin/saved-views";
 import { bulkBarOperations } from "@/core/bulk/ui";
 import BookingAdminList from "@/components/bookings/admin/BookingAdminList.astro";
@@ -15,15 +15,15 @@ import { bookingsAdminFiltersFromUrl, bookingsAdminList, loadBookingsAdminFacets
 import { hasBookingsPermission } from "@/modules/bookings/permissions";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { bookings: ["read"] });
+const result = await resolveAdminTenant(Astro, { bookings: ["read"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getBookingsTranslations(locale);
-const baseAdminUrl = `/${locale}/admin/bookings`;
+const baseAdminUrl = `${adminBase}/bookings`;
 const [list, facets, savedViews, canCreate, canUpdate] = await Promise.all([
-  Effect.runPromise(bookingsAdminList(null, Astro.url.searchParams)),
-  loadBookingsAdminFacets(null, bookingsAdminFiltersFromUrl(Astro.url.searchParams)).catch(() => ({})),
-  Astro.locals.user ? loadSavedViews(Astro.locals.user.id, "bookings-booking", null) : Promise.resolve([]),
+  Effect.runPromise(bookingsAdminList(organizationId, Astro.url.searchParams)),
+  loadBookingsAdminFacets(organizationId, bookingsAdminFiltersFromUrl(Astro.url.searchParams)).catch(() => ({})),
+  Astro.locals.user ? loadSavedViews(Astro.locals.user.id, "bookings-booking", organizationId) : Promise.resolve([]),
   hasBookingsPermission(Astro, ["create"]),
   hasBookingsPermission(Astro, ["update"]),
 ]);

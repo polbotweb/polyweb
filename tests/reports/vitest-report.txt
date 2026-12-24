@@ -1,6 +1,6 @@
 ════════════════════════════════════════════════════════════════════════════════
   VITEST UNIT & INTEGRATION TEST REPORT
-  Generated: 2026-12-23 12:50:19
+  Generated: 2026-12-23 23:38:17
 ════════════════════════════════════════════════════════════════════════════════
 
   ✅ tests/integration/audit-append-only.test.ts  (4/4 passed)
@@ -11,8 +11,8 @@
   ✅ tests/integration/auth-org.test.ts  (5/5 passed)
   ✅ tests/integration/auth-plugins.test.ts  (6/6 passed)
   ✅ tests/integration/auth.test.ts  (13/13 passed)
-  ✅ tests/integration/banking-migration.test.ts  (2/2 passed)
   ✅ tests/integration/banking-reconciliation.test.ts  (10/10 passed)
+  ✅ tests/integration/baseline-schema.test.ts  (4/4 passed)
   ✅ tests/integration/blog-actions.test.ts  (8/8 passed)
   ✅ tests/integration/blog-bulk-core.test.ts  (3/3 passed)
   ✅ tests/integration/blog-facets.test.ts  (3/3 passed)
@@ -20,7 +20,6 @@
   ✅ tests/integration/bookings-module.test.ts  (6/6 passed)
   ✅ tests/integration/bookings-public.test.ts  (12/12 passed)
   ✅ tests/integration/category-taxonomy.test.ts  (10/10 passed)
-  ✅ tests/integration/classifieds-migration.test.ts  (2/2 passed)
   ✅ tests/integration/classifieds-module.test.ts  (1/1 passed)
   ✅ tests/integration/cms-admin.test.ts  (14/14 passed)
   ✅ tests/integration/consent-cms.test.ts  (25/25 passed)
@@ -37,10 +36,8 @@
   ✅ tests/integration/events-module.test.ts  (4/4 passed)
   ✅ tests/integration/exchange-rates.test.ts  (5/5 passed)
   ✅ tests/integration/export.test.ts  (3/3 passed)
-  ✅ tests/integration/exports-search-migration.test.ts  (3/3 passed)
   ✅ tests/integration/exports-search.test.ts  (11/11 passed)
   ✅ tests/integration/formations-module.test.ts  (4/4 passed)
-  ✅ tests/integration/forums-migration.test.ts  (3/3 passed)
   ✅ tests/integration/forums-module.test.ts  (17/17 passed)
   ✅ tests/integration/legal-cms.test.ts  (19/19 passed)
   ✅ tests/integration/logistics-inventory.test.ts  (9/9 passed)
@@ -48,11 +45,9 @@
   ✅ tests/integration/messaging-core.test.ts  (2/2 passed)
   ✅ tests/integration/middleware.test.ts  (4/4 passed)
   ✅ tests/integration/moderation-core.test.ts  (13/13 passed)
-  ✅ tests/integration/moderation-migration.test.ts  (3/3 passed)
   ✅ tests/integration/navigation-cycle.test.ts  (6/6 passed)
   ✅ tests/integration/notifications-core.test.ts  (3/3 passed)
   ✅ tests/integration/notifications-email-outbox.test.ts  (4/4 passed)
-  ✅ tests/integration/notifications-migration.test.ts  (2/2 passed)
   ✅ tests/integration/notifications-one-click.test.ts  (5/5 passed)
   ✅ tests/integration/notifications-reminders.test.ts  (4/4 passed)
   ✅ tests/integration/numbering.test.ts  (2/2 passed)
@@ -61,7 +56,6 @@
   ✅ tests/integration/payments.test.ts  (7/7 passed)
   ✅ tests/integration/portal.test.ts  (8/8 passed)
   ✅ tests/integration/purchasing-invoices.test.ts  (4/4 passed)
-  ✅ tests/integration/purchasing-migration.test.ts  (3/3 passed)
   ✅ tests/integration/purchasing-module.test.ts  (5/5 passed)
   ✅ tests/integration/refunds.test.ts  (12/12 passed)
   ✅ tests/integration/sales-fec.test.ts  (11/11 passed)
@@ -82,6 +76,7 @@
   ✅ tests/integration/site-access-audit.test.ts  (9/9 passed)
   ✅ tests/integration/subscriptions.test.ts  (8/8 passed)
   ✅ tests/integration/tax-module.test.ts  (3/3 passed)
+  ✅ tests/integration/tenancy-rls-solo-deployment.test.ts  (4/4 passed)
   ✅ tests/integration/tenant-guards.test.ts  (20/20 passed)
   ✅ tests/unit/admin-consent.test.ts  (5/5 passed)
   ✅ tests/unit/admin-contact.test.ts  (10/10 passed)
@@ -103,6 +98,7 @@
   ✅ tests/unit/audit-fallback.test.ts  (1/1 passed)
   ✅ tests/unit/audit-query.test.ts  (6/6 passed)
   ✅ tests/unit/audit-retention.test.ts  (1/1 passed)
+  ✅ tests/unit/auth-data-supervision.test.ts  (2/2 passed)
   ✅ tests/unit/auth-guards.test.ts  (5/5 passed)
   ✅ tests/unit/auth-providers.test.ts  (4/4 passed)
   ✅ tests/unit/blog-engagement-actions.test.ts  (37/37 passed)
@@ -194,6 +190,7 @@
   ✅ tests/unit/smtp-env.test.ts  (20/20 passed)
   ✅ tests/unit/smtp-providers.test.ts  (11/11 passed)
   ✅ tests/unit/smtp-send-effect.test.ts  (5/5 passed)
+  ✅ tests/unit/tenancy-rls-solo-deployment.test.ts  (5/5 passed)
   ✅ tests/unit/tenant-roles.test.ts  (5/5 passed)
   ✅ tests/unit/theme-tokens.test.ts  (34/34 passed)
   ✅ tests/unit/upload-api.test.ts  (9/9 passed)
@@ -229,8 +226,6 @@
   ✅ tests/unit/bookings/domain.test.ts  (5/5 passed)
   ✅ tests/unit/bookings/guest.test.ts  (7/7 passed)
   ✅ tests/unit/bookings/scheduling.test.ts  (5/5 passed)
-  ✅ tests/unit/classifieds/i18n.test.ts  (1/1 passed)
-  ✅ tests/unit/classifieds/rules.test.ts  (7/7 passed)
   ✅ tests/unit/cms/admin-filter-contract.test.ts  (2/2 passed)
   ✅ tests/unit/cms/admin-module-contract.test.ts  (3/3 passed)
   ✅ tests/unit/cms/capabilities.test.ts  (2/2 passed)
@@ -239,6 +234,8 @@
   ✅ tests/unit/cms/module-registry.test.ts  (2/2 passed)
   ✅ tests/unit/cms/resource-contract.test.ts  (6/6 passed)
   ✅ tests/unit/cms/workflow.test.ts  (4/4 passed)
+  ✅ tests/unit/classifieds/i18n.test.ts  (1/1 passed)
+  ✅ tests/unit/classifieds/rules.test.ts  (7/7 passed)
   ✅ tests/unit/core/category-taxonomy.test.ts  (5/5 passed)
   ✅ tests/unit/core/documents.test.ts  (9/9 passed)
   ✅ tests/unit/core/einvoice-pdfa.test.ts  (4/4 passed)
@@ -264,7 +261,7 @@
   ✅ tests/unit/forums/rules.test.ts  (11/11 passed)
   ✅ tests/unit/fx/fx.test.ts  (6/6 passed)
   ✅ tests/unit/hardening/backup-schedule.test.ts  (4/4 passed)
-  ✅ tests/unit/hardening/csrf-contract.test.ts  (46/46 passed)
+  ✅ tests/unit/hardening/csrf-contract.test.ts  (51/51 passed)
   ✅ tests/unit/hardening/deliverability.test.ts  (7/7 passed)
   ✅ tests/unit/hardening/headers-boot.test.ts  (14/14 passed)
   ✅ tests/unit/hardening/ops-core.test.ts  (24/24 passed)
@@ -272,11 +269,11 @@
   ✅ tests/unit/hardening/privacy-contract.test.ts  (4/4 passed)
   ✅ tests/unit/hardening/queues-media.test.ts  (5/5 passed)
   ✅ tests/unit/hardening/scheduling.test.ts  (5/5 passed)
-  ✅ tests/unit/messaging/core.test.ts  (2/2 passed)
-  ✅ tests/unit/moderation/core.test.ts  (6/6 passed)
   ✅ tests/unit/logistics/admin-resource.test.ts  (3/3 passed)
   ✅ tests/unit/logistics/domain.test.ts  (9/9 passed)
   ✅ tests/unit/logistics/inventory-ledger.test.ts  (11/11 passed)
+  ✅ tests/unit/messaging/core.test.ts  (2/2 passed)
+  ✅ tests/unit/moderation/core.test.ts  (6/6 passed)
   ✅ tests/unit/modules/sales-fec.test.ts  (18/18 passed)
   ✅ tests/unit/modules/tax-domain.test.ts  (16/16 passed)
   ✅ tests/unit/payments/providers.test.ts  (4/4 passed)
@@ -304,21 +301,21 @@
   ✅ tests/unit/services/urls.test.ts  (3/3 passed)
   ✅ tests/unit/services/validation.test.ts  (6/6 passed)
   ✅ tests/unit/services/workflow.test.ts  (3/3 passed)
+  ✅ tests/unit/subscriptions/lifecycle.test.ts  (8/8 passed)
   ✅ tests/unit/shop/checkout-domain.test.ts  (12/12 passed)
   ✅ tests/unit/shop/returns-domain.test.ts  (7/7 passed)
-  ✅ tests/unit/subscriptions/lifecycle.test.ts  (8/8 passed)
   ✅ tests/unit/webhooks/signing-ssrf.test.ts  (7/7 passed)
 
 ════════════════════════════════════════════════════════════════════════════════
   SUMMARY
 ════════════════════════════════════════════════════════════════════════════════
 
-  Total tests:   2748
-  Passed:        2747  ✅
+  Total tests:   2750
+  Passed:        2749  ✅
   Failed:        0  
   Skipped:       1
   Duration:      43s
 
 ════════════════════════════════════════════════════════════════════════════════
-  END OF REPORT — 2747/2748 passed
+  END OF REPORT — 2749/2750 passed
 ════════════════════════════════════════════════════════════════════════════════

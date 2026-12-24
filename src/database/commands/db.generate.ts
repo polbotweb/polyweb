@@ -82,64 +82,75 @@ function run(cmd: string, args: string[]): Promise<void> {
   });
 }
 
-// ─── Main ────────────────────────────────────────────────────────────
+// ─── Main (mode pré-production : baseline unique 0000_baseline.sql) ──
+const BASELINE_HEADER = [
+  '-- Baseline pré-production générée depuis les schémas Drizzle (src/database/schemas.ts).',
+  '-- Règle : avant mise en production, modifier les schémas et régénérer cette baseline (pas de migrations incrémentales).',
+  'CREATE EXTENSION IF NOT EXISTS unaccent;--> statement-breakpoint',
+  'CREATE EXTENSION IF NOT EXISTS pg_trgm;--> statement-breakpoint',
+  '',
+].join('\n');
+
 const program = Effect.gen(function* () {
   yield* validateSchemaStructure;
 
   const schemasFiles = yield* step('lecture des schémas', async () => getSchemaFiles());
   if (schemasFiles.length === 0) {
     console.log(c.yellow('[INFO] Aucun fichier de schéma dans src/database/schemas/'));
-    console.log(`  Créez un schéma, puis relancez : ${c.cyan('npm run db:generate')}`);
+    console.log(`  Créez un schéma, puis relancez : ${c.cyan('pnpm db:generate')}`);
     return;
   }
 
   const schemaContent = yield* step('lecture de schemas.ts', async () => fs.readFileSync(schemaFile, 'utf8').trim());
-  // Only check for non-comment content
   const hasExports = schemaContent.split('\n').some(l => l.trim() && !l.trim().startsWith('//'));
   if (!hasExports) {
     console.log(c.yellow('[INFO] schemas.ts ne contient aucun export.'));
-    console.log(`  Les fichiers dans schemas/ doivent être exportés depuis schemas.ts`);
+    console.log('  Les fichiers dans schemas/ doivent être exportés depuis schemas.ts');
   }
 
-  // UX: propose d'ajouter les imports manquants
   const notImported = yield* step('exports manquants', async () => getNotImported(schemasFiles));
   yield* step('ajout des exports', () => maybeAddImports(notImported));
 
-  // Ensure migrations/meta exists
-  const migrationsMetaDir = path.resolve(process.cwd(), 'src', 'database', 'migrations', 'meta');
-  const journalFile = path.join(migrationsMetaDir, '_journal.json');
-  yield* step('journal des migrations', async () => {
-    if (!fs.existsSync(migrationsMetaDir)) fs.mkdirSync(migrationsMetaDir, { recursive: true });
-    if (!fs.existsSync(journalFile)) {
-      fs.writeFileSync(journalFile, '{"entries":[]}', 'utf8');
-      console.log(c.green('[OK] migrations/meta/_journal.json créé.'));
+  const migrationsDir = path.resolve(process.cwd(), 'src', 'database', 'migrations');
+  const configPath = path.resolve(process.cwd(), 'drizzle.config.ts');
+  logTarget();
+  console.log(c.cyan(`[génération] Mode pré-production (baseline unique) — Config: ${configPath} (DB_ENV=${process.env.DB_ENV ?? 'LOCAL'})`));
+
+  // Avant mise en production : repartir d'une baseline unique propre (pas de pile incrémentale).
+  yield* step('nettoyage des migrations précédentes', async () => {
+    fs.rmSync(migrationsDir, { recursive: true, force: true });
+    fs.mkdirSync(migrationsDir, { recursive: true });
+  });
+
+  yield* step('drizzle-kit generate --name baseline', () =>
+    run('npx', ['drizzle-kit', 'generate', '--name', 'baseline', '--config', configPath]),
+  );
+
+  yield* step('en-tête extensions baseline', async () => {
+    const baselinePath = path.join(migrationsDir, '0000_baseline.sql');
+    // Un seul descripteur pour lire puis réécrire : pas de course check-then-use (CodeQL js/file-system-race).
+    let fd: number;
+    try {
+      fd = fs.openSync(baselinePath, 'r+');
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return;
+      throw error;
+    }
+    try {
+      const body = fs.readFileSync(fd, 'utf8');
+      if (!body.includes('CREATE EXTENSION IF NOT EXISTS pg_trgm')) {
+        const content = Buffer.from(BASELINE_HEADER + body, 'utf8');
+        fs.ftruncateSync(fd, 0);
+        fs.writeSync(fd, content, 0, content.length, 0);
+      }
+    } finally {
+      fs.closeSync(fd);
     }
   });
 
-  // Detect migrations before generation
-  const migrationsDir = path.resolve(process.cwd(), 'src', 'database', 'migrations');
-  const listSql = (dir: string) => fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.sql')) : [];
-  const beforeSet = new Set(listSql(migrationsDir));
-
-  // Single config file
-  const configPath = path.resolve(process.cwd(), 'drizzle.config.ts');
-  logTarget();
-  console.log(c.cyan(`[génération] Config: ${configPath} (DB_ENV=${process.env.DB_ENV ?? 'LOCAL'})`));
-
-  yield* step('drizzle-kit generate', () => run('npx', ['drizzle-kit', 'generate', '--config', configPath]));
-
-  // Detect new migrations
-  const afterSet = new Set(listSql(migrationsDir));
-  const newMigrations = Array.from(afterSet).filter(f => !beforeSet.has(f));
-
-  if (newMigrations.length > 0) {
-    console.log(c.green(c.bold('\nMigrations générées :')));
-    newMigrations.forEach(f => console.log(c.green(`  ➜ ${f}`)));
-    console.log(`\nPour appliquer : ${c.cyan('npm run db:migrate')}\n`);
-  } else {
-    console.log(c.yellow('\nAucun changement de schéma détecté.'));
-    console.log(`Éditez vos schémas dans ${c.cyan('src/database/schemas/')} puis relancez ${c.cyan('npm run db:generate')}`);
-  }
+  console.log(c.green(c.bold('\nBaseline unique générée :')));
+  console.log(c.green('  ➜ src/database/migrations/0000_baseline.sql'));
+  console.log(`\nPour réinitialiser et appliquer : ${c.cyan('pnpm db:reset && pnpm db:migrate && pnpm db:infra && pnpm db:seed')}\n`);
 });
 
 // Entrée Effect : erreurs typées (ScriptError), code de sortie et journalisation communs.

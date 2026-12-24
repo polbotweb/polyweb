@@ -5,18 +5,18 @@ import AuthLayout from "@organisms/AuthLayout/AuthLayout.astro";
 import AdminSidebar from "@organisms/AdminSidebar/AdminSidebar.astro";
 import { Button } from "@atoms/button";
 import { Effect } from "effect";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import PurchasingAdminNav from "@/components/purchasing/admin/PurchasingAdminNav.astro";
 import { getPurchasingTranslations } from "@/modules/purchasing/i18n";
 import { listReorderBoard } from "@/modules/purchasing/loaders";
 import { hasPurchasingPermission } from "@/modules/purchasing/permissions";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { purchasing: ["read"] });
+const result = await resolveAdminTenant(Astro, { purchasing: ["read"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getPurchasingTranslations(locale);
-const board = await Effect.runPromise(listReorderBoard(null));
+const board = await Effect.runPromise(listReorderBoard(organizationId));
 const canUpdate = await hasPurchasingPermission(Astro, ["update"]);
 ---
 <BaseLayout title={t.admin.reorder} description={t.meta.description}>

@@ -1,6 +1,6 @@
 import { auth } from '@/lib/auth';
 import { getDrizzle } from '@database/drizzle';
-import { auditLog, user as userTable, organization as orgTable, member } from '@database/schemas';
+import { auditLog, user as userTable, organization as orgTable, member, invitation } from '@database/schemas';
 import { desc, count, gte, eq, and, lte, sql, type SQL } from 'drizzle-orm';
 import { cached, invalidateCache } from '@database/cache';
 
@@ -236,17 +236,59 @@ export async function fetchOrgData(headers: Headers, orgSlug: string) {
   const fullOrg = await auth.api.getFullOrganization({
     query: { organizationSlug: orgSlug },
     headers,
-  });
-  if (!fullOrg) return null;
+  }).catch(() => null);
 
-  const members = fullOrg.members ?? [];
-
-  // Verify the caller is a member of this organization
-  const callerRole = getUserOrgRole(members as OrgMember[], session.user.id);
-  if (!callerRole && session.user.role !== 'admin') {
-    throw new Error('Unauthorized: you are not a member of this organization');
+  if (fullOrg) {
+    const members = fullOrg.members ?? [];
+    const callerRole = getUserOrgRole(members as OrgMember[], session.user.id);
+    if (!callerRole && session.user.role !== 'admin') {
+      throw new Error('Unauthorized: you are not a member of this organization');
+    }
+    return { org: fullOrg, members };
   }
-  return { org: fullOrg, members };
+
+  // Mode supervision Super-Admin : un administrateur global peut consulter une organisation
+  // même s'il n'en est pas membre direct (getFullOrganization renvoie null pour les non-membres).
+  if (session.user.role === 'admin') {
+    const db = getDrizzle();
+    const [orgRow] = await db.select().from(orgTable).where(eq(orgTable.slug, orgSlug)).limit(1);
+    if (!orgRow) return null;
+    const memberRows = await db
+      .select({
+        id: member.id,
+        organizationId: member.organizationId,
+        userId: member.userId,
+        role: member.role,
+        createdAt: member.createdAt,
+        userName: userTable.name,
+        userEmail: userTable.email,
+        userImage: userTable.image,
+      })
+      .from(member)
+      .leftJoin(userTable, eq(member.userId, userTable.id))
+      .where(eq(member.organizationId, orgRow.id));
+    const members = memberRows.map((m) => ({
+      id: m.id,
+      organizationId: m.organizationId,
+      userId: m.userId,
+      role: m.role,
+      createdAt: m.createdAt,
+      user: {
+        id: m.userId,
+        name: m.userName ?? '',
+        email: m.userEmail ?? '',
+        image: m.userImage ?? undefined,
+      },
+    }));
+    const synthesized = {
+      ...orgRow,
+      members,
+      invitations: [],
+    } as unknown as FullOrganization;
+    return { org: synthesized, members: members as unknown as FullOrganization['members'] };
+  }
+
+  return null;
 }
 
 export interface OrgMember {
@@ -279,18 +321,43 @@ export async function fetchOrgInvitations(headers: Headers, orgId: string) {
   const fullOrg = await auth.api.getFullOrganization({
     query: { organizationId: orgId },
     headers,
-  });
-  if (!fullOrg) throw new Error('Organization not found');
-  const callerRole = getUserOrgRole((fullOrg.members ?? []) as OrgMember[], session.user.id);
-  if (!callerRole && session.user.role !== 'admin') {
-    throw new Error('Unauthorized: you are not a member of this organization');
+  }).catch(() => null);
+
+  if (fullOrg) {
+    const callerRole = getUserOrgRole((fullOrg.members ?? []) as OrgMember[], session.user.id);
+    if (!callerRole && session.user.role !== 'admin') {
+      throw new Error('Unauthorized: you are not a member of this organization');
+    }
+    const invList = await auth.api.listInvitations({
+      query: { organizationId: orgId },
+      headers,
+    });
+    return ((invList ?? []) as Invitation[]).filter((inv) => inv.status === 'pending');
   }
 
-  const invList = await auth.api.listInvitations({
-    query: { organizationId: orgId },
-    headers,
-  });
-  return ((invList ?? []) as Invitation[]).filter((inv) => inv.status === 'pending');
+  // Mode supervision Super-Admin : BetterAuth rejette getFullOrganization/listInvitations
+  // pour un administrateur global non membre direct de l'organisation.
+  if (session.user.role === 'admin') {
+    const db = getDrizzle();
+    const rows = await db
+      .select({
+        id: invitation.id,
+        organizationId: invitation.organizationId,
+        email: invitation.email,
+        role: invitation.role,
+        status: invitation.status,
+        expiresAt: invitation.expiresAt,
+        inviterId: invitation.inviterId,
+      })
+      .from(invitation)
+      .where(and(eq(invitation.organizationId, orgId), eq(invitation.status, 'pending')));
+    return rows.map((row) => ({
+      ...row,
+      role: row.role ?? 'member',
+    })) as Invitation[];
+  }
+
+  throw new Error('Organization not found');
 }
 
 /** Fetch user's organizations (for dashboard). */

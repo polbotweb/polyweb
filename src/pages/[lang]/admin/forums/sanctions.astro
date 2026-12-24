@@ -17,6 +17,7 @@ import { Label } from "@atoms/label";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@atoms/table";
 import ForumNotice from "@/components/forums/ForumNotice.astro";
 import { requireAuth } from "@/lib/auth-guards";
+import { adminBaseOf } from "@/lib/admin/tenant-context";
 import { getAdminSite } from "@/lib/platform/admin";
 import { runApp } from "@/lib/effect/http";
 import { getDrizzle } from "@database/drizzle";
@@ -31,6 +32,7 @@ export const prerender = false;
 const auth = await requireAuth(Astro);
 if ("redirect" in auth) return auth.redirect;
 const { user, locale, authT } = auth;
+const adminBase = adminBaseOf(Astro, locale);
 const site = await getAdminSite(Astro);
 const scope = { organizationId: site.organizationId ?? null, siteId: site.id };
 const [canConfigure, canModerate] = await Promise.all([
@@ -38,7 +40,7 @@ const [canConfigure, canModerate] = await Promise.all([
   Effect.runPromise(forumsCan(user, scope, ["moderate"])),
 ]);
 if (!canConfigure && !canModerate) return Astro.redirect(`/${locale}/auth/${authT.routes["dashboard"]}`);
-const self = `/${locale}/admin/forums/sanctions`;
+const self = `${adminBase}/forums/sanctions`;
 
 if (Astro.request.method === "POST") {
   const result = await handleAdminForumsForm(await Astro.request.formData(), { viewer: user, sessionId: Astro.locals.session?.id ?? null, site: { id: site.id, organizationId: scope.organizationId } });
@@ -57,7 +59,7 @@ const fmt = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "s
     <AdminSidebar slot="sidebar" t={authT} locale={locale} activeItem="forums" />
     <AdminResourceShell title={a.sanctionsTitle} description={a.sanctionsIntro}>
       <Fragment slot="actions">
-        <Button href={`/${locale}/admin/forums`} variant="outline" size="sm">{a.forums}</Button>
+        <Button href={`${adminBase}/forums`} variant="outline" size="sm">{a.forums}</Button>
         {queueUrl && <Button href={queueUrl} variant="outline" size="sm">{a.openQueue}</Button>}
       </Fragment>
       <div class="grid gap-8 p-4 sm:p-6" data-testid="admin-forum-sanctions">

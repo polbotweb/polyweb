@@ -1,0 +1,165 @@
+---
+/**
+ * Vue back-office partagée pour les modules catalogue d'organisation
+ * (shop/products, events, formations, courses) — cloisonnée via tenantScope(),
+ * formulaires POST -> 303 (CSP stricte, zéro duplication).
+ */
+import { desc, and, eq } from 'drizzle-orm';
+import type { Locale } from '@i18n/config';
+import { getDrizzle } from '@/database/drizzle';
+import { products, events, formations, courses } from '@/database/schemas';
+import { tenantScope } from '@/core/tenancy/scope';
+import { getTenancyTranslations } from '@/core/tenancy/i18n';
+import { hasTenantPermission } from '@/lib/auth-guards';
+import { Card, CardContent, CardHeader, CardTitle } from '@atoms/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@atoms/table';
+import Badge from '@atoms/badge/Badge.astro';
+import Button from '@atoms/button/Button.astro';
+import { Input } from '@atoms/input';
+import { Label } from '@atoms/label';
+import { ScrollRegion } from '@molecules/ScrollRegion';
+
+export type CatalogKind = 'shop' | 'events' | 'formations' | 'courses';
+
+interface Props {
+  locale: Locale;
+  organizationId: string;
+  orgSlug: string;
+  kind: CatalogKind;
+  title: string;
+  userId: string;
+}
+
+const { locale, organizationId, orgSlug, kind, title, userId } = Astro.props;
+const tt = getTenancyTranslations(locale);
+const tableMap = { shop: products, events, formations, courses } as const;
+const table = tableMap[kind];
+const db = getDrizzle();
+const selfUrl = `/${locale}/organizations/${orgSlug}/admin/${kind}`;
+
+const [canCreate, canDelete] = await Promise.all([
+  hasTenantPermission(Astro, { [kind]: ['create'] }, organizationId),
+  hasTenantPermission(Astro, { [kind]: ['delete'] }, organizationId),
+]);
+
+let errorMsg: string | null = null;
+
+if (Astro.request.method === 'POST') {
+  const fd = await Astro.request.formData();
+  const intent = String(fd.get('intent') ?? '');
+  if (intent === 'create' && canCreate) {
+    const itemTitle = String(fd.get('title') ?? '').trim();
+    const rawSlug = String(fd.get('slug') ?? '').trim() || itemTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `item-${Date.now()}`;
+    if (itemTitle) {
+      try {
+        await db.insert(table).values({
+          organizationId,
+          title: itemTitle,
+          slug: rawSlug,
+          status: 'DRAFT',
+          createdBy: userId,
+        } as never);
+        return Astro.redirect(selfUrl, 303);
+      } catch {
+        errorMsg = 'Slug already exists or invalid input.';
+      }
+    }
+  } else if (intent === 'delete' && canDelete) {
+    const id = String(fd.get('id') ?? '').trim();
+    if (id) {
+      await db.delete(table).where(and(eq(table.id, id), tenantScope(table.organizationId, organizationId)));
+      return Astro.redirect(selfUrl, 303);
+    }
+  }
+}
+
+const rows = await db
+  .select({
+    id: table.id,
+    title: table.title,
+    slug: table.slug,
+    status: table.status,
+    createdAt: table.createdAt,
+  })
+  .from(table)
+  .where(tenantScope(table.organizationId, organizationId))
+  .orderBy(desc(table.createdAt))
+  .limit(100);
+---
+<main class="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 sm:p-6">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <h1 class="text-2xl font-bold">{title}</h1>
+      <p class="text-sm text-muted-foreground">{tt.crud.orgScopedNotice} ({rows.length})</p>
+    </div>
+  </div>
+
+  {errorMsg && <p class="rounded-md border border-error/40 bg-error/10 p-3 text-sm text-error">{errorMsg}</p>}
+
+  <ScrollRegion label={title} class="rounded-md border">
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Titre</TableHead>
+          <TableHead>Slug</TableHead>
+          <TableHead>{tt.governance.columns.status}</TableHead>
+          <TableHead>Date</TableHead>
+          {canDelete && <TableHead class="text-right">{tt.governance.columns.actions}</TableHead>}
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {rows.length === 0 ? (
+          <TableRow>
+            <TableCell colspan={canDelete ? 5 : 4} class="py-8 text-center text-muted-foreground">
+              {tt.crud.empty}
+            </TableCell>
+          </TableRow>
+        ) : (
+          rows.map((row) => (
+            <TableRow>
+              <TableCell class="font-medium">{row.title}</TableCell>
+              <TableCell class="text-sm text-muted-foreground">/{row.slug}</TableCell>
+              <TableCell><Badge variant="outline" size="sm">{row.status}</Badge></TableCell>
+              <TableCell class="text-sm text-muted-foreground">
+                {new Date(row.createdAt).toLocaleDateString(locale)}
+              </TableCell>
+              {canDelete && (
+                <TableCell class="text-right">
+                  <form method="POST" class="inline">
+                    <input type="hidden" name="intent" value="delete" />
+                    <input type="hidden" name="id" value={row.id} />
+                    <Button type="submit" size="sm" variant="error">{tt.crud.delete}</Button>
+                  </form>
+                </TableCell>
+              )}
+            </TableRow>
+          ))
+        )}
+      </TableBody>
+    </Table>
+  </ScrollRegion>
+
+  {canCreate && (
+    <Card>
+      <CardHeader>
+        <CardTitle>{tt.crud.createTitle}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <form method="POST" class="grid gap-4 sm:grid-cols-2">
+          <input type="hidden" name="intent" value="create" />
+          <div class="flex flex-col gap-1.5">
+            <Label for={`cat-title-${kind}`}>Titre *</Label>
+            <Input id={`cat-title-${kind}`} name="title" required />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <Label for={`cat-slug-${kind}`}>Slug</Label>
+            <Input id={`cat-slug-${kind}`} name="slug" placeholder="auto" />
+          </div>
+          <div class="sm:col-span-2">
+            <Button type="submit">{tt.crud.save}</Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+  )}
+</main>

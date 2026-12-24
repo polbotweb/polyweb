@@ -9,7 +9,7 @@ import AdminSidebar from "@organisms/AdminSidebar/AdminSidebar.astro";
 import { Button } from "@atoms/button";
 import { Input } from "@atoms/input";
 import { Label } from "@atoms/label";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import ResourceForm from "@/components/bookings/admin/ResourceForm.astro";
 import { localDate, localTime } from "@/core/scheduling";
 import { getBookingsTranslations } from "@/modules/bookings/i18n";
@@ -17,17 +17,17 @@ import { loadAvailability, loadBookingResource } from "@/modules/bookings/loader
 import { hasBookingsPermission } from "@/modules/bookings/permissions";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { bookings: ["read"] });
+const result = await resolveAdminTenant(Astro, { bookings: ["read"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getBookingsTranslations(locale);
-const listUrl = `/${locale}/admin/bookings/resources`;
-const resource = await loadBookingResource(Astro.params.id ?? "", null);
+const listUrl = `${adminBase}/bookings/resources`;
+const resource = await loadBookingResource(Astro.params.id ?? "", organizationId);
 if (!resource) return new Response(null, { status: 404 });
 const requested = Astro.url.searchParams.get("date") ?? "";
 const date = /^\d{4}-\d{2}-\d{2}$/.test(requested) ? requested : localDate(new Date(), resource.timezone);
 const [day, canUpdate, canDelete] = await Promise.all([
-  loadAvailability(resource.id, null, date),
+  loadAvailability(resource.id, organizationId, date),
   hasBookingsPermission(Astro, ["update"]),
   hasBookingsPermission(Astro, ["delete"]),
 ]);

@@ -4,7 +4,7 @@ import BaseLayout from "@layouts/BaseLayout.astro";
 import AuthLayout from "@organisms/AuthLayout/AuthLayout.astro";
 import AdminSidebar from "@organisms/AdminSidebar/AdminSidebar.astro";
 import { ScrollRegion } from "@molecules/ScrollRegion";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import PlanForm from "@/components/subscriptions/admin/PlanForm.astro";
 import { getSubscriptionsTranslations } from "@/modules/subscriptions/i18n";
 import { loadPlans, loadSubscriptions } from "@/modules/subscriptions/loaders";
@@ -12,12 +12,12 @@ import { hasSubscriptionsPermission } from "@/modules/subscriptions/permissions"
 import { dateLabel } from "@/modules/subscriptions/format";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { subscriptions: ["read"] });
+const result = await resolveAdminTenant(Astro, { subscriptions: ["read"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getSubscriptionsTranslations(locale);
-const baseAdminUrl = `/${locale}/admin/subscriptions`;
-const [plans, subscriptions, canCreate] = await Promise.all([loadPlans(null), loadSubscriptions(null), hasSubscriptionsPermission(Astro, ["create"])]);
+const baseAdminUrl = `${adminBase}/subscriptions`;
+const [plans, subscriptions, canCreate] = await Promise.all([loadPlans(organizationId), loadSubscriptions(organizationId), hasSubscriptionsPermission(Astro, ["create"])]);
 ---
 <BaseLayout title={t.admin.title} description={t.meta.description}>
   <AuthLayout title={t.admin.title}>

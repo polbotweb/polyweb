@@ -1,0 +1,6 @@
+// Abonnements locaux — Médiathèque d'Annecy, Club Nautique Albigny, Panier Pain Solo Meythet.
+export default [
+  { id: "subplan-mediatheque", organizationId: "a0000001-0000-4000-8000-000000000001", slug: "pass-mediatheque-annecy", name: "Pass Annuel Médiathèques d'Annecy", description: "Accès illimité aux médiathèques de Bonlieu, Seynod, Cran-Gevrier et Meythet.", taxCategory: "reduced", supplyType: "services", active: true, sortOrder: 1, createdBy: "a1000001-0000-4000-8000-000000000001" },
+  { id: "subplan-nautique", organizationId: "a0000002-0000-4000-8000-000000000002", slug: "adhesion-nautique-albigny", name: "Adhésion Saison — Club Nautique d'Annecy-le-Vieux", description: "Accès ponton Port d'Albigny et sorties encadrées sur le lac.", taxCategory: "standard", supplyType: "services", active: true, sortOrder: 1, createdBy: "a1000005-0000-4000-8000-000000000005" },
+  { id: "subplan-pain-hebdo", organizationId: "a0000007-0000-4000-8000-000000000007", slug: "panier-pain-hebdo-meythet", name: "Panier Pain au Levain Hebdomadaire (Meythet)", description: "2 pains de campagne au levain à retirer chaque samedi matin.", taxCategory: "reduced", supplyType: "goods", active: true, sortOrder: 1, createdBy: "a1000008-0000-4000-8000-000000000008" },
+];

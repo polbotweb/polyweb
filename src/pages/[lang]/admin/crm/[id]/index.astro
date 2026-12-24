@@ -9,7 +9,7 @@ import AdminSidebar from "@organisms/AdminSidebar/AdminSidebar.astro";
 import { Button } from "@atoms/button";
 import { Label } from "@atoms/label";
 import { NativeSelect, NativeSelectOption } from "@atoms/native-select";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import { formatMoney, isCurrencyCode } from "@/core/money";
 import CrmActivities from "@/components/crm/admin/CrmActivities.astro";
 import { contactDisplayName } from "@/modules/crm/domain/contacts";
@@ -20,15 +20,15 @@ import { loadOpportunity, loadQuoteOptions } from "@/modules/crm/loaders";
 import { hasCrmPermission } from "@/modules/crm/permissions";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { crm: ["read"] });
+const result = await resolveAdminTenant(Astro, { crm: ["read"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getCrmTranslations(locale);
-const baseAdminUrl = `/${locale}/admin/crm`;
-const o = await loadOpportunity(Astro.params.id ?? "", null);
+const baseAdminUrl = `${adminBase}/crm`;
+const o = await loadOpportunity(Astro.params.id ?? "", organizationId);
 if (!o) return new Response(null, { status: 404 });
 const [canUpdate, canDelete] = await Promise.all([hasCrmPermission(Astro, ["update"]), hasCrmPermission(Astro, ["delete"])]);
-const quotes = canUpdate ? await loadQuoteOptions(null) : [];
+const quotes = canUpdate ? await loadQuoteOptions(organizationId) : [];
 const open = isOpenStage(o.status);
 const targets = canUpdate ? nextStages(o.status) : [];
 const money = (minor: number, currency: string) => (isCurrencyCode(currency) ? formatMoney({ amountMinor: minor, currency }, locale) : `${minor} ${currency}`);
@@ -81,7 +81,7 @@ const targetLabel = (to: (typeof targets)[number]) => (to === "WON" ? t.actions.
       <section class="flex flex-col gap-3" aria-labelledby="crm-quote-heading">
         <h2 id="crm-quote-heading" class="text-lg font-semibold">{t.fields.quote}</h2>
         {o.quote ? (
-          <p><a class="underline" href={`/${locale}/admin/sales/${o.quote.id}`} data-testid="crm-linked-quote">{o.quote.number ?? o.quote.id}</a> — {money(o.quote.grossMinor, o.quote.currency)}</p>
+          <p><a class="underline" href={`${adminBase}/sales/${o.quote.id}`} data-testid="crm-linked-quote">{o.quote.number ?? o.quote.id}</a> — {money(o.quote.grossMinor, o.quote.currency)}</p>
         ) : <p class="text-sm text-muted-foreground">{t.admin.none}</p>}
         {canUpdate && open && (
           <div class="flex flex-wrap items-end gap-2">

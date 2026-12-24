@@ -474,7 +474,7 @@ test.describe.serial('Blog surfaces', () => {
       expect(response?.status()).toBe(200);
 
       const table = page.locator('table');
-      await expect(page).toHaveURL(new RegExp(`/fr/${seeded.orgSlug}/admin/blog`));
+      await expect(page).toHaveURL(new RegExp(`/fr/organizations/${seeded.orgSlug}/admin/blog`));
       await expect(table).toContainText(seeded.orgPostTitle);
       await expect(table).not.toContainText(seeded.globalPostTitle);
     } finally {
@@ -703,14 +703,14 @@ test.describe.serial('Blog surfaces', () => {
     const { context, page: adminPage } = await createAuthenticatedPage(browser);
 
     try {
-      const createResponse = await adminPage.goto(`/fr/${seeded.orgSlug}/admin/blog/new`, { waitUntil: 'networkidle' });
+      const createResponse = await adminPage.goto(`/fr/organizations/${seeded.orgSlug}/admin/blog/new`, { waitUntil: 'networkidle' });
       expect(createResponse?.status()).toBe(200);
 
       await fillPostForm(adminPage, seeded.orgWorkflow);
       await submitPostForm(adminPage);
 
-      await expect(adminPage).toHaveURL(new RegExp(`/fr/${seeded.orgSlug}/admin/blog/[^/]+/edit`));
-      const match = adminPage.url().match(new RegExp(`/fr/${seeded.orgSlug}/admin/blog/([^/]+)/edit`));
+      await expect(adminPage).toHaveURL(new RegExp(`/fr/organizations/${seeded.orgSlug}/admin/blog/[^/]+/edit`));
+      const match = adminPage.url().match(new RegExp(`/fr/organizations/${seeded.orgSlug}/admin/blog/([^/]+)/edit`));
       seeded.orgWorkflow.id = match?.[1];
       expect(seeded.orgWorkflow.id).toBeTruthy();
       await assignCategoryToPost(seeded.orgWorkflow.id!, seeded.orgCategoryId);

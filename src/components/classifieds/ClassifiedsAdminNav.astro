@@ -1,14 +1,15 @@
 ---
+import { adminBaseOf } from "@/lib/admin/tenant-context";
 import Button from "@atoms/button/Button.astro";
 import type { ClassifiedsTranslations } from "@/modules/classifieds/i18n";
 import type { Locale } from "@i18n/config";
 interface Props { t: ClassifiedsTranslations; locale: Locale; active: "settings" | "categories" | "attributes" | "ads" }
 const { t, locale, active } = Astro.props;
 const items = [
-  { id: "settings" as const, href: `/${locale}/admin/classifieds`, label: t.admin.settings },
-  { id: "categories" as const, href: `/${locale}/admin/classifieds/categories`, label: t.admin.categories },
-  { id: "attributes" as const, href: `/${locale}/admin/classifieds/attributes`, label: t.admin.attributesPage },
-  { id: "ads" as const, href: `/${locale}/admin/classifieds/ads`, label: t.admin.ads },
+  { id: "settings" as const, href: `${adminBaseOf(Astro, locale)}/classifieds`, label: t.admin.settings },
+  { id: "categories" as const, href: `${adminBaseOf(Astro, locale)}/classifieds/categories`, label: t.admin.categories },
+  { id: "attributes" as const, href: `${adminBaseOf(Astro, locale)}/classifieds/attributes`, label: t.admin.attributesPage },
+  { id: "ads" as const, href: `${adminBaseOf(Astro, locale)}/classifieds/ads`, label: t.admin.ads },
 ];
 ---
 <nav class="flex flex-wrap gap-2" aria-label={t.admin.title}>

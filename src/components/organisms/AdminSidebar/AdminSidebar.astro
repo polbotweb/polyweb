@@ -1,5 +1,7 @@
 ---
 import type { AuthTranslations, Locale } from '@i18n/config';
+import type { OrgSubpage } from '@i18n/utils';
+import OrgSidebar from '@organisms/OrgSidebar/OrgSidebar.astro';
 import { getAuthUrl, getAdminUrl } from '@i18n/utils';
 import type { AdminSubpage } from '@i18n/utils';
 import { getModuleLabel } from '@/core/localization/module-labels';
@@ -87,7 +89,19 @@ const cmsItems: { id: AdminSubpage; title: string; url: string; icon: typeof Set
   { id: 'theme', title: t.admin.tabs.theme, url: getAdminUrl(locale, 'theme'), icon: PaletteIcon },
 ];
 const paletteActions = [...navItems, ...cmsItems, ...platformItems].map((i) => ({ title: i.title, url: i.url }));
-----
+const orgAdmin = Astro.locals.orgAdmin;
+---
+{orgAdmin ? (
+  <OrgSidebar
+    t={t}
+    locale={locale}
+    org={orgAdmin.ctx.org}
+    activeItem={activeItem as OrgSubpage | undefined}
+    orgRole={orgAdmin.ctx.orgRole}
+    moduleStates={orgAdmin.ctx.moduleStates}
+    orgKind={orgAdmin.ctx.governance.kind}
+  />
+) : (
 <Sidebar collapsible="icon">
   <SidebarHeader><SidebarMenu><SidebarMenuItem><SidebarMenuButton size="lg" href={dashboardUrl}><div class="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-10 items-center justify-center rounded-lg"><ShieldIcon class="size-5" /></div><div class="grid flex-1 text-left text-sm leading-tight"><span class="truncate font-semibold">{t.admin.title}</span><span class="text-sidebar-foreground/70 truncate text-xs">{t.userMenu.dashboard}</span></div></SidebarMenuButton></SidebarMenuItem></SidebarMenu><SearchPalette locale={locale} actions={paletteActions} /></SidebarHeader>
   <SidebarSeparator />
@@ -99,3 +113,4 @@ const paletteActions = [...navItems, ...cmsItems, ...platformItems].map((i) => (
   </SidebarContent>
   <SidebarRail />
 </Sidebar>
+)}

@@ -57,7 +57,12 @@ async function copyTableData(from: Client, to: Client, table: string) {
     console.log(c.dim(`  [SKIP] ${table} — vide`));
     return;
   }
-  const columns = Object.keys(rows[0]);
+  const { rows: writableCols } = await to.query<{ column_name: string }>(
+    `SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = $1 AND is_generated = 'NEVER'`,
+    [table],
+  );
+  const writable = new Set(writableCols.map(r => r.column_name));
+  const columns = Object.keys(rows[0]).filter(col => writable.has(col));
   for (const col of columns) {
     if (!SAFE_IDENT.test(col)) throw new Error(`Invalid column name: ${col}`);
   }

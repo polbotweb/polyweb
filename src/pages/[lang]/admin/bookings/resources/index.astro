@@ -3,19 +3,19 @@
 import BaseLayout from "@layouts/BaseLayout.astro";
 import AuthLayout from "@organisms/AuthLayout/AuthLayout.astro";
 import AdminSidebar from "@organisms/AdminSidebar/AdminSidebar.astro";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import ResourceForm from "@/components/bookings/admin/ResourceForm.astro";
 import { getBookingsTranslations } from "@/modules/bookings/i18n";
 import { loadBookingResources } from "@/modules/bookings/loaders";
 import { hasBookingsPermission } from "@/modules/bookings/permissions";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { bookings: ["read"] });
+const result = await resolveAdminTenant(Astro, { bookings: ["read"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getBookingsTranslations(locale);
-const baseAdminUrl = `/${locale}/admin/bookings`;
-const [resources, canCreate] = await Promise.all([loadBookingResources(null), hasBookingsPermission(Astro, ["create"])]);
+const baseAdminUrl = `${adminBase}/bookings`;
+const [resources, canCreate] = await Promise.all([loadBookingResources(organizationId), hasBookingsPermission(Astro, ["create"])]);
 ---
 <BaseLayout title={t.admin.resources} description={t.meta.description}>
   <AuthLayout title={t.admin.resources}>

@@ -10,7 +10,7 @@ import AdminSidebar from "@organisms/AdminSidebar/AdminSidebar.astro";
 import { Button } from "@atoms/button";
 import { Input } from "@atoms/input";
 import { Label } from "@atoms/label";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import { shipmentLabel, totalUnits } from "@/modules/logistics/domain/shipment";
 import { FINAL_STATUSES, isEditable, nextStatuses } from "@/modules/logistics/domain/workflow";
 import { getLogisticsTranslations } from "@/modules/logistics/i18n";
@@ -19,12 +19,12 @@ import { hasLogisticsPermission } from "@/modules/logistics/permissions";
 import { ScrollRegion } from "@molecules/ScrollRegion";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { logistics: ["read"] });
+const result = await resolveAdminTenant(Astro, { logistics: ["read"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getLogisticsTranslations(locale);
-const baseAdminUrl = `/${locale}/admin/logistics`;
-const s = await loadShipment(Astro.params.id ?? "", null);
+const baseAdminUrl = `${adminBase}/logistics`;
+const s = await loadShipment(Astro.params.id ?? "", organizationId);
 if (!s) return new Response(null, { status: 404 });
 const [canUpdate, canDelete] = await Promise.all([hasLogisticsPermission(Astro, ["update"]), hasLogisticsPermission(Astro, ["delete"])]);
 const label = shipmentLabel(s);
@@ -53,7 +53,7 @@ const date = (value: Date | null) => (value ? new Intl.DateTimeFormat(locale, { 
       <dl class="grid gap-3 sm:grid-cols-3">
         <div><dt class="text-sm text-muted-foreground">{t.fields.number}</dt><dd data-testid="logistics-number">{s.number ?? t.admin.none}</dd></div>
         <div><dt class="text-sm text-muted-foreground">{t.fields.warehouse}</dt><dd>{s.warehouse ? `${s.warehouse.code} — ${s.warehouse.name}` : t.admin.none}</dd></div>
-        <div><dt class="text-sm text-muted-foreground">{t.fields.salesDocument}</dt><dd>{s.salesDocument ? <a class="underline" href={`/${locale}/admin/sales/${s.salesDocument.id}`}>{s.salesDocument.number ?? s.salesDocument.title}</a> : t.admin.none}</dd></div>
+        <div><dt class="text-sm text-muted-foreground">{t.fields.salesDocument}</dt><dd>{s.salesDocument ? <a class="underline" href={`${adminBase}/sales/${s.salesDocument.id}`}>{s.salesDocument.number ?? s.salesDocument.title}</a> : t.admin.none}</dd></div>
         <div><dt class="text-sm text-muted-foreground">{t.fields.recipientName}</dt><dd>{s.recipientName} ({s.country})</dd></div>
         <div class="sm:col-span-2"><dt class="text-sm text-muted-foreground">{t.fields.address}</dt><dd class="whitespace-pre-line">{s.address ?? t.admin.none}</dd></div>
         <div><dt class="text-sm text-muted-foreground">{t.fields.weightGrams}</dt><dd>{s.weightGrams ?? t.admin.none}</dd></div>

@@ -5,7 +5,7 @@ import AuthLayout from "@organisms/AuthLayout/AuthLayout.astro";
 import AdminSidebar from "@organisms/AdminSidebar/AdminSidebar.astro";
 import AdminPagination from "@molecules/AdminPagination/AdminPagination.astro";
 import { Effect } from "effect";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import { loadSavedViews } from "@/lib/admin/saved-views";
 import { bulkBarOperations } from "@/core/bulk/ui";
 import ShipmentAdminList from "@/components/logistics/admin/ShipmentAdminList.astro";
@@ -15,15 +15,15 @@ import { logisticsAdminFiltersFromUrl, logisticsAdminList, loadLogisticsAdminFac
 import { hasLogisticsPermission } from "@/modules/logistics/permissions";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { logistics: ["read"] });
+const result = await resolveAdminTenant(Astro, { logistics: ["read"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getLogisticsTranslations(locale);
-const baseAdminUrl = `/${locale}/admin/logistics`;
+const baseAdminUrl = `${adminBase}/logistics`;
 const [list, facets, savedViews, canCreate, canUpdate] = await Promise.all([
-  Effect.runPromise(logisticsAdminList(null, Astro.url.searchParams)),
-  loadLogisticsAdminFacets(null, logisticsAdminFiltersFromUrl(Astro.url.searchParams)).catch(() => ({})),
-  Astro.locals.user ? loadSavedViews(Astro.locals.user.id, "logistics-shipment", null) : Promise.resolve([]),
+  Effect.runPromise(logisticsAdminList(organizationId, Astro.url.searchParams)),
+  loadLogisticsAdminFacets(organizationId, logisticsAdminFiltersFromUrl(Astro.url.searchParams)).catch(() => ({})),
+  Astro.locals.user ? loadSavedViews(Astro.locals.user.id, "logistics-shipment", organizationId) : Promise.resolve([]),
   hasLogisticsPermission(Astro, ["create"]),
   hasLogisticsPermission(Astro, ["update"]),
 ]);

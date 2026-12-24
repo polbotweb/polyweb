@@ -3,7 +3,7 @@
 import BaseLayout from "@layouts/BaseLayout.astro";
 import AuthLayout from "@organisms/AuthLayout/AuthLayout.astro";
 import AdminSidebar from "@organisms/AdminSidebar/AdminSidebar.astro";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import BookingForm from "@/components/bookings/admin/BookingForm.astro";
 import { bookingLabel } from "@/modules/bookings/domain/booking";
 import { isEditable } from "@/modules/bookings/domain/workflow";
@@ -11,15 +11,15 @@ import { getBookingsTranslations } from "@/modules/bookings/i18n";
 import { loadBooking, loadBookingResources } from "@/modules/bookings/loaders";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { bookings: ["update"] });
+const result = await resolveAdminTenant(Astro, { bookings: ["update"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getBookingsTranslations(locale);
-const baseAdminUrl = `/${locale}/admin/bookings`;
-const booking = await loadBooking(Astro.params.id ?? "", null);
+const baseAdminUrl = `${adminBase}/bookings`;
+const booking = await loadBooking(Astro.params.id ?? "", organizationId);
 if (!booking) return new Response(null, { status: 404 });
 if (!isEditable(booking.status)) return Astro.redirect(`${baseAdminUrl}/${booking.id}`);
-const resources = await loadBookingResources(null);
+const resources = await loadBookingResources(organizationId);
 ---
 <BaseLayout title={t.admin.edit} description={t.meta.description}>
   <AuthLayout title={t.admin.edit}>

@@ -3,19 +3,19 @@
 import BaseLayout from "@layouts/BaseLayout.astro";
 import AuthLayout from "@organisms/AuthLayout/AuthLayout.astro";
 import AdminSidebar from "@organisms/AdminSidebar/AdminSidebar.astro";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import ItemForm from "@/components/logistics/admin/ItemForm.astro";
 import { getLogisticsTranslations } from "@/modules/logistics/i18n";
 import { loadItems } from "@/modules/logistics/loaders";
 import { hasLogisticsPermission } from "@/modules/logistics/permissions";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { logistics: ["read"] });
+const result = await resolveAdminTenant(Astro, { logistics: ["read"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getLogisticsTranslations(locale);
-const baseAdminUrl = `/${locale}/admin/logistics`;
-const [items, canCreate] = await Promise.all([loadItems(null), hasLogisticsPermission(Astro, ["create"])]);
+const baseAdminUrl = `${adminBase}/logistics`;
+const [items, canCreate] = await Promise.all([loadItems(organizationId), hasLogisticsPermission(Astro, ["create"])]);
 ---
 <BaseLayout title={t.admin.items} description={t.meta.description}>
   <AuthLayout title={t.admin.items}>

@@ -5,7 +5,7 @@ import AuthLayout from "@organisms/AuthLayout/AuthLayout.astro";
 import AdminSidebar from "@organisms/AdminSidebar/AdminSidebar.astro";
 import AdminPagination from "@molecules/AdminPagination/AdminPagination.astro";
 import { Effect } from "effect";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import { loadSavedViews } from "@/lib/admin/saved-views";
 import { bulkBarOperations } from "@/core/bulk/ui";
 import { canAdministerTenant } from "@/core/permissions/tenant";
@@ -16,19 +16,19 @@ import { loadTaxAdminFacets, taxAdminFiltersFromUrl, taxAdminList } from "@/modu
 import { hasTaxPermission } from "@/modules/tax/permissions";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { tax: ["read"] });
+const result = await resolveAdminTenant(Astro, { tax: ["read"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getTaxTranslations(locale);
-const baseAdminUrl = `/${locale}/admin/tax`;
+const baseAdminUrl = `${adminBase}/tax`;
 const [list, facets, savedViews, canCreate, canUpdate, canPublish, canForceReleaseLock] = await Promise.all([
-  Effect.runPromise(taxAdminList(null, Astro.url.searchParams)),
-  loadTaxAdminFacets(null, taxAdminFiltersFromUrl(Astro.url.searchParams)).catch(() => ({})),
-  Astro.locals.user ? loadSavedViews(Astro.locals.user.id, "tax-rate", null) : Promise.resolve([]),
+  Effect.runPromise(taxAdminList(organizationId, Astro.url.searchParams)),
+  loadTaxAdminFacets(organizationId, taxAdminFiltersFromUrl(Astro.url.searchParams)).catch(() => ({})),
+  Astro.locals.user ? loadSavedViews(Astro.locals.user.id, "tax-rate", organizationId) : Promise.resolve([]),
   hasTaxPermission(Astro, ["create"]),
   hasTaxPermission(Astro, ["update"]),
   hasTaxPermission(Astro, ["publish"]),
-  Effect.runPromise(canAdministerTenant(Astro.locals.user, null)).catch(() => false),
+  Effect.runPromise(canAdministerTenant(Astro.locals.user, organizationId)).catch(() => false),
 ]);
 const bulkOperations = bulkBarOperations(taxRateAdminResource.list?.bulkActions, t.admin.bulk, { publish: canPublish, unpublish: canPublish, archive: canUpdate, restore: canUpdate });
 ---

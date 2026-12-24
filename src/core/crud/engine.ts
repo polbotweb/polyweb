@@ -12,6 +12,7 @@ import type { DrizzleDB } from "@database/drizzle";
 import type { CrudAccessRule, CrudAction, CrudColumn, CrudResourceDefinition } from "./contract";
 import { Effect } from "effect";
 import { DbError } from "@/lib/effect/errors";
+import { tenantScope } from "@/core/tenancy/scope";
 
 export interface CrudActor {
   id: string;
@@ -80,6 +81,8 @@ export interface CrudRequest {
   body?: unknown;
   actor: CrudActor | null;
   hasPermission?: PermissionChecker;
+  /** Si défini (string ou null), applique tenantScope sur la colonne organizationId de la table. */
+  organizationId?: string | null;
 }
 
 export interface CrudResponse {
@@ -129,6 +132,8 @@ export const handleCrudEffect = (registration: CrudRegistration, request: CrudRe
     const allowed = yield* q("access", () => evaluateAccess(rule, request.actor, request.hasPermission));
     if (!allowed) return { status: request.actor ? 403 : 401, body: { error: request.actor ? "FORBIDDEN" : "UNAUTHORIZED" } };
     const pk = col(table, def.primaryKey);
+    const orgCol = (table as unknown as Record<string, PgColumn | undefined>).organizationId;
+    const scopeSql = request.organizationId !== undefined && orgCol ? tenantScope(orgCol, request.organizationId) : undefined;
 
     if (action === "list") {
       const page = Math.max(1, Number(request.searchParams.get("page")) || 1);
@@ -136,7 +141,7 @@ export const handleCrudEffect = (registration: CrudRegistration, request: CrudRe
       const sortKey = request.searchParams.get("sort") ?? def.primaryKey;
       const direction = request.searchParams.get("order") === "desc" ? desc : asc;
       if (!def.sortable.includes(sortKey)) return { status: 400, body: { error: "INVALID_SORT" } };
-      const filters: SQL[] = [];
+      const filters: SQL[] = scopeSql ? [scopeSql] : [];
       for (const key of def.filterable) {
         const raw = request.searchParams.get(`filter[${key}]`);
         if (raw === null) continue;
@@ -155,12 +160,14 @@ export const handleCrudEffect = (registration: CrudRegistration, request: CrudRe
     }
 
     if (action === "read") {
-      const [row] = yield* q("read", () => db.select().from(table).where(eq(pk, request.id!)).limit(1));
+      const readWhere = scopeSql ? and(eq(pk, request.id!), scopeSql) : eq(pk, request.id!);
+      const [row] = yield* q("read", () => db.select().from(table).where(readWhere).limit(1));
       return row ? { status: 200, body: { data: project(def, row as Record<string, unknown>) } } : { status: 404, body: { error: "NOT_FOUND" } };
     }
 
     if (action === "delete") {
-      const deleted = yield* q("delete", () => db.delete(table).where(eq(pk, request.id!)).returning());
+      const delWhere = scopeSql ? and(eq(pk, request.id!), scopeSql) : eq(pk, request.id!);
+      const deleted = yield* q("delete", () => db.delete(table).where(delWhere).returning());
       return deleted.length ? { status: 204, body: null } : { status: 404, body: { error: "NOT_FOUND" } };
     }
 
@@ -168,11 +175,14 @@ export const handleCrudEffect = (registration: CrudRegistration, request: CrudRe
     if (!parsed.success) return { status: 422, body: { error: "VALIDATION_ERROR", issues: parsed.error.issues.map((i) => ({ path: i.path.join("."), message: i.message })) } };
 
     if (action === "create") {
-      const [row] = yield* q("create", () => db.insert(table).values(parsed.data as never).returning());
+      const values = request.organizationId !== undefined && orgCol ? { ...(parsed.data as Record<string, unknown>), organizationId: request.organizationId } : parsed.data;
+      const [row] = yield* q("create", () => db.insert(table).values(values as never).returning());
       return { status: 201, body: { data: project(def, row as Record<string, unknown>) } };
     }
 
-    const [row] = yield* q("update", () => db.update(table).set(parsed.data as never).where(eq(pk, request.id!)).returning());
+    const updWhere = scopeSql ? and(eq(pk, request.id!), scopeSql) : eq(pk, request.id!);
+    const updData = request.organizationId !== undefined && orgCol ? { ...(parsed.data as Record<string, unknown>), organizationId: request.organizationId } : parsed.data;
+    const [row] = yield* q("update", () => db.update(table).set(updData as never).where(updWhere).returning());
     return row ? { status: 200, body: { data: project(def, row as Record<string, unknown>) } } : { status: 404, body: { error: "NOT_FOUND" } };
   }).pipe(Effect.withSpan("crud.handle", { attributes: { "crud.resource": registration.definition.id, "http.method": request.method } }));
 

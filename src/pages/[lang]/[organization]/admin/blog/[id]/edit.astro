@@ -1,8 +1,9 @@
 ---
+/** Redirection permanente 301 vers la route canonique /<lang>/organizations/<slug>/admin/... (Phase 0A). */
 export const prerender = false;
-const locale = Astro.params.lang ?? "fr";
-const organization = Astro.params.organization;
-const id = Astro.params.id;
-if (!organization || !id) return Astro.redirect(`/${locale}/admin/blog`);
-return Astro.rewrite(`/${locale}/organizations/${organization}/admin/blog/${id}/edit${Astro.url.search}`);
+const lang = Astro.params.lang ?? 'fr';
+const org = Astro.params.organization ?? '';
+const id = Astro.params.id ?? '';
+const target = `/${lang}/organizations/${encodeURIComponent(org)}/admin/blog/${encodeURIComponent(id)}/edit${Astro.url.search}`;
+return Astro.redirect(target, 301);
 ---

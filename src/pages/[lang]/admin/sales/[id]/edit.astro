@@ -3,19 +3,19 @@
 import BaseLayout from "@layouts/BaseLayout.astro";
 import AuthLayout from "@organisms/AuthLayout/AuthLayout.astro";
 import AdminSidebar from "@organisms/AdminSidebar/AdminSidebar.astro";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import SalesDocumentForm from "@/components/sales/admin/SalesDocumentForm.astro";
 import { isLocked } from "@/modules/sales/domain/workflow";
 import { getSalesTranslations } from "@/modules/sales/i18n";
 import { loadSalesDocument } from "@/modules/sales/loaders";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { sales: ["update"] });
+const result = await resolveAdminTenant(Astro, { sales: ["update"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getSalesTranslations(locale);
-const baseAdminUrl = `/${locale}/admin/sales`;
-const doc = await loadSalesDocument(Astro.params.id ?? "", null);
+const baseAdminUrl = `${adminBase}/sales`;
+const doc = await loadSalesDocument(Astro.params.id ?? "", organizationId);
 if (!doc) return new Response(null, { status: 404 });
 if (doc.kind === "credit_note" || isLocked(doc.kind, doc.status)) return Astro.redirect(`${baseAdminUrl}/${doc.id}`);
 const kind = doc.kind;

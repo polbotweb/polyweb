@@ -1,10 +1,18 @@
 ---
+import { Effect } from 'effect';
 import { requireAuth } from '@/lib/auth-guards';
 import { fetchOrgData, getUserOrgRole } from '@/lib/auth-data';
-import BaseLayout from '@layouts/BaseLayout.astro';
-import AuthLayout from '@organisms/AuthLayout/AuthLayout.astro';
-import OrgSidebar from '@organisms/OrgSidebar/OrgSidebar.astro';
+import { isGlobalAdmin } from '@/core/permissions/tenant';
+import { getOrgGovernance } from '@/core/tenancy/modules';
+import { getTenancyTranslations } from '@/core/tenancy/i18n';
+import { readSupervisionCookie } from '@/core/tenancy/supervision';
+import OrgAdminShell from '@/components/organizations/OrgAdminShell.astro';
 import OrgSettingsPage from '@pages/org/OrgSettingsPage.astro';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@atoms/card';
+import Button from '@atoms/button/Button.astro';
+import { Input } from '@atoms/input';
+import { Label } from '@atoms/label';
+import Badge from '@atoms/badge/Badge.astro';
 
 export const prerender = false;
 
@@ -20,22 +28,88 @@ if (!orgData) return Astro.redirect(`/${locale}/auth/${authT.routes['dashboard']
 
 const { org, members } = orgData;
 const activeOrgRole = getUserOrgRole(members, user.id);
+const globalAdmin = isGlobalAdmin(user);
 
-// Only admin/owner can access settings
-if (activeOrgRole !== 'admin' && activeOrgRole !== 'owner') {
+if (activeOrgRole !== 'admin' && activeOrgRole !== 'owner' && !globalAdmin) {
   return Astro.redirect(`/${locale}/organizations/${orgSlug}/members`);
 }
+
+const governance = await Effect.runPromise(getOrgGovernance(org.id));
+const isSolo = governance.kind === 'personal';
+const isSupervising = globalAdmin && (activeOrgRole === null || readSupervisionCookie(Astro.request.headers) === org.slug);
+const tt = getTenancyTranslations(locale);
 ---
 
-<BaseLayout title={authT.meta.organizations.title} description={authT.meta.organizations.description}>
-  <AuthLayout title={org.name}>
-    <OrgSidebar slot="sidebar" t={authT} locale={locale} org={org} activeItem="settings" orgRole={activeOrgRole} />
-    <OrgSettingsPage
-      t={authT}
-      locale={locale}
-      user={user}
-      activeOrg={org}
-      activeOrgRole={activeOrgRole}
-    />
-  </AuthLayout>
-</BaseLayout>
+<OrgAdminShell
+  title={authT.organizations.settings.title}
+  description={authT.meta.organizations.description}
+  t={authT}
+  locale={locale}
+  org={org}
+  activeItem="settings"
+  orgRole={activeOrgRole}
+  isSupervising={isSupervising}
+  orgKind={governance.kind}
+>
+  {isSolo && (
+    <section id="upgrade-to-team" class="mb-6">
+      <Card>
+        <CardHeader>
+          <div class="flex items-center gap-2">
+            <Badge variant="info" size="sm">{tt.solo.badge}</Badge>
+            <CardTitle>{tt.solo.upgradeTitle}</CardTitle>
+          </div>
+          <CardDescription>{tt.solo.upgradeDescription}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form
+            data-solo-upgrade-form
+            data-slug={org.slug}
+            data-success-msg={tt.solo.upgradeSuccess}
+            data-next-url={`/${locale}/organizations/${org.slug}/members`}
+            class="flex flex-col gap-3 sm:flex-row sm:items-end"
+          >
+            <div class="flex flex-1 flex-col gap-1.5">
+              <Label for="solo-upgrade-name">{tt.solo.newNameLabel}</Label>
+              <Input id="solo-upgrade-name" name="newName" value={org.name} />
+            </div>
+            <Button type="submit" variant="primary">{tt.solo.upgradeButton}</Button>
+            <output data-solo-upgrade-status class="text-sm text-muted-foreground" aria-live="polite"></output>
+          </form>
+        </CardContent>
+      </Card>
+    </section>
+  )}
+
+  <OrgSettingsPage
+    t={authT}
+    locale={locale}
+    user={user}
+    activeOrg={org}
+    activeOrgRole={activeOrgRole ?? (globalAdmin ? 'owner' : 'member')}
+  />
+</OrgAdminShell>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-solo-upgrade-form]');
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const slug = form.dataset.slug ?? '';
+    const nextUrl = form.dataset.nextUrl ?? window.location.href;
+    const successMsg = form.dataset.successMsg ?? 'OK';
+    const out = form.querySelector<HTMLOutputElement>('[data-solo-upgrade-status]');
+    const fd = new FormData(form);
+    const newName = String(fd.get('newName') ?? '').trim();
+    const res = await fetch(`/api/organizations/${encodeURIComponent(slug)}/upgrade-to-team`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ newName: newName || null }),
+    });
+    if (res.ok) {
+      if (out) out.textContent = successMsg;
+      window.location.href = nextUrl;
+    } else if (out) {
+      out.textContent = `HTTP ${res.status}`;
+    }
+  });
+</script>

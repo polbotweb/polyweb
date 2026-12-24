@@ -3,7 +3,7 @@
 import BaseLayout from "@layouts/BaseLayout.astro";
 import AuthLayout from "@organisms/AuthLayout/AuthLayout.astro";
 import AdminSidebar from "@organisms/AdminSidebar/AdminSidebar.astro";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import ShipmentForm from "@/components/logistics/admin/ShipmentForm.astro";
 import { isEditable } from "@/modules/logistics/domain/workflow";
 import { shipmentLabel } from "@/modules/logistics/domain/shipment";
@@ -11,15 +11,15 @@ import { getLogisticsTranslations } from "@/modules/logistics/i18n";
 import { loadSalesDocumentOptions, loadShipment, loadWarehouses } from "@/modules/logistics/loaders";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { logistics: ["update"] });
+const result = await resolveAdminTenant(Astro, { logistics: ["update"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getLogisticsTranslations(locale);
-const baseAdminUrl = `/${locale}/admin/logistics`;
-const shipment = await loadShipment(Astro.params.id ?? "", null);
+const baseAdminUrl = `${adminBase}/logistics`;
+const shipment = await loadShipment(Astro.params.id ?? "", organizationId);
 if (!shipment) return new Response(null, { status: 404 });
 if (!isEditable(shipment.status)) return Astro.redirect(`${baseAdminUrl}/${shipment.id}`);
-const [warehouses, salesDocuments] = await Promise.all([loadWarehouses(null), loadSalesDocumentOptions(null)]);
+const [warehouses, salesDocuments] = await Promise.all([loadWarehouses(organizationId), loadSalesDocumentOptions(organizationId)]);
 ---
 <BaseLayout title={t.admin.edit} description={t.meta.description}>
   <AuthLayout title={t.admin.edit}>

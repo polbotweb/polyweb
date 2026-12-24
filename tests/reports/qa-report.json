@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23 14:08:29",
+  "generatedAt": "2026-12-24 00:57:19",
   "overall": "green",
   "reportsAvailable": 6,
   "sections": [
@@ -7,11 +7,11 @@
       "key": "check",
       "title": "Type & Template Check (astro check)",
       "ok": true,
-      "summary": "0 errors, 0 warnings, 94 hints",
+      "summary": "0 errors, 0 warnings, 120 hints",
       "metrics": {
         "errors": 0,
         "warnings": 0,
-        "hints": 94
+        "hints": 120
       }
     },
     {
@@ -28,10 +28,10 @@
       "key": "vitest",
       "title": "Unit & Integration Tests (Vitest)",
       "ok": true,
-      "summary": "2747/2748 passed, 1 skipped",
+      "summary": "2749/2750 passed, 1 skipped",
       "metrics": {
-        "total": 2748,
-        "passed": 2747,
+        "total": 2750,
+        "passed": 2749,
         "failed": 0,
         "skipped": 1
       }
@@ -40,12 +40,12 @@
       "key": "playwright",
       "title": "End-to-End Tests (Playwright)",
       "ok": true,
-      "summary": "318/426 passed, 108 skipped",
+      "summary": "320/432 passed, 112 skipped",
       "metrics": {
-        "total": 426,
-        "passed": 318,
+        "total": 432,
+        "passed": 320,
         "failed": 0,
-        "skipped": 108
+        "skipped": 112
       }
     },
     {

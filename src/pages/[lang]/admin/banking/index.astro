@@ -1,7 +1,7 @@
 ---
 /** Tableau de bord banque : soldes, indicateurs, lignes à traiter (filtres, pagination). */
 import { Effect } from "effect";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import ScrollRegion from "@molecules/ScrollRegion/ScrollRegion.astro";
 import BankingPage from "@/components/banking/admin/BankingPage.astro";
 import StatusBadge from "@/components/banking/admin/StatusBadge.astro";
@@ -12,9 +12,9 @@ import { formatDate, formatMinor } from "@/modules/banking/ui/format";
 import { statusTone } from "@/modules/banking/ui/tones";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { banking: ["read"] });
+const result = await resolveAdminTenant(Astro, { banking: ["read"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getBankingTranslations(locale);
 const params = Astro.url.searchParams;
 const PAGE = 50;
@@ -23,15 +23,15 @@ const filters = {
   bankAccountId: params.get("account") || null, status: params.get("status") || "open", q: params.get("q") || null,
   from: params.get("from") || null, to: params.get("to") || null, direction: (params.get("direction") === "in" || params.get("direction") === "out" ? params.get("direction") : null) as "in" | "out" | null,
 };
-const settings = await Effect.runPromise(bankingSettingsService.get(null));
+const settings = await Effect.runPromise(bankingSettingsService.get(organizationId));
 const [dashboard, list] = await Promise.all([
-  Effect.runPromise(bankingQueries.dashboard(null, settings.agingDays)),
-  Effect.runPromise(bankingQueries.transactions(null, { ...filters, limit: PAGE, offset: (page - 1) * PAGE })),
+  Effect.runPromise(bankingQueries.dashboard(organizationId, settings.agingDays)),
+  Effect.runPromise(bankingQueries.transactions(organizationId, { ...filters, limit: PAGE, offset: (page - 1) * PAGE })),
 ]);
 const pages = Math.max(Math.ceil(list.total / PAGE), 1);
 const link = (next: number) => { const query = new URLSearchParams(params); query.set("page", String(next)); return `?${query.toString()}`; };
 const statusOptions = ["open", "unmatched", "suggested", "partial", "pending_approval", "reconciled", "ignored", ""] as const;
-const base = `/${locale}/admin/banking`;
+const base = `${adminBase}/banking`;
 const cards = [
   { label: t.dashboard.open, value: String(dashboard.open) },
   { label: t.dashboard.suggested, value: String(dashboard.suggested) },

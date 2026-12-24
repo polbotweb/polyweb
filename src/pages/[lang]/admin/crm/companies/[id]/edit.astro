@@ -3,18 +3,18 @@
 import BaseLayout from "@layouts/BaseLayout.astro";
 import AuthLayout from "@organisms/AuthLayout/AuthLayout.astro";
 import AdminSidebar from "@organisms/AdminSidebar/AdminSidebar.astro";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import CompanyForm from "@/components/crm/admin/CompanyForm.astro";
 import { getCrmTranslations } from "@/modules/crm/i18n";
 import { loadCompany } from "@/modules/crm/loaders";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { crm: ["update"] });
+const result = await resolveAdminTenant(Astro, { crm: ["update"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getCrmTranslations(locale);
-const base = `/${locale}/admin/crm/companies`;
-const record = await loadCompany(Astro.params.id ?? "", null);
+const base = `${adminBase}/crm/companies`;
+const record = await loadCompany(Astro.params.id ?? "", organizationId);
 if (!record) return new Response(null, { status: 404 });
 
 ---

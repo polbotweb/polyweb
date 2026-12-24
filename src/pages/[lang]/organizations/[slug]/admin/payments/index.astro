@@ -1,0 +1,61 @@
+---
+/** Paiements de l'organisation, strictement cloisonnés via tenantScope(). */
+import { desc } from 'drizzle-orm';
+import { requireOrgPermission } from '@/lib/auth-guards';
+import { getDrizzle } from '@/database/drizzle';
+import { payments as paymentsTable } from '@/database/schemas';
+import { tenantScope } from '@/core/tenancy/scope';
+import { getTenancyTranslations } from '@/core/tenancy/i18n';
+import { formatDate } from '@/lib/platform/admin';
+import OrgAdminShell from '@/components/organizations/OrgAdminShell.astro';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@atoms/table';
+import Badge from '@atoms/badge/Badge.astro';
+
+export const prerender = false;
+const guard = await requireOrgPermission(Astro, Astro.params.slug, { payment: ['read'] }, { moduleId: 'payments' });
+if ('redirect' in guard) return guard.redirect;
+const { locale, authT, org, orgRole, isSupervising, moduleStates, governance } = guard;
+const tt = getTenancyTranslations(locale);
+
+const rows = await getDrizzle()
+  .select()
+  .from(paymentsTable)
+  .where(tenantScope(paymentsTable.organizationId, org.id))
+  .orderBy(desc(paymentsTable.createdAt))
+  .limit(100);
+
+const money = (amount: number, currency: string) =>
+  new Intl.NumberFormat(locale, { style: 'currency', currency }).format(amount / 100);
+---
+<OrgAdminShell title={tt.platformBricks.paymentsTitle} t={authT} locale={locale} org={org} activeItem="payments" orgRole={orgRole} isSupervising={isSupervising} moduleStates={moduleStates} orgKind={governance.kind}>
+  <main class="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 sm:p-6">
+    <div>
+      <h1 class="text-2xl font-bold">{tt.platformBricks.paymentsTitle}</h1>
+      <p class="text-sm text-muted-foreground">{tt.crud.orgScopedNotice} ({rows.length})</p>
+    </div>
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Date</TableHead>
+          <TableHead>Montant</TableHead>
+          <TableHead>{tt.governance.columns.status}</TableHead>
+          <TableHead>Référence</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {rows.length === 0 ? (
+          <TableRow><TableCell colspan={4} class="py-8 text-center text-muted-foreground">{tt.crud.empty}</TableCell></TableRow>
+        ) : (
+          rows.map((p) => (
+            <TableRow>
+              <TableCell class="text-sm text-muted-foreground">{formatDate(p.createdAt, locale)}</TableCell>
+              <TableCell class="font-medium">{money(p.amount, p.currency)}</TableCell>
+              <TableCell><Badge variant="outline" size="sm">{p.status}</Badge></TableCell>
+              <TableCell class="font-mono text-xs">{p.id}</TableCell>
+            </TableRow>
+          ))
+        )}
+      </TableBody>
+    </Table>
+  </main>
+</OrgAdminShell>

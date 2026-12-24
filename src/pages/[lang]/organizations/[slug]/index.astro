@@ -1,5 +1,10 @@
 ---
+import { Effect } from 'effect';
+import { eq } from 'drizzle-orm';
 import { requireAuth } from '@/lib/auth-guards';
+import { getDrizzle } from '@/database/drizzle';
+import { organization } from '@/database/schemas/auth.schema';
+import { getOrgGovernance } from '@/core/tenancy/modules';
 
 export const prerender = false;
 
@@ -7,7 +12,15 @@ const result = await requireAuth(Astro);
 if ('redirect' in result) return result.redirect;
 
 const slug = Astro.params.slug;
-if (!slug) return Astro.redirect(`/${result.locale}/auth/${(result.authT).routes['dashboard']}`);
+if (!slug) return Astro.redirect(`/${result.locale}/auth/${result.authT.routes['dashboard']}`);
+
+const [orgRow] = await getDrizzle().select({ id: organization.id }).from(organization).where(eq(organization.slug, slug)).limit(1);
+if (orgRow) {
+  const gov = await Effect.runPromise(getOrgGovernance(orgRow.id));
+  if (gov.kind === 'personal') {
+    return Astro.redirect(`/${result.locale}/organizations/${slug}/settings`);
+  }
+}
 
 return Astro.redirect(`/${result.locale}/organizations/${slug}/members`);
 ---

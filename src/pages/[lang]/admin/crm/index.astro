@@ -5,7 +5,7 @@ import AuthLayout from "@organisms/AuthLayout/AuthLayout.astro";
 import AdminSidebar from "@organisms/AdminSidebar/AdminSidebar.astro";
 import AdminPagination from "@molecules/AdminPagination/AdminPagination.astro";
 import { Effect } from "effect";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import { loadSavedViews } from "@/lib/admin/saved-views";
 import { bulkBarOperations } from "@/core/bulk/ui";
 import CrmAdminList from "@/components/crm/admin/CrmAdminList.astro";
@@ -16,16 +16,16 @@ import { crmAdminFiltersFromUrl, crmAdminList, loadCrmAdminFacets, loadCrmPipeli
 import { hasCrmPermission } from "@/modules/crm/permissions";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { crm: ["read"] });
+const result = await resolveAdminTenant(Astro, { crm: ["read"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getCrmTranslations(locale);
-const baseAdminUrl = `/${locale}/admin/crm`;
+const baseAdminUrl = `${adminBase}/crm`;
 const [list, facets, summaries, savedViews, canCreate, canUpdate] = await Promise.all([
-  Effect.runPromise(crmAdminList(null, Astro.url.searchParams)),
-  loadCrmAdminFacets(null, crmAdminFiltersFromUrl(Astro.url.searchParams)).catch(() => ({})),
-  loadCrmPipelineSummary(null),
-  Astro.locals.user ? loadSavedViews(Astro.locals.user.id, "crm-opportunity", null) : Promise.resolve([]),
+  Effect.runPromise(crmAdminList(organizationId, Astro.url.searchParams)),
+  loadCrmAdminFacets(organizationId, crmAdminFiltersFromUrl(Astro.url.searchParams)).catch(() => ({})),
+  loadCrmPipelineSummary(organizationId),
+  Astro.locals.user ? loadSavedViews(Astro.locals.user.id, "crm-opportunity", organizationId) : Promise.resolve([]),
   hasCrmPermission(Astro, ["create"]),
   hasCrmPermission(Astro, ["update"]),
 ]);

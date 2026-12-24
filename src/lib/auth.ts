@@ -128,6 +128,17 @@ export const auth = betterAuth({
   // détache le contenu public et les pièces légales avant la cascade.
   databaseHooks: {
     user: {
+      create: {
+        after: async (createdUser) => {
+          try {
+            const { Effect } = await import("effect");
+            const { ensurePersonalWorkspaceOnSignUp } = await import("@/core/tenancy/personal");
+            await Effect.runPromise(ensurePersonalWorkspaceOnSignUp({ id: createdUser.id, name: createdUser.name, email: createdUser.email }));
+          } catch (err) {
+            console.error("[tenancy] Failed to ensure personal workspace on sign-up:", err);
+          }
+        },
+      },
       delete: {
         before: async (user) => {
           const { erasePersonalData } = await import("@/core/privacy/server/data");

@@ -17,6 +17,7 @@ import { NativeSelect, NativeSelectOption } from "@atoms/native-select";
 import ForumLocaleFields from "@/components/forums/ForumLocaleFields.astro";
 import ForumNotice from "@/components/forums/ForumNotice.astro";
 import { requireAuth } from "@/lib/auth-guards";
+import { adminBaseOf } from "@/lib/admin/tenant-context";
 import { getAdminSite } from "@/lib/platform/admin";
 import { runApp } from "@/lib/effect/http";
 import { forumsCan } from "@/modules/forums/services/access";
@@ -31,6 +32,7 @@ export const prerender = false;
 const auth = await requireAuth(Astro);
 if ("redirect" in auth) return auth.redirect;
 const { user, locale, authT } = auth;
+const adminBase = adminBaseOf(Astro, locale);
 const site = await getAdminSite(Astro);
 const scope = { organizationId: site.organizationId ?? null, siteId: site.id };
 const [canConfigure, canCreate, canModerate] = await Promise.all([
@@ -39,7 +41,7 @@ const [canConfigure, canCreate, canModerate] = await Promise.all([
   Effect.runPromise(forumsCan(user, scope, ["moderate"])),
 ]);
 if (!canConfigure && !canModerate) return Astro.redirect(`/${locale}/auth/${authT.routes["dashboard"]}`);
-const self = `/${locale}/admin/forums`;
+const self = `${adminBase}/forums`;
 
 if (Astro.request.method === "POST") {
   const result = await handleAdminForumsForm(await Astro.request.formData(), { viewer: user, sessionId: Astro.locals.session?.id ?? null, site: { id: site.id, organizationId: scope.organizationId } });
@@ -59,7 +61,7 @@ const a = t.admin;
     <AdminSidebar slot="sidebar" t={authT} locale={locale} activeItem="forums" />
     <AdminResourceShell title={a.title} description={`${a.intro} (${site.name})`}>
       <Fragment slot="actions">
-        <Button href={`/${locale}/admin/forums/sanctions`} variant="outline" size="sm">{a.sanctionsPage}</Button>
+        <Button href={`${adminBase}/forums/sanctions`} variant="outline" size="sm">{a.sanctionsPage}</Button>
         {queueUrl && <Button href={queueUrl} variant="outline" size="sm">{a.openQueue}</Button>}
         <Button href={`/${locale}/forums`} variant="outline" size="sm">{t.title}</Button>
       </Fragment>

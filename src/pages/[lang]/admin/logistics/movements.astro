@@ -12,21 +12,21 @@ import { Button } from "@atoms/button";
 import { Input } from "@atoms/input";
 import { Label } from "@atoms/label";
 import { NativeSelect, NativeSelectOption } from "@atoms/native-select";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import { ledgerQuery, parseLedgerFilters } from "@/modules/logistics/domain/ledger";
 import { MOVEMENT_KINDS, MOVEMENT_SOURCES } from "@/modules/logistics/domain/stock";
 import { getLogisticsTranslations } from "@/modules/logistics/i18n";
 import { loadLedger, loadLedgerUsers, loadWarehouses } from "@/modules/logistics/loaders";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { logistics: ["read"] });
+const result = await resolveAdminTenant(Astro, { logistics: ["read"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getLogisticsTranslations(locale);
 const ti = t.inventory;
-const baseAdminUrl = `/${locale}/admin/logistics`;
+const baseAdminUrl = `${adminBase}/logistics`;
 const filters = parseLedgerFilters(Astro.url.searchParams);
-const [ledger, users, warehouses] = await Promise.all([loadLedger(null, filters), loadLedgerUsers(null), loadWarehouses(null)]);
+const [ledger, users, warehouses] = await Promise.all([loadLedger(organizationId, filters), loadLedgerUsers(organizationId), loadWarehouses(organizationId)]);
 const pageBase = new URL(`${Astro.url.pathname}?${ledgerQuery(filters, 1)}`, Astro.url);
 const when = (value: Date) => new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "medium" }).format(value);
 ---

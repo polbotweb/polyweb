@@ -1,7 +1,8 @@
-/** API CRUD générée (`pnpm api:generate`) : /api/crud/<ressource>[/<id>]. */
+/** API CRUD générée (`pnpm api:generate`) : /api/crud/<ressource>[/<id>][?organizationId=<id>]. */
 import { Effect } from 'effect';
 import { getDrizzle } from '@database/drizzle';
 import { handleCrudEffect } from '@/core/crud/engine';
+import { tenantPermission } from '@/core/permissions/tenant';
 import { crudResources } from '@/generated/crud';
 import { apiRoute } from '@/lib/effect/http';
 import { rateLimit } from '@/lib/effect/route';
@@ -9,7 +10,8 @@ import { userCan } from '@/lib/platform/admin';
 
 export const prerender = false;
 
-const json = (body: unknown, status: number) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+const json = (body: unknown, status: number) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
 const handler = apiRoute(({ params, request, locals, clientAddress, url }) =>
   Effect.gen(function* () {
@@ -29,17 +31,32 @@ const handler = apiRoute(({ params, request, locals, clientAddress, url }) =>
     }
 
     const user = locals.user;
+    const orgIdParam = url.searchParams.get('organizationId');
+    const scopedOrgId = orgIdParam && orgIdParam.trim().length > 0 ? orgIdParam.trim() : undefined;
+
     const result = yield* handleCrudEffect(
-        registration,
-        {
-          method: request.method,
-          id: id ?? null,
-          searchParams: url.searchParams,
-          body,
-          actor: user ? { id: user.id, role: user.role, banned: user.banned } : null,
-          hasPermission: async (resource, action) => (user ? userCan(user.id, { [resource]: [action] }) : false),
+      registration,
+      {
+        method: request.method,
+        id: id ?? null,
+        searchParams: url.searchParams,
+        body,
+        actor: user ? { id: user.id, role: user.role, banned: user.banned } : null,
+        organizationId: scopedOrgId,
+        hasPermission: async (resource, action) => {
+          if (!user) return false;
+          if (scopedOrgId) {
+            const dec = await Effect.runPromise(
+              tenantPermission(user, scopedOrgId, { [resource]: [action] }).pipe(
+                Effect.orElseSucceed(() => ({ allowed: false as const, reason: 'insufficient-role' as const })),
+              ),
+            );
+            return dec.allowed;
+          }
+          return userCan(user.id, { [resource]: [action] });
         },
-        getDrizzle(),
+      },
+      getDrizzle(),
     );
     return result.status === 204 ? new Response(null, { status: 204 }) : json(result.body, result.status);
   }),

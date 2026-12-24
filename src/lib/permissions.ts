@@ -62,6 +62,34 @@ const platformEditor = {
   plugin: [], tenant: [], payment: [],
 } as const;
 
+/** Droits plateforme scopés à l'organisation pour un propriétaire (orgOwner). */
+const orgOwnerPlatform = {
+  contentType: ["create", "read", "update", "delete"],
+  contentEntry: ["create", "read", "update", "delete", "publish"],
+  apiToken: ["create", "read", "revoke"],
+  webhook: ["create", "read", "update", "delete"],
+  form: ["create", "read", "update", "delete"],
+  formSubmission: ["read", "delete", "export"],
+  plugin: ["read", "update"],
+  tenant: ["read", "update"],
+  payment: ["read", "refund"],
+  ops: ["read", "update"],
+} as const;
+
+/** Droits plateforme scopés à l'organisation pour un administrateur (orgAdmin). */
+const orgAdminPlatform = {
+  contentType: ["create", "read", "update", "delete"],
+  contentEntry: ["create", "read", "update", "delete", "publish"],
+  apiToken: ["create", "read", "revoke"],
+  webhook: ["create", "read", "update", "delete"],
+  form: ["create", "read", "update"],
+  formSubmission: ["read", "export"],
+  plugin: ["read"],
+  tenant: ["read"],
+  payment: ["read", "refund"],
+  ops: ["read"],
+} as const;
+
 const platformReadOnly = {
   contentType: ["read"], contentEntry: ["read"], apiToken: [], webhook: [], form: ["read"], formSubmission: [], plugin: [], tenant: [], payment: [],
 } as const;
@@ -107,8 +135,7 @@ export const orgOwnerRole = ac.newRole({
   section: ["create", "read", "update", "delete"],
   media: ["upload", "read", "delete"],
   site: ["read", "update"], navigation: ["read", "update"], audit: ["read", "export"], theme: ["read", "update"],
-  ...platformEditor,
-  ops: ["read", "update"],
+  ...orgOwnerPlatform,
   ...mods("orgOwner"),
 });
 
@@ -118,8 +145,7 @@ export const orgAdminRole = ac.newRole({
   section: ["create", "read", "update", "delete"],
   media: ["upload", "read", "delete"],
   site: ["read"], navigation: ["read", "update"], audit: ["read"], theme: ["read"],
-  ...platformEditor,
-  ops: ["read"],
+  ...orgAdminPlatform,
   ...mods("orgAdmin"),
 });
 

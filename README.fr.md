@@ -277,10 +277,16 @@ organisms/
   CookieConsent/
   Footer/
   Header/
+  ModuleAdminShell.astro
   OrgSidebar/
   PlatformAdmin/
   SearchPalette/
   Testimonials/
+organizations/
+  OrgAdminShell.astro
+  OrgCatalogModuleView.astro
+  OrgCrudResourceView.astro
+  SupervisionBanner.astro
 pages/
   AboutPage/
   CmsPage.astro
@@ -351,7 +357,7 @@ images/
 
 - **atoms/** — 48 components
 - **molecules/** — 6 components
-- **organisms/** — 17 components
+- **organisms/** — 18 components
 - **pages/** — 12 components
 - **wow/** — 9 components
 
@@ -473,6 +479,39 @@ data/
   39-notifications.data.ts
   40-service-attribute-definitions.data.ts
   40b-service-attribute-values.data.ts
+  41-deployment-profile.data.ts
+  41b-org-governance.data.ts
+  41c-org-module-settings.data.ts
+  42-annecy-sites.data.ts
+  43-annecy-events.data.ts
+  43b-annecy-event-translations.data.ts
+  44-annecy-bookings-resources.data.ts
+  44b-annecy-bookings.data.ts
+  45-annecy-forms.data.ts
+  46-annecy-products.data.ts
+  46b-annecy-product-translations.data.ts
+  47-annecy-courses.data.ts
+  47b-annecy-course-translations.data.ts
+  48-annecy-formations.data.ts
+  48b-annecy-formation-translations.data.ts
+  49-annecy-crm-companies.data.ts
+  49b-annecy-crm-contacts.data.ts
+  49c-annecy-crm-opportunities.data.ts
+  50-annecy-tax-rates.data.ts
+  51-annecy-accounting-accounts.data.ts
+  52-annecy-bank-accounts.data.ts
+  53-annecy-logistics-warehouses.data.ts
+  53b-annecy-logistics-items.data.ts
+  54-annecy-purchasing-suppliers.data.ts
+  54b-annecy-purchasing-orders.data.ts
+  55-annecy-sales-documents.data.ts
+  56-annecy-subscription-plans.data.ts
+  57-annecy-forums.data.ts
+  57b-annecy-forum-categories.data.ts
+  57c-annecy-forum-topics.data.ts
+  58-annecy-classified-categories.data.ts
+  58b-annecy-classified-category-translations.data.ts
+  58c-annecy-classified-ads.data.ts
   manifest.ts
 drizzle.ts
 env.ts
@@ -481,6 +520,7 @@ infra/
   01-triggers.sql
   02-indexes.sql
   03-constraints.sql
+  04-rls.sql
 loaders/
   blog-admin-editor.loader.ts
   blog-admin-moderation.loader.ts
@@ -495,135 +535,9 @@ loaders/
   site.loader.ts
 migration-status.ts
 migrations/
-  0000_plain_old_lace.sql
-  0001_numerous_ken_ellis.sql
-  0002_sticky_blazing_skull.sql
-  0003_brief_senator_kelly.sql
-  0004_flashy_ezekiel_stane.sql
-  0005_hard_joseph.sql
-  0006_services_module.sql
-  0007_services_search_vector.sql
-  0008_services_notification_targets.sql
-  0009_better_auth_account_issuer.sql
-  0010_media_variants.sql
-  0011_payments.sql
-  0012_auth_2fa_passkey.sql
-  0013_content_platform.sql
-  0014_api_tokens.sql
-  0015_webhooks.sql
-  0016_forms.sql
-  0017_plugins.sql
-  0018_search_documents.sql
-  0019_page_locks.sql
-  0020_drop_pages_legacy_lock.sql
-  0021_admin_saved_views.sql
-  0022_events_module.sql
-  0023_formations_module.sql
-  0024_courses_module.sql
-  0025_shop_module.sql
-  0026_categories_taxonomy.sql
-  0027_rename_shop_tables.sql
-  0028_singular_aux_tables.sql
-  0029_tax_rates.sql
-  0030_document_sequences.sql
-  0031_sales_documents.sql
-  0032_crm.sql
-  0033_logistics.sql
-  0034_purchasing.sql
-  0035_purchasing_deferred_fks.sql
-  0036_bookings.sql
-  0037_bookings_guest_phone.sql
-  0038_core_payments.sql
-  0039_sales_seller_profiles.sql
-  0040_shop_orders.sql
-  0041_core_refunds.sql
-  0042_shop_returns.sql
-  0043_logistics_inventory.sql
-  0044_sales_fec_exports.sql
-  0045_customer_portal_links.sql
-  0046_subscriptions.sql
-  0047_exchange_rates.sql
-  0048_public_api.sql
-  0049_event_outbox_low_stock.sql
-  0050_site_access.sql
-  0051_audit_scope_append_only.sql
-  0052_notifications_core.sql
-  0053_moderation_core.sql
-  0054_messaging_core.sql
-  0055_forums_core.sql
-  0056_classifieds_core.sql
-  0057_purchasing_invoices_reorder.sql
-  0058_banking_reconciliation.sql
-  0059_exports_search.sql
-  0060_hardening.sql
-  down/
-    0052_notifications_core.down.sql
-    0053_moderation_core.down.sql
-    0054_messaging_core.down.sql
-    0055_forums_core.down.sql
-    0056_classifieds_core.down.sql
-    0057_purchasing_invoices_reorder.down.sql
-    0058_banking_reconciliation.down.sql
-    0059_exports_search.down.sql
-    0060_hardening.down.sql
+  0000_baseline.sql
   meta/
     0000_snapshot.json
-    0001_snapshot.json
-    0002_snapshot.json
-    0003_snapshot.json
-    0004_snapshot.json
-    0005_snapshot.json
-    0010_snapshot.json
-    0011_snapshot.json
-    0012_snapshot.json
-    0013_snapshot.json
-    0014_snapshot.json
-    0015_snapshot.json
-    0016_snapshot.json
-    0017_snapshot.json
-    0018_snapshot.json
-    0019_snapshot.json
-    0020_snapshot.json
-    0021_snapshot.json
-    0022_snapshot.json
-    0023_snapshot.json
-    0024_snapshot.json
-    0025_snapshot.json
-    0026_snapshot.json
-    0027_snapshot.json
-    0028_snapshot.json
-    0029_snapshot.json
-    0030_snapshot.json
-    0031_snapshot.json
-    0032_snapshot.json
-    0033_snapshot.json
-    0034_snapshot.json
-    0035_snapshot.json
-    0036_snapshot.json
-    0037_snapshot.json
-    0038_snapshot.json
-    0039_snapshot.json
-    0040_snapshot.json
-    0041_snapshot.json
-    0042_snapshot.json
-    0043_snapshot.json
-    0044_snapshot.json
-    0045_snapshot.json
-    0046_snapshot.json
-    0047_snapshot.json
-    0048_snapshot.json
-    0049_snapshot.json
-    0050_snapshot.json
-    0051_snapshot.json
-    0052_snapshot.json
-    0053_snapshot.json
-    0054_snapshot.json
-    0055_snapshot.json
-    0056_snapshot.json
-    0057_snapshot.json
-    0058_snapshot.json
-    0059_snapshot.json
-    0060_snapshot.json
     _journal.json
 schemas/
   api.schema.ts
@@ -820,67 +734,13 @@ schemas.ts
 
 ### Migrations
 
-- `0000_plain_old_lace.sql`
-- `0001_numerous_ken_ellis.sql`
-- `0002_sticky_blazing_skull.sql`
-- `0003_brief_senator_kelly.sql`
-- `0004_flashy_ezekiel_stane.sql`
-- `0005_hard_joseph.sql`
-- `0006_services_module.sql`
-- `0007_services_search_vector.sql`
-- `0008_services_notification_targets.sql`
-- `0009_better_auth_account_issuer.sql`
-- `0010_media_variants.sql`
-- `0011_payments.sql`
-- `0012_auth_2fa_passkey.sql`
-- `0013_content_platform.sql`
-- `0014_api_tokens.sql`
-- `0015_webhooks.sql`
-- `0016_forms.sql`
-- `0017_plugins.sql`
-- `0018_search_documents.sql`
-- `0019_page_locks.sql`
-- `0020_drop_pages_legacy_lock.sql`
-- `0021_admin_saved_views.sql`
-- `0022_events_module.sql`
-- `0023_formations_module.sql`
-- `0024_courses_module.sql`
-- `0025_shop_module.sql`
-- `0026_categories_taxonomy.sql`
-- `0027_rename_shop_tables.sql`
-- `0028_singular_aux_tables.sql`
-- `0029_tax_rates.sql`
-- `0030_document_sequences.sql`
-- `0031_sales_documents.sql`
-- `0032_crm.sql`
-- `0033_logistics.sql`
-- `0034_purchasing.sql`
-- `0035_purchasing_deferred_fks.sql`
-- `0036_bookings.sql`
-- `0037_bookings_guest_phone.sql`
-- `0038_core_payments.sql`
-- `0039_sales_seller_profiles.sql`
-- `0040_shop_orders.sql`
-- `0041_core_refunds.sql`
-- `0042_shop_returns.sql`
-- `0043_logistics_inventory.sql`
-- `0044_sales_fec_exports.sql`
-- `0045_customer_portal_links.sql`
-- `0046_subscriptions.sql`
-- `0047_exchange_rates.sql`
-- `0048_public_api.sql`
-- `0049_event_outbox_low_stock.sql`
-- `0050_site_access.sql`
-- `0051_audit_scope_append_only.sql`
-- `0052_notifications_core.sql`
-- `0053_moderation_core.sql`
-- `0054_messaging_core.sql`
-- `0055_forums_core.sql`
-- `0056_classifieds_core.sql`
-- `0057_purchasing_invoices_reorder.sql`
-- `0058_banking_reconciliation.sql`
-- `0059_exports_search.sql`
-- `0060_hardening.sql`
+> **Règle pré-production (baseline unique)** : tant que Polyweb n’est pas en production, aucune migration incrémentale n’est empilée. Modifiez les schémas Drizzle dans `src/database/schemas/` puis régénérez la baseline unique `0000_baseline.sql` avec `pnpm db:generate`. Les extensions, fonctions, triggers, contraintes et politiques PostgreSQL RLS (`src/database/infra/04-rls.sql`) s’appliquent via `pnpm db:infra`.
+
+- `0000_baseline.sql`
+
+#### Jeu de données de démonstration : Cité d’Annecy (`pnpm db:seed`, idempotent)
+
+Profil de déploiement `hybrid` : **Mairie d’Annecy** (organisation principale : services municipaux, agents et rôles, réservations de salles municipales, événements, formulaires, forum citoyen, petites annonces, CRM, achats, ventes, comptabilité, banque, TVA, logistique, abonnements, formations), complétée par l’Office de Tourisme du Lac d’Annecy, des associations, clubs sportifs, commerces et artisans ancrés dans la géographie réelle d’Annecy (Vieille Ville, Seynod, Cran-Gevrier, Meythet, Pringy, Annecy-le-Vieux) et des espaces personnels en **Mode Solo** (ex. Boulangerie Solitaire de Meythet). Toutes les personnes, entreprises, SIREN (plages de test valides Luhn) et adresses e-mail (`.example.test`) sont 100 % fictives, avec contenus localisés en `fr` / `en` / `es` / `ar`.
 
 ### Commandes
 
@@ -958,6 +818,42 @@ src/middleware.ts
 - **admin** — accès complet + impersonation
 - Organisations : création, invitations, membres, rôles personnalisés
 
+### Architecture Multi-Organisations, Mode Solo, Profils de déploiement & Isolation RLS (Phase 0A)
+
+Polyweb unifie l’administration plateforme et les espaces d’organisation sur un socle unique (`src/core/tenancy/`), sans duplication de logique métier.
+
+#### Profils de déploiement d’instance (`platform_deployment_settings`)
+- **`solo`** : instance mono-propriétaire (ex. un artisan ou commerçant indépendant). Masque toute l’interface multi-organisations (sélecteur, membres, rôles, équipes, création d’organisation) tout en donnant accès aux 14 modules métier dans un espace personnel unique.
+- **`multi_org`** : instance de collectivité ou place multi-organisations. Les utilisateurs rejoignent des organisations ; un espace personnel n’est créé à l’inscription que si l’option `allowPersonalWorkspaces` est activée.
+- **`hybrid`** (défaut) : organisations d’équipe et espaces personnels Solo coexistent sur la même instance.
+- **Bascule à chaud** : modifiable depuis la console Super-Admin (`/[lang]/admin/organizations`) ou par variable d’environnement `POLYWEB_DEPLOYMENT_PROFILE`, sans aucune migration de données, avec traçabilité dans `audit_log` (`tenancy.deployment.update`).
+- **Options par instance** : `allowSelfServiceOrgCreation`, `allowPersonalWorkspaces`, `requireApprovalForNewOrgs`.
+
+#### Mode Solo (espace personnel)
+- **Création automatique et idempotente** : à chaque inscription (si autorisé par le profil), `ensurePersonalWorkspace` crée une organisation à un seul membre (`org_governance.kind = "personal"`, rôle `owner`). Les utilisateurs existants sont backfillés par la migration `0062`.
+- **Interface adaptée** : `OrgSidebar` masque Membres, Rôles et Sites, affiche le groupe *Mon espace* et donne accès aux 14 modules métier.
+- **Passage en équipe en 1 clic** : depuis *Paramètres* (`POST /api/organizations/[slug]/upgrade-to-team`), l’espace bascule en `kind = "organization"` sans aucune migration de données (toutes les tables portent déjà `organization_id`).
+
+#### Back-office d’organisation : les 14 modules métier + briques plateforme
+Accessibles sous `/[lang]/organizations/[slug]/admin/<module>/*`, protégés par `requireOrgPermission` (authentification, suspension, activation du module dans `org_module_settings`, `tenantPermission`) et filtrés dynamiquement dans `OrgSidebar` :
+- **Commerce** : `shop` (produits), `orders` (commandes), `returns` (retours RMA), `subscriptions`, `bookings`.
+- **Finance & Compta** : `sales` (devis, factures, avoirs, FEC, FX, profil vendeur), `purchasing` (commandes, fournisseurs, factures, réceptions, retours, SEPA, réapprovisionnement, réglages), `banking` (comptes, imports, relevés, rapprochements, règles, grand livre), `accounting` (plan comptable), `tax`.
+- **Logistique & CRM** : `logistics` (expéditions, entrepôts, articles, stock, mouvements, inventaires), `crm` (opportunités, contacts, sociétés).
+- **Contenu, Formation & Communauté** : `blog`, `services`, `events`, `formations`, `courses`, `media`, `forums`, `classifieds`, `moderation`.
+- **Outils & Plateforme** : `exports`, `imports`, `search`, `operations`, `api-tokens`, `webhooks`, `payments` (ouverts aux rôles `orgOwner` et `orgAdmin` sur leur organisation uniquement).
+- Les anciennes routes doublons `/[lang]/[organization]/admin/{blog,services}/*` redirigent en **301** vers `/[lang]/organizations/[slug]/admin/*`.
+
+#### Guide par profil utilisateur
+- **Utilisateur Solo** : s’inscrit, accède directement à son espace personnel et aux 14 modules sans jargon d’équipe ; peut passer en organisation complète à tout moment.
+- **Membre / Employé d’organisation** : ne voit dans `OrgSidebar` que les modules activés pour l’organisation et autorisés par son rôle dynamique (`organization_role` + `site_access`).
+- **Propriétaire / Admin d’organisation (`orgOwner` / `orgAdmin`)** : pilote tous les modules activés de son organisation, ses jetons API, webhooks, paiements/remboursements, membres, rôles et sites.
+- **Super-Admin global** : dispose de la console multi-organisations (`/[lang]/admin/organizations` et `/[lang]/admin/organizations/[slug]`) avec métriques agrégées, profil de déploiement, statut actif/suspendu, plan, quotas, activation granulaire des modules et **mode supervision** (bandeau visible + audit `tenancy.supervision.{start,access,stop}`).
+- **Développeur** : utiliser `tenantScope(table.organizationId, orgId)` (`src/core/tenancy/scope.ts`), `withTenantTransaction(orgId, fn)` (`src/core/tenancy/rls.ts`), `requireOrgPermission` (`src/lib/auth-guards.ts`) et `resolveAdminTenant` (`src/lib/admin/tenant-context.ts`).
+
+#### Isolation en défense en profondeur (D1)
+- **Applicatif** : `tenantScope()` + `assertTenantOwnership()` + `tenantPermission()`.
+- **PostgreSQL Row-Level Security (`src/database/infra/04-rls.sql`)** : rôle `polyweb_tenant` (`NOBYPASSRLS`), fonctions `app_current_org_id()`, `app_rls_enforced()`, `app_tenant_matches()`, `ENABLE + FORCE ROW LEVEL SECURITY` appliqués automatiquement sur les **129+ tables métier** portant `organization_id`. Les lectures croisées renvoient 0 ligne et les écritures croisées échouent avec le code SQL `42501`.
+
 ### Sécurité et audit
 
 - Audit trail automatique sur toutes les actions sensibles
@@ -969,6 +865,7 @@ src/middleware.ts
 ### Tests
 
 - `tests/e2e/auth.spec.ts`
+- `tests/e2e/org-backoffice.spec.ts`
 - `tests/integration/audit-append-only.test.ts`
 - `tests/integration/audit.test.ts`
 - `tests/integration/auth-advanced.test.ts`
@@ -992,6 +889,7 @@ src/middleware.ts
 - `tests/unit/permissions.test.ts`
 - `tests/unit/production-hardening.test.ts`
 - `tests/unit/rate-limit.test.ts`
+- `tests/unit/tenancy-rls-solo-deployment.test.ts`
 
 ## Contenu et CMS
 
@@ -1237,6 +1135,7 @@ privacy/
     exports.ts
     ops.ts
     search.ts
+    tenancy.ts
   registry.ts
   server/
     data.ts
@@ -1299,6 +1198,16 @@ taxonomy/
   actions.ts
   categories.ts
   index.ts
+tenancy/
+  deployment.ts
+  i18n.ts
+  index.ts
+  modules.ts
+  personal.ts
+  rls.ts
+  schema.ts
+  scope.ts
+  supervision.ts
 workflow/
   index.ts
 xml/
@@ -2141,6 +2050,7 @@ src/pages/
     navigation.astro
     operations.astro
     orders/
+    organizations/
     organizations.astro
     pages.astro
     platform/
@@ -2228,7 +2138,9 @@ api/
   account/
     sessions.ts
   admin/
+    deployment-profile.ts
     forms/
+    organizations/
     search/
   audit-export.ts
   auth/
@@ -2279,6 +2191,7 @@ api/
   ops/
     manage.ts
   organizations/
+    [slug]/
     audit-export.ts
   payments/
     webhook.ts
@@ -2388,6 +2301,7 @@ public/
 favicon.ico
 favicon.svg
 uploads/
+  images/
 ```
 
 ### Upload et traitement

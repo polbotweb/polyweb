@@ -6,6 +6,7 @@
  */
 import type { ActionAPIContext } from "astro:actions";
 import { Effect } from "effect";
+import { hasTenantPermissionEffect, type Permissions } from "@/lib/auth-guards";
 import { eq } from "drizzle-orm";
 import { getDrizzle } from "@database/drizzle";
 import { requireTenantPermission, requireTenantResourcePermission } from "@/lib/effect/action";
@@ -31,14 +32,9 @@ export const requireCrmResourcePermission = (context: ActionAPIContext, permissi
 };
 
 /** Page back-office : RBAC global (`userHasPermission`) ; toute erreur → refus. */
-export const hasCrmPermissionEffect = (context: Pick<ActionAPIContext, "locals">, permissions: readonly CrmPermission[]): Effect.Effect<boolean> => {
-  const currentUser = context.locals.user;
-  if (!currentUser || currentUser.banned) return Effect.succeed(false);
-  return Effect.tryPromise(async () => {
-    const { auth } = await import("@/lib/auth");
-    const result = await auth.api.userHasPermission({ body: { userId: currentUser.id, permissions: { crm: [...permissions] } } });
-    return result.success;
-  }).pipe(Effect.orElseSucceed(() => false));
+export const hasCrmPermissionEffect = (context: Pick<ActionAPIContext, "locals">, permissions: readonly CrmPermission[], organizationId?: string | null): Effect.Effect<boolean> => {
+  const scopedOrg = organizationId !== undefined ? organizationId : (context.locals.orgAdmin?.organizationId ?? null);
+  return hasTenantPermissionEffect(context, { crm: [...permissions] } as Permissions, scopedOrg);
 };
 export const hasCrmPermission = (context: Pick<ActionAPIContext, "locals">, permissions: readonly CrmPermission[]): Promise<boolean> =>
   Effect.runPromise(hasCrmPermissionEffect(context, permissions));

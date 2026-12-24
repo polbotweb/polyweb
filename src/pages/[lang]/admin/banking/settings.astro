@@ -1,7 +1,7 @@
 ---
 /** Réglages banque de l'organisation (import, rapprochement, écarts, approbation, verrouillage, notifications, intégrations). */
 import { Effect } from "effect";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import { Button } from "@atoms/button";
 import BankingPage from "@/components/banking/admin/BankingPage.astro";
 import { APPROVAL_MODES, APPROVAL_ROLES } from "@/core/approvals";
@@ -13,12 +13,12 @@ import { hasBankingPermission } from "@/modules/banking/permissions";
 import { bankingSettingsService } from "@/modules/banking/services/settings.service";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { banking: ["read"] });
+const result = await resolveAdminTenant(Astro, { banking: ["read"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getBankingTranslations(locale);
 const [{ settings: s, approval }, canEdit] = await Promise.all([
-  Effect.runPromise(bankingSettingsService.getWithPolicy(null)),
+  Effect.runPromise(bankingSettingsService.getWithPolicy(organizationId)),
   hasBankingPermission(Astro, { banking: ["settings"] }),
 ]);
 const input = "min-h-11 rounded-md border px-3";

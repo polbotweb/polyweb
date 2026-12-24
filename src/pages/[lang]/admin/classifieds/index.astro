@@ -14,6 +14,7 @@ import { NativeSelect, NativeSelectOption } from "@atoms/native-select";
 import ClassifiedsNotice from "@/components/classifieds/ClassifiedsNotice.astro";
 import ClassifiedsAdminNav from "@/components/classifieds/ClassifiedsAdminNav.astro";
 import { requireAuth } from "@/lib/auth-guards";
+import { adminBaseOf } from "@/lib/admin/tenant-context";
 import { getAdminSite } from "@/lib/platform/admin";
 import { runApp } from "@/lib/effect/http";
 import { classifiedsCan, loadSettings } from "@/modules/classifieds/services/access";
@@ -26,6 +27,7 @@ export const prerender = false;
 const auth = await requireAuth(Astro);
 if ("redirect" in auth) return auth.redirect;
 const { user, locale, authT } = auth;
+const adminBase = adminBaseOf(Astro, locale);
 const site = await getAdminSite(Astro);
 const scope = { organizationId: site.organizationId ?? null, siteId: site.id };
 const [canConfigure, canModerate] = await Promise.all([
@@ -33,7 +35,7 @@ const [canConfigure, canModerate] = await Promise.all([
   Effect.runPromise(classifiedsCan(user, scope, ["moderate"])),
 ]);
 if (!canConfigure && !canModerate) return Astro.redirect(`/${locale}/auth/${authT.routes["dashboard"]}`);
-const self = `/${locale}/admin/classifieds`;
+const self = `${adminBase}/classifieds`;
 const t = getClassifiedsTranslations(locale);
 const a = t.admin;
 

@@ -11,6 +11,7 @@ import { corePersonalData } from "@/core/privacy/declarations/core";
 import { exportsPersonalData } from "@/core/privacy/declarations/exports";
 import { opsPersonalData } from "@/core/privacy/declarations/ops";
 import { searchPersonalData } from "@/core/privacy/declarations/search";
+import { tenancyPersonalData } from "@/core/privacy/declarations/tenancy";
 import { bankingPersonalData } from "@/modules/banking/privacy";
 import { blogPersonalData } from "@/modules/blog/privacy";
 import { bookingsPersonalData } from "@/modules/bookings/privacy";
@@ -37,6 +38,7 @@ export const MODULE_PERSONAL_DATA: readonly (readonly PersonalDataDeclaration[])
   exportsPersonalData,
   opsPersonalData,
   searchPersonalData,
+  tenancyPersonalData,
   bankingPersonalData,
   blogPersonalData,
   bookingsPersonalData,

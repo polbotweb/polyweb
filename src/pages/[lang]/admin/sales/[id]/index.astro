@@ -11,7 +11,7 @@ import { Button } from "@atoms/button";
 import { Input } from "@atoms/input";
 import { Label } from "@atoms/label";
 import { NativeSelect, NativeSelectOption } from "@atoms/native-select";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import { currencyExponent, formatMoney, isCurrencyCode } from "@/core/money";
 import { CREDITABLE_INVOICE_STATUSES } from "@/modules/sales/domain/credit";
 import { amountDue, PAYMENT_METHODS } from "@/modules/sales/domain/payments";
@@ -28,12 +28,12 @@ import { runApp } from "@/lib/effect/http";
 import { ScrollRegion } from "@molecules/ScrollRegion";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { sales: ["read"] });
+const result = await resolveAdminTenant(Astro, { sales: ["read"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getSalesTranslations(locale);
-const baseAdminUrl = `/${locale}/admin/sales`;
-const doc = await loadSalesDocument(Astro.params.id ?? "", null);
+const baseAdminUrl = `${adminBase}/sales`;
+const doc = await loadSalesDocument(Astro.params.id ?? "", organizationId);
 if (!doc) return new Response(null, { status: 404 });
 const [canUpdate, canIssue, canPayment, canCreate] = await Promise.all([
   hasSalesPermission(Astro, ["update"]),

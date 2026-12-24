@@ -3,18 +3,18 @@
 import BaseLayout from "@layouts/BaseLayout.astro";
 import AuthLayout from "@organisms/AuthLayout/AuthLayout.astro";
 import AdminSidebar from "@organisms/AdminSidebar/AdminSidebar.astro";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import ContactForm from "@/components/crm/admin/ContactForm.astro";
 import { getCrmTranslations } from "@/modules/crm/i18n";
 import { loadCompanies } from "@/modules/crm/loaders";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { crm: ["create"] });
+const result = await resolveAdminTenant(Astro, { crm: ["create"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getCrmTranslations(locale);
-const base = `/${locale}/admin/crm/contacts`;
-const companies = await loadCompanies(null);
+const base = `${adminBase}/crm/contacts`;
+const companies = await loadCompanies(organizationId);
 ---
 <BaseLayout title={t.admin.newContact} description={t.meta.description}>
   <AuthLayout title={t.admin.newContact}>

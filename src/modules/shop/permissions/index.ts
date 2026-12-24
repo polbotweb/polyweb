@@ -6,6 +6,7 @@
  */
 import type { ActionAPIContext } from "astro:actions";
 import { Effect } from "effect";
+import { hasTenantPermissionEffect, type Permissions } from "@/lib/auth-guards";
 import { eq } from "drizzle-orm";
 import { getDrizzle } from "@database/drizzle";
 import { requireTenantPermission, requireTenantResourcePermission } from "@/lib/effect/action";
@@ -28,14 +29,9 @@ export const requireShopResourcePermission = (context: ActionAPIContext, permiss
  * « shop » (les commandes publiques appartiennent au tenant plateforme). Lecture : `read` ;
  * transitions et liens : `update`. Utilisateur absent ou banni → refus.
  */
-export const hasShopPermissionEffect = (context: Pick<ActionAPIContext, "locals">, permissions: readonly ShopPermission[]): Effect.Effect<boolean> => {
-  const currentUser = context.locals.user;
-  if (!currentUser || currentUser.banned) return Effect.succeed(false);
-  return Effect.tryPromise(async () => {
-    const { auth } = await import("@/lib/auth");
-    const result = await auth.api.userHasPermission({ body: { userId: currentUser.id, permissions: { shop: [...permissions] } } });
-    return result.success;
-  }).pipe(Effect.orElseSucceed(() => false));
+export const hasShopPermissionEffect = (context: Pick<ActionAPIContext, "locals">, permissions: readonly ShopPermission[], organizationId?: string | null): Effect.Effect<boolean> => {
+  const scopedOrg = organizationId !== undefined ? organizationId : (context.locals.orgAdmin?.organizationId ?? null);
+  return hasTenantPermissionEffect(context, { shop: [...permissions] } as Permissions, scopedOrg);
 };
 export const hasShopPermission = (context: Pick<ActionAPIContext, "locals">, permissions: readonly ShopPermission[]): Promise<boolean> =>
   Effect.runPromise(hasShopPermissionEffect(context, permissions));

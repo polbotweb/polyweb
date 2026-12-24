@@ -1,7 +1,7 @@
 ---
 /** Rapprochements : en attente d'approbation d'abord, filtre par statut. */
 import { Effect } from "effect";
-import { requirePermission } from "@lib/auth-guards";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import BankingPage from "@/components/banking/admin/BankingPage.astro";
 import StatusBadge from "@/components/banking/admin/StatusBadge.astro";
 import { RECONCILIATION_STATUSES } from "@/modules/banking/domain/constants";
@@ -11,15 +11,15 @@ import { formatDate, formatMinor } from "@/modules/banking/ui/format";
 import { statusTone } from "@/modules/banking/ui/tones";
 
 export const prerender = false;
-const result = await requirePermission(Astro, { banking: ["read"] });
+const result = await resolveAdminTenant(Astro, { banking: ["read"] });
 if ("redirect" in result) return result.redirect;
-const { locale, authT } = result;
+const { locale, authT, organizationId, adminBase } = result;
 const t = getBankingTranslations(locale);
-const base = `/${locale}/admin/banking`;
+const base = `${adminBase}/banking`;
 const status = Astro.url.searchParams.get("status") || null;
 const [pending, rows] = await Promise.all([
-  Effect.runPromise(bankingQueries.reconciliations(null, "pending_approval", 100)),
-  Effect.runPromise(bankingQueries.reconciliations(null, status, 100)),
+  Effect.runPromise(bankingQueries.reconciliations(organizationId, "pending_approval", 100)),
+  Effect.runPromise(bankingQueries.reconciliations(organizationId, status, 100)),
 ]);
 ---
 <BankingPage locale={locale} authT={authT} title={t.reconciliations.title} active="reconciliations">

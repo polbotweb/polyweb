@@ -16,5 +16,7 @@ declare namespace App {
     /** Exigence 2FA en délai de grâce (ISO) : bandeau d'avertissement dans l'administration. */
     twoFactorGraceUntil?: string;
     maintenance?: { message: string | null; retryAfterMinutes: number };
+    /** Contexte back-office d'organisation injecté par requireOrgPermission lors d'un rewrite interne. */
+    orgAdmin?: import("./lib/admin/tenant-context").OrgAdminLocals;
   }
 }

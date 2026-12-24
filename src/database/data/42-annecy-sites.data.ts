@@ -1,0 +1,36 @@
+// Sites de la Cité d'Annecy (Mairie, Office de Tourisme, Boulangerie Solo Meythet).
+export default [
+  {
+    id: "site-default",
+    slug: "default",
+    name: "Portail Citoyen — Mairie d'Annecy",
+    domains: ["annecy.example.test"],
+    defaultLocale: "fr",
+    locales: ["fr", "en", "es", "ar"],
+    organizationId: "a0000001-0000-4000-8000-000000000001",
+    isDefault: true,
+    settings: { city: "Annecy", department: "74", region: "Auvergne-Rhône-Alpes" },
+  },
+  {
+    id: "site-tourisme-annecy",
+    slug: "tourisme-lac-annecy",
+    name: "Office de Tourisme du Lac d'Annecy",
+    domains: ["tourisme.annecy.example.test"],
+    defaultLocale: "fr",
+    locales: ["fr", "en", "es", "ar"],
+    organizationId: "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+    isDefault: false,
+    settings: { district: "Vieille Ville" },
+  },
+  {
+    id: "site-boulangerie-meythet",
+    slug: "boulangerie-meythet",
+    name: "Boulangerie Solitaire de Meythet",
+    domains: ["boulangerie-meythet.example.test"],
+    defaultLocale: "fr",
+    locales: ["fr", "en"],
+    organizationId: "a0000007-0000-4000-8000-000000000007",
+    isDefault: false,
+    settings: { district: "Meythet", mode: "solo" },
+  },
+];

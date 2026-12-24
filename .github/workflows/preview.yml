@@ -11,6 +11,7 @@ name: Preview
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
 
 concurrency:
   group: preview-${{ github.ref }}
@@ -19,6 +20,7 @@ concurrency:
 jobs:
   a11y-visual:
     name: Accessibility & visual regression
+    if: github.event.pull_request.draft == false
     timeout-minutes: 45
     runs-on: ubuntu-latest
     services:
