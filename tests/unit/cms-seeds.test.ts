@@ -93,10 +93,11 @@ describe('Seed — opening hours', () => {
 });
 
 describe('Seed — navigation menus', () => {
-  it('has 4 menus', async () => {
+  it('has 4 platform menus plus per-org menus', async () => {
     const { default: data } = await import('@database/data/07-navigation.data');
-    expect(data.length).toBe(4);
-    const names = data.map((r: any) => r.name);
+    const platformMenus = data.filter((r: any) => !r.organizationId);
+    expect(platformMenus.length).toBe(4);
+    const names = platformMenus.map((r: any) => r.name);
     expect(names).toContain('header');
     expect(names).toContain('footer_primary');
     expect(names).toContain('footer_secondary');
