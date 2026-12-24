@@ -32,7 +32,7 @@ const otherOrg = `${t}-other`;
 const owner = { userId: author, sessionId: null };
 const run = <A, E>(effect: Effect.Effect<A, E>) => Effect.runPromise(effect);
 const filters: DashboardFilters = { from: '2026-01-01', to: '2026-03-31', granularity: 'month', currency: 'EUR', lowStockThreshold: 5 };
-const future = new Date(Date.now() + 3_600_000);
+const future = new Date(Date.now() + 24 * 3_600_000);
 const past = new Date(Date.now() - 3_600_000);
 
 let seq = 0;

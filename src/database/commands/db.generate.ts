@@ -111,7 +111,7 @@ const program = Effect.gen(function* () {
   const notImported = yield* step('exports manquants', async () => getNotImported(schemasFiles));
   yield* step('ajout des exports', () => maybeAddImports(notImported));
 
-  const migrationsDir = path.resolve(process.cwd(), 'src', 'database', 'migrations');
+  const migrationsDir = path.resolve(process.cwd(), process.env.DRIZZLE_OUT_DIR || path.join('src', 'database', 'migrations'));
   const configPath = path.resolve(process.cwd(), 'drizzle.config.ts');
   logTarget();
   console.log(c.cyan(`[génération] Mode pré-production (baseline unique) — Config: ${configPath} (DB_ENV=${process.env.DB_ENV ?? 'LOCAL'})`));

@@ -238,7 +238,9 @@ describe('boutique : commande et paiement', () => {
     const second = await freshCart(untracked, 1);
     const pending = await run(createOrder({ organizationId: orgId, cartId: second, userId: null, locale: 'fr', input: { ...address, shippingMethod: 'pickup' } }));
     expect(pending.shippingMinor).toBe(0);
-    expect(await run(sweepShopOrders(new Date(pending.expiresAt.getTime() + 11 * 60_000)))).toBeGreaterThanOrEqual(1);
+    // Antidater uniquement cette commande (au lieu d'avancer l'horloge globale du sweep, ce qui expirerait d'autres tests parallèles).
+    await db.update(orders).set({ expiresAt: new Date(Date.now() - 15 * 60_000) }).where(eq(orders.id, pending.id));
+    expect(await run(sweepShopOrders(new Date()))).toBeGreaterThanOrEqual(1);
     expect((await reload(pending.id)).status).toBe('EXPIRED');
   });
 
