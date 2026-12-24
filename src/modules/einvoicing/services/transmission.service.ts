@@ -339,11 +339,11 @@ export const einvoiceTransmissionService = {
           }],
         };
         const totals = {
-          linesNetMinor: net,
-          netMinor: net,
+          lineTotalMinor: net,
+          taxBasisMinor: net,
           taxMinor: transmission.taxMinor,
-          grossMinor: transmission.grossMinor,
-          dueMinor: transmission.grossMinor,
+          grandTotalMinor: transmission.grossMinor,
+          duePayableMinor: transmission.grossMinor,
           vat: [{
             category: vatCategory,
             ratePercent: String(rate),
@@ -353,7 +353,7 @@ export const einvoiceTransmissionService = {
         };
         xml = transmission.format === "ubl"
           ? renderUblXml(doc, totals)
-          : renderFacturXml(doc, totals, { profile: transmission.profile });
+          : renderFacturXml(doc, totals, transmission.profile);
         const sealed = yield* sealArchive(organizationId, transmission.direction, transmission.id, transmission.format, xml);
         yield* dbTry("einvoicing.tx.selfHealArchive", () =>
           getDrizzle()
