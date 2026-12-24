@@ -1,0 +1,177 @@
+---
+import { Effect } from "effect";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
+import EInvoicingPage from "@/components/einvoicing/admin/EInvoicingPage.astro";
+import { getEInvoicingTranslations } from "@/modules/einvoicing/i18n";
+import { einvoiceSettingsService } from "@/modules/einvoicing/services/settings.service";
+
+export const prerender = false;
+const result = await resolveAdminTenant(Astro, { einvoicing: ["read"] });
+if ("redirect" in result) return result.redirect;
+const { locale, authT, organizationId, adminBase } = result;
+const t = getEInvoicingTranslations(locale);
+const s = await Effect.runPromise(einvoiceSettingsService.get(organizationId));
+---
+<EInvoicingPage
+  locale={locale}
+  authT={authT}
+  title={t.nav.settings}
+  active="settings"
+  adminBase={adminBase}
+  showSupervision={organizationId === null}
+>
+  <div slot="actions">
+    <button type="button" data-einvoice-test-conn class="inline-flex min-h-11 items-center rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted">
+      {t.actions.testConnection}
+    </button>
+  </div>
+
+  <form data-einvoice-settings-form data-saved-label={t.messages.saved} class="flex flex-col gap-6 rounded-md border p-6">
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <label class="flex items-center gap-2 text-sm font-medium sm:col-span-2 lg:col-span-3">
+        <input type="checkbox" name="enabled" checked={s.enabled} />
+        <span>{t.fields.enabled}</span>
+      </label>
+
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.fields.provider}</span>
+        <select name="defaultProvider" class="min-h-11 rounded-md border bg-background px-3 py-2">
+          <option value="sandbox" selected={s.defaultProvider === "sandbox"}>{t.providers.sandbox}</option>
+          <option value="chorus_pro" selected={s.defaultProvider === "chorus_pro"}>{t.providers.chorus_pro}</option>
+          <option value="peppol" selected={s.defaultProvider === "peppol"}>{t.providers.peppol}</option>
+          <option value="pdp_generic" selected={s.defaultProvider === "pdp_generic"}>{t.providers.pdp_generic}</option>
+        </select>
+      </label>
+
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.fields.preset}</span>
+        <select name="providerPreset" class="min-h-11 rounded-md border bg-background px-3 py-2">
+          <option value="custom" selected={s.providerPreset === "custom"}>Personnalisé (API REST)</option>
+          <option value="pennylane" selected={s.providerPreset === "pennylane"}>Pennylane</option>
+          <option value="tiime" selected={s.providerPreset === "tiime"}>Tiime</option>
+          <option value="kolecto" selected={s.providerPreset === "kolecto"}>Kolecto</option>
+          <option value="esker" selected={s.providerPreset === "esker"}>Esker</option>
+          <option value="cegid" selected={s.providerPreset === "cegid"}>Cegid</option>
+        </select>
+      </label>
+
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.fields.environment}</span>
+        <select name="environment" class="min-h-11 rounded-md border bg-background px-3 py-2">
+          <option value="sandbox" selected={s.environment === "sandbox"}>Sandbox / Qualification</option>
+          <option value="production" selected={s.environment === "production"}>Production</option>
+        </select>
+      </label>
+
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.fields.format}</span>
+        <select name="preferredFormat" class="min-h-11 rounded-md border bg-background px-3 py-2">
+          <option value="facturx" selected={s.preferredFormat === "facturx"}>{t.formats.facturx}</option>
+          <option value="ubl" selected={s.preferredFormat === "ubl"}>{t.formats.ubl}</option>
+          <option value="cii" selected={s.preferredFormat === "cii"}>{t.formats.cii}</option>
+        </select>
+      </label>
+
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.fields.profile}</span>
+        <select name="facturxProfile" class="min-h-11 rounded-md border bg-background px-3 py-2">
+          <option value="en16931" selected={s.facturxProfile === "en16931"}>EN 16931 (recommandé)</option>
+          <option value="extended" selected={s.facturxProfile === "extended"}>Extended</option>
+          <option value="basic" selected={s.facturxProfile === "basic"}>Basic</option>
+          <option value="minimum" selected={s.facturxProfile === "minimum"}>Minimum</option>
+        </select>
+      </label>
+
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.fields.emissionMode}</span>
+        <select name="emissionMode" class="min-h-11 rounded-md border bg-background px-3 py-2">
+          <option value="draft_batch" selected={s.emissionMode === "draft_batch"}>{t.emissionModes.draft_batch}</option>
+          <option value="auto_on_validate" selected={s.emissionMode === "auto_on_validate"}>{t.emissionModes.auto_on_validate}</option>
+        </select>
+      </label>
+
+      <label class="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="ereportingEnabled" checked={s.ereportingEnabled} />
+        <span>{t.fields.ereportingEnabled}</span>
+      </label>
+
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.fields.ereportingFrequency}</span>
+        <select name="ereportingFrequency" class="min-h-11 rounded-md border bg-background px-3 py-2">
+          <option value="decadal" selected={s.ereportingFrequency === "decadal"}>Décadaire (tous les 10 jours)</option>
+          <option value="monthly" selected={s.ereportingFrequency === "monthly"}>Mensuelle</option>
+        </select>
+      </label>
+    </div>
+
+    <fieldset class="grid gap-4 rounded-md border p-4 sm:grid-cols-2">
+      <legend class="px-2 text-sm font-semibold">Identifiants PA / Chorus Pro / Peppol (chiffrés AES-256-GCM au repos)</legend>
+
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.fields.paBaseUrl}</span>
+        <input type="url" name="paBaseUrl" value={s.paBaseUrl ?? ""} placeholder="https://api.pa.exemple.fr" class="min-h-11 rounded-md border bg-background px-3 py-2" />
+      </label>
+
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.fields.paAuthType}</span>
+        <select name="paAuthType" class="min-h-11 rounded-md border bg-background px-3 py-2">
+          <option value="none" selected={s.paAuthType === "none"}>Aucune (Sandbox)</option>
+          <option value="api_key" selected={s.paAuthType === "api_key"}>Clé API</option>
+          <option value="bearer" selected={s.paAuthType === "bearer"}>Bearer Token</option>
+          <option value="oauth2_client_credentials" selected={s.paAuthType === "oauth2_client_credentials"}>OAuth2 Client Credentials</option>
+        </select>
+      </label>
+
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.fields.paClientId}</span>
+        <input type="text" name="paClientId" value={s.paClientId ?? ""} class="min-h-11 rounded-md border bg-background px-3 py-2" />
+      </label>
+
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.fields.paClientSecret} {s.hasPaClientSecret ? "(configuré)" : ""}</span>
+        <input type="password" name="paClientSecret" placeholder={s.hasPaClientSecret ? "•••••••• (laisser vide pour conserver)" : ""} autocomplete="off" class="min-h-11 rounded-md border bg-background px-3 py-2" />
+      </label>
+
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.fields.paApiKey} {s.hasPaApiKey ? "(configurée)" : ""}</span>
+        <input type="password" name="paApiKey" placeholder={s.hasPaApiKey ? "•••••••• (laisser vide pour conserver)" : ""} autocomplete="off" class="min-h-11 rounded-md border bg-background px-3 py-2" />
+      </label>
+
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.fields.paWebhookSecret} {s.hasPaWebhookSecret ? "(configuré)" : ""}</span>
+        <input type="password" name="paWebhookSecret" placeholder={s.hasPaWebhookSecret ? "•••••••• (laisser vide pour conserver)" : ""} autocomplete="off" class="min-h-11 rounded-md border bg-background px-3 py-2" />
+      </label>
+
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.fields.chorusTechUser}</span>
+        <input type="text" name="chorusTechUser" value={s.chorusTechUser ?? ""} class="min-h-11 rounded-md border bg-background px-3 py-2" />
+      </label>
+
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.fields.chorusTechPassword} {s.hasChorusTechPassword ? "(configuré)" : ""}</span>
+        <input type="password" name="chorusTechPassword" placeholder={s.hasChorusTechPassword ? "••••••••" : ""} autocomplete="off" class="min-h-11 rounded-md border bg-background px-3 py-2" />
+      </label>
+
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.fields.chorusServiceCode}</span>
+        <input type="text" name="chorusServiceCode" value={s.chorusServiceCode ?? ""} class="min-h-11 rounded-md border bg-background px-3 py-2" />
+      </label>
+
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.fields.peppolParticipantId}</span>
+        <input type="text" name="peppolParticipantId" value={s.peppolParticipantId ?? ""} class="min-h-11 rounded-md border bg-background px-3 py-2" />
+      </label>
+
+      <label class="flex flex-col gap-1 text-sm sm:col-span-2">
+        <span>{t.fields.ppfDirectoryUrl}</span>
+        <input type="url" name="ppfDirectoryUrl" value={s.ppfDirectoryUrl ?? ""} placeholder="https://annuaire.ppf.gouv.fr/api/v1" class="min-h-11 rounded-md border bg-background px-3 py-2" />
+      </label>
+    </fieldset>
+
+    <div>
+      <button type="submit" class="inline-flex min-h-11 items-center rounded-md bg-primary px-6 py-2 text-sm font-medium text-primary-foreground">
+        {t.actions.saveSettings}
+      </button>
+    </div>
+  </form>
+</EInvoicingPage>

@@ -1,0 +1,75 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import AuthLayout from "@organisms/AuthLayout/AuthLayout.astro";
+import AdminSidebar from "@organisms/AdminSidebar/AdminSidebar.astro";
+import type { AuthTranslations, Locale } from "@i18n/config";
+import { getEInvoicingTranslations } from "@/modules/einvoicing/i18n";
+
+export type EInvoicingTab = "transmissions" | "ereporting" | "directory" | "settings" | "supervision";
+
+interface Props {
+  locale: Locale;
+  authT: AuthTranslations;
+  title: string;
+  active: EInvoicingTab;
+  adminBase: string;
+  showSupervision?: boolean;
+}
+
+const { locale, authT, title, active, adminBase, showSupervision = false } = Astro.props;
+const t = getEInvoicingTranslations(locale);
+const base = `${adminBase}/einvoicing`;
+const tabs: { id: EInvoicingTab; href: string; label: string }[] = [
+  { id: "transmissions", href: base, label: t.nav.transmissions },
+  { id: "ereporting", href: `${base}/ereporting`, label: t.nav.ereporting },
+  { id: "directory", href: `${base}/directory`, label: t.nav.directory },
+  { id: "settings", href: `${base}/settings`, label: t.nav.settings },
+  ...(showSupervision ? [{ id: "supervision" as const, href: `/${locale}/admin/einvoicing/supervision`, label: t.nav.supervision }] : []),
+];
+---
+<BaseLayout title={title} description={t.subtitle}>
+  <AuthLayout title={title}>
+    <AdminSidebar slot="sidebar" t={authT} locale={locale} activeItem="einvoicing" />
+    <main
+      class="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8"
+      data-einvoicing-root
+      data-organization-id={Astro.locals.orgAdmin?.organizationId ?? ""}
+    >
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-semibold">{title}</h1>
+          <p class="mt-1 text-sm text-muted-foreground">{t.subtitle}</p>
+        </div>
+        <slot name="actions" />
+      </div>
+
+      <nav aria-label={t.title} class="flex flex-wrap gap-2 border-b pb-2">
+        {tabs.map((tab) => (
+          <a
+            href={tab.href}
+            aria-current={active === tab.id ? "page" : undefined}
+            class:list={[
+              "inline-flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-medium transition-colors",
+              {
+                "bg-primary text-primary-foreground": active === tab.id,
+                "text-muted-foreground hover:bg-muted hover:text-foreground": active !== tab.id,
+              },
+            ]}
+          >
+            {tab.label}
+          </a>
+        ))}
+      </nav>
+
+      <output data-einvoicing-status class="text-sm text-muted-foreground" aria-live="polite"></output>
+      <slot />
+    </main>
+  </AuthLayout>
+</BaseLayout>
+
+<script>
+  import { initEInvoicing } from "@/modules/einvoicing/client/init";
+
+  initEInvoicing();
+  document.addEventListener("astro:after-swap", initEInvoicing);
+</script>

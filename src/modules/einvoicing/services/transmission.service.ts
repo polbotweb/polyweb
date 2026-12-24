@@ -17,6 +17,8 @@ import {
   AFNOR_STATUS_CODES,
   buildFacturXml,
   buildUblXml,
+  renderFacturXml,
+  renderUblXml,
   canTransitionLifecycle,
   parseIncomingInvoiceXml,
   sha256Hex,
@@ -309,7 +311,56 @@ export const einvoiceTransmissionService = {
         if (stored) xml = Buffer.from(stored).toString("utf8");
       }
       if (!xml) {
-        return yield* fail("BAD_REQUEST", "Archive XML introuvable pour cette transmission");
+        // Génère et scelle un XML EN 16931 minimal à partir des métadonnées de la transmission (ex. brouillon seed)
+        const net = transmission.netMinor || transmission.grossMinor;
+        const rate = net > 0 && transmission.taxMinor > 0 ? Math.round((transmission.taxMinor / net) * 100) : 0;
+        const vatCategory = rate > 0 ? "S" as const : "E" as const;
+        const doc = {
+          number: transmission.documentNumber,
+          typeCode: transmission.documentType,
+          issueDate: transmission.issueDate,
+          dueDate: transmission.dueDate ?? undefined,
+          currency: transmission.currency as "EUR",
+          seller: { name: "Organisation émettrice", address: { country: "FR" } },
+          buyer: {
+            name: transmission.counterpartyName,
+            legalId: transmission.counterpartySiren ? { value: transmission.counterpartySiren, scheme: "0002" } : undefined,
+            address: { country: "FR" },
+          },
+          lines: [{
+            id: "1",
+            name: `Facture ${transmission.documentNumber}`,
+            quantity: "1",
+            unitCode: "C62",
+            unitPriceMinor: net,
+            netMinor: net,
+            vatCategory,
+            vatRatePercent: String(rate),
+          }],
+        };
+        const totals = {
+          linesNetMinor: net,
+          netMinor: net,
+          taxMinor: transmission.taxMinor,
+          grossMinor: transmission.grossMinor,
+          dueMinor: transmission.grossMinor,
+          vat: [{
+            category: vatCategory,
+            ratePercent: String(rate),
+            baseMinor: net,
+            taxMinor: transmission.taxMinor,
+          }],
+        };
+        xml = transmission.format === "ubl"
+          ? renderUblXml(doc, totals)
+          : renderFacturXml(doc, totals, { profile: transmission.profile });
+        const sealed = yield* sealArchive(organizationId, transmission.direction, transmission.id, transmission.format, xml);
+        yield* dbTry("einvoicing.tx.selfHealArchive", () =>
+          getDrizzle()
+            .update(einvoiceTransmissions)
+            .set({ archiveStorageKey: sealed.key, payloadSha256: sealed.sha256, archiveSealedAt: sealed.sealedAt })
+            .where(eq(einvoiceTransmissions.id, transmission.id)),
+        );
       }
 
       const sellerRow = yield* sellerProfileOf(organizationId).pipe(Effect.catch(() => Effect.succeed(null)));

@@ -1,0 +1,68 @@
+---
+import { Effect } from "effect";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
+import ScrollRegion from "@molecules/ScrollRegion/ScrollRegion.astro";
+import EInvoicingPage from "@/components/einvoicing/admin/EInvoicingPage.astro";
+import { getEInvoicingTranslations } from "@/modules/einvoicing/i18n";
+import { einvoiceTransmissionService } from "@/modules/einvoicing/services/transmission.service";
+
+export const prerender = false;
+const result = await resolveAdminTenant(Astro, { einvoicing: ["manage"] });
+if ("redirect" in result) return result.redirect;
+const { locale, authT, organizationId, adminBase } = result;
+if (organizationId !== null) return Astro.redirect(`${adminBase}/einvoicing`);
+const t = getEInvoicingTranslations(locale);
+const summary = await Effect.runPromise(einvoiceTransmissionService.supervisionSummary());
+---
+<EInvoicingPage
+  locale={locale}
+  authT={authT}
+  title={t.nav.supervision}
+  active="supervision"
+  adminBase={adminBase}
+  showSupervision={true}
+>
+  <section aria-label={t.nav.supervision} class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="rounded-md border p-4">
+      <div class="text-sm text-muted-foreground">{t.stats.outbound}</div>
+      <div class="mt-1 text-2xl font-semibold">{summary.totals.outbound}</div>
+    </div>
+    <div class="rounded-md border p-4">
+      <div class="text-sm text-muted-foreground">{t.stats.inbound}</div>
+      <div class="mt-1 text-2xl font-semibold">{summary.totals.inbound}</div>
+    </div>
+    <div class="rounded-md border p-4">
+      <div class="text-sm text-muted-foreground">{t.stats.errors}</div>
+      <div class="mt-1 text-2xl font-semibold">{summary.totals.errors}</div>
+    </div>
+    <div class="rounded-md border p-4">
+      <div class="text-sm text-muted-foreground">{t.stats.ereporting}</div>
+      <div class="mt-1 text-2xl font-semibold">{summary.ereportingCount}</div>
+    </div>
+  </section>
+
+  <ScrollRegion label={t.nav.supervision}>
+    <table class="w-full border-collapse text-sm">
+      <thead>
+        <tr class="border-b text-left">
+          <th class="p-2">Organisation</th>
+          <th class="p-2">{t.fields.provider}</th>
+          <th class="p-2">{t.fields.format}</th>
+          <th class="p-2">{t.fields.emissionMode}</th>
+          <th class="p-2">{t.fields.status}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {summary.orgConfigs.map((row) => (
+          <tr class="border-b">
+            <td class="p-2 font-medium">{row.orgName ?? "Solo / Global"}</td>
+            <td class="p-2">{t.providers[row.defaultProvider]} ({row.environment})</td>
+            <td class="p-2 uppercase">{row.preferredFormat}</td>
+            <td class="p-2">{t.emissionModes[row.emissionMode]}</td>
+            <td class="p-2">{row.enabled ? "Actif" : "Inactif"}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </ScrollRegion>
+</EInvoicingPage>

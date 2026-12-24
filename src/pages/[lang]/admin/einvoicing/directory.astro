@@ -1,0 +1,68 @@
+---
+import { Effect } from "effect";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
+import ScrollRegion from "@molecules/ScrollRegion/ScrollRegion.astro";
+import EInvoicingPage from "@/components/einvoicing/admin/EInvoicingPage.astro";
+import { getEInvoicingTranslations } from "@/modules/einvoicing/i18n";
+import { einvoiceDirectoryService } from "@/modules/einvoicing/services/directory.service";
+
+export const prerender = false;
+const result = await resolveAdminTenant(Astro, { einvoicing: ["read"] });
+if ("redirect" in result) return result.redirect;
+const { locale, authT, organizationId, adminBase } = result;
+const t = getEInvoicingTranslations(locale);
+const entries = await Effect.runPromise(einvoiceDirectoryService.listCached(organizationId));
+---
+<EInvoicingPage
+  locale={locale}
+  authT={authT}
+  title={t.nav.directory}
+  active="directory"
+  adminBase={adminBase}
+  showSupervision={organizationId === null}
+>
+  <form data-directory-form class="flex flex-wrap items-end gap-4 rounded-md border p-4">
+    <label class="flex flex-1 flex-col gap-1 text-sm">
+      <span>{t.fields.sirenOrSiret}</span>
+      <input type="text" name="sirenOrSiret" placeholder="20006340200018" required class="min-h-11 rounded-md border bg-background px-3 py-2" />
+    </label>
+    <label class="flex items-center gap-2 text-sm">
+      <input type="checkbox" name="forceRefresh" />
+      <span>Forcer le rafraîchissement</span>
+    </label>
+    <button type="submit" class="inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
+      {t.actions.lookup}
+    </button>
+  </form>
+
+  <div data-directory-result hidden class="rounded-md border bg-muted/40 p-4 text-sm font-medium"></div>
+
+  {entries.length === 0 ? (
+    <p class="rounded-md border p-6 text-center text-muted-foreground">{t.messages.emptyDirectory}</p>
+  ) : (
+    <ScrollRegion label={t.nav.directory}>
+      <table class="w-full border-collapse text-sm">
+        <thead>
+          <tr class="border-b text-left">
+            <th class="p-2">SIREN / SIRET</th>
+            <th class="p-2">{t.fields.counterparty}</th>
+            <th class="p-2">{t.fields.provider}</th>
+            <th class="p-2">Routage PPF</th>
+            <th class="p-2">{t.fields.format}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {entries.map((entry) => (
+            <tr class="border-b">
+              <td class="p-2 font-mono text-xs">{entry.siret ?? entry.siren}</td>
+              <td class="p-2 font-medium">{entry.entityName}</td>
+              <td class="p-2">{entry.paName} {entry.isPublicEntity ? "(B2G)" : ""}</td>
+              <td class="p-2 font-mono text-xs">{entry.routingCode}</td>
+              <td class="p-2 uppercase">{entry.acceptedFormats.join(", ")}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </ScrollRegion>
+  )}
+</EInvoicingPage>
