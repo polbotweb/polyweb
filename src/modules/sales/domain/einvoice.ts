@@ -24,6 +24,11 @@ export interface SalesEInvoiceSource {
   readonly customerAddress: string | null;
   readonly customerCountry: string;
   readonly customerVatNumber: string | null;
+  readonly sellerSiren?: string | null;
+  readonly customerSiren?: string | null;
+  readonly deliveryAddress?: string | null;
+  readonly operationNature?: "goods" | "services" | "mixed" | null;
+  readonly vatOnDebits?: boolean | null;
   readonly taxMention: string | null;
   readonly notes: string | null;
   readonly netMinor: number;
@@ -105,13 +110,14 @@ export const salesToEInvoice = (doc: SalesEInvoiceSource, seller: SellerProfile 
       seller: {
         name: seller.legalName,
         vatId: seller.vatNumber,
-        legalId: seller.legalId ? { value: seller.legalId, scheme: seller.legalIdScheme } : null,
+        legalId: doc.sellerSiren?.trim() ? { value: doc.sellerSiren.replace(/\s+/g, ""), scheme: "0002" } : seller.legalId ? { value: seller.legalId, scheme: seller.legalIdScheme } : null,
         address: { line1: seller.addressLine1, line2: seller.addressLine2, postcode: seller.postcode, city: seller.city, country: seller.country },
         email: seller.email,
       },
       buyer: {
         name: doc.customerName,
         vatId: normalizeVat(doc.customerVatNumber),
+        legalId: doc.customerSiren?.trim() ? { value: doc.customerSiren.replace(/\s+/g, ""), scheme: "0002" } : null,
         address: addressOf(doc.customerAddress, doc.customerCountry),
         email: doc.customerEmail,
       },
@@ -123,6 +129,9 @@ export const salesToEInvoice = (doc: SalesEInvoiceSource, seller: SellerProfile 
       notes: [...(mention ? [legalMention(mention, locale)] : []), ...(doc.notes?.trim() ? [doc.notes.trim()] : [])],
       exemptionReasons,
       precedingInvoice: typeCode === "381" && source?.number ? { number: source.number } : null,
+      deliveryAddress: doc.deliveryAddress?.trim() && doc.deliveryAddress.trim() !== (doc.customerAddress ?? "").trim() ? addressOf(doc.deliveryAddress, doc.customerCountry) : null,
+      operationNature: doc.operationNature ?? null,
+      vatOnDebits: Boolean(doc.vatOnDebits),
     } satisfies EInvoice;
   });
 

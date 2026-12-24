@@ -78,6 +78,12 @@ export interface EInvoice {
   readonly exemptionReasons?: Partial<Record<VatCategoryCode, { readonly text?: string | null; readonly code?: string | null }>>;
   /** BT-25 / BT-26 : facture d'origine (avoir). */
   readonly precedingInvoice?: { readonly number: string; readonly issueDate?: string | null } | null;
+  /** BG-15 : adresse de livraison des biens si différente de l'adresse de facturation (mention B2B 2026). */
+  readonly deliveryAddress?: EInvoiceAddress | null;
+  /** Nature de l'opération : livraison de biens / prestation de services / mixte (décret n° 2022-1299). */
+  readonly operationNature?: "goods" | "services" | "mixed" | null;
+  /** Option pour le paiement de la taxe d'après les débits (mention obligatoire 2026). */
+  readonly vatOnDebits?: boolean;
 }
 
 export interface EInvoiceVatBreakdown {
