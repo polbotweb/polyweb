@@ -1,0 +1,143 @@
+---
+import { Effect } from "effect";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
+import ScrollRegion from "@molecules/ScrollRegion/ScrollRegion.astro";
+import EInvoicingPage from "@/components/einvoicing/admin/EInvoicingPage.astro";
+import { getEInvoicingTranslations } from "@/modules/einvoicing/i18n";
+import { einvoiceTransmissionService } from "@/modules/einvoicing/services/transmission.service";
+import { einvoiceSettingsService } from "@/modules/einvoicing/services/settings.service";
+
+export const prerender = false;
+const result = await resolveAdminTenant(Astro, { einvoicing: ["read"] });
+if ("redirect" in result) return result.redirect;
+const { locale, authT, organizationId, adminBase } = result;
+const t = getEInvoicingTranslations(locale);
+const params = Astro.url.searchParams;
+const direction = params.get("direction") === "outbound" || params.get("direction") === "inbound" ? params.get("direction") as "outbound" | "inbound" : undefined;
+
+const [settings, rows] = await Promise.all([
+  Effect.runPromise(einvoiceSettingsService.get(organizationId)),
+  Effect.runPromise(einvoiceTransmissionService.list(organizationId, { direction, limit: 100 })),
+]);
+
+const drafts = rows.filter((r) => r.lifecycleStatus === "DRAFT");
+const paid = rows.filter((r) => r.lifecycleStatus === "PAID");
+const errors = rows.filter((r) => r.lifecycleStatus === "REJECTED" || r.lifecycleStatus === "REFUSED");
+const inbound = rows.filter((r) => r.direction === "inbound");
+const base = `${adminBase}/einvoicing`;
+const fmtMoney = (minor: number, currency: string) => new Intl.NumberFormat(locale, { style: "currency", currency }).format(minor / 100);
+---
+<EInvoicingPage
+  locale={locale}
+  authT={authT}
+  title={t.title}
+  active="transmissions"
+  adminBase={adminBase}
+  showSupervision={organizationId === null}
+>
+  <div slot="actions" class="flex flex-wrap gap-2">
+    <button
+      type="button"
+      data-einvoice-emit-batch
+      class="inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+    >
+      {t.actions.emitSelected}
+    </button>
+    <button
+      type="button"
+      data-einvoice-pull
+      class="inline-flex min-h-11 items-center rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted disabled:opacity-50"
+    >
+      {t.actions.pullIncoming}
+    </button>
+  </div>
+
+  <section aria-label={t.nav.transmissions} class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="rounded-md border p-4">
+      <div class="text-sm text-muted-foreground">{t.stats.drafts}</div>
+      <div class="mt-1 text-2xl font-semibold">{drafts.length}</div>
+    </div>
+    <div class="rounded-md border p-4">
+      <div class="text-sm text-muted-foreground">{t.stats.paid}</div>
+      <div class="mt-1 text-2xl font-semibold">{paid.length}</div>
+    </div>
+    <div class="rounded-md border p-4">
+      <div class="text-sm text-muted-foreground">{t.stats.errors}</div>
+      <div class="mt-1 text-2xl font-semibold">{errors.length}</div>
+    </div>
+    <div class="rounded-md border p-4">
+      <div class="text-sm text-muted-foreground">{t.stats.inbound}</div>
+      <div class="mt-1 text-2xl font-semibold">{inbound.length}</div>
+    </div>
+  </section>
+
+  <div class="flex flex-wrap items-center justify-between gap-3 rounded-md border bg-muted/30 p-3 text-sm">
+    <span>
+      <strong>{t.fields.provider}:</strong> {t.providers[settings.defaultProvider]} ({settings.environment}) ·
+      <strong>{t.fields.format}:</strong> {t.formats[settings.preferredFormat]} ·
+      <strong>{t.fields.emissionMode}:</strong> {t.emissionModes[settings.emissionMode]}
+    </span>
+    <div class="flex gap-2">
+      <a href={base} class="underline">{t.nav.transmissions}</a>
+      <a href={`${base}?direction=outbound`} class="underline">{t.directions.outbound}</a>
+      <a href={`${base}?direction=inbound`} class="underline">{t.directions.inbound}</a>
+    </div>
+  </div>
+
+  {rows.length === 0 ? (
+    <p class="rounded-md border p-6 text-center text-muted-foreground">{t.messages.emptyTransmissions}</p>
+  ) : (
+    <ScrollRegion label={t.nav.transmissions}>
+      <table class="w-full border-collapse text-sm">
+        <thead>
+          <tr class="border-b text-left">
+            <th class="p-2"><span class="sr-only">Sélection</span></th>
+            <th class="p-2">{t.fields.number}</th>
+            <th class="p-2">{t.fields.direction}</th>
+            <th class="p-2">{t.fields.counterparty}</th>
+            <th class="p-2">{t.fields.format}</th>
+            <th class="p-2">{t.fields.amount}</th>
+            <th class="p-2">{t.fields.status}</th>
+            <th class="p-2">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr class="border-b">
+              <td class="p-2">
+                {row.lifecycleStatus === "DRAFT" && (
+                  <input type="checkbox" data-einvoice-select value={row.id} aria-label={row.documentNumber} />
+                )}
+              </td>
+              <td class="p-2 font-medium">
+                <a class="underline" href={`${base}/${row.id}`}>{row.documentNumber}</a>
+              </td>
+              <td class="p-2">{t.directions[row.direction]}</td>
+              <td class="p-2">{row.counterpartyName || row.counterpartySiren || "-"}</td>
+              <td class="p-2 uppercase">{row.format}</td>
+              <td class="p-2">{fmtMoney(row.grossMinor, row.currency)}</td>
+              <td class="p-2">
+                <span class="inline-flex rounded-full border px-2 py-0.5 text-xs font-medium">
+                  {t.statuses[row.lifecycleStatus]}
+                </span>
+              </td>
+              <td class="p-2">
+                <div class="flex flex-wrap gap-2">
+                  {row.lifecycleStatus === "DRAFT" && (
+                    <button type="button" data-einvoice-emit={row.id} class="underline text-primary">{t.actions.emitOne}</button>
+                  )}
+                  {row.externalId && (
+                    <button type="button" data-einvoice-sync={row.id} class="underline">{t.actions.syncStatus}</button>
+                  )}
+                  {row.archiveStorageKey && (
+                    <a href={`/api/einvoicing/archive/${row.id}`} class="underline">{t.actions.downloadArchive}</a>
+                  )}
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </ScrollRegion>
+  )}
+</EInvoicingPage>

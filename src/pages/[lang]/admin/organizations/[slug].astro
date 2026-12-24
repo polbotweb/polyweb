@@ -164,6 +164,7 @@ const orgBackofficeUrl = `/${locale}/organizations/${orgRow.slug}/members`;
   const savedLabel = root?.dataset.savedLabel ?? 'Saved';
 
   const supBtn = root?.querySelector<HTMLButtonElement>('[data-enter-supervision]');
+  if (supBtn) supBtn.dataset.bound = '1';
   supBtn?.addEventListener('click', async () => {
     const res = await fetch(`/api/admin/organizations/${encodeURIComponent(slug)}/supervision`, {
       method: 'POST',

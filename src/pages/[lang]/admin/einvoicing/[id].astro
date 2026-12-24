@@ -1,0 +1,89 @@
+---
+import { Effect } from "effect";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
+import EInvoicingPage from "@/components/einvoicing/admin/EInvoicingPage.astro";
+import { getEInvoicingTranslations } from "@/modules/einvoicing/i18n";
+import { einvoiceTransmissionService } from "@/modules/einvoicing/services/transmission.service";
+
+export const prerender = false;
+const result = await resolveAdminTenant(Astro, { einvoicing: ["read"] });
+if ("redirect" in result) return result.redirect;
+const { locale, authT, organizationId, adminBase } = result;
+const t = getEInvoicingTranslations(locale);
+const id = Astro.params.id ?? "";
+const detail = await Effect.runPromise(
+  einvoiceTransmissionService.get(organizationId, id).pipe(Effect.catch(() => Effect.succeed(null))),
+);
+if (!detail) return new Response("Not Found", { status: 404 });
+const { transmission: tx, events } = detail;
+const fmtMoney = (minor: number, currency: string) => new Intl.NumberFormat(locale, { style: "currency", currency }).format(minor / 100);
+---
+<EInvoicingPage
+  locale={locale}
+  authT={authT}
+  title={`${t.title} — ${tx.documentNumber}`}
+  active="transmissions"
+  adminBase={adminBase}
+  showSupervision={organizationId === null}
+>
+  <div slot="actions" class="flex flex-wrap gap-2">
+    {tx.lifecycleStatus === "DRAFT" && (
+      <button type="button" data-einvoice-emit={tx.id} class="inline-flex min-h-11 items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
+        {t.actions.emitOne}
+      </button>
+    )}
+    {tx.externalId && (
+      <button type="button" data-einvoice-sync={tx.id} class="inline-flex min-h-11 items-center rounded-md border px-4 py-2 text-sm font-medium">
+        {t.actions.syncStatus}
+      </button>
+    )}
+    {tx.lifecycleStatus !== "DRAFT" && tx.lifecycleStatus !== "PAID" && (
+      <>
+        <button type="button" data-einvoice-transition="APPROVED" data-tx-id={tx.id} class="inline-flex min-h-11 items-center rounded-md border px-3 py-2 text-sm">
+          {t.actions.markApproved}
+        </button>
+        <button type="button" data-einvoice-transition="PAID" data-tx-id={tx.id} class="inline-flex min-h-11 items-center rounded-md border px-3 py-2 text-sm">
+          {t.actions.markPaid}
+        </button>
+        <button type="button" data-einvoice-transition="REFUSED" data-tx-id={tx.id} class="inline-flex min-h-11 items-center rounded-md border px-3 py-2 text-sm text-destructive">
+          {t.actions.markRefused}
+        </button>
+      </>
+    )}
+    {tx.archiveStorageKey && (
+      <a href={`/api/einvoicing/archive/${tx.id}`} class="inline-flex min-h-11 items-center rounded-md border px-4 py-2 text-sm font-medium">
+        {t.actions.downloadArchive}
+      </a>
+    )}
+  </div>
+
+  <dl class="grid gap-4 rounded-md border p-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div><dt class="text-xs text-muted-foreground">{t.fields.number}</dt><dd class="font-medium">{tx.documentNumber}</dd></div>
+    <div><dt class="text-xs text-muted-foreground">{t.fields.status}</dt><dd class="font-medium">{t.statuses[tx.lifecycleStatus]}</dd></div>
+    <div><dt class="text-xs text-muted-foreground">{t.fields.amount}</dt><dd class="font-medium">{fmtMoney(tx.grossMinor, tx.currency)}</dd></div>
+    <div><dt class="text-xs text-muted-foreground">{t.fields.counterparty}</dt><dd>{tx.counterpartyName} ({tx.counterpartySiren ?? "-"})</dd></div>
+    <div><dt class="text-xs text-muted-foreground">{t.fields.format}</dt><dd class="uppercase">{tx.format} ({tx.profile})</dd></div>
+    <div><dt class="text-xs text-muted-foreground">{t.fields.provider}</dt><dd>{t.providers[tx.provider]} {tx.externalId ? `· ${tx.externalId}` : ""}</dd></div>
+    {tx.payloadSha256 && (
+      <div class="sm:col-span-2 lg:col-span-3">
+        <dt class="text-xs text-muted-foreground">{t.fields.sha256}</dt>
+        <dd class="font-mono text-xs break-all">{tx.payloadSha256}</dd>
+      </div>
+    )}
+  </dl>
+
+  <section aria-label="Cycle de vie AFNOR XP Z12-012" class="flex flex-col gap-3">
+    <h2 class="text-lg font-semibold">Cycle de vie AFNOR XP Z12-012</h2>
+    <ol class="flex flex-col gap-2">
+      {events.map((ev) => (
+        <li class="rounded-md border p-3 text-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-medium">{t.statuses[ev.toStatus]} {ev.afnorCode ? `(${ev.afnorCode})` : ""}</span>
+            <span class="text-xs text-muted-foreground">{ev.actorType} · {ev.occurredAt.toISOString()}</span>
+          </div>
+          {ev.reasonMessage && <p class="mt-1 text-muted-foreground">{ev.reasonMessage}</p>}
+        </li>
+      ))}
+    </ol>
+  </section>
+</EInvoicingPage>

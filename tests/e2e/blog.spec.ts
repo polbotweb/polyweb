@@ -526,7 +526,9 @@ test.describe.serial('Blog surfaces', () => {
         'href',
         buildGlobalPostUrl(seeded.globalWorkflow.slug),
       );
-      await awaitAction(adminPage, 'publishBlogPost', () => row.locator('.publish-btn').click());
+      const publishBtn = row.locator('.publish-btn[data-blog-bound="true"]');
+      await expect(publishBtn).toBeVisible();
+      await awaitAction(adminPage, 'publishBlogPost', () => publishBtn.click());
 
       await expect.poll(async () => getPostStatus(seeded.globalWorkflow.id!)).toBe('PUBLISHED');
       // Le succès recharge la liste : on attend la ligne republiée avant de fermer le contexte.
@@ -726,14 +728,16 @@ test.describe.serial('Blog surfaces', () => {
       await awaitAction(adminPage, 'updateBlogPost', () => submitPostForm(adminPage));
       await expect.poll(async () => getTranslationTitle(seeded.orgWorkflow.id!)).toBe(seeded.orgWorkflow.editedTitle);
 
-      await adminPage.goto(`/fr/${seeded.orgSlug}/admin/blog`, { waitUntil: 'networkidle' });
+      await adminPage.goto(`/fr/organizations/${seeded.orgSlug}/admin/blog`, { waitUntil: 'domcontentloaded' });
       const row = adminPage.locator('tbody tr').filter({ hasText: seeded.orgWorkflow.editedTitle }).first();
       await expect(row).toBeVisible();
       await expect(row.getByRole('link', { name: /aperçu|preview/i })).toHaveAttribute(
         'href',
         buildOrgPostUrl(seeded.orgWorkflow.slug),
       );
-      await awaitAction(adminPage, 'publishBlogPost', () => row.locator('.publish-btn').click());
+      const publishBtn = row.locator('.publish-btn[data-blog-bound="true"]');
+      await expect(publishBtn).toBeVisible();
+      await awaitAction(adminPage, 'publishBlogPost', () => publishBtn.click());
 
       await expect.poll(async () => getPostStatus(seeded.orgWorkflow.id!)).toBe('PUBLISHED');
       await expect(row.locator('.unpublish-btn')).toBeVisible();
@@ -767,11 +771,13 @@ test.describe.serial('Blog surfaces', () => {
     const { context: cleanupContext, page: cleanupPage } = await createAuthenticatedPage(browser);
 
     try {
-      await cleanupPage.goto(`/fr/${seeded.orgSlug}/admin/blog`, { waitUntil: 'networkidle' });
+      await cleanupPage.goto(`/fr/organizations/${seeded.orgSlug}/admin/blog`, { waitUntil: 'domcontentloaded' });
       const row = cleanupPage.locator('tbody tr').filter({ hasText: seeded.orgWorkflow.editedTitle }).first();
       await expect(row).toBeVisible();
       cleanupPage.once('dialog', (dialog) => dialog.accept());
-      await awaitAction(cleanupPage, 'deleteBlogPost', () => row.locator('.delete-btn').click());
+      const deleteBtn = row.locator('.delete-btn[data-blog-bound="true"]');
+      await expect(deleteBtn).toBeVisible();
+      await awaitAction(cleanupPage, 'deleteBlogPost', () => deleteBtn.click());
 
       await expect.poll(async () => getPostStatus(seeded.orgWorkflow.id!)).toBe('DELETED');
     } finally {

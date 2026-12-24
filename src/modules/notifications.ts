@@ -14,6 +14,7 @@ import { forumsNotifications } from "@/modules/forums/notifications/definitions"
 import { classifiedsNotifications } from "@/modules/classifieds/notifications/definitions";
 import { purchasingNotifications } from "@/modules/purchasing/notifications/definitions";
 import { bankingNotifications } from "@/modules/banking/notifications/definitions";
+import { einvoicingNotifications } from "@/modules/einvoicing/notifications/definitions";
 // @module-notifications:imports
 
 export const MODULE_NOTIFICATIONS = [
@@ -28,6 +29,7 @@ export const MODULE_NOTIFICATIONS = [
   classifiedsNotifications,
   purchasingNotifications,
   bankingNotifications,
+  einvoicingNotifications,
   // @module-notifications:list
 ] as const;
 

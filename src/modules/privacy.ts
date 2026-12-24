@@ -29,6 +29,7 @@ import { servicesPersonalData } from "@/modules/services/privacy";
 import { shopPersonalData } from "@/modules/shop/privacy";
 import { subscriptionsPersonalData } from "@/modules/subscriptions/privacy";
 import { taxPersonalData } from "@/modules/tax/privacy";
+import { einvoicingPersonalData } from "@/modules/einvoicing/privacy";
 // @module-privacy:imports
 
 export const MODULE_PERSONAL_DATA: readonly (readonly PersonalDataDeclaration[])[] = [
@@ -56,6 +57,7 @@ export const MODULE_PERSONAL_DATA: readonly (readonly PersonalDataDeclaration[])
   shopPersonalData,
   subscriptionsPersonalData,
   taxPersonalData,
+  einvoicingPersonalData,
   // @module-privacy:list
 ];
 

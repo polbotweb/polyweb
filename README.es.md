@@ -226,6 +226,8 @@ crm/
   admin/
 dashboard/
   ErpDashboard.astro
+einvoicing/
+  admin/
 events/
   EventsCard.astro
   EventsDetail.astro
@@ -517,6 +519,11 @@ data/
   59c-annecy-org-staff-profiles.data.ts
   59d-annecy-org-roles.data.ts
   60-annecy-org-legal-profiles.data.ts
+  61-annecy-einvoice-settings.data.ts
+  61b-annecy-einvoice-transmissions.data.ts
+  61c-annecy-einvoice-status-events.data.ts
+  61d-annecy-ereporting-batches.data.ts
+  61e-annecy-einvoice-directory.data.ts
   manifest.ts
 drizzle.ts
 env.ts
@@ -946,9 +953,20 @@ einvoice/
   extract.ts
   icc.ts
   index.ts
+  lifecycle.ts
   model.ts
   parse.ts
   pdfa.ts
+  providers/
+    chorus-pro.ts
+    index.ts
+    pdp-generic.ts
+    peppol.ts
+    ppf-directory.ts
+    registry.ts
+    sandbox.ts
+    types.ts
+  ubl.ts
   validate.ts
 engagement/
   index.ts
@@ -1508,6 +1526,39 @@ dashboard/
     index.ts
   services/
     dashboard.service.ts
+einvoicing/
+  actions/
+    index.ts
+  api/
+    public-api.ts
+  capabilities.ts
+  client/
+    init.ts
+  domain/
+  exports.ts
+  i18n/
+    ar.ts
+    en.ts
+    es.ts
+    fr.ts
+    index.ts
+  module.ts
+  notifications/
+    definitions.ts
+  permissions/
+    index.ts
+    statements.ts
+  privacy.ts
+  schema/
+    index.ts
+  searchables.ts
+  services/
+    cron.service.ts
+    directory.service.ts
+    ereporting.service.ts
+    index.ts
+    settings.service.ts
+    transmission.service.ts
 events/
   actions/
     bulk.ts
@@ -2031,6 +2082,7 @@ src/pages/
     classifieds/
     crm/
     dashboard.astro
+    einvoicing/
     exports.astro
     forums/
     imports.astro
@@ -2166,6 +2218,9 @@ api/
   crud/
     [...path].ts
   csp-report.ts
+  einvoicing/
+    archive/
+    webhook/
   export-data.ts
   exports/
     [id]/
