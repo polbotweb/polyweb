@@ -1,12 +1,12 @@
 
-> polyweb@0.0.1 check /workspace/polyweb-0a
+> polyweb@0.0.1 check /workspace/polyweb-0b
 > NODE_OPTIONS=--max-old-space-size=4096 astro check
 
-23:36:31 [@astrojs/node] Enabling sessions with filesystem storage
-23:36:31 [content] Syncing content
-23:36:31 [content] Synced content
-23:36:31 [types] Generated 118ms
-23:36:32 [check] Getting diagnostics for Astro files in /workspace/polyweb-0a...
+11:49:24 [@astrojs/node] Enabling sessions with filesystem storage
+11:49:24 [content] Syncing content
+11:49:24 [content] Synced content
+11:49:24 [types] Generated 112ms
+11:49:24 [check] Getting diagnostics for Astro files in /workspace/polyweb-0b...
 [96msrc/actions/admin/pages.ts[0m:[93m4[0m:[93m38[0m - [93mwarning[0m[90m ts(6133): [0m'isNotNull' is declared but its value is never read.
 
 [7m4[0m import { eq, and, asc, desc, isNull, isNotNull, inArray, max } from "drizzle-orm";
@@ -115,6 +115,16 @@
 
 [7m51[0m function columnSchema(column: CrudColumn): z.ZodTypeAny {
 [7m  [0m [93m                                             ~~~~~~~~~~[0m
+
+[96msrc/core/tenancy/legal.ts[0m:[93m6[0m:[93m1[0m - [93mwarning[0m[90m ts(6133): [0m'eq' is declared but its value is never read.
+
+[7m6[0m import { eq } from 'drizzle-orm';
+[7m [0m [93m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[96msrc/core/tenancy/withdrawal.ts[0m:[93m12[0m:[93m10[0m - [93mwarning[0m[90m ts(6133): [0m'and' is declared but its value is never read.
+
+[7m12[0m import { and, desc, eq, inArray } from 'drizzle-orm';
+[7m  [0m [93m         ~~~[0m
 
 [96msrc/database/loaders/pages-admin.loader.ts[0m:[93m38[0m:[93m7[0m - [93mwarning[0m[90m ts(6133): [0m'escapeLike' is declared but its value is never read.
 
@@ -519,6 +529,16 @@
 [7m14[0m const { locale, authT, organizationId, adminBase } = result;
 [7m  [0m [93m                       ~~~~~~~~~~~~~~[0m
 
+[96msrc/pages/[lang]/o/[slug]/[pageSlug].astro[0m:[93m19[0m:[93m20[0m - [93mwarning[0m[90m ts(6133): [0m'theme' is declared but its value is never read.
+
+[7m19[0m const [page, site, theme] = await Effect.runPromise(Effect.all([
+[7m  [0m [93m                   ~~~~~[0m
+
+[96msrc/pages/api/withdrawal/confirm.ts[0m:[93m16[0m:[93m36[0m - [93mwarning[0m[90m ts(6385): [0m'(params?: string | { abort?: boolean | undefined; pattern?: RegExp | undefined; error?: string | $ZodErrorMap<$ZodIssueInvalidStringFormat> | undefined; message?: string | undefined; } | undefined): ZodString' is deprecated.
+
+[7m16[0m   customerEmail: z.string().trim().email().optional(),
+[7m  [0m [93m                                   ~~~~~[0m
+
 [96mtests/integration/audit.test.ts[0m:[93m109[0m:[93m11[0m - [93mwarning[0m[90m ts(6133): [0m'db' is declared but its value is never read.
 
 [7m109[0m     const db = getDrizzle();
@@ -560,8 +580,8 @@
 [7m12[0m import { orgModuleSettings, tax, user } from '@/database/schemas';
 [7m  [0m [93m                            ~~~[0m
 
-Result (2392 files): 
+Result (2425 files): 
 - 0 errors
 - 0 warnings
-- 120 hints
+- 124 hints
 
