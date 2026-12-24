@@ -4126,6 +4126,130 @@ CREATE TABLE "contract_withdrawals" (
 	"updated_at" timestamp DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
+CREATE TABLE "einvoice_directory_cache" (
+	"id" text PRIMARY KEY NOT NULL,
+	"organization_id" text,
+	"siren" text NOT NULL,
+	"siret" text,
+	"entity_name" text NOT NULL,
+	"routing_code" text NOT NULL,
+	"pa_id" text NOT NULL,
+	"pa_name" text NOT NULL,
+	"is_public_entity" boolean DEFAULT false NOT NULL,
+	"recommended_provider" text DEFAULT 'pdp_generic' NOT NULL,
+	"accepted_formats" jsonb DEFAULT '["facturx","ubl","cii"]'::jsonb NOT NULL,
+	"checked_at" timestamp DEFAULT now() NOT NULL,
+	"expires_at" timestamp NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "einvoice_settings" (
+	"id" text PRIMARY KEY NOT NULL,
+	"organization_id" text,
+	"enabled" boolean DEFAULT false NOT NULL,
+	"default_provider" text DEFAULT 'sandbox' NOT NULL,
+	"provider_preset" text DEFAULT 'custom' NOT NULL,
+	"environment" text DEFAULT 'sandbox' NOT NULL,
+	"preferred_format" text DEFAULT 'facturx' NOT NULL,
+	"facturx_profile" text DEFAULT 'en16931' NOT NULL,
+	"emission_mode" text DEFAULT 'draft_batch' NOT NULL,
+	"ereporting_enabled" boolean DEFAULT true NOT NULL,
+	"ereporting_frequency" text DEFAULT 'monthly' NOT NULL,
+	"archive_retention_years" integer DEFAULT 10 NOT NULL,
+	"pa_base_url" text,
+	"pa_auth_type" text DEFAULT 'bearer' NOT NULL,
+	"pa_client_id" text,
+	"pa_client_secret_encrypted" text,
+	"pa_api_key_encrypted" text,
+	"pa_webhook_secret_encrypted" text,
+	"chorus_tech_user" text,
+	"chorus_tech_password_encrypted" text,
+	"chorus_service_code" text,
+	"peppol_participant_id" text,
+	"ppf_routing_code" text,
+	"ppf_directory_url" text,
+	"updated_by" text,
+	"created_at" timestamp DEFAULT now() NOT NULL,
+	"updated_at" timestamp DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "einvoice_status_events" (
+	"id" text PRIMARY KEY NOT NULL,
+	"organization_id" text,
+	"transmission_id" text NOT NULL,
+	"from_status" text,
+	"to_status" text NOT NULL,
+	"afnor_code" text,
+	"reason_code" text,
+	"reason_message" text,
+	"actor_type" text DEFAULT 'system' NOT NULL,
+	"actor_id" text,
+	"external_event_id" text,
+	"occurred_at" timestamp DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "einvoice_transmissions" (
+	"id" text PRIMARY KEY NOT NULL,
+	"organization_id" text,
+	"direction" text DEFAULT 'outbound' NOT NULL,
+	"source_module" text DEFAULT 'sales' NOT NULL,
+	"source_document_id" text,
+	"document_number" text NOT NULL,
+	"document_type" text DEFAULT '380' NOT NULL,
+	"provider" text DEFAULT 'sandbox' NOT NULL,
+	"format" text DEFAULT 'facturx' NOT NULL,
+	"profile" text DEFAULT 'en16931' NOT NULL,
+	"lifecycle_status" text DEFAULT 'DRAFT' NOT NULL,
+	"external_id" text,
+	"counterparty_name" text NOT NULL,
+	"counterparty_siren" text,
+	"counterparty_siret" text,
+	"counterparty_pa_id" text,
+	"currency" text DEFAULT 'EUR' NOT NULL,
+	"net_minor" bigint DEFAULT 0 NOT NULL,
+	"tax_minor" bigint DEFAULT 0 NOT NULL,
+	"gross_minor" bigint DEFAULT 0 NOT NULL,
+	"issue_date" date NOT NULL,
+	"due_date" date,
+	"payload_sha256" text,
+	"archive_storage_key" text,
+	"archive_sealed_at" timestamp,
+	"error_code" text,
+	"error_message" text,
+	"batch_id" text,
+	"validated_by" text,
+	"validated_at" timestamp,
+	"transmitted_at" timestamp,
+	"created_by" text,
+	"created_at" timestamp DEFAULT now() NOT NULL,
+	"updated_at" timestamp DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "ereporting_batches" (
+	"id" text PRIMARY KEY NOT NULL,
+	"organization_id" text,
+	"flow_type" text NOT NULL,
+	"frequency" text DEFAULT 'monthly' NOT NULL,
+	"period_start" date NOT NULL,
+	"period_end" date NOT NULL,
+	"status" text DEFAULT 'DRAFT' NOT NULL,
+	"provider" text DEFAULT 'sandbox' NOT NULL,
+	"transaction_count" integer DEFAULT 0 NOT NULL,
+	"currency" text DEFAULT 'EUR' NOT NULL,
+	"net_minor" bigint DEFAULT 0 NOT NULL,
+	"tax_minor" bigint DEFAULT 0 NOT NULL,
+	"gross_minor" bigint DEFAULT 0 NOT NULL,
+	"vat_breakdown" jsonb DEFAULT '[]'::jsonb NOT NULL,
+	"payload_sha256" text,
+	"archive_storage_key" text,
+	"external_id" text,
+	"error_message" text,
+	"validated_by" text,
+	"submitted_at" timestamp,
+	"created_by" text,
+	"created_at" timestamp DEFAULT now() NOT NULL,
+	"updated_at" timestamp DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
 ALTER TABLE "account" ADD CONSTRAINT "account_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "invitation" ADD CONSTRAINT "invitation_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "invitation" ADD CONSTRAINT "invitation_inviter_id_user_id_fk" FOREIGN KEY ("inviter_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
@@ -4752,6 +4876,18 @@ ALTER TABLE "org_teams" ADD CONSTRAINT "org_teams_lead_member_id_member_id_fk" F
 ALTER TABLE "org_legal_profiles" ADD CONSTRAINT "org_legal_profiles_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "contract_withdrawals" ADD CONSTRAINT "contract_withdrawals_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "contract_withdrawals" ADD CONSTRAINT "contract_withdrawals_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "einvoice_directory_cache" ADD CONSTRAINT "einvoice_directory_cache_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "einvoice_settings" ADD CONSTRAINT "einvoice_settings_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "einvoice_settings" ADD CONSTRAINT "einvoice_settings_updated_by_user_id_fk" FOREIGN KEY ("updated_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "einvoice_status_events" ADD CONSTRAINT "einvoice_status_events_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "einvoice_status_events" ADD CONSTRAINT "einvoice_status_events_transmission_id_einvoice_transmissions_id_fk" FOREIGN KEY ("transmission_id") REFERENCES "public"."einvoice_transmissions"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "einvoice_status_events" ADD CONSTRAINT "einvoice_status_events_actor_id_user_id_fk" FOREIGN KEY ("actor_id") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "einvoice_transmissions" ADD CONSTRAINT "einvoice_transmissions_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "einvoice_transmissions" ADD CONSTRAINT "einvoice_transmissions_validated_by_user_id_fk" FOREIGN KEY ("validated_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "einvoice_transmissions" ADD CONSTRAINT "einvoice_transmissions_created_by_user_id_fk" FOREIGN KEY ("created_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "ereporting_batches" ADD CONSTRAINT "ereporting_batches_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "ereporting_batches" ADD CONSTRAINT "ereporting_batches_validated_by_user_id_fk" FOREIGN KEY ("validated_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "ereporting_batches" ADD CONSTRAINT "ereporting_batches_created_by_user_id_fk" FOREIGN KEY ("created_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "account_userId_idx" ON "account" USING btree ("user_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "account_issuer_account_id_uidx" ON "account" USING btree ("issuer","account_id");--> statement-breakpoint
 CREATE INDEX "invitation_organizationId_idx" ON "invitation" USING btree ("organization_id");--> statement-breakpoint
@@ -5287,4 +5423,13 @@ CREATE UNIQUE INDEX "contract_withdrawals_ref_uidx" ON "contract_withdrawals" US
 CREATE INDEX "contract_withdrawals_org_idx" ON "contract_withdrawals" USING btree ("organization_id");--> statement-breakpoint
 CREATE INDEX "contract_withdrawals_user_idx" ON "contract_withdrawals" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "contract_withdrawals_order_idx" ON "contract_withdrawals" USING btree ("order_id");--> statement-breakpoint
-CREATE INDEX "contract_withdrawals_sub_idx" ON "contract_withdrawals" USING btree ("subscription_id");
+CREATE INDEX "contract_withdrawals_sub_idx" ON "contract_withdrawals" USING btree ("subscription_id");--> statement-breakpoint
+CREATE UNIQUE INDEX "einvoice_dir_org_siren_uidx" ON "einvoice_directory_cache" USING btree (coalesce("organization_id", ''),"siren",coalesce("siret", ''));--> statement-breakpoint
+CREATE UNIQUE INDEX "einvoice_settings_org_uidx" ON "einvoice_settings" USING btree (coalesce("organization_id", ''));--> statement-breakpoint
+CREATE INDEX "einvoice_events_tx_idx" ON "einvoice_status_events" USING btree ("transmission_id","occurred_at");--> statement-breakpoint
+CREATE INDEX "einvoice_events_org_idx" ON "einvoice_status_events" USING btree ("organization_id");--> statement-breakpoint
+CREATE INDEX "einvoice_tx_org_status_idx" ON "einvoice_transmissions" USING btree ("organization_id","lifecycle_status");--> statement-breakpoint
+CREATE INDEX "einvoice_tx_org_dir_idx" ON "einvoice_transmissions" USING btree ("organization_id","direction");--> statement-breakpoint
+CREATE INDEX "einvoice_tx_source_idx" ON "einvoice_transmissions" USING btree ("source_module","source_document_id");--> statement-breakpoint
+CREATE UNIQUE INDEX "einvoice_tx_org_ext_uidx" ON "einvoice_transmissions" USING btree (coalesce("organization_id", ''),"provider","external_id") WHERE "einvoice_transmissions"."external_id" is not null;--> statement-breakpoint
+CREATE INDEX "ereporting_org_period_idx" ON "ereporting_batches" USING btree ("organization_id","flow_type","period_start");

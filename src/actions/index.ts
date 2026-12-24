@@ -40,6 +40,7 @@ import { crmActions } from "@/modules/crm/actions";
 import { logisticsActions } from "@/modules/logistics/actions";
 import { purchasingActions } from "@/modules/purchasing/actions";
 import { bankingActions } from "@/modules/banking/actions";
+import { einvoicingActions } from "@/modules/einvoicing/actions";
 import { subscriptionsActions } from "@/modules/subscriptions/actions";
 import { bookingsActions } from "@/modules/bookings/actions";
 import { coursesActions } from "@/modules/courses/actions";
@@ -71,6 +72,7 @@ export const server = {
   logistics: logisticsActions,
   purchasing: purchasingActions,
   banking: bankingActions,
+  einvoicing: einvoicingActions,
   subscriptions: subscriptionsActions,
   bookings: bookingsActions,
   forums: { ...forumsActions, ...forumsCommunityActions },

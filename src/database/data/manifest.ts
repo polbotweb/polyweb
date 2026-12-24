@@ -110,4 +110,9 @@ export const seedManifest: SeedEntry[] = [
   { dataFile: '59c-annecy-org-staff-profiles.data.ts', schemaExport: 'orgStaffProfiles', label: 'Annecy organization staff profiles' },
   { dataFile: '59d-annecy-org-roles.data.ts', schemaExport: 'organizationRole', label: 'Annecy pre-packaged business roles' },
   { dataFile: '60-annecy-org-legal-profiles.data.ts', schemaExport: 'orgLegalProfiles', label: 'Annecy organization legal profiles (LCEN + 2026)' },
+  { dataFile: '61-annecy-einvoice-settings.data.ts', schemaExport: 'einvoiceSettings', label: 'Annecy e-invoicing PA settings' },
+  { dataFile: '61b-annecy-einvoice-transmissions.data.ts', schemaExport: 'einvoiceTransmissions', label: 'Annecy e-invoicing transmissions' },
+  { dataFile: '61c-annecy-einvoice-status-events.data.ts', schemaExport: 'einvoiceStatusEvents', label: 'Annecy e-invoicing AFNOR status events' },
+  { dataFile: '61d-annecy-ereporting-batches.data.ts', schemaExport: 'ereportingBatches', label: 'Annecy e-reporting batches' },
+  { dataFile: '61e-annecy-einvoice-directory.data.ts', schemaExport: 'einvoiceDirectoryCache', label: 'Annecy PPF directory cache' },
 ];

@@ -52,3 +52,4 @@ export * from "../core/exports/schema";
 export * from "../core/search/schema";
 export * from "../core/ops/schema";
 export * from "../core/tenancy/schema";
+export * from "../modules/einvoicing/schema";
