@@ -47,7 +47,7 @@ const teams = await Effect.runPromise(listOrgTeams(org.id).pipe(Effect.orElseSuc
           <article class="rounded-lg border bg-card p-4 shadow-sm">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span class="inline-block size-3 rounded-full" style={{ background: team.color }}></span>
+                <span class="inline-block size-3 rounded-full bg-primary" data-color={team.color}></span>
                 <h2 class="font-semibold">{team.name}</h2>
                 <span class="rounded bg-muted px-2 py-0.5 text-xs">{team.memberCount} {t0b.teams.members}</span>
               </div>
