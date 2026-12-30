@@ -507,6 +507,7 @@ data/
   54-annecy-purchasing-suppliers.data.ts
   54b-annecy-purchasing-orders.data.ts
   55-annecy-sales-documents.data.ts
+  55b-annecy-sales-document-lines.data.ts
   56-annecy-subscription-plans.data.ts
   57-annecy-forums.data.ts
   57b-annecy-forum-categories.data.ts
@@ -2204,6 +2205,7 @@ api/
     backup.ts
     banking.ts
     classifieds.ts
+    einvoicing.ts
     exports.ts
     fx-rates.ts
     housekeeping.ts
