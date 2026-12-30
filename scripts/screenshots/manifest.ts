@@ -103,6 +103,7 @@ const baseManifest: readonly ScreenshotModule[] = [
       front('index', 'Liste des services', '/fr/services'),
       front('pagination', 'Liste des services, page 2', '/fr/services?page=2'),
       front('category-detail', 'Catégorie de services', '/fr/services/category/experiences'),
+      front('category-pagination', 'Catégorie de services, page 2', '/fr/services/category/experiences?page=2'),
       front('search', 'Recherche de services', '/fr/services?search=lac'),
       front('detail', 'Fiche service', '/fr/services/category/experiences/visite-privee-lac-annecy', { fullPage: false }),
       org('index', 'Back-office services', 'services'),
@@ -135,7 +136,7 @@ const baseManifest: readonly ScreenshotModule[] = [
       front('index', 'Boutique', '/fr/shop?org=perso-boulangerie-meythet'),
       front('pagination', 'Boutique, page 2', '/fr/shop?org=perso-boulangerie-meythet&page=2&perPage=1'),
       front('detail', 'Fiche produit', '/fr/shop/pain-campagne-levain-meythet?org=perso-boulangerie-meythet', { fullPage: false }),
-      front('cart', 'Panier', '/fr/shop/cart'),
+      member('cart', 'Panier', '/fr/shop/cart?org=perso-boulangerie-meythet'),
       org('index', 'Back-office boutique', 'shop'),
       admin('orders', 'Super-Admin commandes', 'orders'),
       admin('returns', 'Super-Admin retours', 'returns'),
@@ -201,8 +202,8 @@ const baseManifest: readonly ScreenshotModule[] = [
     module: 'search', label: 'Recherche',
     pages: [
       front('index', 'Recherche', '/fr/search?q=annecy'),
-      orgRoot('index', 'Recherche du back-office organisation', 'search'),
-      admin('index', 'Super-Admin recherche', 'search'),
+      orgRoot('index', 'Recherche du back-office organisation', 'search?q=annecy'),
+      admin('index', 'Super-Admin recherche', 'search?q=annecy'),
     ],
   },
   {

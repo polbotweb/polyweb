@@ -32,5 +32,7 @@ export default [
     "intervalCount": 1,
     "trialDays": 0,
     "active": true
-  }
+  },
+  // Activité complémentaire de la Cité d’Annecy.
+  { id: "a5600000-0000-4000-8000-000000000004", planId: "platform-subplan-mediatheque", organizationId: null, currency: "EUR", amountMinor: 1200, interval: "year", intervalCount: 1, trialDays: 0, active: true },
 ];

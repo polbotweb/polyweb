@@ -1,0 +1,5 @@
+// Données fictives complémentaires de la Cité d’Annecy.
+export default [
+  { id: "webhook-demo-platform", siteId: "site-default", name: "Publication vers le site de la médiathèque", url: "https://platform.annecy.example.test/hooks/publications", secretEncrypted: "demo-disabled", events: ["content.published"], active: false, disabledReason: "Intégration de démonstration désactivée.", createdBy: "a1000001-0000-4000-8000-000000000001", createdAt: new Date("2026-06-01T09:00:00.000Z"), updatedAt: new Date("2026-06-01T09:00:00.000Z") },
+  { id: "webhook-demo-tourisme", siteId: "site-default", name: "Actualisation de l’agenda des quartiers", url: "https://tourisme.annecy.example.test/hooks/publications", secretEncrypted: "demo-disabled", events: ["content.published"], active: false, disabledReason: "Intégration de démonstration désactivée.", createdBy: "a1000001-0000-4000-8000-000000000001", createdAt: new Date("2026-06-01T09:00:00.000Z"), updatedAt: new Date("2026-06-01T09:00:00.000Z") },
+];

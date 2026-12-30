@@ -39,7 +39,7 @@ facettes par type, autocomplétion, `noindex`, limiteur par IP, requête min. 2 
 `/api/search` garde son URL et passe sur le nouveau moteur (sans organisation).
 
 Pilotes `SEARCH_DRIVER` (public seulement) : `postgres` (défaut), `meilisearch`, `pagefind`.
-Réindexation publique : `pnpm search:reindex [--site slug]`.
+Réindexation publique : `pnpm search:reindex [--site slug]`. `pnpm search:reindex --include-admin` reconstruit également la recherche du back-office. Après validation de sa transaction, `pnpm db:seed` exécute cette commande pour remplir les deux index. Les articles, services et pages historiques sont rattachés au site par défaut.
 
 ## Réglages par organisation (`search:settings`)
 

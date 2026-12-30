@@ -1,0 +1,5 @@
+// Données fictives complémentaires de la Cité d’Annecy.
+export default [
+  { id: "demo-mairie-refund", organizationId: "a0000001-0000-4000-8000-000000000001", paymentId: "demo-mairie-payment-2", reference: "shop-order:demo-mairie-order-2", provider: "mock", status: "succeeded", amount: 2400, currency: "EUR", reason: "return", note: "Article retourné sans avoir été utilisé.", idempotencyKey: "demo-mairie-refund", requestedBy: "22222222-2222-2222-2222-222222222222", metadata: {  }, createdAt: new Date("2026-06-13T09:00:00.000Z"), updatedAt: new Date("2026-06-14T09:00:00.000Z"), succeededAt: new Date("2026-06-14T09:00:00.000Z") },
+  { id: "demo-platform-refund", organizationId: null, paymentId: "demo-platform-payment-2", reference: "shop-order:demo-platform-order-2", provider: "mock", status: "succeeded", amount: 2400, currency: "EUR", reason: "return", note: "Article retourné sans avoir été utilisé.", idempotencyKey: "demo-platform-refund", requestedBy: "22222222-2222-2222-2222-222222222222", metadata: {  }, createdAt: new Date("2026-06-13T09:00:00.000Z"), updatedAt: new Date("2026-06-14T09:00:00.000Z"), succeededAt: new Date("2026-06-14T09:00:00.000Z") },
+];

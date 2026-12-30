@@ -1,0 +1,7 @@
+// Données fictives complémentaires de la Cité d’Annecy.
+export default [
+  { id: "demo-mairie-sales-payment-1", organizationId: "a0000001-0000-4000-8000-000000000001", documentId: "sale-mairie-001", amountMinor: 30000, currency: "EUR", method: "bank_transfer", paidAt: "2026-06-03", reference: "VIR-RAMEURS-2026", bankAccountId: "bank-mairie-annecy", reconciliationId: "demo-mairie-reconciliation-1", createdBy: "a1000002-0000-4000-8000-000000000002", createdAt: new Date("2026-06-03T09:00:00.000Z") },
+  { id: "demo-mairie-sales-payment-2", organizationId: "a0000001-0000-4000-8000-000000000001", documentId: "demo-mairie-sale-leo", amountMinor: 12000, currency: "EUR", method: "card", paidAt: "2026-06-04", reference: "CB-ANNECY-2026-004", createdBy: "a1000002-0000-4000-8000-000000000002", createdAt: new Date("2026-06-04T09:00:00.000Z") },
+  { id: "demo-platform-sales-payment-1", organizationId: null, documentId: "platform-sale-mairie-001", amountMinor: 30000, currency: "EUR", method: "bank_transfer", paidAt: "2026-06-03", reference: "VIR-RAMEURS-2026", bankAccountId: "platform-bank-mairie-annecy", reconciliationId: "demo-platform-reconciliation-1", createdBy: "a1000001-0000-4000-8000-000000000001", createdAt: new Date("2026-06-03T09:00:00.000Z") },
+  { id: "demo-platform-sales-payment-2", organizationId: null, documentId: "demo-platform-sale-leo", amountMinor: 12000, currency: "EUR", method: "card", paidAt: "2026-06-04", reference: "CB-ANNECY-2026-004", createdBy: "a1000001-0000-4000-8000-000000000001", createdAt: new Date("2026-06-04T09:00:00.000Z") },
+];

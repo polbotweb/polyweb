@@ -21,12 +21,15 @@ const slug = arg('--site');
 
 const program = Effect.gen(function* () {
   let siteId = DEFAULT_SITE_ID;
+  let legacySiteId = DEFAULT_SITE_ID;
+  const [defaultSite] = yield* query('sites.default', (db) => db.select({ id: schema.sites.id }).from(schema.sites).where(eq(schema.sites.isDefault, true)).limit(1));
+  if (defaultSite) { legacySiteId = defaultSite.id; siteId = defaultSite.id; }
   if (slug) {
     const [site] = yield* query('sites.bySlug', (db) => db.select({ id: schema.sites.id }).from(schema.sites).where(eq(schema.sites.slug, slug)));
     if (!site) return yield* new NotFoundError({ entity: 'site', id: slug });
     siteId = site.id;
   }
-  const docs = [...(yield* contentDocumentsForSite(siteId)), ...(siteId === DEFAULT_SITE_ID ? yield* legacyDocuments : [])];
+  const docs = [...(yield* contentDocumentsForSite(siteId)), ...(siteId === legacySiteId ? (yield* legacyDocuments).map((d) => ({ ...d, siteId })) : [])];
   const r = yield* writePagefindIndex(docs, out);
   yield* Effect.log(`[search:pagefind] ${r.added} documents → ${r.outputPath}`);
 });
