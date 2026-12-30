@@ -66,9 +66,8 @@ function run(urls, cookie, label) {
   fs.writeFileSync(tmpConfig, JSON.stringify(buildTempConfig(urls, cookie, label), null, 2));
 
   try {
-    execSync(`npx lhci autorun --config "${tmpConfig}"`, {
+    execFileSync(process.execPath, [path.resolve(__dirname, 'lhci-guard.cjs'), '--config', tmpConfig, '--label', label], {
       stdio: 'inherit',
-      shell: true,
     });
   } catch (e) {
     // chrome-launcher on Windows/Node 25 crashes with EPERM on temp dir cleanup
@@ -76,10 +75,7 @@ function run(urls, cookie, label) {
     const lhDir = path.resolve(__dirname, '../../.lighthouseci');
     const hasReports = fs.existsSync(lhDir) &&
       fs.readdirSync(lhDir).some(f => f.startsWith('lhr-') && f.endsWith('.json'));
-    if (!hasReports) {
-      throw e; // Real failure — no reports generated
-    }
-    console.warn(`[lhci] ${label}: chrome-launcher exit error ignored (reports exist)`);
+    throw e;
   } finally {
     // Clean up temp config (contient le cookie)
     try { fs.unlinkSync(tmpConfig); } catch { /* ignore */ }

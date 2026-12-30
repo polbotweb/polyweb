@@ -226,3 +226,8 @@
   font-size: 0.8em;
   vertical-align: super;
 }
+
+/* Arabic shaping: prefer a dedicated Arabic face over fallback search. */
+html:lang(ar) {
+  --font-sans: "Noto Sans Arabic", "Noto Sans", sans-serif;
+}

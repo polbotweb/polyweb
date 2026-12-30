@@ -312,21 +312,17 @@ async function main() {
 
       log('─── Lighthouse CI (public) ───');
       if (!run('pnpm a11y:lighthouse', 'lighthouse')) {
-        // chrome-launcher on Windows/Node 25 may crash with EPERM on cleanup
-        // even though audits completed. Check if reports exist before failing.
-        const hasReports = fs.existsSync(lhDir) &&
-          fs.readdirSync(lhDir).some(f => f.startsWith('lhr-') && f.endsWith('.json'));
-        if (!hasReports) exitCode = 1;
-        else log('Lighthouse public: exit error ignored (reports exist)');
+        exitCode = 1;
+        logError('Lighthouse public en echec : les audits authentifies ne sont pas lances.');
       }
       run('pnpm a11y:lighthouse:rename', 'lighthouse:rename');
 
+      if (exitCode === 0) {
       log('─── Lighthouse CI (authenticated) ───');
       if (!run('pnpm a11y:lighthouse:authed', 'lighthouse:authed')) {
-        const hasReports = fs.existsSync(lhDir) &&
-          fs.readdirSync(lhDir).some(f => f.startsWith('lhr-') && f.endsWith('.json'));
-        if (!hasReports) exitCode = 1;
-        else log('Lighthouse authed: exit error ignored (reports exist)');
+        exitCode = 1;
+        logError('Lighthouse authentifie en echec.');
+      }
       }
       run('pnpm a11y:lighthouse:rename', 'lighthouse:rename');
 
