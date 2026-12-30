@@ -1,6 +1,7 @@
 ---
 import { Effect } from "effect";
 import { resolveAdminTenant } from "@/lib/admin/tenant-context";
+import Button from "@atoms/button/Button.astro";
 import EInvoicingPage from "@/components/einvoicing/admin/EInvoicingPage.astro";
 import { getEInvoicingTranslations } from "@/modules/einvoicing/i18n";
 import { einvoiceTransmissionService } from "@/modules/einvoicing/services/transmission.service";
@@ -45,9 +46,9 @@ const fmtMoney = (minor: number, currency: string) => new Intl.NumberFormat(loca
         <button type="button" data-einvoice-transition="PAID" data-tx-id={tx.id} class="inline-flex min-h-11 items-center rounded-md border px-3 py-2 text-sm">
           {t.actions.markPaid}
         </button>
-        <button type="button" data-einvoice-transition="REFUSED" data-tx-id={tx.id} class="inline-flex min-h-11 items-center rounded-md border px-3 py-2 text-sm text-destructive">
+        <Button type="button" variant="error" data-einvoice-transition="REFUSED" data-tx-id={tx.id} class="min-h-11 px-3 py-2 text-sm">
           {t.actions.markRefused}
-        </button>
+        </Button>
       </>
     )}
     {tx.archiveStorageKey && (

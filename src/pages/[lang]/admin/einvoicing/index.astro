@@ -90,7 +90,7 @@ const fmtMoney = (minor: number, currency: string) => new Intl.NumberFormat(loca
     <ScrollRegion label={t.nav.transmissions}>
       <table class="w-full border-collapse text-sm">
         <thead>
-          <tr class="border-b text-left">
+          <tr class="border-b text-start">
             <th class="p-2"><span class="sr-only">Sélection</span></th>
             <th class="p-2">{t.fields.number}</th>
             <th class="p-2">{t.fields.direction}</th>
@@ -124,7 +124,7 @@ const fmtMoney = (minor: number, currency: string) => new Intl.NumberFormat(loca
               <td class="p-2">
                 <div class="flex flex-wrap gap-2">
                   {row.lifecycleStatus === "DRAFT" && (
-                    <button type="button" data-einvoice-emit={row.id} class="underline text-primary">{t.actions.emitOne}</button>
+                    <button type="button" data-einvoice-emit={row.id} class="underline text-primary-deep">{t.actions.emitOne}</button>
                   )}
                   {row.externalId && (
                     <button type="button" data-einvoice-sync={row.id} class="underline">{t.actions.syncStatus}</button>

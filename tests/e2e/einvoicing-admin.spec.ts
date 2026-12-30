@@ -2,8 +2,6 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { signInAsAdmin } from "./helpers/admin";
 
-test.skip(({ browserName }) => browserName !== "chromium", "Back-office facturation électronique + a11y : Chromium");
-
 test.describe("Facturation électronique — Back-office organisation, supervision globale et accessibilité WCAG 2.1 AA", () => {
   test("parcours complet : transmissions, e-reporting, annuaire PPF, réglages PA et supervision globale", async ({ page }) => {
     test.setTimeout(90_000);
@@ -61,7 +59,7 @@ test.describe("Facturation électronique — Back-office organisation, supervisi
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
         .analyze();
       const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-      const summary = serious.map((v) => `[${url}] ${v.id} (${v.impact}): ${v.help}`);
+      const summary = serious.map((v) => `[${url}] ${v.id} (${v.impact}): ${v.help}\n${v.nodes.map((n) => `${n.target.join(" ")}: ${n.failureSummary ?? ""}`).join("\n")}`);
       expect(summary, summary.join("\n")).toEqual([]);
     }
   });
@@ -82,4 +80,86 @@ test.describe("Facturation électronique — Back-office organisation, supervisi
     await page.click('form[data-einvoice-settings-form] button[type="submit"]');
     await expect(page.locator("[data-einvoicing-status]")).toContainText(/enregistrés/i, { timeout: 10_000 });
   });
+});
+
+test.describe("Facturation électronique : contraste clair, sombre et RTL sur tous les écrans", () => {
+  for (const lang of ["fr", "ar"] as const) {
+    test(`accessibilité de tous les onglets, fiches et supervision en clair et sombre (${lang})`, async ({ page }) => {
+      test.setTimeout(120_000);
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await signInAsAdmin(page);
+      const org = `/${lang}/organizations/librairie-arcades-sainte-claire/admin/einvoicing`;
+      const pages = [
+        org,
+        `${org}/e1000001-0000-4000-8000-000000000002`,
+        `/${lang}/organizations/mairie-annecy/admin/einvoicing/e1000001-0000-4000-8000-000000000001`,
+        `${org}/ereporting`,
+        `${org}/directory`,
+        `${org}/settings`,
+        `/${lang}/admin/einvoicing/supervision`,
+      ];
+      const failures: string[] = [];
+      for (const url of pages) {
+        await page.goto(url, { waitUntil: "load" });
+        await page.waitForLoadState("networkidle");
+        await expect(page.locator("main[data-einvoicing-root]")).toBeVisible();
+        await expect(page.locator("html")).toHaveAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+        if (url === org) {
+          await expect(page.locator("[data-einvoice-emit]").first()).toBeVisible();
+        }
+        if (url.endsWith("/ereporting")) {
+          if ((await page.locator("[data-ereporting-submit]").count()) === 0) {
+            await Promise.all([
+              page.waitForEvent("load"),
+              page.click('form[data-ereporting-form] button[type="submit"]'),
+            ]);
+            await page.waitForLoadState("networkidle");
+          }
+          await expect(page.locator("[data-ereporting-submit]").first()).toBeVisible();
+        }
+        if (url.includes("/mairie-annecy/")) {
+          await expect(page.locator('[data-einvoice-transition="REFUSED"]')).toBeVisible();
+        }
+        if (url.endsWith("/directory")) {
+          await page.fill('form[data-directory-form] input[name="sirenOrSiret"]', "20006340200018");
+          // La recherche réussie recharge automatiquement la page.
+          await Promise.all([
+            page.waitForEvent("load"),
+            (async () => {
+              await page.click('form[data-directory-form] button[type="submit"]');
+              await expect(page.locator("[data-directory-result]")).toBeVisible();
+            })(),
+          ]);
+          await page.waitForLoadState("networkidle");
+        }
+        for (const theme of ["light", "dark"] as const) {
+          await page.evaluate((mode) => {
+            document.documentElement.classList.toggle("dark", mode === "dark");
+            localStorage.setItem("colorTheme", mode);
+          }, theme);
+          // Attendre la fin des transitions de couleur avant d'analyser le contraste.
+          await page.evaluate(async () => {
+            await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            const running = document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity);
+            await Promise.all(running.map((a) => a.finished.catch(() => undefined)));
+          });
+          await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains("dark") ? "dark" : "light")).toBe(theme);
+          const results = await new AxeBuilder({ page })
+            .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+            .analyze();
+          for (const v of results.violations) {
+            if (v.impact === "serious" || v.impact === "critical" || v.id === "color-contrast") {
+              failures.push(`[${theme}] [${url}] ${v.id} (${v.impact}): ${v.nodes.map((n) => `${n.target.join(" ")} ${n.failureSummary ?? ""}`).join("; ")}`);
+            }
+          }
+          const alignment = await page.locator("main[data-einvoicing-root] thead > tr").evaluateAll((rows) =>
+            rows.map((row) => getComputedStyle(row).textAlign));
+          for (const value of alignment) {
+            expect(["start", lang === "ar" ? "right" : "left"], url).toContain(value);
+          }
+        }
+      }
+      expect(failures, failures.join("\n")).toEqual([]);
+    });
+  }
 });

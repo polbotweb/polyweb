@@ -31,7 +31,7 @@ const tabs: { id: EInvoicingTab; href: string; label: string }[] = [
   <AuthLayout title={title}>
     <AdminSidebar slot="sidebar" t={authT} locale={locale} activeItem="einvoicing" />
     <main
-      class="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8"
+      class="mx-auto flex w-full max-w-7xl flex-col gap-6 bg-background text-foreground px-4 py-8 sm:px-6 lg:px-8"
       data-einvoicing-root
       data-organization-id={Astro.locals.orgAdmin?.organizationId ?? ""}
     >
