@@ -7,6 +7,8 @@ import { Effect } from 'effect';
 const MEDIA = [
   { name: 'annecy-canaux.jpg', sky: '#f6d7a7', water: '#4f8f9d', warm: true },
   { name: 'annecy-lac.jpg', sky: '#a9d8f2', water: '#278ba9', warm: false },
+  { name: 'mairie-annecy-canaux.jpg', sky: '#f6d7a7', water: '#4f8f9d', warm: true },
+  { name: 'mairie-annecy-lac.jpg', sky: '#a9d8f2', water: '#278ba9', warm: false },
 ] as const;
 
 function illustration(sky: string, water: string, warm: boolean): Buffer {

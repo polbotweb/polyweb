@@ -136,7 +136,7 @@ const baseManifest: readonly ScreenshotModule[] = [
       front('index', 'Boutique', '/fr/shop?org=perso-boulangerie-meythet'),
       front('pagination', 'Boutique, page 2', '/fr/shop?org=perso-boulangerie-meythet&page=2&perPage=1'),
       front('detail', 'Fiche produit', '/fr/shop/pain-campagne-levain-meythet?org=perso-boulangerie-meythet', { fullPage: false }),
-      member('cart', 'Panier', '/fr/shop/cart?org=perso-boulangerie-meythet'),
+      member('cart', 'Panier', '/fr/shop/cart'),
       org('index', 'Back-office boutique', 'shop'),
       admin('orders', 'Super-Admin commandes', 'orders'),
       admin('returns', 'Super-Admin retours', 'returns'),
