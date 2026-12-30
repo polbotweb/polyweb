@@ -2,7 +2,7 @@
 
 > Preuve vivante et bienveillante de l'interface de polyweb : chaque image montre l'état réel d'une page, sans jugement. Générée par `pnpm screenshots:generate` à partir du manifeste `scripts/screenshots/manifest.ts` (seed Cité d'Annecy, français, bureau 1440×900). Ne pas modifier à la main.
 
-**189 captures** sur 189 pages du manifeste. Index machine : [index.json](./index.json).
+**190 captures** sur 190 pages du manifeste. Index machine : [index.json](./index.json).
 
 ## Sommaire
 
@@ -348,6 +348,12 @@
 
 ![Catégorie de services](./services/category-detail.png)
 
+#### Catégorie de services, page 2
+
+`/fr/services/category/experiences?page=2` · profil `anonymous`
+
+![Catégorie de services, page 2](./services/category-pagination.png)
+
 #### Recherche de services
 
 `/fr/services?search=lac` · profil `anonymous`
@@ -522,7 +528,7 @@
 
 #### Panier
 
-`/fr/shop/cart` · profil `anonymous`
+`/fr/shop/cart` · profil `member`
 
 ![Panier](./shop/cart.png)
 
@@ -844,7 +850,7 @@
 
 #### Recherche du back-office organisation
 
-`/fr/organizations/mairie-annecy/search` · profil `org-admin`
+`/fr/organizations/mairie-annecy/search?q=annecy` · profil `org-admin`
 
 ![Recherche du back-office organisation](./search/org-index.png)
 
@@ -858,7 +864,7 @@
 
 #### Super-Admin recherche
 
-`/fr/admin/search` · profil `super-admin`
+`/fr/admin/search?q=annecy` · profil `super-admin`
 
 ![Super-Admin recherche](./search/admin-index.png)
 

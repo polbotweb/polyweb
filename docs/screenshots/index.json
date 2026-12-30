@@ -7,8 +7,8 @@
   },
   "organization": "mairie-annecy",
   "totals": {
-    "pages": 189,
-    "captured": 189,
+    "pages": 190,
+    "captured": 190,
     "missing": 0
   },
   "modules": [
@@ -453,6 +453,15 @@
           "file": "services/category-detail.png"
         },
         {
+          "id": "category-pagination",
+          "label": "Catégorie de services, page 2",
+          "route": "/fr/services/category/experiences?page=2",
+          "area": "front",
+          "profile": "anonymous",
+          "status": "captured",
+          "file": "services/category-pagination.png"
+        },
+        {
           "id": "search",
           "label": "Recherche de services",
           "route": "/fr/services?search=lac",
@@ -694,7 +703,7 @@
           "label": "Panier",
           "route": "/fr/shop/cart",
           "area": "front",
-          "profile": "anonymous",
+          "profile": "member",
           "status": "captured",
           "file": "shop/cart.png"
         },
@@ -1128,7 +1137,7 @@
         {
           "id": "org-index",
           "label": "Recherche du back-office organisation",
-          "route": "/fr/organizations/mairie-annecy/search",
+          "route": "/fr/organizations/mairie-annecy/search?q=annecy",
           "area": "org-admin",
           "profile": "org-admin",
           "status": "captured",
@@ -1137,7 +1146,7 @@
         {
           "id": "admin-index",
           "label": "Super-Admin recherche",
-          "route": "/fr/admin/search",
+          "route": "/fr/admin/search?q=annecy",
           "area": "super-admin",
           "profile": "super-admin",
           "status": "captured",
