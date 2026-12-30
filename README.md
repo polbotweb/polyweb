@@ -1575,6 +1575,7 @@ einvoicing/
   searchables.ts
   services/
     cron.service.ts
+    customer.service.ts
     directory.service.ts
     ereporting.service.ts
     index.ts

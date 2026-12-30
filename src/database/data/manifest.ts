@@ -98,6 +98,7 @@ export const seedManifest: SeedEntry[] = [
   { dataFile: '54-annecy-purchasing-suppliers.data.ts', schemaExport: 'purchasingSuppliers', label: 'Annecy purchasing suppliers' },
   { dataFile: '54b-annecy-purchasing-orders.data.ts', schemaExport: 'purchasingOrders', label: 'Annecy purchasing orders' },
   { dataFile: '55-annecy-sales-documents.data.ts', schemaExport: 'sales', label: 'Annecy sales documents' },
+  { dataFile: '55b-annecy-sales-document-lines.data.ts', schemaExport: 'salesDocumentLines', label: 'Annecy sales document lines' },
   { dataFile: '56-annecy-subscription-plans.data.ts', schemaExport: 'subscriptionPlans', label: 'Annecy subscription plans' },
   { dataFile: '57-annecy-forums.data.ts', schemaExport: 'forums', label: 'Annecy citizen forums' },
   { dataFile: '57b-annecy-forum-categories.data.ts', schemaExport: 'forumCategories', label: 'Annecy forum categories (4 locales)' },

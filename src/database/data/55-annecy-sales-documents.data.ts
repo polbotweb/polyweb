@@ -1,4 +1,4 @@
-// Factures & devis fictifs — Mairie d'Annecy & Boulangerie Solitaire de Meythet (Solo).
+// Factures & devis fictifs — Mairie d'Annecy, Librairie des Arcades (TVA normale, B2G Chorus Pro) & Boulangerie Solitaire de Meythet (Solo).
 export default [
   {
     id: "sale-mairie-001",
@@ -49,5 +49,31 @@ export default [
     grossMinor: 37980,
     paidMinor: 37980,
     createdBy: "a1000008-0000-4000-8000-000000000008",
+  },
+  {
+    id: "sale-libr-001",
+    organizationId: "a0000005-0000-4000-8000-000000000005",
+    kind: "invoice",
+    slug: "fac-libr-2026-0001",
+    title: "Fonds documentaire et atelier lecture, médiathèque Bonlieu",
+    status: "issued",
+    number: "FAC-2026-0001",
+    customerName: "Commune d'Annecy",
+    customerEmail: "achats@annecy.example.test",
+    customerAddress: "1 Rue Jean Jaurès, 74000 Annecy",
+    customerCountry: "FR",
+    customerType: "b2b",
+    customerSiren: "200063402",
+    sellerCountry: "FR",
+    supplyType: "goods",
+    operationNature: "mixed",
+    currency: "EUR",
+    issueDate: "2026-09-18",
+    dueDate: "2026-10-18",
+    paymentTermDays: 30,
+    netMinor: 65000,
+    taxMinor: 5750,
+    grossMinor: 70750,
+    paidMinor: 0,
   },
 ];

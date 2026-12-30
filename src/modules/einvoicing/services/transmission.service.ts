@@ -629,7 +629,9 @@ export const einvoiceTransmissionService = {
 
   handleWebhook: (organizationId: string | null, rawBody: string, signature: string | null) =>
     Effect.gen(function* () {
-      const { provider } = yield* einvoiceSettingsService.resolveProviderConfig(organizationId);
+      const { provider, config } = yield* einvoiceSettingsService.resolveProviderConfig(organizationId);
+      // Aucun webhook non signé n'est accepté : un secret HMAC doit être configuré par l'organisation.
+      if (!config.webhookSecret?.trim()) return yield* fail("UNAUTHORIZED", "Secret webhook PA non configuré");
       const valid = yield* provider.verifyWebhook(rawBody, signature);
       if (!valid) return yield* fail("UNAUTHORIZED", "Signature webhook PA invalide");
 

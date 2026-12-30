@@ -214,6 +214,9 @@ for (const lang of locales) {
   adminUrls.push({ url: `${BASE}/${lang}/admin/banking/ledger`, headers: { Cookie: adminCookie } });
   adminUrls.push({ url: `${BASE}/${lang}/admin/banking/settings`, headers: { Cookie: adminCookie } });
   adminUrls.push({ url: `${BASE}/${lang}/admin/accounting`, headers: { Cookie: adminCookie } });
+  // Facturation électronique : back-office organisation (Librairie des Arcades seedée) et supervision Super-Admin.
+  for (const sub of ['', '/ereporting', '/directory', '/settings']) adminUrls.push({ url: `${BASE}/${lang}/organizations/librairie-arcades-sainte-claire/admin/einvoicing${sub}`, headers: { Cookie: adminCookie } });
+  adminUrls.push({ url: `${BASE}/${lang}/admin/einvoicing/supervision`, headers: { Cookie: adminCookie } });
   // Exports, imports, recherche globale et réglages de recherche (lot 4).
   for (const sub of ['exports', 'imports', 'search?q=a11y', 'settings/search']) adminUrls.push({ url: `${BASE}/${lang}/admin/${sub}`, headers: { Cookie: adminCookie } });
 
