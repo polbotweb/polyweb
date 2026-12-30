@@ -258,6 +258,7 @@ molecules/
   DataView/
   ExportButton/
   ModulePermissionGrid/
+  PublicPagination.astro
   ScrollRegion/
 notifications/
   NotificationsView.astro
@@ -356,7 +357,7 @@ images/
 ### Components
 
 - **atoms/** — 48 components
-- **molecules/** — 6 components
+- **molecules/** — 7 components
 - **organisms/** — 18 components
 - **pages/** — 12 components
 - **wow/** — 9 components
@@ -1141,6 +1142,7 @@ privacy/
   registry.ts
   server/
     data.ts
+public-pagination.ts
 reconciliation/
   candidates.ts
   index.ts
@@ -2559,6 +2561,8 @@ pnpm exec vitest run tests/unit/scripts/screenshots-gallery.test.ts tests/unit/s
 #### Public organisation views
 
 Shop, event, course and training lists and detail pages accept `?org=<slug>` to show only one organisation's public content, for example `/fr/events?org=mairie-annecy`. Without this parameter, they show global content. An unknown or suspended organisation, or a disabled module, returns 404.
+
+The public lists for the shop, events, courses and trainings display 12 items per page by default. `?page=<n>&perPage=<n>` selects a page and the number of items (up to 48), while preserving the selected organisation. The blog index also accepts `perPage` (up to 100). Public subscriptions accept `?org=<slug>`. The temporary screenshot server enables the optional payments module with the simulated provider only.
 
 #### CI and synchronisation
 

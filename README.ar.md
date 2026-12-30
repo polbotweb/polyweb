@@ -258,6 +258,7 @@ molecules/
   DataView/
   ExportButton/
   ModulePermissionGrid/
+  PublicPagination.astro
   ScrollRegion/
 notifications/
   NotificationsView.astro
@@ -356,7 +357,7 @@ images/
 ### المكونات
 
 - **atoms/** — 48 components
-- **molecules/** — 6 components
+- **molecules/** — 7 components
 - **organisms/** — 18 components
 - **pages/** — 12 components
 - **wow/** — 9 components
@@ -1120,6 +1121,7 @@ privacy/
   registry.ts
   server/
     data.ts
+public-pagination.ts
 reconciliation/
   candidates.ts
   index.ts
@@ -2538,6 +2540,8 @@ pnpm exec vitest run tests/unit/scripts/screenshots-gallery.test.ts tests/unit/s
 #### الواجهات العامة للمنظمات
 
 تقبل قوائم وصفحات تفاصيل المتجر والفعاليات والدروس والتكوينات `?org=<slug>` لعرض المحتوى العام لمنظمة واحدة فقط، مثل `/fr/events?org=mairie-annecy`. بدون هذا المعامل تعرض المحتوى العام المشترك. تعيد المنظمة غير المعروفة أو الموقوفة، أو الوحدة المعطلة، الاستجابة 404.
+
+تعرض القوائم العامة للمتجر والفعاليات والدروس والتكوينات 12 عنصراً في الصفحة افتراضياً. يحدد `?page=<n>&perPage=<n>` الصفحة وعدد العناصر (48 كحد أقصى)، مع الحفاظ على المنظمة المحددة. يقبل فهرس المدونة أيضاً `perPage` (100 كحد أقصى). تقبل الاشتراكات العامة `?org=<slug>`. يفعّل خادم لقطات الشاشة المؤقت وحدة الدفع الاختيارية باستخدام المزود التجريبي فقط.
 
 #### التكامل المستمر والمزامنة
 

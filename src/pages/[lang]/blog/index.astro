@@ -4,6 +4,7 @@ import { toLocale, getBlogTranslations } from "@i18n/utils";
 import { getBlogPosts, getBlogCategories, getBlogTags } from "@database/loaders/blog.loader";
 import { generateSchemaMarkup } from "@/lib/blog/utils";
 import BaseLayout from "@layouts/BaseLayout.astro";
+import { parsePageSize } from "@/core/public-pagination";
 import BlogListingPage from "@pages/blog/BlogListingPage.astro";
 
 export const prerender = false;
@@ -15,7 +16,7 @@ const page = Math.max(1, Number(Astro.url.searchParams.get("page") ?? "1") || 1)
 const searchQuery = Astro.url.searchParams.get("q")?.trim() || undefined;
 
 const [{ items, meta }, categoryRows, tagRows] = await Promise.all([
-  getBlogPosts(null, locale, { page, searchQuery }),
+  getBlogPosts(null, locale, { page, searchQuery, ...(parsePageSize(Astro.url, 100) ? { limit: parsePageSize(Astro.url, 100) } : {}) }),
   getBlogCategories(null, locale),
   getBlogTags(null, locale),
 ]);

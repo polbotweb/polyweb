@@ -2,6 +2,8 @@
 import { Effect } from "effect";
 import { resolvePublicScope } from "@/core/tenancy/public-scope";
 import BaseLayout from "@layouts/BaseLayout.astro";
+import PublicPagination from "@molecules/PublicPagination.astro";
+import { paginatePublic } from "@/core/public-pagination";
 import CoursesCard from "@/components/courses/CoursesCard.astro";
 import { loadPublishedCourses } from "@/modules/courses/loaders";
 import { getCoursesTranslations } from "@/modules/courses/i18n";
@@ -14,7 +16,8 @@ if (!resolvedScope) return new Response(null, { status: 404 });
 const scope = resolvedScope;
 const t = getCoursesTranslations(locale);
 // Contenu global par défaut, ou organisation explicitement sélectionnée (?org=).
-const items = await loadPublishedCourses(locale, scope.organizationId);
+const pagination = paginatePublic(await loadPublishedCourses(locale, scope.organizationId), Astro.url);
+const items = pagination.items;
 const meta = (f: (typeof items)[number]) =>
   [f.level ? t.levels[f.level] : null, f.durationMinutes !== null ? `${f.durationMinutes} ${t.labels.minutes}` : null].filter(Boolean).join(" · ") || null;
 ---
@@ -31,5 +34,6 @@ const meta = (f: (typeof items)[number]) =>
         ))}
       </div>
     )}
+    <PublicPagination pagination={pagination} locale={locale} />
   </main>
 </BaseLayout>

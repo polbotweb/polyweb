@@ -85,7 +85,7 @@ const baseManifest: readonly ScreenshotModule[] = [
     module: 'blog', label: 'Blog',
     pages: [
       front('index', 'Liste des articles', '/fr/blog'),
-      front('pagination', 'Liste des articles, page 2', '/fr/blog?page=2'),
+      front('pagination', 'Liste des articles, page 2', '/fr/blog?page=2&perPage=2'),
       front('category', 'Catégorie', '/fr/blog/experiences-annecy'),
       front('detail', 'Article (commentaires, avis, réactions)', '/fr/blog/experiences-annecy/week-end-annecy', { fullPage: false }),
       front('detail-comments', 'Article : section commentaires', '/fr/blog/experiences-annecy/week-end-annecy', { interactions: [{ kind: 'scroll', selector: '#comments-section' }] }),
@@ -113,6 +113,7 @@ const baseManifest: readonly ScreenshotModule[] = [
     module: 'events', label: 'Événements',
     pages: [
       front('index', 'Agenda', '/fr/events?org=mairie-annecy'),
+      front('pagination', 'Agenda, page 2', '/fr/events?org=mairie-annecy&page=2&perPage=1'),
       front('detail', 'Fiche événement', '/fr/events/fete-citoyenne-du-lac?org=mairie-annecy', { fullPage: false }),
       org('index', 'Back-office événements', 'events'),
     ],
@@ -132,7 +133,7 @@ const baseManifest: readonly ScreenshotModule[] = [
     module: 'shop', label: 'Boutique',
     pages: [
       front('index', 'Boutique', '/fr/shop?org=perso-boulangerie-meythet'),
-      front('pagination', 'Boutique, page 2', '/fr/shop?org=perso-boulangerie-meythet&page=2'),
+      front('pagination', 'Boutique, page 2', '/fr/shop?org=perso-boulangerie-meythet&page=2&perPage=1'),
       front('detail', 'Fiche produit', '/fr/shop/pain-campagne-levain-meythet?org=perso-boulangerie-meythet', { fullPage: false }),
       front('cart', 'Panier', '/fr/shop/cart'),
       org('index', 'Back-office boutique', 'shop'),
@@ -208,6 +209,7 @@ const baseManifest: readonly ScreenshotModule[] = [
     module: 'subscriptions', label: 'Abonnements',
     pages: [
       front('index', 'Formules d\'abonnement', '/fr/subscriptions'),
+      front('organization', 'Formules d\'abonnement de la Mairie d\'Annecy', '/fr/subscriptions?org=mairie-annecy'),
       org('index', 'Back-office abonnements', 'subscriptions'),
       admin('index', 'Super-Admin abonnements', 'subscriptions'),
     ],

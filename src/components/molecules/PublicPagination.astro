@@ -1,0 +1,40 @@
+---
+import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@atoms/pagination";
+import type { PublicPagination } from "@/core/public-pagination";
+
+interface Props { pagination: PublicPagination; locale: string }
+const { pagination, locale } = Astro.props;
+const labels: Record<string, { nav: string; previous: string; next: string; page: string }> = {
+  fr: { nav: "Pagination", previous: "Précédent", next: "Suivant", page: "Page" },
+  en: { nav: "Pagination", previous: "Previous", next: "Next", page: "Page" },
+  es: { nav: "Paginación", previous: "Anterior", next: "Siguiente", page: "Página" },
+  ar: { nav: "ترقيم الصفحات", previous: "السابق", next: "التالي", page: "صفحة" },
+};
+const t = labels[locale] ?? labels.fr;
+const href = (page: number) => {
+  const params = new URLSearchParams(Astro.url.searchParams);
+  if (page === 1) params.delete("page"); else params.set("page", String(page));
+  const query = params.toString();
+  return Astro.url.pathname + (query ? "?" + query : "");
+};
+const pages = Array.from(new Set([1, pagination.totalPages, pagination.page - 1, pagination.page, pagination.page + 1]))
+  .filter((p) => p >= 1 && p <= pagination.totalPages).sort((a, b) => a - b);
+---
+{pagination.totalPages > 1 && (
+  <Pagination class="mt-10" aria-label={t.nav} data-testid="public-pagination">
+    <PaginationContent>
+      {pagination.page > 1 && (
+        <PaginationItem><PaginationPrevious href={href(pagination.page - 1)} aria-label={t.previous} rel="prev" class="[&>svg]:rtl:rotate-180">{t.previous}</PaginationPrevious></PaginationItem>
+      )}
+      {pages.map((p, i) => (
+        <>
+          {i > 0 && p - pages[i - 1] > 1 && <PaginationItem><span aria-hidden="true" class="px-2">…</span></PaginationItem>}
+          <PaginationItem><PaginationLink href={href(p)} isActive={p === pagination.page} aria-label={t.page + " " + p}>{p}</PaginationLink></PaginationItem>
+        </>
+      ))}
+      {pagination.page < pagination.totalPages && (
+        <PaginationItem><PaginationNext href={href(pagination.page + 1)} aria-label={t.next} rel="next" class="[&>svg]:rtl:rotate-180">{t.next}</PaginationNext></PaginationItem>
+      )}
+    </PaginationContent>
+  </Pagination>
+)}

@@ -1,6 +1,8 @@
 ---
 /** Abonnements — catalogue public des formules de la plateforme et souscription. */
+import { Effect } from "effect";
 import BaseLayout from "@layouts/BaseLayout.astro";
+import { resolvePublicScope } from "@/core/tenancy/public-scope";
 import PublicPlans from "@/components/subscriptions/PublicPlans.astro";
 import { getAuthTranslations, getAuthUrl, toLocale } from "@i18n/utils";
 import { isPaymentsEnabled } from "@/core/payments";
@@ -10,7 +12,9 @@ import { loadPublicCatalog } from "@/modules/subscriptions/loaders";
 export const prerender = false;
 const locale = toLocale(Astro.params.lang);
 const t = getSubscriptionsTranslations(locale);
-const [catalog, authT] = await Promise.all([loadPublicCatalog(null), getAuthTranslations(locale)]);
+const scope = await Effect.runPromise(resolvePublicScope(Astro.url, "subscriptions"));
+if (!scope) return new Response(null, { status: 404 });
+const [catalog, authT] = await Promise.all([loadPublicCatalog(scope.organizationId), getAuthTranslations(locale)]);
 const user = Astro.locals.user;
 const status = Astro.url.searchParams.get("status");
 ---

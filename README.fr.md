@@ -258,6 +258,7 @@ molecules/
   DataView/
   ExportButton/
   ModulePermissionGrid/
+  PublicPagination.astro
   ScrollRegion/
 notifications/
   NotificationsView.astro
@@ -356,7 +357,7 @@ images/
 ### Composants
 
 - **atoms/** — 48 components
-- **molecules/** — 6 components
+- **molecules/** — 7 components
 - **organisms/** — 18 components
 - **pages/** — 12 components
 - **wow/** — 9 components
@@ -1147,6 +1148,7 @@ privacy/
   registry.ts
   server/
     data.ts
+public-pagination.ts
 reconciliation/
   candidates.ts
   index.ts
@@ -2565,6 +2567,8 @@ pnpm exec vitest run tests/unit/scripts/screenshots-gallery.test.ts tests/unit/s
 #### Vues publiques des organisations
 
 Les listes et fiches de la boutique, des événements, des cours et des formations acceptent `?org=<slug>` pour afficher uniquement les contenus publics d'une organisation, par exemple `/fr/events?org=mairie-annecy`. Sans ce paramètre, elles affichent le contenu global. Une organisation inconnue ou suspendue, ou un module désactivé, renvoie une réponse 404.
+
+Les listes publiques de la boutique, des événements, des cours et des formations affichent 12 éléments par page par défaut. `?page=<n>&perPage=<n>` choisit une page et le nombre d'éléments (48 au maximum), en conservant l'organisation sélectionnée. L'index du blog accepte également `perPage` (100 au maximum). Les abonnements publics acceptent `?org=<slug>`. Le serveur temporaire des captures active le module de paiement facultatif uniquement avec le fournisseur simulé.
 
 #### CI et synchronisation
 

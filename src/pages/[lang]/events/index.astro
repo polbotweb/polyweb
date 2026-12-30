@@ -2,6 +2,8 @@
 import { Effect } from "effect";
 import { resolvePublicScope } from "@/core/tenancy/public-scope";
 import BaseLayout from "@layouts/BaseLayout.astro";
+import PublicPagination from "@molecules/PublicPagination.astro";
+import { paginatePublic } from "@/core/public-pagination";
 import EventsCard from "@/components/events/EventsCard.astro";
 import { loadPublishedEvents } from "@/modules/events/loaders";
 import { getEventsTranslations } from "@/modules/events/i18n";
@@ -14,7 +16,8 @@ if (!resolvedScope) return new Response(null, { status: 404 });
 const scope = resolvedScope;
 const t = getEventsTranslations(locale);
 // Contenu global par défaut, ou organisation explicitement sélectionnée (?org=).
-const items = await loadPublishedEvents(locale, scope.organizationId);
+const pagination = paginatePublic(await loadPublishedEvents(locale, scope.organizationId), Astro.url);
+const items = pagination.items;
 const fmt = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
 ---
 <BaseLayout title={t.meta.title} description={t.meta.description}>
@@ -30,5 +33,6 @@ const fmt = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "s
         ))}
       </div>
     )}
+    <PublicPagination pagination={pagination} locale={locale} />
   </main>
 </BaseLayout>

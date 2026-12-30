@@ -23,7 +23,7 @@ import sharp from 'sharp';
 import { renderSummary, type CaptureResult } from './render';
 import { loadManifestEffect, validateManifest, type ScreenshotModule, type ScreenshotPage, type ScreenshotProfile } from './manifest';
 import { prepareDemoMedia } from './media';
-import { publishGallery, writeStable } from './storage';
+import { mergePrevious, publishGallery, writeStable } from './storage';
 
 const args = process.argv.slice(2);
 const flag = (name: string) => args.find((a) => a.startsWith('--' + name + '='))?.slice(name.length + 3);
@@ -289,14 +289,14 @@ const program = Effect.gen(function* () {
   // ses captures manquantes sont indiquées dans l'index sans bloquer les autres modules.
   const blocking = results.filter((r) => r.status === 'missing' && !all.find((m) => m.module === r.module)?.stub).length;
   if ((has('require-complete') && blocking > 0) || results.length === 0 || results.length === missing) {
-    writeSummary(results, 'Génération incomplète : la galerie précédente est conservée.');
+    writeSummary(ONLY_MODULE && existsSync(join(OUT, 'index.json')) ? mergePrevious(OUT, all, results, ONLY_MODULE) : results, 'Génération incomplète : la galerie précédente est conservée.');
     console.log('[screenshots] génération incomplète, galerie précédente conservée');
     process.env.SCREENSHOTS_PUBLISHED = '0';
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'published=false\n');
     return INFORMATIONAL ? 0 : 1;
   }
-  yield* publishGallery({ staging, out: OUT, results, all, ...(ONLY_MODULE ? { only: ONLY_MODULE } : {}) });
-  writeSummary(results);
+  const published = yield* publishGallery({ staging, out: OUT, results, all, ...(ONLY_MODULE ? { only: ONLY_MODULE } : {}) });
+  writeSummary(published);
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'published=true\n');
   console.log('[screenshots] ' + (results.length - missing) + ' captures, ' + missing + ' non disponibles -> ' + OUT);
   return 0;

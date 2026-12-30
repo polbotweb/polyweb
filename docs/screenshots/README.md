@@ -2,7 +2,7 @@
 
 > Preuve vivante et bienveillante de l'interface de polyweb : chaque image montre l'état réel d'une page, sans jugement. Générée par `pnpm screenshots:generate` à partir du manifeste `scripts/screenshots/manifest.ts` (seed Cité d'Annecy, français, bureau 1440×900). Ne pas modifier à la main.
 
-**187 captures** sur 187 pages du manifeste. Index machine : [index.json](./index.json).
+**189 captures** sur 189 pages du manifeste. Index machine : [index.json](./index.json).
 
 ## Sommaire
 
@@ -202,7 +202,7 @@
 
 #### Liste des articles, page 2
 
-`/fr/blog?page=2` · profil `anonymous`
+`/fr/blog?page=2&perPage=2` · profil `anonymous`
 
 ![Liste des articles, page 2](./blog/pagination.png)
 
@@ -418,6 +418,12 @@
 
 ![Agenda](./events/index.png)
 
+#### Agenda, page 2
+
+`/fr/events?org=mairie-annecy&page=2&perPage=1` · profil `anonymous`
+
+![Agenda, page 2](./events/pagination.png)
+
 #### Fiche événement
 
 `/fr/events/fete-citoyenne-du-lac?org=mairie-annecy` · profil `anonymous`
@@ -504,7 +510,7 @@
 
 #### Boutique, page 2
 
-`/fr/shop?org=perso-boulangerie-meythet&page=2` · profil `anonymous`
+`/fr/shop?org=perso-boulangerie-meythet&page=2&perPage=1` · profil `anonymous`
 
 ![Boutique, page 2](./shop/pagination.png)
 
@@ -873,6 +879,12 @@
 `/fr/subscriptions` · profil `anonymous`
 
 ![Formules d'abonnement](./subscriptions/index.png)
+
+#### Formules d'abonnement de la Mairie d'Annecy
+
+`/fr/subscriptions?org=mairie-annecy` · profil `anonymous`
+
+![Formules d'abonnement de la Mairie d'Annecy](./subscriptions/organization.png)
 
 ### Back-office organisation (Mairie d'Annecy)
 

@@ -7,8 +7,8 @@
   },
   "organization": "mairie-annecy",
   "totals": {
-    "pages": 187,
-    "captured": 187,
+    "pages": 189,
+    "captured": 189,
     "missing": 0
   },
   "modules": [
@@ -241,7 +241,7 @@
         {
           "id": "pagination",
           "label": "Liste des articles, page 2",
-          "route": "/fr/blog?page=2",
+          "route": "/fr/blog?page=2&perPage=2",
           "area": "front",
           "profile": "anonymous",
           "status": "captured",
@@ -550,6 +550,15 @@
           "file": "events/index.png"
         },
         {
+          "id": "pagination",
+          "label": "Agenda, page 2",
+          "route": "/fr/events?org=mairie-annecy&page=2&perPage=1",
+          "area": "front",
+          "profile": "anonymous",
+          "status": "captured",
+          "file": "events/pagination.png"
+        },
+        {
           "id": "detail",
           "label": "Fiche événement",
           "route": "/fr/events/fete-citoyenne-du-lac?org=mairie-annecy",
@@ -665,7 +674,7 @@
         {
           "id": "pagination",
           "label": "Boutique, page 2",
-          "route": "/fr/shop?org=perso-boulangerie-meythet&page=2",
+          "route": "/fr/shop?org=perso-boulangerie-meythet&page=2&perPage=1",
           "area": "front",
           "profile": "anonymous",
           "status": "captured",
@@ -1167,6 +1176,15 @@
           "profile": "anonymous",
           "status": "captured",
           "file": "subscriptions/index.png"
+        },
+        {
+          "id": "organization",
+          "label": "Formules d'abonnement de la Mairie d'Annecy",
+          "route": "/fr/subscriptions?org=mairie-annecy",
+          "area": "front",
+          "profile": "anonymous",
+          "status": "captured",
+          "file": "subscriptions/organization.png"
         },
         {
           "id": "org-index",

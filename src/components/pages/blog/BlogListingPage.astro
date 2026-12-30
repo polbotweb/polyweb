@@ -80,6 +80,13 @@ const isCategoryPage = Boolean(activeCategorySlug);
 const isTagPage = Boolean(activeTagSlug);
 
 const currentView = (Astro.cookies.get("blog-view")?.value ?? "grid") as "grid" | "horizontal";
+const pageHref = (page: number) => {
+  const params = new URLSearchParams();
+  params.set("page", String(page));
+  const size = Astro.url.searchParams.get("perPage");
+  if (size) params.set("perPage", size);
+  return "?" + params.toString();
+};
 ---
 
 <section class="mx-auto w-full max-w-7xl">
@@ -246,21 +253,21 @@ const currentView = (Astro.cookies.get("blog-view")?.value ?? "grid") as "grid" 
             <PaginationContent>
               {meta.hasPrevPage && (
                 <PaginationItem>
-                  <PaginationPrevious href={`?page=${meta.page - 1}`}>
+                  <PaginationPrevious href={pageHref(meta.page - 1)}>
                     {blogT.labels.previous}
                   </PaginationPrevious>
                 </PaginationItem>
               )}
               {Array.from({ length: meta.totalPages }, (_, i) => i + 1).map((p) => (
                 <PaginationItem>
-                  <PaginationLink href={`?page=${p}`} isActive={p === meta.page}>
+                  <PaginationLink href={pageHref(p)} isActive={p === meta.page}>
                     {p}
                   </PaginationLink>
                 </PaginationItem>
               ))}
               {meta.hasNextPage && (
                 <PaginationItem>
-                  <PaginationNext href={`?page=${meta.page + 1}`}>
+                  <PaginationNext href={pageHref(meta.page + 1)}>
                     {blogT.labels.next}
                   </PaginationNext>
                 </PaginationItem>
