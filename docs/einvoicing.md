@@ -43,6 +43,10 @@ Polyweb intègre nativement la réforme française de la facturation électroniq
 - Recherche dans l'**Annuaire PPF** (`/directory`) par SIREN (9 chiffres) ou SIRET (14 chiffres) avec détection automatique des entités publiques B2G (routage Chorus Pro) et mise en cache 24h.
 - Téléchargement des archives probantes 10 ans (PDF/A-3 Factur-X ou XML UBL/CII) avec contrôle d'intégrité SHA-256 (`GET /api/einvoicing/archive/:id`).
 
+### Client final
+- Lecture du statut et des derniers événements AFNOR dans l'espace client (`/fr/account`), même lorsque le paiement en ligne est désactivé, et sur la page de paiement accessible par lien signé.
+- Seuls les documents accessibles au client et les transmissions sortantes qui en proviennent sont affichés. Les brouillons, les transmissions en attente d'envoi, les erreurs internes et les motifs internes ne sont pas exposés. Les horaires sont affichés à l'heure de Paris.
+
 ### Super-Administrateur plateforme
 - Vue de **Supervision globale** (`/fr/admin/einvoicing/supervision`) : suivi consolidé multi-organisations du volume de transmissions, des rejets/refus et de l'état de configuration de chaque organisation.
 - Exports administratifs CSV/JSON via le registre d'exports core (`einvoicing.transmissions`, `einvoicing.ereporting`).

@@ -46,6 +46,7 @@ import {
   type EInvoiceDirection,
   type EInvoiceTransmissionRow,
 } from "../schema";
+import { customerEInvoiceSummaries } from "./customer.service";
 import { einvoiceDirectoryService } from "./directory.service";
 import { einvoiceSettingsService } from "./settings.service";
 
@@ -708,6 +709,12 @@ export const einvoiceTransmissionService = {
         { message: "Encaissement confirmé (banque / ventes)" },
       );
     }),
+
+  /** Résumé public lecture seule du cycle de vie AFNOR pour le portail client (/pay/invoice/[id]). */
+  publicSummaryForSalesDocument: (organizationId: string | null, salesDocumentId: string) =>
+    customerEInvoiceSummaries([{ id: salesDocumentId, organizationId }]).pipe(
+      Effect.map((summaries) => summaries[salesDocumentId] ?? null),
+    ),
 
   supervisionSummary: () =>
     Effect.gen(function* () {

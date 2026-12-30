@@ -1,8 +1,11 @@
 import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 import { signInAsAdmin } from "./helpers/admin";
 
-test.describe("Facturation électronique — Back-office organisation et supervision globale", () => {
-  test("affiche le tableau de bord, l'e-reporting, l'annuaire PPF, les réglages PA et la supervision globale", async ({ page }) => {
+test.skip(({ browserName }) => browserName !== "chromium", "Back-office facturation électronique + a11y : Chromium");
+
+test.describe("Facturation électronique — Back-office organisation, supervision globale et accessibilité WCAG 2.1 AA", () => {
+  test("parcours complet : transmissions, e-reporting, annuaire PPF, réglages PA et supervision globale", async ({ page }) => {
     test.setTimeout(90_000);
     await signInAsAdmin(page);
 
@@ -34,5 +37,30 @@ test.describe("Facturation électronique — Back-office organisation et supervi
     await page.goto("/fr/admin/einvoicing/supervision", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/Supervision/i);
     await expect(page.locator("table")).toBeVisible();
+  });
+
+  test("accessibilité axe-core WCAG 2.1 AA sans violation serious/critical sur les surfaces einvoicing", async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await signInAsAdmin(page);
+
+    const urls = [
+      "/fr/organizations/librairie-arcades-sainte-claire/admin/einvoicing",
+      "/fr/organizations/librairie-arcades-sainte-claire/admin/einvoicing/ereporting",
+      "/fr/organizations/librairie-arcades-sainte-claire/admin/einvoicing/directory",
+      "/fr/organizations/librairie-arcades-sainte-claire/admin/einvoicing/settings",
+      "/fr/admin/einvoicing/supervision",
+    ];
+
+    for (const url of urls) {
+      await page.goto(url, { waitUntil: "domcontentloaded" });
+      await expect(page.locator("main[data-einvoicing-root]")).toBeVisible();
+      const results = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+      const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+      const summary = serious.map((v) => `[${url}] ${v.id} (${v.impact}): ${v.help}`);
+      expect(summary, summary.join("\n")).toEqual([]);
+    }
   });
 });

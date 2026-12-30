@@ -8,9 +8,11 @@ import { getSalesTranslations } from "@/modules/sales/i18n";
 import { getCheckoutTranslations } from "@/modules/shop/i18n/checkout";
 import { getBookingsTranslations } from "@/modules/bookings/i18n";
 import { getRefundsTranslations } from "@/core/refunds/i18n";
+import { getEInvoicingTranslations } from "@/modules/einvoicing/i18n";
+import type { CustomerEInvoiceSummary } from "@/modules/einvoicing/services/customer.service";
 import { formatMinor, formatSlot } from "@/modules/bookings/public/format";
 
-type Invoice = PortalOverview["invoices"][number] & { payable: boolean };
+type Invoice = PortalOverview["invoices"][number] & { payable: boolean; einvoice?: CustomerEInvoiceSummary | null };
 interface Props { locale: Locale; invoices: Invoice[]; orders: PortalOverview["orders"]; bookings: PortalOverview["bookings"]; refunds: PortalOverview["refunds"] }
 const { locale, invoices, orders, bookings, refunds } = Astro.props;
 const t = getPortalTranslations(locale);
@@ -18,6 +20,8 @@ const sales = getSalesTranslations(locale);
 const orderStatuses = getCheckoutTranslations(locale).statuses;
 const bookingStatuses = getBookingsTranslations(locale).statuses;
 const refundT = getRefundsTranslations(locale);
+const einvoiceT = getEInvoicingTranslations(locale);
+const eventFmt = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Paris" });
 const dateFmt = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
 const day = (value: string | Date | null) => (value ? dateFmt.format(typeof value === "string" ? new Date(`${value}T00:00:00Z`) : value) : "—");
 const subjectOf = (reference: string) => {
@@ -58,7 +62,27 @@ const sections = [["portal-invoices", t.invoices], ["portal-orders", t.orders], 
                   <td class={td}>{day(invoice.issueDate)}</td>
                   <td class={td}>{formatMinor(invoice.grossMinor, invoice.currency, locale)}</td>
                   <td class={td}>{invoice.kind === "invoice" ? formatMinor(balance, invoice.currency, locale) : "—"}</td>
-                  <td class={td}>{sales.statuses[invoice.status]}</td>
+                  <td class={td}>
+                    {sales.statuses[invoice.status]}
+                    {invoice.einvoice && (
+                      <details class="mt-2" data-testid="portal-einvoice-lifecycle">
+                        <summary class="cursor-pointer underline underline-offset-4">
+                          {einvoiceT.title} ({einvoiceT.statuses[invoice.einvoice.lifecycleStatus]})
+                        </summary>
+                        {invoice.einvoice.events.length > 0 && (
+                          <ol class="mt-2 grid gap-1 text-sm">
+                            {invoice.einvoice.events.map((event) => (
+                              <li>
+                                <span>{einvoiceT.statuses[event.toStatus]}</span>
+                                {" "}
+                                <time class="block text-muted-foreground" datetime={event.occurredAt.toISOString()}>{eventFmt.format(event.occurredAt)}</time>
+                              </li>
+                            ))}
+                          </ol>
+                        )}
+                      </details>
+                    )}
+                  </td>
                   <td class={td}>
                     <ul class="grid gap-1">
                       <li><a href={portalPaths.invoicePdf(locale, invoice.id)} class={link} download>{fill(t.downloadPdf, { ref })}</a></li>
