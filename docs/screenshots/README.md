@@ -2,7 +2,7 @@
 
 > Preuve vivante et bienveillante de l'interface de polyweb : chaque image montre l'état réel d'une page, sans jugement. Générée par `pnpm screenshots:generate` à partir du manifeste `scripts/screenshots/manifest.ts` (seed Cité d'Annecy, français, bureau 1440×900). Ne pas modifier à la main.
 
-**125 captures** sur 132 pages du manifeste, 7 non disponibles. Index machine : [index.json](./index.json).
+**187 captures** sur 187 pages du manifeste. Index machine : [index.json](./index.json).
 
 ## Sommaire
 
@@ -88,6 +88,70 @@
 
 ![Site public de la boulangerie (Solo)](./core/org-site-bakery.png)
 
+#### Mentions légales
+
+`/fr/mentions-legales` · profil `anonymous`
+
+![Mentions légales](./core/legal.png)
+
+#### Confidentialité du site de la Mairie
+
+`/fr/o/mairie-annecy/politique-confidentialite` · profil `anonymous`
+
+![Confidentialité du site de la Mairie](./core/org-site-privacy.png)
+
+### Back-office organisation (Mairie d'Annecy)
+
+#### Paramètres de l'organisation
+
+`/fr/organizations/mairie-annecy/settings` · profil `org-admin`
+
+![Paramètres de l'organisation](./core/org-settings.png)
+
+#### Journal d'audit de l'organisation
+
+`/fr/organizations/mairie-annecy/audit` · profil `org-admin`
+
+![Journal d'audit de l'organisation](./core/org-audit.png)
+
+#### Profil légal de l'organisation
+
+`/fr/organizations/mairie-annecy/admin/legal` · profil `org-admin`
+
+![Profil légal de l'organisation](./core/org-legal.png)
+
+#### Médiathèque de l'organisation
+
+`/fr/organizations/mairie-annecy/admin/media` · profil `org-admin`
+
+![Médiathèque de l'organisation](./core/org-media.png)
+
+### Super-Admin
+
+#### Super-Admin thèmes
+
+`/fr/admin/theme` · profil `super-admin`
+
+![Super-Admin thèmes](./core/admin-theme.png)
+
+#### Super-Admin navigation
+
+`/fr/admin/navigation` · profil `super-admin`
+
+![Super-Admin navigation](./core/admin-navigation.png)
+
+#### Super-Admin médiathèque
+
+`/fr/admin/media` · profil `super-admin`
+
+![Super-Admin médiathèque](./core/admin-media.png)
+
+#### Super-Admin journal d'audit
+
+`/fr/admin/audit` · profil `super-admin`
+
+![Super-Admin journal d'audit](./core/admin-audit.png)
+
 ## Authentification et espace personnel
 
 <a id="auth"></a>
@@ -123,12 +187,6 @@
 `/fr/auth/profil` · profil `member`
 
 ![Profil utilisateur](./auth/profile.png)
-
-#### Mes organisations
-
-`/fr/auth/organisations` · profil `member`
-
-_Page non disponible lors de la génération (redirigé vers /fr/auth/tableau-de-bord)._
 
 ## Blog
 
@@ -180,9 +238,57 @@ _Page non disponible lors de la génération (redirigé vers /fr/auth/tableau-de
 
 #### Blog de l'organisation
 
-`/fr/mairie-annecy/blog` · profil `anonymous`
+`/fr/annecy-tourisme/blog` · profil `anonymous`
 
 ![Blog de l'organisation](./blog/org-blog.png)
+
+#### Article : galerie de photos
+
+`/fr/blog/experiences-annecy/week-end-annecy` · profil `anonymous`
+
+![Article : galerie de photos](./blog/detail-gallery.png)
+
+#### Article : avis des lecteurs
+
+`/fr/blog/experiences-annecy/week-end-annecy` · profil `anonymous`
+
+![Article : avis des lecteurs](./blog/detail-reviews.png)
+
+#### Article : rédiger un avis
+
+`/fr/blog/experiences-annecy/week-end-annecy` · profil `member`
+
+![Article : rédiger un avis](./blog/detail-review-form.png)
+
+#### Recherche dans le blog
+
+`/fr/blog?q=annecy` · profil `anonymous`
+
+![Recherche dans le blog](./blog/search.png)
+
+#### Catégorie du blog, page 2
+
+`/fr/blog/experiences-annecy?page=2` · profil `anonymous`
+
+![Catégorie du blog, page 2](./blog/category-pagination.png)
+
+#### Blog de l'organisation : catégorie
+
+`/fr/annecy-tourisme/blog/guides-pratiques` · profil `anonymous`
+
+![Blog de l'organisation : catégorie](./blog/org-category.png)
+
+#### Blog de l'organisation : article
+
+`/fr/annecy-tourisme/blog/guides-pratiques/annecy-hiver` · profil `anonymous`
+
+![Blog de l'organisation : article](./blog/org-detail.png)
+
+#### Blog (mobile)
+
+`/fr/blog` · profil `anonymous`
+
+![Blog (mobile)](./blog/mobile.png)
 
 ### Back-office organisation (Mairie d'Annecy)
 
@@ -206,6 +312,18 @@ _Page non disponible lors de la génération (redirigé vers /fr/auth/tableau-de
 
 ![Super-Admin blog](./blog/admin-index.png)
 
+#### Super-Admin : modifier un article
+
+`/fr/admin/blog/e5000000-0000-0000-0000-000000000001/edit` · profil `super-admin`
+
+![Super-Admin : modifier un article](./blog/admin-edit.png)
+
+#### Super-Admin : nouvel article
+
+`/fr/admin/blog/new` · profil `super-admin`
+
+![Super-Admin : nouvel article](./blog/admin-new.png)
+
 ## Services
 
 <a id="services"></a>
@@ -224,11 +342,11 @@ _Page non disponible lors de la génération (redirigé vers /fr/auth/tableau-de
 
 ![Liste des services, page 2](./services/pagination.png)
 
-#### Service dans sa catégorie
+#### Catégorie de services
 
-`/fr/services/category/experiences/visite-privee-lac-annecy` · profil `anonymous`
+`/fr/services/category/experiences` · profil `anonymous`
 
-![Service dans sa catégorie](./services/category-detail.png)
+![Catégorie de services](./services/category-detail.png)
 
 #### Recherche de services
 
@@ -241,6 +359,24 @@ _Page non disponible lors de la génération (redirigé vers /fr/auth/tableau-de
 `/fr/services/category/experiences/visite-privee-lac-annecy` · profil `anonymous`
 
 ![Fiche service](./services/detail.png)
+
+#### Service : avis
+
+`/fr/services/category/experiences/visite-privee-lac-annecy` · profil `anonymous`
+
+![Service : avis](./services/detail-reviews.png)
+
+#### Service : commentaires
+
+`/fr/services/category/experiences/visite-privee-lac-annecy` · profil `anonymous`
+
+![Service : commentaires](./services/detail-comments.png)
+
+#### Services de l'Office de Tourisme
+
+`/fr/annecy-tourisme/services` · profil `anonymous`
+
+![Services de l'Office de Tourisme](./services/org-services.png)
 
 ### Back-office organisation (Mairie d'Annecy)
 
@@ -258,6 +394,18 @@ _Page non disponible lors de la génération (redirigé vers /fr/auth/tableau-de
 
 ![Super-Admin services](./services/admin-index.png)
 
+#### Super-Admin : nouveau service
+
+`/fr/admin/services/new` · profil `super-admin`
+
+![Super-Admin : nouveau service](./services/admin-new.png)
+
+#### Super-Admin : modifier un service
+
+`/fr/admin/services/90000000-0000-0000-0000-000000000001/edit` · profil `super-admin`
+
+![Super-Admin : modifier un service](./services/admin-edit.png)
+
 ## Événements
 
 <a id="events"></a>
@@ -266,15 +414,15 @@ _Page non disponible lors de la génération (redirigé vers /fr/auth/tableau-de
 
 #### Agenda
 
-`/fr/events` · profil `anonymous`
+`/fr/events?org=mairie-annecy` · profil `anonymous`
 
 ![Agenda](./events/index.png)
 
 #### Fiche événement
 
-`/fr/events/fete-citoyenne-du-lac` · profil `anonymous`
+`/fr/events/fete-citoyenne-du-lac?org=mairie-annecy` · profil `anonymous`
 
-_Page non disponible lors de la génération (redirigé vers /fr/events)._
+![Fiche événement](./events/detail.png)
 
 ### Back-office organisation (Mairie d'Annecy)
 
@@ -292,7 +440,7 @@ _Page non disponible lors de la génération (redirigé vers /fr/events)._
 
 #### Réservations publiques
 
-`/fr/bookings` · profil `anonymous`
+`/fr/mairie-annecy/bookings` · profil `anonymous`
 
 ![Réservations publiques](./bookings/index.png)
 
@@ -301,6 +449,12 @@ _Page non disponible lors de la génération (redirigé vers /fr/events)._
 `/fr/account` · profil `member`
 
 ![Mes réservations](./bookings/account.png)
+
+#### Réserver une salle municipale
+
+`/fr/mairie-annecy/bookings/SALLE-PLAMY` · profil `anonymous`
+
+![Réserver une salle municipale](./bookings/resource.png)
 
 ### Back-office organisation (Mairie d'Annecy)
 
@@ -330,6 +484,12 @@ _Page non disponible lors de la génération (redirigé vers /fr/events)._
 
 ![Super-Admin réservations](./bookings/admin-index.png)
 
+#### Super-Admin ressources réservables
+
+`/fr/admin/bookings/resources` · profil `super-admin`
+
+![Super-Admin ressources réservables](./bookings/admin-resources.png)
+
 ## Boutique
 
 <a id="shop"></a>
@@ -338,27 +498,33 @@ _Page non disponible lors de la génération (redirigé vers /fr/events)._
 
 #### Boutique
 
-`/fr/shop` · profil `anonymous`
+`/fr/shop?org=perso-boulangerie-meythet` · profil `anonymous`
 
 ![Boutique](./shop/index.png)
 
 #### Boutique, page 2
 
-`/fr/shop?page=2` · profil `anonymous`
+`/fr/shop?org=perso-boulangerie-meythet&page=2` · profil `anonymous`
 
 ![Boutique, page 2](./shop/pagination.png)
 
 #### Fiche produit
 
-`/fr/shop/pain-campagne-levain-meythet` · profil `anonymous`
+`/fr/shop/pain-campagne-levain-meythet?org=perso-boulangerie-meythet` · profil `anonymous`
 
-_Page non disponible lors de la génération (redirigé vers /fr/shop)._
+![Fiche produit](./shop/detail.png)
 
 #### Panier
 
 `/fr/shop/cart` · profil `anonymous`
 
 ![Panier](./shop/cart.png)
+
+#### Boutique de la fromagerie
+
+`/fr/shop?org=fromagerie-alpages-pringy` · profil `anonymous`
+
+![Boutique de la fromagerie](./shop/other-shop.png)
 
 ### Back-office organisation (Mairie d'Annecy)
 
@@ -390,15 +556,15 @@ _Page non disponible lors de la génération (redirigé vers /fr/shop)._
 
 #### Cours
 
-`/fr/courses` · profil `anonymous`
+`/fr/courses?org=atelier-numerique-cran-gevrier` · profil `anonymous`
 
 ![Cours](./courses/index.png)
 
 #### Fiche cours
 
-`/fr/courses/initiation-voile-lac-annecy` · profil `anonymous`
+`/fr/courses/atelier-numerique-citoyen-cran-gevrier?org=atelier-numerique-cran-gevrier` · profil `anonymous`
 
-_Page non disponible lors de la génération (redirigé vers /fr/courses)._
+![Fiche cours](./courses/detail.png)
 
 ### Back-office organisation (Mairie d'Annecy)
 
@@ -416,15 +582,15 @@ _Page non disponible lors de la génération (redirigé vers /fr/courses)._
 
 #### Formations
 
-`/fr/formations` · profil `anonymous`
+`/fr/formations?org=mairie-annecy` · profil `anonymous`
 
 ![Formations](./formations/index.png)
 
 #### Fiche formation
 
-`/fr/formations/gestes-qui-sauvent-annecy` · profil `anonymous`
+`/fr/formations/gestes-qui-sauvent-annecy?org=mairie-annecy` · profil `anonymous`
 
-_Page non disponible lors de la génération (redirigé vers /fr/formations)._
+![Fiche formation](./formations/detail.png)
 
 ### Back-office organisation (Mairie d'Annecy)
 
@@ -460,6 +626,18 @@ _Page non disponible lors de la génération (redirigé vers /fr/formations)._
 
 ![Super-Admin formulaires](./forms/admin-index.png)
 
+#### Super-Admin : fiche formulaire
+
+`/fr/admin/platform/forms/form-annecy-salle` · profil `super-admin`
+
+![Super-Admin : fiche formulaire](./forms/admin-detail.png)
+
+#### Super-Admin : réponses au formulaire
+
+`/fr/admin/platform/forms/form-annecy-salle/submissions` · profil `super-admin`
+
+![Super-Admin : réponses au formulaire](./forms/admin-submissions.png)
+
 ## Forums
 
 <a id="forums"></a>
@@ -483,6 +661,18 @@ _Page non disponible lors de la génération (redirigé vers /fr/formations)._
 `/fr/forums/forum-citoyen-annecy/t/ftop-voie-verte` · profil `anonymous`
 
 ![Sujet de forum](./forums/topic.png)
+
+#### Catégorie du forum
+
+`/fr/forums/forum-citoyen-annecy?category=vie-de-quartier` · profil `anonymous`
+
+![Catégorie du forum](./forums/category.png)
+
+#### Nouveau sujet de discussion
+
+`/fr/forums/forum-citoyen-annecy/new` · profil `member`
+
+![Nouveau sujet de discussion](./forums/new.png)
 
 ### Back-office organisation (Mairie d'Annecy)
 
@@ -548,6 +738,24 @@ _Page non disponible lors de la génération (redirigé vers /fr/formations)._
 
 ![Annonces favorites](./classifieds/favorites.png)
 
+#### Déposer une annonce
+
+`/fr/classifieds/new` · profil `member`
+
+![Déposer une annonce](./classifieds/new.png)
+
+#### Recherches enregistrées
+
+`/fr/classifieds/saved-searches` · profil `member`
+
+![Recherches enregistrées](./classifieds/saved-searches.png)
+
+#### Catégorie d'annonces, page 2
+
+`/fr/classifieds/c/velos-mobilite?page=2` · profil `anonymous`
+
+![Catégorie d'annonces, page 2](./classifieds/category-pagination.png)
+
 ### Back-office organisation (Mairie d'Annecy)
 
 #### Back-office annonces
@@ -563,6 +771,24 @@ _Page non disponible lors de la génération (redirigé vers /fr/formations)._
 `/fr/admin/classifieds` · profil `super-admin`
 
 ![Super-Admin annonces](./classifieds/admin-index.png)
+
+#### Super-Admin gestion des annonces
+
+`/fr/admin/classifieds/ads` · profil `super-admin`
+
+![Super-Admin gestion des annonces](./classifieds/admin-ads.png)
+
+#### Super-Admin catégories d'annonces
+
+`/fr/admin/classifieds/categories` · profil `super-admin`
+
+![Super-Admin catégories d'annonces](./classifieds/admin-categories.png)
+
+#### Super-Admin attributs des annonces
+
+`/fr/admin/classifieds/attributes` · profil `super-admin`
+
+![Super-Admin attributs des annonces](./classifieds/admin-attributes.png)
 
 ## Contenus (types de contenu)
 
@@ -590,6 +816,12 @@ _Page non disponible lors de la génération (redirigé vers /fr/formations)._
 
 ![Types de contenu](./content/admin-types.png)
 
+#### Super-Admin pages
+
+`/fr/admin/pages` · profil `super-admin`
+
+![Super-Admin pages](./content/admin-pages.png)
+
 ## Recherche
 
 <a id="search"></a>
@@ -610,6 +842,12 @@ _Page non disponible lors de la génération (redirigé vers /fr/formations)._
 
 ![Recherche du back-office organisation](./search/org-index.png)
 
+#### Paramètres de recherche de l'organisation
+
+`/fr/organizations/mairie-annecy/search-settings` · profil `org-admin`
+
+![Paramètres de recherche de l'organisation](./search/org-settings.png)
+
 ### Super-Admin
 
 #### Super-Admin recherche
@@ -617,6 +855,12 @@ _Page non disponible lors de la génération (redirigé vers /fr/formations)._
 `/fr/admin/search` · profil `super-admin`
 
 ![Super-Admin recherche](./search/admin-index.png)
+
+#### Super-Admin paramètres de recherche
+
+`/fr/admin/settings/search` · profil `super-admin`
+
+![Super-Admin paramètres de recherche](./search/admin-settings.png)
 
 ## Abonnements
 
@@ -706,17 +950,31 @@ _Page non disponible lors de la génération (redirigé vers /fr/formations)._
 
 ![Profil et données personnelles](./privacy/profile.png)
 
+### Back-office organisation (Mairie d'Annecy)
+
+#### Rétractations de l'organisation
+
+`/fr/organizations/mairie-annecy/admin/withdrawals` · profil `org-admin`
+
+![Rétractations de l'organisation](./privacy/org-withdrawals.png)
+
 ## Tableaux de bord
 
 <a id="dashboard"></a>
 
 ### Back-office organisation (Mairie d'Annecy)
 
-#### Tableau de bord organisation
+#### Espace organisation (membres)
 
-`/fr/organizations/mairie-annecy` · profil `org-admin`
+`/fr/organizations/mairie-annecy/members` · profil `org-admin`
 
-_Page non disponible lors de la génération (redirigé vers /fr/organizations/mairie-annecy/members)._
+![Espace organisation (membres)](./dashboard/org-index.png)
+
+#### Opérations de l'organisation
+
+`/fr/organizations/mairie-annecy/operations` · profil `org-admin`
+
+![Opérations de l'organisation](./dashboard/org-operations.png)
 
 ### Super-Admin
 
@@ -726,17 +984,17 @@ _Page non disponible lors de la génération (redirigé vers /fr/organizations/m
 
 ![Super-Admin tableau de bord](./dashboard/admin-index.png)
 
-#### Super-Admin accueil
-
-`/fr/admin` · profil `super-admin`
-
-_Page non disponible lors de la génération (redirigé vers /fr/admin/stats)._
-
 #### Super-Admin statistiques
 
 `/fr/admin/stats` · profil `super-admin`
 
 ![Super-Admin statistiques](./dashboard/admin-stats.png)
+
+#### Super-Admin opérations
+
+`/fr/admin/operations` · profil `super-admin`
+
+![Super-Admin opérations](./dashboard/admin-operations.png)
 
 ## CRM
 
@@ -762,6 +1020,12 @@ _Page non disponible lors de la génération (redirigé vers /fr/admin/stats)._
 
 ![Entreprises CRM](./crm/org-companies.png)
 
+#### Fiche contact CRM
+
+`/fr/organizations/mairie-annecy/admin/crm/contacts/crm-ct-scenes` · profil `org-admin`
+
+![Fiche contact CRM](./crm/org-contact.png)
+
 ### Super-Admin
 
 #### Super-Admin CRM
@@ -769,6 +1033,18 @@ _Page non disponible lors de la génération (redirigé vers /fr/admin/stats)._
 `/fr/admin/crm` · profil `super-admin`
 
 ![Super-Admin CRM](./crm/admin-index.png)
+
+#### Super-Admin contacts CRM
+
+`/fr/admin/crm/contacts` · profil `super-admin`
+
+![Super-Admin contacts CRM](./crm/admin-contacts.png)
+
+#### Super-Admin entreprises CRM
+
+`/fr/admin/crm/companies` · profil `super-admin`
+
+![Super-Admin entreprises CRM](./crm/admin-companies.png)
 
 ## Ventes
 
@@ -787,6 +1063,12 @@ _Page non disponible lors de la génération (redirigé vers /fr/admin/stats)._
 `/fr/organizations/mairie-annecy/admin/sales/new` · profil `org-admin`
 
 ![Nouveau document de vente](./sales/org-new.png)
+
+#### Fiche facture de vente
+
+`/fr/organizations/mairie-annecy/admin/sales/sale-mairie-001` · profil `org-admin`
+
+![Fiche facture de vente](./sales/org-detail.png)
 
 ### Super-Admin
 
@@ -826,6 +1108,18 @@ _Page non disponible lors de la génération (redirigé vers /fr/admin/stats)._
 
 ![Factures fournisseurs](./purchasing/org-invoices.png)
 
+#### Réceptions des achats
+
+`/fr/organizations/mairie-annecy/admin/purchasing/receipts` · profil `org-admin`
+
+![Réceptions des achats](./purchasing/org-receipts.png)
+
+#### Réapprovisionnement
+
+`/fr/organizations/mairie-annecy/admin/purchasing/reorder` · profil `org-admin`
+
+![Réapprovisionnement](./purchasing/org-reorder.png)
+
 ### Super-Admin
 
 #### Super-Admin achats
@@ -851,6 +1145,18 @@ _Page non disponible lors de la génération (redirigé vers /fr/admin/stats)._
 `/fr/organizations/mairie-annecy/admin/banking/accounts` · profil `org-admin`
 
 ![Comptes bancaires](./banking/org-accounts.png)
+
+#### Grand livre bancaire
+
+`/fr/organizations/mairie-annecy/admin/banking/ledger` · profil `org-admin`
+
+![Grand livre bancaire](./banking/org-ledger.png)
+
+#### Rapprochements bancaires
+
+`/fr/organizations/mairie-annecy/admin/banking/reconciliations` · profil `org-admin`
+
+![Rapprochements bancaires](./banking/org-reconciliations.png)
 
 ### Super-Admin
 
@@ -904,6 +1210,24 @@ _Page non disponible lors de la génération (redirigé vers /fr/admin/stats)._
 
 ![Articles](./logistics/org-items.png)
 
+#### Mouvements de stock
+
+`/fr/organizations/mairie-annecy/admin/logistics/movements` · profil `org-admin`
+
+![Mouvements de stock](./logistics/org-movements.png)
+
+#### Entrepôts
+
+`/fr/organizations/mairie-annecy/admin/logistics/warehouses` · profil `org-admin`
+
+![Entrepôts](./logistics/org-warehouses.png)
+
+#### Inventaires
+
+`/fr/organizations/mairie-annecy/admin/logistics/inventories` · profil `org-admin`
+
+![Inventaires](./logistics/org-inventories.png)
+
 ### Super-Admin
 
 #### Super-Admin logistique
@@ -923,6 +1247,14 @@ _Page non disponible lors de la génération (redirigé vers /fr/admin/stats)._
 `/fr/organizations/mairie-annecy/admin/payments` · profil `org-admin`
 
 ![Back-office paiements](./payments/org-index.png)
+
+### Super-Admin
+
+#### Super-Admin paiements
+
+`/fr/admin/platform/payments` · profil `super-admin`
+
+![Super-Admin paiements](./payments/admin-index.png)
 
 ## API publique et jetons
 
@@ -989,6 +1321,12 @@ _Page non disponible lors de la génération (redirigé vers /fr/admin/stats)._
 `/fr/admin/site` · profil `super-admin`
 
 ![Super-Admin site](./sites/admin-site.png)
+
+#### Super-Admin : fiche site
+
+`/fr/admin/platform/sites/site-default` · profil `super-admin`
+
+![Super-Admin : fiche site](./sites/admin-detail.png)
 
 ## Modération
 

@@ -7,9 +7,9 @@
   },
   "organization": "mairie-annecy",
   "totals": {
-    "pages": 132,
-    "captured": 125,
-    "missing": 7
+    "pages": 187,
+    "captured": 187,
+    "missing": 0
   },
   "modules": [
     {
@@ -79,6 +79,96 @@
           "profile": "anonymous",
           "status": "captured",
           "file": "core/org-site-bakery.png"
+        },
+        {
+          "id": "legal",
+          "label": "Mentions légales",
+          "route": "/fr/mentions-legales",
+          "area": "front",
+          "profile": "anonymous",
+          "status": "captured",
+          "file": "core/legal.png"
+        },
+        {
+          "id": "org-site-privacy",
+          "label": "Confidentialité du site de la Mairie",
+          "route": "/fr/o/mairie-annecy/politique-confidentialite",
+          "area": "front",
+          "profile": "anonymous",
+          "status": "captured",
+          "file": "core/org-site-privacy.png"
+        },
+        {
+          "id": "org-settings",
+          "label": "Paramètres de l'organisation",
+          "route": "/fr/organizations/mairie-annecy/settings",
+          "area": "org-admin",
+          "profile": "org-admin",
+          "status": "captured",
+          "file": "core/org-settings.png"
+        },
+        {
+          "id": "org-audit",
+          "label": "Journal d'audit de l'organisation",
+          "route": "/fr/organizations/mairie-annecy/audit",
+          "area": "org-admin",
+          "profile": "org-admin",
+          "status": "captured",
+          "file": "core/org-audit.png"
+        },
+        {
+          "id": "org-legal",
+          "label": "Profil légal de l'organisation",
+          "route": "/fr/organizations/mairie-annecy/admin/legal",
+          "area": "org-admin",
+          "profile": "org-admin",
+          "status": "captured",
+          "file": "core/org-legal.png"
+        },
+        {
+          "id": "org-media",
+          "label": "Médiathèque de l'organisation",
+          "route": "/fr/organizations/mairie-annecy/admin/media",
+          "area": "org-admin",
+          "profile": "org-admin",
+          "status": "captured",
+          "file": "core/org-media.png"
+        },
+        {
+          "id": "admin-theme",
+          "label": "Super-Admin thèmes",
+          "route": "/fr/admin/theme",
+          "area": "super-admin",
+          "profile": "super-admin",
+          "status": "captured",
+          "file": "core/admin-theme.png"
+        },
+        {
+          "id": "admin-navigation",
+          "label": "Super-Admin navigation",
+          "route": "/fr/admin/navigation",
+          "area": "super-admin",
+          "profile": "super-admin",
+          "status": "captured",
+          "file": "core/admin-navigation.png"
+        },
+        {
+          "id": "admin-media",
+          "label": "Super-Admin médiathèque",
+          "route": "/fr/admin/media",
+          "area": "super-admin",
+          "profile": "super-admin",
+          "status": "captured",
+          "file": "core/admin-media.png"
+        },
+        {
+          "id": "admin-audit",
+          "label": "Super-Admin journal d'audit",
+          "route": "/fr/admin/audit",
+          "area": "super-admin",
+          "profile": "super-admin",
+          "status": "captured",
+          "file": "core/admin-audit.png"
         }
       ]
     },
@@ -131,16 +221,6 @@
           "profile": "member",
           "status": "captured",
           "file": "auth/profile.png"
-        },
-        {
-          "id": "organizations",
-          "label": "Mes organisations",
-          "route": "/fr/auth/organisations",
-          "area": "front",
-          "profile": "member",
-          "status": "missing",
-          "file": null,
-          "reason": "redirigé vers /fr/auth/tableau-de-bord"
         }
       ]
     },
@@ -215,7 +295,7 @@
         {
           "id": "org-blog",
           "label": "Blog de l'organisation",
-          "route": "/fr/mairie-annecy/blog",
+          "route": "/fr/annecy-tourisme/blog",
           "area": "front",
           "profile": "anonymous",
           "status": "captured",
@@ -247,6 +327,96 @@
           "profile": "super-admin",
           "status": "captured",
           "file": "blog/admin-index.png"
+        },
+        {
+          "id": "detail-gallery",
+          "label": "Article : galerie de photos",
+          "route": "/fr/blog/experiences-annecy/week-end-annecy",
+          "area": "front",
+          "profile": "anonymous",
+          "status": "captured",
+          "file": "blog/detail-gallery.png"
+        },
+        {
+          "id": "detail-reviews",
+          "label": "Article : avis des lecteurs",
+          "route": "/fr/blog/experiences-annecy/week-end-annecy",
+          "area": "front",
+          "profile": "anonymous",
+          "status": "captured",
+          "file": "blog/detail-reviews.png"
+        },
+        {
+          "id": "detail-review-form",
+          "label": "Article : rédiger un avis",
+          "route": "/fr/blog/experiences-annecy/week-end-annecy",
+          "area": "front",
+          "profile": "member",
+          "status": "captured",
+          "file": "blog/detail-review-form.png"
+        },
+        {
+          "id": "search",
+          "label": "Recherche dans le blog",
+          "route": "/fr/blog?q=annecy",
+          "area": "front",
+          "profile": "anonymous",
+          "status": "captured",
+          "file": "blog/search.png"
+        },
+        {
+          "id": "category-pagination",
+          "label": "Catégorie du blog, page 2",
+          "route": "/fr/blog/experiences-annecy?page=2",
+          "area": "front",
+          "profile": "anonymous",
+          "status": "captured",
+          "file": "blog/category-pagination.png"
+        },
+        {
+          "id": "org-category",
+          "label": "Blog de l'organisation : catégorie",
+          "route": "/fr/annecy-tourisme/blog/guides-pratiques",
+          "area": "front",
+          "profile": "anonymous",
+          "status": "captured",
+          "file": "blog/org-category.png"
+        },
+        {
+          "id": "org-detail",
+          "label": "Blog de l'organisation : article",
+          "route": "/fr/annecy-tourisme/blog/guides-pratiques/annecy-hiver",
+          "area": "front",
+          "profile": "anonymous",
+          "status": "captured",
+          "file": "blog/org-detail.png"
+        },
+        {
+          "id": "admin-edit",
+          "label": "Super-Admin : modifier un article",
+          "route": "/fr/admin/blog/e5000000-0000-0000-0000-000000000001/edit",
+          "area": "super-admin",
+          "profile": "super-admin",
+          "status": "captured",
+          "file": "blog/admin-edit.png"
+        },
+        {
+          "id": "admin-new",
+          "label": "Super-Admin : nouvel article",
+          "route": "/fr/admin/blog/new",
+          "area": "super-admin",
+          "profile": "super-admin",
+          "status": "captured",
+          "file": "blog/admin-new.png"
+        },
+        {
+          "id": "mobile",
+          "label": "Blog (mobile)",
+          "route": "/fr/blog",
+          "area": "front",
+          "profile": "anonymous",
+          "status": "captured",
+          "file": "blog/mobile.png"
         }
       ]
     },
@@ -275,8 +445,8 @@
         },
         {
           "id": "category-detail",
-          "label": "Service dans sa catégorie",
-          "route": "/fr/services/category/experiences/visite-privee-lac-annecy",
+          "label": "Catégorie de services",
+          "route": "/fr/services/category/experiences",
           "area": "front",
           "profile": "anonymous",
           "status": "captured",
@@ -317,6 +487,51 @@
           "profile": "super-admin",
           "status": "captured",
           "file": "services/admin-index.png"
+        },
+        {
+          "id": "detail-reviews",
+          "label": "Service : avis",
+          "route": "/fr/services/category/experiences/visite-privee-lac-annecy",
+          "area": "front",
+          "profile": "anonymous",
+          "status": "captured",
+          "file": "services/detail-reviews.png"
+        },
+        {
+          "id": "detail-comments",
+          "label": "Service : commentaires",
+          "route": "/fr/services/category/experiences/visite-privee-lac-annecy",
+          "area": "front",
+          "profile": "anonymous",
+          "status": "captured",
+          "file": "services/detail-comments.png"
+        },
+        {
+          "id": "org-services",
+          "label": "Services de l'Office de Tourisme",
+          "route": "/fr/annecy-tourisme/services",
+          "area": "front",
+          "profile": "anonymous",
+          "status": "captured",
+          "file": "services/org-services.png"
+        },
+        {
+          "id": "admin-new",
+          "label": "Super-Admin : nouveau service",
+          "route": "/fr/admin/services/new",
+          "area": "super-admin",
+          "profile": "super-admin",
+          "status": "captured",
+          "file": "services/admin-new.png"
+        },
+        {
+          "id": "admin-edit",
+          "label": "Super-Admin : modifier un service",
+          "route": "/fr/admin/services/90000000-0000-0000-0000-000000000001/edit",
+          "area": "super-admin",
+          "profile": "super-admin",
+          "status": "captured",
+          "file": "services/admin-edit.png"
         }
       ]
     },
@@ -328,7 +543,7 @@
         {
           "id": "index",
           "label": "Agenda",
-          "route": "/fr/events",
+          "route": "/fr/events?org=mairie-annecy",
           "area": "front",
           "profile": "anonymous",
           "status": "captured",
@@ -337,12 +552,11 @@
         {
           "id": "detail",
           "label": "Fiche événement",
-          "route": "/fr/events/fete-citoyenne-du-lac",
+          "route": "/fr/events/fete-citoyenne-du-lac?org=mairie-annecy",
           "area": "front",
           "profile": "anonymous",
-          "status": "missing",
-          "file": null,
-          "reason": "redirigé vers /fr/events"
+          "status": "captured",
+          "file": "events/detail.png"
         },
         {
           "id": "org-index",
@@ -363,7 +577,7 @@
         {
           "id": "index",
           "label": "Réservations publiques",
-          "route": "/fr/bookings",
+          "route": "/fr/mairie-annecy/bookings",
           "area": "front",
           "profile": "anonymous",
           "status": "captured",
@@ -413,6 +627,24 @@
           "profile": "super-admin",
           "status": "captured",
           "file": "bookings/admin-index.png"
+        },
+        {
+          "id": "resource",
+          "label": "Réserver une salle municipale",
+          "route": "/fr/mairie-annecy/bookings/SALLE-PLAMY",
+          "area": "front",
+          "profile": "anonymous",
+          "status": "captured",
+          "file": "bookings/resource.png"
+        },
+        {
+          "id": "admin-resources",
+          "label": "Super-Admin ressources réservables",
+          "route": "/fr/admin/bookings/resources",
+          "area": "super-admin",
+          "profile": "super-admin",
+          "status": "captured",
+          "file": "bookings/admin-resources.png"
         }
       ]
     },
@@ -424,7 +656,7 @@
         {
           "id": "index",
           "label": "Boutique",
-          "route": "/fr/shop",
+          "route": "/fr/shop?org=perso-boulangerie-meythet",
           "area": "front",
           "profile": "anonymous",
           "status": "captured",
@@ -433,7 +665,7 @@
         {
           "id": "pagination",
           "label": "Boutique, page 2",
-          "route": "/fr/shop?page=2",
+          "route": "/fr/shop?org=perso-boulangerie-meythet&page=2",
           "area": "front",
           "profile": "anonymous",
           "status": "captured",
@@ -442,12 +674,11 @@
         {
           "id": "detail",
           "label": "Fiche produit",
-          "route": "/fr/shop/pain-campagne-levain-meythet",
+          "route": "/fr/shop/pain-campagne-levain-meythet?org=perso-boulangerie-meythet",
           "area": "front",
           "profile": "anonymous",
-          "status": "missing",
-          "file": null,
-          "reason": "redirigé vers /fr/shop"
+          "status": "captured",
+          "file": "shop/detail.png"
         },
         {
           "id": "cart",
@@ -484,6 +715,15 @@
           "profile": "super-admin",
           "status": "captured",
           "file": "shop/admin-returns.png"
+        },
+        {
+          "id": "other-shop",
+          "label": "Boutique de la fromagerie",
+          "route": "/fr/shop?org=fromagerie-alpages-pringy",
+          "area": "front",
+          "profile": "anonymous",
+          "status": "captured",
+          "file": "shop/other-shop.png"
         }
       ]
     },
@@ -495,7 +735,7 @@
         {
           "id": "index",
           "label": "Cours",
-          "route": "/fr/courses",
+          "route": "/fr/courses?org=atelier-numerique-cran-gevrier",
           "area": "front",
           "profile": "anonymous",
           "status": "captured",
@@ -504,12 +744,11 @@
         {
           "id": "detail",
           "label": "Fiche cours",
-          "route": "/fr/courses/initiation-voile-lac-annecy",
+          "route": "/fr/courses/atelier-numerique-citoyen-cran-gevrier?org=atelier-numerique-cran-gevrier",
           "area": "front",
           "profile": "anonymous",
-          "status": "missing",
-          "file": null,
-          "reason": "redirigé vers /fr/courses"
+          "status": "captured",
+          "file": "courses/detail.png"
         },
         {
           "id": "org-index",
@@ -530,7 +769,7 @@
         {
           "id": "index",
           "label": "Formations",
-          "route": "/fr/formations",
+          "route": "/fr/formations?org=mairie-annecy",
           "area": "front",
           "profile": "anonymous",
           "status": "captured",
@@ -539,12 +778,11 @@
         {
           "id": "detail",
           "label": "Fiche formation",
-          "route": "/fr/formations/gestes-qui-sauvent-annecy",
+          "route": "/fr/formations/gestes-qui-sauvent-annecy?org=mairie-annecy",
           "area": "front",
           "profile": "anonymous",
-          "status": "missing",
-          "file": null,
-          "reason": "redirigé vers /fr/formations"
+          "status": "captured",
+          "file": "formations/detail.png"
         },
         {
           "id": "org-index",
@@ -588,6 +826,24 @@
           "profile": "super-admin",
           "status": "captured",
           "file": "forms/admin-index.png"
+        },
+        {
+          "id": "admin-detail",
+          "label": "Super-Admin : fiche formulaire",
+          "route": "/fr/admin/platform/forms/form-annecy-salle",
+          "area": "super-admin",
+          "profile": "super-admin",
+          "status": "captured",
+          "file": "forms/admin-detail.png"
+        },
+        {
+          "id": "admin-submissions",
+          "label": "Super-Admin : réponses au formulaire",
+          "route": "/fr/admin/platform/forms/form-annecy-salle/submissions",
+          "area": "super-admin",
+          "profile": "super-admin",
+          "status": "captured",
+          "file": "forms/admin-submissions.png"
         }
       ]
     },
@@ -649,6 +905,24 @@
           "profile": "super-admin",
           "status": "captured",
           "file": "forums/admin-sanctions.png"
+        },
+        {
+          "id": "category",
+          "label": "Catégorie du forum",
+          "route": "/fr/forums/forum-citoyen-annecy?category=vie-de-quartier",
+          "area": "front",
+          "profile": "anonymous",
+          "status": "captured",
+          "file": "forums/category.png"
+        },
+        {
+          "id": "new",
+          "label": "Nouveau sujet de discussion",
+          "route": "/fr/forums/forum-citoyen-annecy/new",
+          "area": "front",
+          "profile": "member",
+          "status": "captured",
+          "file": "forums/new.png"
         }
       ]
     },
@@ -728,6 +1002,60 @@
           "profile": "super-admin",
           "status": "captured",
           "file": "classifieds/admin-index.png"
+        },
+        {
+          "id": "new",
+          "label": "Déposer une annonce",
+          "route": "/fr/classifieds/new",
+          "area": "front",
+          "profile": "member",
+          "status": "captured",
+          "file": "classifieds/new.png"
+        },
+        {
+          "id": "saved-searches",
+          "label": "Recherches enregistrées",
+          "route": "/fr/classifieds/saved-searches",
+          "area": "front",
+          "profile": "member",
+          "status": "captured",
+          "file": "classifieds/saved-searches.png"
+        },
+        {
+          "id": "category-pagination",
+          "label": "Catégorie d'annonces, page 2",
+          "route": "/fr/classifieds/c/velos-mobilite?page=2",
+          "area": "front",
+          "profile": "anonymous",
+          "status": "captured",
+          "file": "classifieds/category-pagination.png"
+        },
+        {
+          "id": "admin-ads",
+          "label": "Super-Admin gestion des annonces",
+          "route": "/fr/admin/classifieds/ads",
+          "area": "super-admin",
+          "profile": "super-admin",
+          "status": "captured",
+          "file": "classifieds/admin-ads.png"
+        },
+        {
+          "id": "admin-categories",
+          "label": "Super-Admin catégories d'annonces",
+          "route": "/fr/admin/classifieds/categories",
+          "area": "super-admin",
+          "profile": "super-admin",
+          "status": "captured",
+          "file": "classifieds/admin-categories.png"
+        },
+        {
+          "id": "admin-attributes",
+          "label": "Super-Admin attributs des annonces",
+          "route": "/fr/admin/classifieds/attributes",
+          "area": "super-admin",
+          "profile": "super-admin",
+          "status": "captured",
+          "file": "classifieds/admin-attributes.png"
         }
       ]
     },
@@ -762,6 +1090,15 @@
           "profile": "super-admin",
           "status": "captured",
           "file": "content/admin-types.png"
+        },
+        {
+          "id": "admin-pages",
+          "label": "Super-Admin pages",
+          "route": "/fr/admin/pages",
+          "area": "super-admin",
+          "profile": "super-admin",
+          "status": "captured",
+          "file": "content/admin-pages.png"
         }
       ]
     },
@@ -796,6 +1133,24 @@
           "profile": "super-admin",
           "status": "captured",
           "file": "search/admin-index.png"
+        },
+        {
+          "id": "org-settings",
+          "label": "Paramètres de recherche de l'organisation",
+          "route": "/fr/organizations/mairie-annecy/search-settings",
+          "area": "org-admin",
+          "profile": "org-admin",
+          "status": "captured",
+          "file": "search/org-settings.png"
+        },
+        {
+          "id": "admin-settings",
+          "label": "Super-Admin paramètres de recherche",
+          "route": "/fr/admin/settings/search",
+          "area": "super-admin",
+          "profile": "super-admin",
+          "status": "captured",
+          "file": "search/admin-settings.png"
         }
       ]
     },
@@ -912,6 +1267,15 @@
           "profile": "member",
           "status": "captured",
           "file": "privacy/profile.png"
+        },
+        {
+          "id": "org-withdrawals",
+          "label": "Rétractations de l'organisation",
+          "route": "/fr/organizations/mairie-annecy/admin/withdrawals",
+          "area": "org-admin",
+          "profile": "org-admin",
+          "status": "captured",
+          "file": "privacy/org-withdrawals.png"
         }
       ]
     },
@@ -922,13 +1286,12 @@
       "pages": [
         {
           "id": "org-index",
-          "label": "Tableau de bord organisation",
-          "route": "/fr/organizations/mairie-annecy",
+          "label": "Espace organisation (membres)",
+          "route": "/fr/organizations/mairie-annecy/members",
           "area": "org-admin",
           "profile": "org-admin",
-          "status": "missing",
-          "file": null,
-          "reason": "redirigé vers /fr/organizations/mairie-annecy/members"
+          "status": "captured",
+          "file": "dashboard/org-index.png"
         },
         {
           "id": "admin-index",
@@ -940,16 +1303,6 @@
           "file": "dashboard/admin-index.png"
         },
         {
-          "id": "admin-home",
-          "label": "Super-Admin accueil",
-          "route": "/fr/admin",
-          "area": "super-admin",
-          "profile": "super-admin",
-          "status": "missing",
-          "file": null,
-          "reason": "redirigé vers /fr/admin/stats"
-        },
-        {
           "id": "admin-stats",
           "label": "Super-Admin statistiques",
           "route": "/fr/admin/stats",
@@ -957,6 +1310,24 @@
           "profile": "super-admin",
           "status": "captured",
           "file": "dashboard/admin-stats.png"
+        },
+        {
+          "id": "org-operations",
+          "label": "Opérations de l'organisation",
+          "route": "/fr/organizations/mairie-annecy/operations",
+          "area": "org-admin",
+          "profile": "org-admin",
+          "status": "captured",
+          "file": "dashboard/org-operations.png"
+        },
+        {
+          "id": "admin-operations",
+          "label": "Super-Admin opérations",
+          "route": "/fr/admin/operations",
+          "area": "super-admin",
+          "profile": "super-admin",
+          "status": "captured",
+          "file": "dashboard/admin-operations.png"
         }
       ]
     },
@@ -1000,6 +1371,33 @@
           "profile": "super-admin",
           "status": "captured",
           "file": "crm/admin-index.png"
+        },
+        {
+          "id": "org-contact",
+          "label": "Fiche contact CRM",
+          "route": "/fr/organizations/mairie-annecy/admin/crm/contacts/crm-ct-scenes",
+          "area": "org-admin",
+          "profile": "org-admin",
+          "status": "captured",
+          "file": "crm/org-contact.png"
+        },
+        {
+          "id": "admin-contacts",
+          "label": "Super-Admin contacts CRM",
+          "route": "/fr/admin/crm/contacts",
+          "area": "super-admin",
+          "profile": "super-admin",
+          "status": "captured",
+          "file": "crm/admin-contacts.png"
+        },
+        {
+          "id": "admin-companies",
+          "label": "Super-Admin entreprises CRM",
+          "route": "/fr/admin/crm/companies",
+          "area": "super-admin",
+          "profile": "super-admin",
+          "status": "captured",
+          "file": "crm/admin-companies.png"
         }
       ]
     },
@@ -1043,6 +1441,15 @@
           "profile": "super-admin",
           "status": "captured",
           "file": "sales/admin-fec.png"
+        },
+        {
+          "id": "org-detail",
+          "label": "Fiche facture de vente",
+          "route": "/fr/organizations/mairie-annecy/admin/sales/sale-mairie-001",
+          "area": "org-admin",
+          "profile": "org-admin",
+          "status": "captured",
+          "file": "sales/org-detail.png"
         }
       ]
     },
@@ -1086,6 +1493,24 @@
           "profile": "super-admin",
           "status": "captured",
           "file": "purchasing/admin-index.png"
+        },
+        {
+          "id": "org-receipts",
+          "label": "Réceptions des achats",
+          "route": "/fr/organizations/mairie-annecy/admin/purchasing/receipts",
+          "area": "org-admin",
+          "profile": "org-admin",
+          "status": "captured",
+          "file": "purchasing/org-receipts.png"
+        },
+        {
+          "id": "org-reorder",
+          "label": "Réapprovisionnement",
+          "route": "/fr/organizations/mairie-annecy/admin/purchasing/reorder",
+          "area": "org-admin",
+          "profile": "org-admin",
+          "status": "captured",
+          "file": "purchasing/org-reorder.png"
         }
       ]
     },
@@ -1120,6 +1545,24 @@
           "profile": "super-admin",
           "status": "captured",
           "file": "banking/admin-index.png"
+        },
+        {
+          "id": "org-ledger",
+          "label": "Grand livre bancaire",
+          "route": "/fr/organizations/mairie-annecy/admin/banking/ledger",
+          "area": "org-admin",
+          "profile": "org-admin",
+          "status": "captured",
+          "file": "banking/org-ledger.png"
+        },
+        {
+          "id": "org-reconciliations",
+          "label": "Rapprochements bancaires",
+          "route": "/fr/organizations/mairie-annecy/admin/banking/reconciliations",
+          "area": "org-admin",
+          "profile": "org-admin",
+          "status": "captured",
+          "file": "banking/org-reconciliations.png"
         }
       ]
     },
@@ -1188,6 +1631,33 @@
           "profile": "super-admin",
           "status": "captured",
           "file": "logistics/admin-index.png"
+        },
+        {
+          "id": "org-movements",
+          "label": "Mouvements de stock",
+          "route": "/fr/organizations/mairie-annecy/admin/logistics/movements",
+          "area": "org-admin",
+          "profile": "org-admin",
+          "status": "captured",
+          "file": "logistics/org-movements.png"
+        },
+        {
+          "id": "org-warehouses",
+          "label": "Entrepôts",
+          "route": "/fr/organizations/mairie-annecy/admin/logistics/warehouses",
+          "area": "org-admin",
+          "profile": "org-admin",
+          "status": "captured",
+          "file": "logistics/org-warehouses.png"
+        },
+        {
+          "id": "org-inventories",
+          "label": "Inventaires",
+          "route": "/fr/organizations/mairie-annecy/admin/logistics/inventories",
+          "area": "org-admin",
+          "profile": "org-admin",
+          "status": "captured",
+          "file": "logistics/org-inventories.png"
         }
       ]
     },
@@ -1204,6 +1674,15 @@
           "profile": "org-admin",
           "status": "captured",
           "file": "payments/org-index.png"
+        },
+        {
+          "id": "admin-index",
+          "label": "Super-Admin paiements",
+          "route": "/fr/admin/platform/payments",
+          "area": "super-admin",
+          "profile": "super-admin",
+          "status": "captured",
+          "file": "payments/admin-index.png"
         }
       ]
     },
@@ -1288,6 +1767,15 @@
           "profile": "super-admin",
           "status": "captured",
           "file": "sites/admin-site.png"
+        },
+        {
+          "id": "admin-detail",
+          "label": "Super-Admin : fiche site",
+          "route": "/fr/admin/platform/sites/site-default",
+          "area": "super-admin",
+          "profile": "super-admin",
+          "status": "captured",
+          "file": "sites/admin-detail.png"
         }
       ]
     },

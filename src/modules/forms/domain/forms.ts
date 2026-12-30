@@ -7,7 +7,7 @@
  */
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { FORMS_CSV, legacyCsv, legacyCsvCell } from '@/core/exports/legacy-csv';
-import { and, asc, count, desc, eq } from 'drizzle-orm';
+import { and, asc, count, desc, eq, or } from 'drizzle-orm';
 import { Clock, Effect, Schema } from 'effect';
 import { schema } from '@database/drizzle';
 import { FORM_STATUSES, FORM_SUBMISSION_STATUSES, type FormSettings, type FormSubmissionStatus } from '@database/schemas/forms.schema';
@@ -111,6 +111,17 @@ export const getForm = (siteId: string, idOrSlug: string) =>
     ),
     ([f]) => (f ? Effect.succeed(f) : Effect.fail(new NotFoundError({ entity: 'Form', id: idOrSlug }))),
   );
+
+/** Administration : priorité à l'identifiant textuel, y compris celui des données initiales. */
+export const getAdminForm = (siteId: string, idOrSlug: string) =>
+  Effect.gen(function* () {
+    const rows = yield* query('forms.admin.get', (db) =>
+      db.select().from(schema.forms).where(and(eq(schema.forms.siteId, siteId), or(eq(schema.forms.id, idOrSlug), eq(schema.forms.slug, idOrSlug)))),
+    );
+    const form = rows.find((r) => r.id === idOrSlug) ?? rows.find((r) => r.slug === idOrSlug);
+    if (!form) return yield* new NotFoundError({ entity: 'Form', id: idOrSlug });
+    return form;
+  });
 
 // ─── Anti-spam ───────────────────────────────────────────────────────
 

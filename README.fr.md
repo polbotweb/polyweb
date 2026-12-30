@@ -1218,6 +1218,7 @@ tenancy/
   legal.ts
   modules.ts
   personal.ts
+  public-scope.ts
   rls.ts
   schema.ts
   scope.ts
@@ -2326,6 +2327,7 @@ favicon.ico
 favicon.svg
 uploads/
   images/
+  media/
 ```
 
 ### Upload et traitement
@@ -2513,7 +2515,70 @@ Pipeline GitHub Actions sur chaque push/PR vers `main` :
 
 ### Galerie de captures d'écran par module
 
-Preuve vivante et bienveillante de l'interface : `pnpm screenshots:generate` capture chaque page déclarée dans `scripts/screenshots/manifest.ts` (front public, back-office de l'organisation Annecy, Super-Admin) dans [`docs/screenshots`](docs/screenshots/README.md), avec un index JSON. Les nouveaux modules créés par `pnpm module:new` reçoivent une ébauche `screenshots.ts`. Un job CI informatif régénère et synchronise la galerie sur `main` après le succès de la CI, et la publie en artefact privé sur les pull requests.
+Preuve vivante et bienveillante de l'interface : la [galerie par module](docs/screenshots/README.md) présente, en français, le front public (listes, catégories, fiches, pagination et défilement selon les modules), les fonctions associées (galerie, commentaires et avis du blog, avis des services...) ainsi que le back-office de l'organisation et le Super-Admin. Les images utilisent les données de démonstration de la Cité d'Annecy. Format : PNG optimisé, 1440×900 sur ordinateur et 390×844 pour les vues mobiles.
+
+<details>
+<summary>Générer, documenter et maintenir la galerie</summary>
+
+#### Démarrage
+
+Utilisez une base PostgreSQL locale dédiée à la démonstration, jamais une base de production. Installez les dépendances avec `pnpm install`, puis préparez la base et Chromium :
+
+```bash
+pnpm db:migrate
+pnpm db:infra
+pnpm db:seed
+pnpm exec playwright install chromium
+pnpm qa:report --screenshots
+pnpm screenshots:generate
+pnpm qa:report --screenshots --module=blog --skip-build
+SCREENSHOTS_PORT=4338 pnpm screenshots:generate --out=/tmp/polyweb-gallery --require-complete
+pnpm screenshots:generate --base-url=http://localhost:4338 --informational
+pnpm exec vitest run tests/unit/scripts/screenshots-gallery.test.ts tests/unit/scripts/new-module.test.ts
+```
+
+`pnpm qa:report --screenshots` est le point d'entrée des rapports. Sans cette option, `pnpm qa:report` se contente d'inclure le dernier rapport de captures disponible. La QA complète (`pnpm qa`) ajoute aussi la galerie de façon informative. Le rapport est écrit dans `tests/reports/screenshots-report.txt` et `tests/reports/screenshots-report.json`.
+
+#### Options
+
+- `--module=<id>` : régénère un seul module et conserve les captures des autres.
+- `--skip-build` : réutilise le build `dist/` existant ; sinon le générateur construit l'application.
+- `--base-url=<url>` : utilise un serveur déjà démarré sur la base de démonstration (ou variable `SCREENSHOTS_BASE_URL`).
+- `SCREENSHOTS_PORT` : port du serveur temporaire, 4337 par défaut. Un port occupé est refusé.
+- `--out=<dir>` : dossier de sortie, `docs/screenshots` par défaut.
+- `--summary=<file>` : écrit un résumé Markdown.
+- `--informational` : ne retourne pas d'erreur en cas de problème de génération.
+- `--require-complete` : conserve la galerie précédente si une page d'un module établi manque.
+- `SCREENSHOTS_DEMO_PASSWORD` : remplace le mot de passe par défaut des comptes du seed de démonstration.
+
+#### Profils
+
+- **Utilisateurs, clients et rédacteurs** : consultez l'index visuel pour découvrir les pages publiques, les sessions connectées et les interactions.
+- **Administrateurs d'organisation et Super-Admin** : les sections séparées de chaque module montrent les écrans accessibles à chaque rôle.
+- **Développeurs** : ajoutez ou modifiez les entrées de `scripts/screenshots/manifest.ts`. Chaque page définit un identifiant, un libellé, une route, un espace, un profil et, si nécessaire, des clics, survols, attentes ou défilements.
+- **Mainteneurs et auditeurs** : `docs/screenshots/index.json` répertorie chaque route, profil, état et fichier ; les différences Git permettent de vérifier les changements visuels.
+
+#### Nouveaux modules
+
+`pnpm module:new <nom>` crée `src/modules/<nom>/screenshots.ts`, avec la liste publique, la pagination, la catégorie si `--taxonomy` est utilisé, la fiche détaillée, le back-office organisation et le Super-Admin. Ce fichier est fusionné automatiquement. Adaptez les routes aux pages réellement enregistrées et retirez `stub: true` une fois le module actif.
+
+#### Vues publiques des organisations
+
+Les listes et fiches de la boutique, des événements, des cours et des formations acceptent `?org=<slug>` pour afficher uniquement les contenus publics d'une organisation, par exemple `/fr/events?org=mairie-annecy`. Sans ce paramètre, elles affichent le contenu global. Une organisation inconnue ou suspendue, ou un module désactivé, renvoie une réponse 404.
+
+#### CI et synchronisation
+
+Le workflow `.github/workflows/screenshots.yml` est uniquement informatif. Il ne s'exécute pas sur les PR brouillon. Sur une PR prête, il publie un artefact `screenshots-gallery` conservé sept jours, avec les mêmes droits de visibilité que le dépôt, et n'écrit rien dans les branches.
+
+Après une CI réussie d'un push sur `main`, un job de capture prépare une base isolée et régénère la galerie. Un job séparé, seul autorisé à écrire, remplace uniquement `docs/screenshots`. Il vérifie la protection et les règles de `main`, abandonne si `main` a avancé et pousse un commit `[skip ci]` sans forcer. Si la branche est protégée, aucune protection n'est contournée : synchronisez alors les images par une PR.
+
+#### Sécurité, performance et dépannage
+
+Utilisez exclusivement des données de démonstration : les captures sont versionnées. Les images sont écrites dans un dossier temporaire puis publiées à la fin ; une interruption conserve la galerie précédente. Les redirections inattendues et les pages en erreur sont signalées comme indisponibles au lieu d'être présentées comme des captures valides. Les illustrations absentes des médias de démonstration sont créées temporairement puis supprimées. Les identifiants de fichiers restent stables pour faciliter la revue.
+
+Si une connexion échoue, vérifiez que le seed est présent et que le serveur utilise la bonne base. Si le port est occupé, choisissez un autre `SCREENSHOTS_PORT`. Pour une page introuvable, consultez le rapport et corrigez la route ou les données de démonstration. Après un ajout de page, relancez la génération, contrôlez les images et commitez `docs/screenshots` avec la fonctionnalité. Générez ce README avec `pnpm readme:generate`.
+
+</details>
 
 ### Commandes
 

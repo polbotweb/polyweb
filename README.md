@@ -1212,6 +1212,7 @@ tenancy/
   legal.ts
   modules.ts
   personal.ts
+  public-scope.ts
   rls.ts
   schema.ts
   scope.ts
@@ -2320,6 +2321,7 @@ favicon.ico
 favicon.svg
 uploads/
   images/
+  media/
 ```
 
 ### Upload & Processing
@@ -2507,7 +2509,70 @@ GitHub Actions pipeline on every push/PR to `main`:
 
 ### Screenshots gallery per module
 
-Living, benevolent proof of the UI: `pnpm screenshots:generate` captures every page declared in `scripts/screenshots/manifest.ts` (public front, Annecy organisation back-office, Super-Admin) into [`docs/screenshots`](docs/screenshots/README.md), with a JSON index. New modules created with `pnpm module:new` get a `screenshots.ts` stub. An informational CI job regenerates and syncs the gallery on `main` after CI passes, and uploads it as a private artifact on pull requests.
+Living, benevolent proof of the UI: the [gallery per module](docs/screenshots/README.md) shows, in French, the public front (lists, categories, detail pages, pagination and scrolling depending on the module), related features (blog galleries, comments and reviews, service reviews...) as well as the organisation back-office and Super-Admin. Images use the City of Annecy demo data. Format: optimised PNG, 1440×900 on desktop and 390×844 for mobile views.
+
+<details>
+<summary>Generate, document and maintain the gallery</summary>
+
+#### Getting started
+
+Use a local PostgreSQL database dedicated to demonstration, never a production database. Install dependencies with `pnpm install`, then prepare the database and Chromium:
+
+```bash
+pnpm db:migrate
+pnpm db:infra
+pnpm db:seed
+pnpm exec playwright install chromium
+pnpm qa:report --screenshots
+pnpm screenshots:generate
+pnpm qa:report --screenshots --module=blog --skip-build
+SCREENSHOTS_PORT=4338 pnpm screenshots:generate --out=/tmp/polyweb-gallery --require-complete
+pnpm screenshots:generate --base-url=http://localhost:4338 --informational
+pnpm exec vitest run tests/unit/scripts/screenshots-gallery.test.ts tests/unit/scripts/new-module.test.ts
+```
+
+`pnpm qa:report --screenshots` is the entry point through the reports script. Without this option, `pnpm qa:report` only includes the latest available screenshot report. The full QA also adds the gallery in informational mode. The report is written to `tests/reports/screenshots-report.txt` and `tests/reports/screenshots-report.json`.
+
+#### Options
+
+- `--module=<id>`: regenerates a single module and keeps the other modules' screenshots.
+- `--skip-build`: reuses the existing `dist/` build; otherwise the generator builds the application.
+- `--base-url=<url>`: uses an already running server connected to the demo database (or `SCREENSHOTS_BASE_URL` variable).
+- `SCREENSHOTS_PORT`: port of the temporary server, 4337 by default. An occupied port is refused.
+- `--out=<dir>`: output directory, `docs/screenshots` by default.
+- `--summary=<file>`: writes a Markdown summary.
+- `--informational`: does not return an error if generation encounters a problem.
+- `--require-complete`: keeps the previous gallery if a page of an established module is missing.
+- `SCREENSHOTS_DEMO_PASSWORD`: overrides the default password of the demo seed accounts.
+
+#### Profiles
+
+- **Users, customers and editors**: browse the visual index to discover public pages, signed-in views and interactions.
+- **Organisation administrators and Super-Admin**: separate sections for each module show the screens available to each role.
+- **Developers**: add or edit entries in `scripts/screenshots/manifest.ts`. Each page defines an identifier, a label, a route, an area, a profile and, when needed, clicks, hovers, waits or scrolling.
+- **Maintainers and auditors**: `docs/screenshots/index.json` lists every route, profile, status and file; Git diffs make visual changes auditable.
+
+#### New modules
+
+`pnpm module:new <name>` creates `src/modules/<name>/screenshots.ts`, with the public list, pagination, category when `--taxonomy` is used, detail page, organisation back-office and Super-Admin. This file is merged automatically. Adapt the routes to the pages actually registered and remove `stub: true` once the module is active.
+
+#### Public organisation views
+
+Shop, event, course and training lists and detail pages accept `?org=<slug>` to show only one organisation's public content, for example `/fr/events?org=mairie-annecy`. Without this parameter, they show global content. An unknown or suspended organisation, or a disabled module, returns 404.
+
+#### CI and synchronisation
+
+The `.github/workflows/screenshots.yml` workflow is informational only. It does not run on draft PRs. On a ready PR, it uploads a `screenshots-gallery` artifact retained for seven days, with the same visibility as the repository, and writes nothing to branches.
+
+After a successful CI run for a push to `main`, a capture job prepares an isolated database and regenerates the gallery. A separate job, the only one allowed to write, replaces only `docs/screenshots`. It checks `main` protection and rules, stops if `main` has advanced, and pushes a `[skip ci]` commit without forcing. If the branch is protected, no protection is bypassed: synchronise the images through a PR instead.
+
+#### Security, performance and troubleshooting
+
+Use demo data only: screenshots are versioned. Images are written to a temporary directory and published at the end; an interruption keeps the previous gallery. Unexpected redirects and error pages are reported as unavailable instead of being presented as valid screenshots. Missing demo media illustrations are created temporarily and then removed. File names remain stable to make reviews easier.
+
+If sign-in fails, check that the seed is present and that the server uses the correct database. If the port is occupied, choose another `SCREENSHOTS_PORT`. For a missing page, read the report and fix the route or demo data. After adding a page, regenerate, check the images and commit `docs/screenshots` with the feature. Generate this README with `pnpm readme:generate`.
+
+</details>
 
 ### Commands
 

@@ -7,6 +7,7 @@
  * fichier `src/modules/<module>/screenshots.ts` (ébauche) fusionné automatiquement.
  */
 import { existsSync, readdirSync } from 'node:fs';
+import { Effect } from 'effect';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -29,6 +30,8 @@ export interface ScreenshotPage {
   readonly interactions?: readonly ScreenshotInteraction[];
   readonly fullPage?: boolean;
   readonly mobile?: boolean;
+  /** Découvre la première fiche ou catégorie liée depuis une liste (nouveaux modules). */
+  readonly discover?: { readonly from: string; readonly prefix: string; readonly depth?: number };
   /** Sélecteurs supplémentaires masqués (données volatiles). */
   readonly hide?: readonly string[];
 }
@@ -55,7 +58,7 @@ const orgRoot = (id: string, label: string, path: string): ScreenshotPage =>
 const admin = (id: string, label: string, path: string, extra: Partial<ScreenshotPage> = {}): ScreenshotPage =>
   ({ id: `admin-${id}`, label, route: path.startsWith('/') ? path : `/fr/admin${path ? `/${path}` : ''}`, area: 'super-admin', profile: 'super-admin', ...extra });
 
-export const screenshotManifest: readonly ScreenshotModule[] = [
+const baseManifest: readonly ScreenshotModule[] = [
   {
     module: 'core', label: 'Socle : accueil, authentification, site public d\'organisation',
     pages: [
@@ -85,10 +88,10 @@ export const screenshotManifest: readonly ScreenshotModule[] = [
       front('pagination', 'Liste des articles, page 2', '/fr/blog?page=2'),
       front('category', 'Catégorie', '/fr/blog/experiences-annecy'),
       front('detail', 'Article (commentaires, avis, réactions)', '/fr/blog/experiences-annecy/week-end-annecy', { fullPage: false }),
-      front('detail-comments', 'Article : section commentaires', '/fr/blog/experiences-annecy/week-end-annecy', { interactions: [{ kind: 'scroll', selector: '#comments, [data-comments], [id*="comment"]' }] }),
+      front('detail-comments', 'Article : section commentaires', '/fr/blog/experiences-annecy/week-end-annecy', { interactions: [{ kind: 'scroll', selector: '#comments-section' }] }),
       member('detail-connected', 'Article vu par un lecteur connecté', '/fr/blog/experiences-annecy/week-end-annecy', { fullPage: false }),
       front('tag', 'Étiquette', '/fr/blog/tags/lac-annecy'),
-      front('org-blog', 'Blog de l\'organisation', '/fr/mairie-annecy/blog'),
+      front('org-blog', 'Blog de l\'organisation', '/fr/annecy-tourisme/blog'),
       org('index', 'Back-office blog', 'blog'),
       org('new', 'Nouvel article', 'blog/new'),
       admin('index', 'Super-Admin blog', 'blog'),
@@ -99,7 +102,7 @@ export const screenshotManifest: readonly ScreenshotModule[] = [
     pages: [
       front('index', 'Liste des services', '/fr/services'),
       front('pagination', 'Liste des services, page 2', '/fr/services?page=2'),
-      front('category-detail', 'Service dans sa catégorie', '/fr/services/category/experiences/visite-privee-lac-annecy', { fullPage: false }),
+      front('category-detail', 'Catégorie de services', '/fr/services/category/experiences'),
       front('search', 'Recherche de services', '/fr/services?search=lac'),
       front('detail', 'Fiche service', '/fr/services/category/experiences/visite-privee-lac-annecy', { fullPage: false }),
       org('index', 'Back-office services', 'services'),
@@ -109,15 +112,15 @@ export const screenshotManifest: readonly ScreenshotModule[] = [
   {
     module: 'events', label: 'Événements',
     pages: [
-      front('index', 'Agenda', '/fr/events'),
-      front('detail', 'Fiche événement', '/fr/events/fete-citoyenne-du-lac', { fullPage: false }),
+      front('index', 'Agenda', '/fr/events?org=mairie-annecy'),
+      front('detail', 'Fiche événement', '/fr/events/fete-citoyenne-du-lac?org=mairie-annecy', { fullPage: false }),
       org('index', 'Back-office événements', 'events'),
     ],
   },
   {
     module: 'bookings', label: 'Réservations',
     pages: [
-      front('index', 'Réservations publiques', '/fr/bookings'),
+      front('index', 'Réservations publiques', '/fr/mairie-annecy/bookings'),
       member('account', 'Mes réservations', '/fr/account'),
       org('index', 'Back-office réservations', 'bookings'),
       org('new', 'Nouvelle réservation', 'bookings/new'),
@@ -128,9 +131,9 @@ export const screenshotManifest: readonly ScreenshotModule[] = [
   {
     module: 'shop', label: 'Boutique',
     pages: [
-      front('index', 'Boutique', '/fr/shop'),
-      front('pagination', 'Boutique, page 2', '/fr/shop?page=2'),
-      front('detail', 'Fiche produit', '/fr/shop/pain-campagne-levain-meythet', { fullPage: false }),
+      front('index', 'Boutique', '/fr/shop?org=perso-boulangerie-meythet'),
+      front('pagination', 'Boutique, page 2', '/fr/shop?org=perso-boulangerie-meythet&page=2'),
+      front('detail', 'Fiche produit', '/fr/shop/pain-campagne-levain-meythet?org=perso-boulangerie-meythet', { fullPage: false }),
       front('cart', 'Panier', '/fr/shop/cart'),
       org('index', 'Back-office boutique', 'shop'),
       admin('orders', 'Super-Admin commandes', 'orders'),
@@ -140,16 +143,16 @@ export const screenshotManifest: readonly ScreenshotModule[] = [
   {
     module: 'courses', label: 'Cours',
     pages: [
-      front('index', 'Cours', '/fr/courses'),
-      front('detail', 'Fiche cours', '/fr/courses/initiation-voile-lac-annecy', { fullPage: false }),
+      front('index', 'Cours', '/fr/courses?org=atelier-numerique-cran-gevrier'),
+      front('detail', 'Fiche cours', '/fr/courses/atelier-numerique-citoyen-cran-gevrier?org=atelier-numerique-cran-gevrier', { fullPage: false }),
       org('index', 'Back-office cours', 'courses'),
     ],
   },
   {
     module: 'formations', label: 'Formations',
     pages: [
-      front('index', 'Formations', '/fr/formations'),
-      front('detail', 'Fiche formation', '/fr/formations/gestes-qui-sauvent-annecy', { fullPage: false }),
+      front('index', 'Formations', '/fr/formations?org=mairie-annecy'),
+      front('detail', 'Fiche formation', '/fr/formations/gestes-qui-sauvent-annecy?org=mairie-annecy', { fullPage: false }),
       org('index', 'Back-office formations', 'formations'),
     ],
   },
@@ -310,6 +313,101 @@ export const screenshotManifest: readonly ScreenshotModule[] = [
   ] },
 ];
 
+
+/** Pages complémentaires et fonctionnalités associées, séparées par espace. */
+const additionalPages: Readonly<Record<string, readonly ScreenshotPage[]>> = {
+  core: [
+    front('legal', 'Mentions légales', '/fr/mentions-legales'),
+    front('org-site-privacy', 'Confidentialité du site de la Mairie', '/fr/o/mairie-annecy/politique-confidentialite'),
+    orgRoot('settings', 'Paramètres de l\'organisation', 'settings'),
+    orgRoot('audit', 'Journal d\'audit de l\'organisation', 'audit'),
+    org('legal', 'Profil légal de l\'organisation', 'legal'),
+    org('media', 'Médiathèque de l\'organisation', 'media'),
+    admin('theme', 'Super-Admin thèmes', 'theme'),
+    admin('navigation', 'Super-Admin navigation', 'navigation'),
+    admin('media', 'Super-Admin médiathèque', 'media'),
+    admin('audit', 'Super-Admin journal d\'audit', 'audit'),
+  ],
+  blog: [
+    front('detail-gallery', 'Article : galerie de photos', '/fr/blog/experiences-annecy/week-end-annecy', { interactions: [{ kind: 'scroll', selector: '#blog-galleries' }] }),
+    front('detail-reviews', 'Article : avis des lecteurs', '/fr/blog/experiences-annecy/week-end-annecy', { interactions: [{ kind: 'scroll', selector: '#reviews-section' }] }),
+    member('detail-review-form', 'Article : rédiger un avis', '/fr/blog/experiences-annecy/week-end-annecy', { interactions: [{ kind: 'scroll', selector: '#reviews-section' }] }),
+    front('search', 'Recherche dans le blog', '/fr/blog?q=annecy'),
+    front('category-pagination', 'Catégorie du blog, page 2', '/fr/blog/experiences-annecy?page=2'),
+    front('org-category', 'Blog de l\'organisation : catégorie', '/fr/annecy-tourisme/blog/guides-pratiques'),
+    front('org-detail', 'Blog de l\'organisation : article', '/fr/annecy-tourisme/blog/guides-pratiques/annecy-hiver'),
+    admin('edit', 'Super-Admin : modifier un article', 'blog/e5000000-0000-0000-0000-000000000001/edit'),
+    admin('new', 'Super-Admin : nouvel article', 'blog/new'),
+    front('mobile', 'Blog (mobile)', '/fr/blog', { mobile: true }),
+  ],
+  services: [
+    front('detail-reviews', 'Service : avis', '/fr/services/category/experiences/visite-privee-lac-annecy', { interactions: [{ kind: 'scroll', selector: '#service-reviews-title' }] }),
+    front('detail-comments', 'Service : commentaires', '/fr/services/category/experiences/visite-privee-lac-annecy', { interactions: [{ kind: 'scroll', selector: '#service-comments-title' }] }),
+    front('org-services', 'Services de l\'Office de Tourisme', '/fr/annecy-tourisme/services'),
+    admin('new', 'Super-Admin : nouveau service', 'services/new'),
+    admin('edit', 'Super-Admin : modifier un service', 'services/90000000-0000-0000-0000-000000000001/edit'),
+  ],
+  bookings: [
+    front('resource', 'Réserver une salle municipale', '/fr/mairie-annecy/bookings/SALLE-PLAMY'),
+    admin('resources', 'Super-Admin ressources réservables', 'bookings/resources'),
+  ],
+  shop: [
+    front('other-shop', 'Boutique de la fromagerie', '/fr/shop?org=fromagerie-alpages-pringy'),
+  ],
+  classifieds: [
+    member('new', 'Déposer une annonce', '/fr/classifieds/new'),
+    member('saved-searches', 'Recherches enregistrées', '/fr/classifieds/saved-searches'),
+    front('category-pagination', 'Catégorie d\'annonces, page 2', '/fr/classifieds/c/velos-mobilite?page=2'),
+    admin('ads', 'Super-Admin gestion des annonces', 'classifieds/ads'),
+    admin('categories', 'Super-Admin catégories d\'annonces', 'classifieds/categories'),
+    admin('attributes', 'Super-Admin attributs des annonces', 'classifieds/attributes'),
+  ],
+  forums: [
+    front('category', 'Catégorie du forum', '/fr/forums/forum-citoyen-annecy?category=vie-de-quartier'),
+    member('new', 'Nouveau sujet de discussion', '/fr/forums/forum-citoyen-annecy/new'),
+  ],
+  forms: [
+    admin('detail', 'Super-Admin : fiche formulaire', 'platform/forms/form-annecy-salle'),
+    admin('submissions', 'Super-Admin : réponses au formulaire', 'platform/forms/form-annecy-salle/submissions'),
+  ],
+  content: [admin('pages', 'Super-Admin pages', 'pages')],
+  search: [
+    orgRoot('settings', 'Paramètres de recherche de l\'organisation', 'search-settings'),
+    admin('settings', 'Super-Admin paramètres de recherche', 'settings/search'),
+  ],
+  privacy: [org('withdrawals', 'Rétractations de l\'organisation', 'withdrawals')],
+  dashboard: [
+    orgRoot('operations', 'Opérations de l\'organisation', 'operations'),
+    admin('operations', 'Super-Admin opérations', 'operations'),
+  ],
+  crm: [
+    org('contact', 'Fiche contact CRM', 'crm/contacts/crm-ct-scenes'),
+    admin('contacts', 'Super-Admin contacts CRM', 'crm/contacts'),
+    admin('companies', 'Super-Admin entreprises CRM', 'crm/companies'),
+  ],
+  sales: [org('detail', 'Fiche facture de vente', 'sales/sale-mairie-001')],
+  purchasing: [
+    org('receipts', 'Réceptions des achats', 'purchasing/receipts'),
+    org('reorder', 'Réapprovisionnement', 'purchasing/reorder'),
+  ],
+  banking: [
+    org('ledger', 'Grand livre bancaire', 'banking/ledger'),
+    org('reconciliations', 'Rapprochements bancaires', 'banking/reconciliations'),
+  ],
+  logistics: [
+    org('movements', 'Mouvements de stock', 'logistics/movements'),
+    org('warehouses', 'Entrepôts', 'logistics/warehouses'),
+    org('inventories', 'Inventaires', 'logistics/inventories'),
+  ],
+  payments: [admin('index', 'Super-Admin paiements', 'platform/payments')],
+  sites: [admin('detail', 'Super-Admin : fiche site', 'platform/sites/site-default')],
+};
+
+export const screenshotManifest: readonly ScreenshotModule[] = baseManifest.map((mod) => ({
+  ...mod,
+  pages: [...mod.pages, ...(additionalPages[mod.module] ?? [])],
+}));
+
 const ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const AREAS: readonly string[] = ['front', 'org-admin', 'super-admin'];
 const PROFILES: readonly string[] = ['anonymous', 'member', 'org-admin', 'super-admin'];
@@ -330,6 +428,7 @@ export function validateManifest(modules: readonly ScreenshotModule[]): string[]
       if (seenPages.has(page.id)) errors.push(`${where} : page en double`);
       seenPages.add(page.id);
       if (!page.label) errors.push(`${where} : libellé manquant`);
+      if (page.route.startsWith('//') || page.route.includes('..')) errors.push(`${where} : route non locale ou non sûre`);
       if (!page.route.startsWith('/')) errors.push(`${where} : route "${page.route}" doit commencer par /`);
       if (!AREAS.includes(page.area)) errors.push(`${where} : espace inconnu "${page.area}"`);
       if (!PROFILES.includes(page.profile)) errors.push(`${where} : profil inconnu "${page.profile}"`);
@@ -351,9 +450,20 @@ export async function loadManifest(modulesDir = join(process.cwd(), 'src', 'modu
     const loaded = (await import(pathToFileURL(file).href)) as { default?: ScreenshotModule };
     const decl = loaded.default;
     if (!decl || !Array.isArray(decl.pages)) continue;
+    if (decl.module !== entry.name) throw new Error(`${file} : le module déclaré doit être "${entry.name}"`);
     const existing = merged.findIndex((m) => m.module === decl.module);
     if (existing === -1) merged.push(decl);
-    else if (decl.pages.length > 0 && merged[existing].stub) merged[existing] = decl;
+    else {
+      const central = merged[existing];
+      const ids = new Set(central.pages.map((p) => p.id));
+      const duplicates = decl.pages.filter((p) => ids.has(p.id));
+      if (duplicates.length) throw new Error(`${decl.module} : page en double (${duplicates.map((p) => p.id).join(', ')})`);
+      merged[existing] = { ...central, pages: [...central.pages, ...decl.pages] };
+    }
   }
   return merged;
 }
+
+/** Version Effect du chargement du manifeste. */
+export const loadManifestEffect = (modulesDir?: string) =>
+  Effect.tryPromise({ try: () => loadManifest(modulesDir), catch: (cause) => cause });

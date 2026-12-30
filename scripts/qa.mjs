@@ -76,6 +76,8 @@ if (!offline) {
   e2eCode = run('pnpm test:e2e');
   run('pnpm test:e2e:report'); // ALWAYS regenerate playwright-report.txt
   run('pnpm a11y'); // regenerates pa11y + lighthouse reports
+  // Galerie informative : n'influence jamais le verdict de la QA.
+  run('pnpm screenshots:generate --skip-build --informational --require-complete');
 }
 
 // ── 4) Global aggregated report ──────────────────────────────────────
