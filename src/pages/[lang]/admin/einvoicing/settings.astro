@@ -11,6 +11,7 @@ if ("redirect" in result) return result.redirect;
 const { locale, authT, organizationId, adminBase } = result;
 const t = getEInvoicingTranslations(locale);
 const s = await Effect.runPromise(einvoiceSettingsService.get(organizationId));
+const ex = s.vatExemptionOverrides ?? {};
 ---
 <EInvoicingPage
   locale={locale}
@@ -165,6 +166,46 @@ const s = await Effect.runPromise(einvoiceSettingsService.get(organizationId));
       <label class="flex flex-col gap-1 text-sm sm:col-span-2">
         <span>{t.fields.ppfDirectoryUrl}</span>
         <input type="url" name="ppfDirectoryUrl" value={s.ppfDirectoryUrl ?? ""} placeholder="https://annuaire.ppf.gouv.fr/api/v1" class="min-h-11 rounded-md border bg-background px-3 py-2" />
+      </label>
+    </fieldset>
+
+    <fieldset class="grid gap-4 rounded-md border p-4 sm:grid-cols-2">
+      <legend class="px-2 text-sm font-semibold">{t.fields.vatExemptionsLegend}</legend>
+      <p class="text-xs text-muted-foreground sm:col-span-2">{t.fields.vatExemptionsHint}</p>
+
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.fields.exemptCategoryE} ({t.fields.vatexCode})</span>
+        <select name="exemptCode_E" class="min-h-11 rounded-md border bg-background px-3 py-2">
+          <option value="" selected={!ex.E?.code}>Auto (profil légal)</option>
+          <option value="VATEX-FR-FRANCHISE" selected={ex.E?.code === "VATEX-FR-FRANCHISE"}>VATEX-FR-FRANCHISE (art. 293 B)</option>
+          <option value="VATEX-FR-CGI261-7" selected={ex.E?.code === "VATEX-FR-CGI261-7"}>VATEX-FR-CGI261-7 (collectivités / utilité générale)</option>
+          <option value="VATEX-FR-CGI261-4" selected={ex.E?.code === "VATEX-FR-CGI261-4"}>VATEX-FR-CGI261-4 (enseignement / santé)</option>
+          <option value="VATEX-FR-CGI261-1" selected={ex.E?.code === "VATEX-FR-CGI261-1"}>VATEX-FR-CGI261-1 (art. 261-1 CGI)</option>
+          <option value="VATEX-FR-CGI261D-1" selected={ex.E?.code === "VATEX-FR-CGI261D-1"}>VATEX-FR-CGI261D-1 (locations art. 261 D)</option>
+          <option value="VATEX-FR-CGI275" selected={ex.E?.code === "VATEX-FR-CGI275"}>VATEX-FR-CGI275 (achats en franchise)</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.fields.exemptCategoryE} ({t.fields.exemptionMention})</span>
+        <input type="text" name="exemptText_E" value={ex.E?.text ?? ""} placeholder="TVA non applicable, art. 293 B du CGI" class="min-h-11 rounded-md border bg-background px-3 py-2" />
+      </label>
+
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.fields.exemptCategoryK} ({t.fields.exemptionMention})</span>
+        <input type="text" name="exemptText_K" value={ex.K?.text ?? ""} placeholder="Exonération de TVA, art. 262 ter I du CGI" class="min-h-11 rounded-md border bg-background px-3 py-2" />
+      </label>
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.fields.exemptCategoryG} ({t.fields.exemptionMention})</span>
+        <input type="text" name="exemptText_G" value={ex.G?.text ?? ""} placeholder="Exonération de TVA, art. 262 I du CGI" class="min-h-11 rounded-md border bg-background px-3 py-2" />
+      </label>
+
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.fields.exemptCategoryAE} ({t.fields.exemptionMention})</span>
+        <input type="text" name="exemptText_AE" value={ex.AE?.text ?? ""} placeholder="Autoliquidation de la TVA par le preneur (art. 283-2 du CGI)" class="min-h-11 rounded-md border bg-background px-3 py-2" />
+      </label>
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.fields.exemptCategoryO} ({t.fields.exemptionMention})</span>
+        <input type="text" name="exemptText_O" value={ex.O?.text ?? ""} placeholder="Non soumis à la TVA (opération hors champ)" class="min-h-11 rounded-md border bg-background px-3 py-2" />
       </label>
     </fieldset>
 

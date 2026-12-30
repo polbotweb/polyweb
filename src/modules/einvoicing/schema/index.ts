@@ -18,6 +18,7 @@ import {
   PA_AUTH_TYPES,
   PA_ENVIRONMENTS,
   PDP_PRESETS,
+  type OrgVatExemptionOverrides,
 } from "@/core/einvoice";
 
 export const EINVOICE_DIRECTIONS = ["outbound", "inbound"] as const;
@@ -56,6 +57,8 @@ export const einvoiceSettings = pgTable("einvoice_settings", {
   peppolParticipantId: text("peppol_participant_id"),
   ppfRoutingCode: text("ppf_routing_code"),
   ppfDirectoryUrl: text("ppf_directory_url"),
+  /** Surcharges de codes VATEX et mentions d'exonération TVA par catégorie (E, K, G, AE, O). */
+  vatExemptionOverrides: jsonb("vat_exemption_overrides").$type<OrgVatExemptionOverrides>().default({}).notNull(),
   updatedBy: text("updated_by").references(() => user.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().$onUpdate(() => new Date()).notNull(),

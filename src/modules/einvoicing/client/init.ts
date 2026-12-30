@@ -167,6 +167,13 @@ export function initEInvoicing(): void {
       chorusServiceCode: String(fd.get("chorusServiceCode") ?? "").trim() || null,
       peppolParticipantId: String(fd.get("peppolParticipantId") ?? "").trim() || null,
       ppfDirectoryUrl: String(fd.get("ppfDirectoryUrl") ?? "").trim() || null,
+      vatExemptionOverrides: {
+        E: { code: str("exemptCode_E") ?? null, text: str("exemptText_E") ?? null },
+        K: { text: str("exemptText_K") ?? null },
+        G: { text: str("exemptText_G") ?? null },
+        AE: { text: str("exemptText_AE") ?? null },
+        O: { text: str("exemptText_O") ?? null },
+      },
     });
     if (error) say(error.message, true);
     else say(settingsForm.dataset.savedLabel ?? "Réglages enregistrés");

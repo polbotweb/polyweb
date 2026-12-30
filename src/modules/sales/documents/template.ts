@@ -6,6 +6,7 @@
 import type { Locale } from "@i18n/config";
 import { escapeHtml as e, printDocument } from "@/core/documents";
 import { formatMoney, isCurrencyCode } from "@/core/money";
+import { sellerRegimeExemption, type OrgVatExemptionOverrides } from "@/core/einvoice";
 import { legalMention, type TaxMention } from "@/modules/tax/domain/rules";
 import { amountDue } from "../domain/payments";
 import type { SellerProfile } from "../domain/seller-profile";
@@ -68,6 +69,7 @@ export interface SalesPrintOptions {
   readonly seller?: SellerProfile | null;
   /** CSS du thème actif (variables de couleur) — les `url()` distantes sont retirées. */
   readonly themeCss?: string;
+  readonly exemptionOverrides?: OrgVatExemptionOverrides | null;
 }
 
 const MENTION_KEYS = new Set<string>(["reverse-charge-services", "intra-eu-goods-exempt", "export-exempt"] satisfies TaxMention[]);
@@ -78,7 +80,7 @@ const decimal = (value: string, locale: Locale) => new Intl.NumberFormat(locale,
 export const salesPdfFilename = (doc: Pick<PrintableSalesDocument, "kind" | "number">) =>
   `${doc.kind}-${(doc.number ?? "draft").replace(/[^A-Za-z0-9._-]+/g, "_")}.pdf`;
 
-export function renderSalesDocumentHtml(doc: PrintableSalesDocument, { locale, sellerName, seller, themeCss }: SalesPrintOptions): string {
+export function renderSalesDocumentHtml(doc: PrintableSalesDocument, { locale, sellerName, seller, themeCss, exemptionOverrides }: SalesPrintOptions): string {
   const t = getSalesTranslations(locale);
   const money = (minor: number) => e(isCurrencyCode(doc.currency) ? formatMoney({ amountMinor: minor, currency: doc.currency }, locale) : `${minor} ${doc.currency}`);
   const heading = `${t.kinds[doc.kind]} ${doc.number ?? t.admin.draftNumber}`;
@@ -91,7 +93,8 @@ export function renderSalesDocumentHtml(doc: PrintableSalesDocument, { locale, s
     ? `<div><strong>${e(seller.legalName)}</strong>${[seller.addressLine1, seller.addressLine2, [seller.postcode, seller.city].filter(Boolean).join(" "), seller.country].filter(Boolean).map((part) => `<br>${e(part as string)}`).join("")}${seller.vatNumber ? `<br>${e(t.seller.vatNumber)} : ${e(seller.vatNumber)}` : ""}${seller.legalId ? `<br>${e(t.seller.legalId)} : ${e(seller.legalId)}` : ""}${isInvoice && seller.iban ? `<br>${e(t.seller.iban)} : ${e(seller.iban)}${seller.bic ? ` — ${e(t.seller.bic)} : ${e(seller.bic)}` : ""}` : ""}</div>`
     : sellerName ? `<div><strong>${e(sellerName)}</strong></div>` : "";
   const b2b = B2B_2026_LABELS[locale] ?? B2B_2026_LABELS.fr;
-  const mention = doc.taxMention && MENTION_KEYS.has(doc.taxMention) ? legalMention(doc.taxMention as TaxMention, locale) : doc.taxMention;
+  const fallbackRegimeMention = !doc.taxMention && doc.taxMinor === 0 ? sellerRegimeExemption(seller?.vatRegime, locale, exemptionOverrides)?.text ?? null : null;
+  const mention = doc.taxMention && MENTION_KEYS.has(doc.taxMention) ? legalMention(doc.taxMention as TaxMention, locale) : (doc.taxMention || fallbackRegimeMention);
   const operationLabel = doc.operationNature ? b2b.natures[doc.operationNature] : null;
   const body = `
 <header class="accent grid"><div><h1>${e(heading)}</h1><p class="muted">${e(doc.title)}</p></div>${issuer}</header>

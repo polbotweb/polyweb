@@ -94,17 +94,23 @@ export const validateEInvoice = (invoice: EInvoice): Effect.Effect<EInvoiceTotal
       if (!(VAT_CATEGORY_CODES as readonly string[]).includes(line.vatCategory)) return yield* fail("BR-CO-04", `${at}.vatCategory`);
       if (!DECIMAL.test(line.vatRatePercent) || Number(line.vatRatePercent) > 100) return yield* fail("BR-CO-04", `${at}.vatRatePercent`);
       const zero = Number(line.vatRatePercent) === 0;
-      if (ZERO_RATE.has(line.vatCategory) && !zero) return yield* fail(`BR-${line.vatCategory}-05`, `${at}.vatRatePercent`);
+      if (ZERO_RATE.has(line.vatCategory) && !zero) return yield* fail(`BR-${line.vatCategory === "K" ? "IC" : line.vatCategory}-05`, `${at}.vatRatePercent`);
       if (line.vatCategory === "S" && zero) return yield* fail("BR-S-05", `${at}.vatRatePercent`);
     }
 
     const categories = new Set(invoice.lines.map((line) => line.vatCategory));
     const sellerVat = Boolean(invoice.seller.vatId?.trim());
+    const sellerTaxReg = Boolean(invoice.seller.taxRegistrationId?.trim());
     const buyerVat = Boolean(invoice.buyer.vatId?.trim());
     for (const category of categories) {
-      if (["S", "Z", "E", "AE", "K", "G"].includes(category) && !sellerVat) return yield* fail(`BR-${category === "K" ? "IC" : category}-02`, "seller.vatId");
+      // EN 16931 BR-S-02 / BR-Z-02 / BR-E-02 / BR-AE-02 : BT-31 (vatId) OU BT-32 (taxRegistrationId, ex. SIREN en franchise art. 293 B).
+      if (["S", "Z", "E", "AE"].includes(category) && !sellerVat && !sellerTaxReg) return yield* fail(`BR-${category}-02`, "seller.vatId|seller.taxRegistrationId");
+      // EN 16931 BR-IC-02 (K) et BR-G-02 (G) : BT-31 (vatId) obligatoire côté vendeur.
+      if ((category === "K" || category === "G") && !sellerVat) return yield* fail(`BR-${category === "K" ? "IC" : category}-02`, "seller.vatId");
       if ((category === "AE" || category === "K") && !buyerVat) return yield* fail(`BR-${category === "K" ? "IC" : category}-02`, "buyer.vatId");
+      // EN 16931 BR-O-02 : ni BT-31 ni BT-48 en catégorie O (hors champ TVA).
       if (category === "O" && sellerVat) return yield* fail("BR-O-02", "seller.vatId");
+      if (category === "O" && buyerVat) return yield* fail("BR-O-02", "buyer.vatId");
       const reason = invoice.exemptionReasons?.[category];
       if (NEEDS_REASON.has(category) && !reason?.text?.trim() && !reason?.code?.trim()) return yield* fail(`BR-${category === "K" ? "IC" : category}-10`, `exemptionReasons.${category}`);
     }

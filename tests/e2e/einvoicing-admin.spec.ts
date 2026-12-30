@@ -49,6 +49,8 @@ test.describe("Facturation électronique — Back-office organisation, supervisi
       "/fr/organizations/librairie-arcades-sainte-claire/admin/einvoicing/ereporting",
       "/fr/organizations/librairie-arcades-sainte-claire/admin/einvoicing/directory",
       "/fr/organizations/librairie-arcades-sainte-claire/admin/einvoicing/settings",
+      "/fr/organizations/perso-boulangerie-meythet/admin/einvoicing",
+      "/fr/organizations/perso-boulangerie-meythet/admin/einvoicing/settings",
       "/fr/admin/einvoicing/supervision",
     ];
 
@@ -62,5 +64,22 @@ test.describe("Facturation électronique — Back-office organisation, supervisi
       const summary = serious.map((v) => `[${url}] ${v.id} (${v.impact}): ${v.help}`);
       expect(summary, summary.join("\n")).toEqual([]);
     }
+  });
+
+  test("mode solo en franchise en base (art. 293 B) : Boulangerie Solitaire de Meythet, réglages VATEX et transmission 0 % TVA", async ({ page }) => {
+    test.setTimeout(90_000);
+    await signInAsAdmin(page);
+
+    await page.goto("/fr/organizations/perso-boulangerie-meythet/admin/einvoicing", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("main[data-einvoicing-root]")).toBeVisible();
+    await expect(page.locator("table")).toContainText("FAC-SOLO-2026-0003");
+
+    await page.goto("/fr/organizations/perso-boulangerie-meythet/admin/einvoicing/settings", { waitUntil: "domcontentloaded" });
+    await expect(page.locator('select[name="emissionMode"]')).toHaveValue("auto_on_validate");
+    await expect(page.locator('select[name="exemptCode_E"]')).toHaveValue("VATEX-FR-FRANCHISE");
+    await expect(page.locator('input[name="exemptText_E"]')).toHaveValue(/293 B/);
+
+    await page.click('form[data-einvoice-settings-form] button[type="submit"]');
+    await expect(page.locator("[data-einvoicing-status]")).toContainText(/enregistrés/i, { timeout: 10_000 });
   });
 });

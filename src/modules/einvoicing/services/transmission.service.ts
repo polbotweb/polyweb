@@ -217,6 +217,7 @@ export const einvoiceTransmissionService = {
         },
         seller,
         options?.locale ?? "fr",
+        settings.vatExemptionOverrides,
       ).pipe(Effect.catch((e) => fail("BAD_REQUEST", e.message)));
 
       const built = format === "ubl"

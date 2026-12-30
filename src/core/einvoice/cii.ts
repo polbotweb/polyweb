@@ -69,7 +69,8 @@ export const renderFacturXml = (invoice: EInvoice, totals: EInvoiceTotals, profi
       : "")
     + address(value.address)
     + (value.email?.trim() ? el("ram:URIUniversalCommunication", text("ram:URIID", value.email, { schemeID: "EM" })) : "")
-    + (value.vatId?.trim() ? el("ram:SpecifiedTaxRegistration", text("ram:ID", value.vatId, { schemeID: "VA" })) : ""));
+    + (value.vatId?.trim() ? el("ram:SpecifiedTaxRegistration", text("ram:ID", value.vatId, { schemeID: "VA" })) : "")
+    + (value.taxRegistrationId?.trim() ? el("ram:SpecifiedTaxRegistration", text("ram:ID", value.taxRegistrationId, { schemeID: "FC" })) : ""));
 
   const lines = profile === "minimum"
     ? []

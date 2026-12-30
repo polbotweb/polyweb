@@ -4167,6 +4167,7 @@ CREATE TABLE "einvoice_settings" (
 	"peppol_participant_id" text,
 	"ppf_routing_code" text,
 	"ppf_directory_url" text,
+	"vat_exemption_overrides" jsonb DEFAULT '{}'::jsonb NOT NULL,
 	"updated_by" text,
 	"created_at" timestamp DEFAULT now() NOT NULL,
 	"updated_at" timestamp DEFAULT now() NOT NULL

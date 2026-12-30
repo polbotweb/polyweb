@@ -15,6 +15,7 @@ export default [
     paAuthType: "oauth2_client_credentials",
     chorusServiceCode: "FINANCES-74000",
     ppfRoutingCode: "CHORUS-217400100",
+    vatExemptionOverrides: { E: { code: "VATEX-FR-CGI261-7", text: "Exonération de TVA, art. 261-7 du CGI (collectivité territoriale)" } },
   },
   {
     id: "e0000001-0000-4000-8000-000000000002",
@@ -46,5 +47,6 @@ export default [
     ereportingFrequency: "monthly",
     archiveRetentionYears: 10,
     paAuthType: "bearer",
+    vatExemptionOverrides: { E: { code: "VATEX-FR-FRANCHISE", text: "TVA non applicable, art. 293 B du CGI" } },
   },
 ];

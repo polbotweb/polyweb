@@ -990,6 +990,7 @@ einvoice/
     types.ts
   ubl.ts
   validate.ts
+  vat-exemptions.ts
 engagement/
   index.ts
 events/

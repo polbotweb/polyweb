@@ -15,6 +15,7 @@ import {
   type PAAuthType,
   type PAConnectionConfig,
   type PAEnvironment,
+  type OrgVatExemptionOverrides,
   type PdpPresetId,
 } from "@/core/einvoice";
 import { maskSecret, openSecret, sealSecret } from "@/core/secrets";
@@ -55,6 +56,7 @@ export interface SafeEInvoiceSettings {
   readonly peppolParticipantId: string | null;
   readonly ppfRoutingCode: string | null;
   readonly ppfDirectoryUrl: string | null;
+  readonly vatExemptionOverrides: OrgVatExemptionOverrides;
   readonly maskedSummary: {
     readonly apiKey: string;
     readonly clientSecret: string;
@@ -87,6 +89,7 @@ export interface UpsertEInvoiceSettingsInput {
   readonly peppolParticipantId?: string | null;
   readonly ppfRoutingCode?: string | null;
   readonly ppfDirectoryUrl?: string | null;
+  readonly vatExemptionOverrides?: OrgVatExemptionOverrides;
 }
 
 const defaultsFor = (organizationId: string | null): SafeEInvoiceSettings => ({
@@ -114,6 +117,7 @@ const defaultsFor = (organizationId: string | null): SafeEInvoiceSettings => ({
   peppolParticipantId: null,
   ppfRoutingCode: null,
   ppfDirectoryUrl: null,
+  vatExemptionOverrides: {},
   maskedSummary: { apiKey: "", clientSecret: "", webhookSecret: "", chorusPassword: "" },
 });
 
@@ -142,6 +146,7 @@ const toSafe = (row: EInvoiceSettingsRow): SafeEInvoiceSettings => ({
   peppolParticipantId: row.peppolParticipantId,
   ppfRoutingCode: row.ppfRoutingCode,
   ppfDirectoryUrl: row.ppfDirectoryUrl,
+  vatExemptionOverrides: (row.vatExemptionOverrides ?? {}) as OrgVatExemptionOverrides,
   maskedSummary: {
     apiKey: row.paApiKeyEncrypted ? maskSecret("••••••••" + row.paApiKeyEncrypted.slice(-4)) : "",
     clientSecret: row.paClientSecretEncrypted ? maskSecret("••••••••" + row.paClientSecretEncrypted.slice(-4)) : "",

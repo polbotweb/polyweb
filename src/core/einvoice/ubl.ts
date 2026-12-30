@@ -57,6 +57,9 @@ export const renderUblXml = (invoice: EInvoice, totals: EInvoiceTotals, options:
       + (value.vatId?.trim()
         ? el("cac:PartyTaxScheme", text("cbc:CompanyID", value.vatId) + el("cac:TaxScheme", el("cbc:ID", "VAT")))
         : "")
+      + (value.taxRegistrationId?.trim()
+        ? el("cac:PartyTaxScheme", text("cbc:CompanyID", value.taxRegistrationId) + el("cac:TaxScheme", el("cbc:ID", "FC")))
+        : "")
       + el("cac:PartyLegalEntity",
         text("cbc:RegistrationName", value.name)
         + (value.legalId?.value.trim()

@@ -139,6 +139,29 @@ Onglet **Annuaire PPF** : recherche par SIREN (9 chiffres) ou SIRET (14 chiffres
 - Lecture des factures entrantes CII et UBL (`parse.ts`), extraction du XML embarqué dans un PDF Factur-X (`extract.ts`).
 - Validation EN 16931 avant toute émission (`validate.ts`) : règles BR et BR-CO, catégories de TVA, totaux. Les totaux recalculés doivent égaler ceux de la facture figée, sinon aucun XML n'est produit.
 
+
+---
+
+## 4 bis. Franchise en base de TVA (art. 293 B) et exonérations France / UE
+
+Polyweb prend en charge nativement les régimes sans TVA collectée, dans le respect strict de la norme **EN 16931-1**, de la liste de codes **CEF VATEX** (Peppol BIS Billing 3.0) et des spécifications externes françaises (**DGFiP / AFNOR XP Z12-012 / FNFE-MPE Factur-X**).
+
+| Régime / opération | Catégorie UNCL 5305 | Code CEF VATEX (BT-121) | Mention par défaut (BT-120 & PDF) | Identifiants vendeur / acheteur |
+| --- | --- | --- | --- | --- |
+| Franchise en base (micro-entreprise, EI, artisan) | `E` | `VATEX-FR-FRANCHISE` | `TVA non applicable, art. 293 B du CGI` | Vendeur sans n° TVA : BT-30 (`0002`, SIREN) + BT-32 (`FC`, SIREN), conforme **BR-E-02** |
+| Exonération art. 261 CGI (collectivités, associations, enseignement, santé) | `E` | `VATEX-FR-CGI261-7`, `VATEX-FR-CGI261-4`, `VATEX-FR-CGI261-1`, `VATEX-FR-CGI261D-1..4` | `Exonération de TVA, art. 261-7 du CGI` (configurable par organisation) | BT-31 si n° TVA présent, sinon BT-30 (`0002`) + BT-32 (`FC`) |
+| Livraison intracommunautaire B2B | `K` | `VATEX-EU-IC` | `Exonération de TVA, livraison intracommunautaire (art. 262 ter I du CGI)` | BT-31 vendeur et BT-48 acheteur obligatoires (**BR-IC-02**) |
+| Exportation hors UE | `G` | `VATEX-EU-G` | `Exonération de TVA, exportation hors UE (art. 262 I du CGI)` | BT-31 vendeur obligatoire (**BR-G-02**) |
+| Autoliquidation (UE ou domestique) | `AE` | `VATEX-EU-AE` ou `VATEX-FR-AE` | `Autoliquidation de la TVA par le preneur (art. 283-2 du CGI)` | BT-31 ou BT-32 vendeur + BT-48 acheteur (**BR-AE-02**) |
+| Opération hors champ TVA | `O` | `VATEX-EU-O` | `Non soumis à la TVA (opération hors champ)` | Ni BT-31 vendeur ni BT-48 acheteur (**BR-O-02**) |
+
+**Personnalisation par organisation :** dans l'onglet **Réglages**, la section « Exonérations de TVA et mentions légales » permet de choisir le code VATEX et le libellé exact pour chaque catégorie. Laissé vide, le module déduit automatiquement la valeur par défaut depuis le profil légal de l'organisation (`org_legal_profiles.vatRegime`).
+
+**Sources normatives vérifiées :**
+- EN 16931-1, règles métier `BR-E-02`, `BR-E-05`, `BR-E-10`, `BR-IC-02`, `BR-IC-05`, `BR-IC-10`, `BR-G-02`, `BR-G-05`, `BR-G-10`, `BR-AE-02`, `BR-AE-05`, `BR-AE-10`, `BR-O-02`, `BR-O-05`, `BR-O-10`, `BR-CO-26` (Peppol BIS Billing 3.0 UBL TC434 : `docs.peppol.eu/poacc/billing/3.0/rules/ubl-tc434/`).
+- Liste officielle CEF VATEX (`docs.peppol.eu/poacc/billing/3.0/codelist/vatex/`).
+- Code général des impôts : articles 293 B, 261, 262 I, 262 ter I, 275 et 283-2.
+
 ---
 
 ## 5. Émission

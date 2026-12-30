@@ -67,6 +67,7 @@ export const einvoicingActions = {
       peppolParticipantId: optStr(100),
       ppfRoutingCode: optStr(100),
       ppfDirectoryUrl: optStr(500),
+      vatExemptionOverrides: z.object({ E: z.object({ code: z.string().trim().max(40).nullable().optional(), text: z.string().trim().max(300).nullable().optional() }).optional(), K: z.object({ code: z.string().trim().max(40).nullable().optional(), text: z.string().trim().max(300).nullable().optional() }).optional(), G: z.object({ code: z.string().trim().max(40).nullable().optional(), text: z.string().trim().max(300).nullable().optional() }).optional(), AE: z.object({ code: z.string().trim().max(40).nullable().optional(), text: z.string().trim().max(300).nullable().optional() }).optional(), O: z.object({ code: z.string().trim().max(40).nullable().optional(), text: z.string().trim().max(300).nullable().optional() }).optional() }).optional(),
     }),
     handler: effectHandler((input, ctx) =>
       Effect.gen(function* () {

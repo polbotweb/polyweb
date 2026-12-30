@@ -8,8 +8,8 @@ export default [
     quantity: "1",
     unitPriceMinor: 25000,
     discountPercent: "0",
-    taxCategory: "standard",
-    ratePercent: "20",
+    taxCategory: "exempt",
+    ratePercent: "0",
     netMinor: 25000,
   },
   {
@@ -20,8 +20,8 @@ export default [
     quantity: "120",
     unitPriceMinor: 300,
     discountPercent: "0",
-    taxCategory: "reduced",
-    ratePercent: "5.5",
+    taxCategory: "exempt",
+    ratePercent: "0",
     netMinor: 36000,
   },
   {
