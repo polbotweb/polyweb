@@ -1153,6 +1153,17 @@ for (const [file, content] of Object.entries(files)) {
   console.log(`  ${file}`);
 }
 
+// Ébauche de galerie de captures (src/modules/<domaine>/screenshots.ts), fusionnée par pnpm screenshots:generate.
+const screenshotsStub = join(moduleDir, "screenshots.ts");
+if (!existsSync(screenshotsStub)) {
+  writeFileSync(
+    screenshotsStub,
+    `// Galerie de captures d'écran du module ${name} (docs/screenshots/${name}/).\n// Ébauche créée par pnpm module:new : déclarer ici les pages du front public,\n// du back-office organisation et du Super-Admin (route, espace, profil, libellé).\nexport default {\n  module: "${name}",\n  label: "${pascal}",\n  stub: true,\n  pages: [],\n};\n`,
+    "utf8",
+  );
+  console.log(`  ${screenshotsStub}`);
+}
+
 // Inscription au registre des permissions (src/modules/permissions.ts, entre les marqueurs).
 const permissionsIndex = join(root, "modules", "permissions.ts");
 // Lecture directe sans existsSync préalable (pas de course vérification/utilisation).

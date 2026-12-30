@@ -2466,6 +2466,7 @@ workflows/
   ci.yml
   codeql.yml
   preview.yml
+  screenshots.yml
 ```
 
 ### خط الأنابيب
@@ -2483,6 +2484,10 @@ workflows/
 - **Pa11y** — توافق WCAG AAA
 - **Lighthouse CI** — الأداء وإمكانية الوصول والأفضليات و SEO
 
+### معرض لقطات الشاشة لكل وحدة
+
+دليل حي ولطيف على الواجهة: يلتقط `pnpm screenshots:generate` كل صفحة معلنة في `scripts/screenshots/manifest.ts` (الواجهة العامة، لوحة منظمة أنسي، المشرف العام) في [`docs/screenshots`](docs/screenshots/README.md) مع فهرس JSON. تحصل الوحدات الجديدة المنشأة عبر `pnpm module:new` على مسودة `screenshots.ts`. مهمة CI إعلامية تعيد توليد المعرض وتزامنه على `main` بعد نجاح CI، وتنشره كملف مرفق خاص في طلبات السحب.
+
 ### الأوامر
 
 | Command |
@@ -2490,6 +2495,7 @@ workflows/
 | `pnpm lint` |
 | `pnpm lint:fix` |
 | `pnpm check` |
+| `pnpm screenshots:generate` |
 | `pnpm test` |
 | `pnpm test:watch` |
 | `pnpm test:report` |

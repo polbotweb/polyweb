@@ -84,9 +84,9 @@ export const screenshotManifest: readonly ScreenshotModule[] = [
       front('index', 'Liste des articles', '/fr/blog'),
       front('pagination', 'Liste des articles, page 2', '/fr/blog?page=2'),
       front('category', 'Catégorie', '/fr/blog/experiences-annecy'),
-      front('detail', 'Article (commentaires, avis, réactions)', '/fr/blog/experiences-annecy/week-end-annecy', { fullPage: true }),
+      front('detail', 'Article (commentaires, avis, réactions)', '/fr/blog/experiences-annecy/week-end-annecy', { fullPage: false }),
       front('detail-comments', 'Article : section commentaires', '/fr/blog/experiences-annecy/week-end-annecy', { interactions: [{ kind: 'scroll', selector: '#comments, [data-comments], [id*="comment"]' }] }),
-      member('detail-connected', 'Article vu par un lecteur connecté', '/fr/blog/experiences-annecy/week-end-annecy', { fullPage: true }),
+      member('detail-connected', 'Article vu par un lecteur connecté', '/fr/blog/experiences-annecy/week-end-annecy', { fullPage: false }),
       front('tag', 'Étiquette', '/fr/blog/tags/lac-annecy'),
       front('org-blog', 'Blog de l\'organisation', '/fr/mairie-annecy/blog'),
       org('index', 'Back-office blog', 'blog'),
@@ -99,9 +99,9 @@ export const screenshotManifest: readonly ScreenshotModule[] = [
     pages: [
       front('index', 'Liste des services', '/fr/services'),
       front('pagination', 'Liste des services, page 2', '/fr/services?page=2'),
-      front('category-detail', 'Service dans sa catégorie', '/fr/services/category/experiences/visite-privee-lac-annecy', { fullPage: true }),
+      front('category-detail', 'Service dans sa catégorie', '/fr/services/category/experiences/visite-privee-lac-annecy', { fullPage: false }),
       front('search', 'Recherche de services', '/fr/services?search=lac'),
-      front('detail', 'Fiche service', '/fr/services/category/experiences/visite-privee-lac-annecy', { fullPage: true }),
+      front('detail', 'Fiche service', '/fr/services/category/experiences/visite-privee-lac-annecy', { fullPage: false }),
       org('index', 'Back-office services', 'services'),
       admin('index', 'Super-Admin services', 'services'),
     ],
@@ -110,7 +110,7 @@ export const screenshotManifest: readonly ScreenshotModule[] = [
     module: 'events', label: 'Événements',
     pages: [
       front('index', 'Agenda', '/fr/events'),
-      front('detail', 'Fiche événement', '/fr/events/fete-citoyenne-du-lac', { fullPage: true }),
+      front('detail', 'Fiche événement', '/fr/events/fete-citoyenne-du-lac', { fullPage: false }),
       org('index', 'Back-office événements', 'events'),
     ],
   },
@@ -130,7 +130,7 @@ export const screenshotManifest: readonly ScreenshotModule[] = [
     pages: [
       front('index', 'Boutique', '/fr/shop'),
       front('pagination', 'Boutique, page 2', '/fr/shop?page=2'),
-      front('detail', 'Fiche produit', '/fr/shop/pain-campagne-levain-meythet', { fullPage: true }),
+      front('detail', 'Fiche produit', '/fr/shop/pain-campagne-levain-meythet', { fullPage: false }),
       front('cart', 'Panier', '/fr/shop/cart'),
       org('index', 'Back-office boutique', 'shop'),
       admin('orders', 'Super-Admin commandes', 'orders'),
@@ -141,7 +141,7 @@ export const screenshotManifest: readonly ScreenshotModule[] = [
     module: 'courses', label: 'Cours',
     pages: [
       front('index', 'Cours', '/fr/courses'),
-      front('detail', 'Fiche cours', '/fr/courses/initiation-voile-lac-annecy', { fullPage: true }),
+      front('detail', 'Fiche cours', '/fr/courses/initiation-voile-lac-annecy', { fullPage: false }),
       org('index', 'Back-office cours', 'courses'),
     ],
   },
@@ -149,7 +149,7 @@ export const screenshotManifest: readonly ScreenshotModule[] = [
     module: 'formations', label: 'Formations',
     pages: [
       front('index', 'Formations', '/fr/formations'),
-      front('detail', 'Fiche formation', '/fr/formations/gestes-qui-sauvent-annecy', { fullPage: true }),
+      front('detail', 'Fiche formation', '/fr/formations/gestes-qui-sauvent-annecy', { fullPage: false }),
       org('index', 'Back-office formations', 'formations'),
     ],
   },
@@ -166,7 +166,7 @@ export const screenshotManifest: readonly ScreenshotModule[] = [
     pages: [
       front('index', 'Forums', '/fr/forums'),
       front('forum', 'Forum citoyen', '/fr/forums/forum-citoyen-annecy'),
-      front('topic', 'Sujet de forum', '/fr/forums/forum-citoyen-annecy/t/ftop-voie-verte', { fullPage: true }),
+      front('topic', 'Sujet de forum', '/fr/forums/forum-citoyen-annecy/t/ftop-voie-verte', { fullPage: false }),
       org('index', 'Back-office forums', 'forums'),
       admin('index', 'Super-Admin forums', 'forums'),
       admin('sanctions', 'Sanctions forum', 'forums/sanctions'),
@@ -178,7 +178,7 @@ export const screenshotManifest: readonly ScreenshotModule[] = [
       front('index', 'Petites annonces', '/fr/classifieds'),
       front('pagination', 'Petites annonces, page 2', '/fr/classifieds?page=2'),
       front('category', 'Catégorie d\'annonces', '/fr/classifieds/c/velos-mobilite'),
-      front('detail', 'Fiche annonce', '/fr/classifieds/a/velo-ville-piste-cyclable-seynod', { fullPage: true }),
+      front('detail', 'Fiche annonce', '/fr/classifieds/a/velo-ville-piste-cyclable-seynod', { fullPage: false }),
       member('mine', 'Mes annonces', '/fr/classifieds/mine'),
       member('favorites', 'Annonces favorites', '/fr/classifieds/favorites'),
       org('index', 'Back-office annonces', 'classifieds'),
@@ -228,7 +228,7 @@ export const screenshotManifest: readonly ScreenshotModule[] = [
     module: 'privacy', label: 'Vie privée et consentement',
     pages: [
       front('withdrawal', 'Rétractation', '/fr/withdrawal'),
-      member('profile', 'Profil et données personnelles', '/fr/auth/profil', { fullPage: true }),
+      member('profile', 'Profil et données personnelles', '/fr/auth/profil', { fullPage: false }),
     ],
   },
   {

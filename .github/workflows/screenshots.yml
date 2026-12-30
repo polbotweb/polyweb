@@ -1,0 +1,127 @@
+name: Screenshots gallery (informational)
+
+# Galerie de captures d'écran par module : job purement INFORMATIF.
+# - ne fait jamais échouer le pipeline (continue-on-error) et n'émet aucun avertissement ;
+# - sur pull request (hors brouillon) : captures publiées en artefact privé, aucun commit ;
+# - sur main, une fois le workflow CI terminé avec succès : régénère docs/screenshots et
+#   synchronise par un commit du bot github-actions marqué [skip ci] (pas de boucle).
+#   Les images présentes sur main sont donc la preuve que le code a passé la CI.
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+concurrency:
+  group: screenshots-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.workflow_run.head_sha }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    name: Screenshots gallery (informational)
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.draft == false) ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    continue-on-error: true
+    timeout-minutes: 30
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: polyweb_screenshots
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL_LOCAL: postgresql://test:test@localhost:5432/polyweb_screenshots
+      DB_ENV: LOCAL
+      BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+      BETTER_AUTH_URL: http://localhost:4337
+      SITE_URL: http://localhost:4337
+      SMTP_PROVIDER: NODEMAILER
+      SMTP_FROM_EMAIL: ci@test.local
+      SMTP_HOST: localhost
+      SCREENSHOTS_PORT: 4337
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+        continue-on-error: true
+
+      - name: Cache Playwright browsers
+        id: pw-cache
+        continue-on-error: true
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-chromium-screenshots
+      - name: Install Chromium
+        continue-on-error: true
+        timeout-minutes: 15
+        run: bash .github/scripts/playwright-install.sh full chromium
+
+      - name: Prepare database (migrate, infra, seed Annecy)
+        continue-on-error: true
+        run: pnpm db:migrate && pnpm db:infra && pnpm db:seed
+
+      - name: Generate screenshots gallery
+        continue-on-error: true
+        run: pnpm screenshots:generate --informational
+
+      - name: Upload gallery artifact (pull requests, private artifact)
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots-gallery
+          path: docs/screenshots
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Sync gallery into docs (main, after CI success)
+        if: github.event_name == 'workflow_run'
+        continue-on-error: true
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A docs/screenshots
+          if git diff --cached --quiet; then
+            echo 'Galerie déjà synchronisée.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git commit -m 'docs(screenshots): synchroniser la galerie de captures par module [skip ci]'
+          # Ne pousse que si main n'a pas avancé entre-temps (sinon la CI suivante synchronisera).
+          git fetch origin main
+          if [ "$(git rev-parse HEAD~1)" = "$(git rev-parse origin/main)" ]; then
+            git push origin HEAD:main
+          else
+            echo 'main a avancé : synchronisation reportée à la prochaine CI.' >> "$GITHUB_STEP_SUMMARY"
+          fi

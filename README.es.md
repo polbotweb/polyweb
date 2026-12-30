@@ -2466,6 +2466,7 @@ workflows/
   ci.yml
   codeql.yml
   preview.yml
+  screenshots.yml
 ```
 
 ### Pipeline CI/CD
@@ -2483,6 +2484,10 @@ Pipeline de GitHub Actions en cada push/PR hacia `main`:
 - **Pa11y** — conformidad WCAG AAA
 - **Lighthouse CI** — rendimiento, accesibilidad, buenas prácticas, SEO
 
+### Galería de capturas de pantalla por módulo
+
+Prueba viva y benevolente de la interfaz: `pnpm screenshots:generate` captura cada página declarada en `scripts/screenshots/manifest.ts` (front público, back-office de la organización Annecy, Super-Admin) en [`docs/screenshots`](docs/screenshots/README.md), con un índice JSON. Los nuevos módulos creados con `pnpm module:new` reciben un borrador `screenshots.ts`. Un trabajo de CI informativo regenera y sincroniza la galería en `main` tras el éxito de la CI y la publica como artefacto privado en las pull requests.
+
 ### Comandos
 
 | Command |
@@ -2490,6 +2495,7 @@ Pipeline de GitHub Actions en cada push/PR hacia `main`:
 | `pnpm lint` |
 | `pnpm lint:fix` |
 | `pnpm check` |
+| `pnpm screenshots:generate` |
 | `pnpm test` |
 | `pnpm test:watch` |
 | `pnpm test:report` |
