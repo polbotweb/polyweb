@@ -32,4 +32,12 @@ describe("Services admin contract", () => {
     expect(serviceAdminFiltersSchema.safeParse({ categoryId: "not-a-uuid" }).success).toBe(false);
     expect(serviceAdminFiltersSchema.safeParse({ sortBy: "unknown" }).success).toBe(false);
   });
+  it("accepte les identifiants hexadécimaux des catégories et étiquettes initiales", () => {
+    const result = serviceAdminFiltersSchema.safeParse({
+      categoryId: "92000000-0000-0000-0000-000000000001",
+      tagId: "93000000-0000-0000-0000-000000000001",
+    });
+    expect(result.success).toBe(true);
+    expect(serviceAdminFiltersSchema.safeParse({ tagId: "not-a-uuid" }).success).toBe(false);
+  });
 });

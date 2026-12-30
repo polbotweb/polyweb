@@ -97,7 +97,7 @@ export const serviceReportSchema = z.object({
 
 // Les catégories et étiquettes sont stockées en texte ; les données initiales
 // peuvent utiliser des identifiants hexadécimaux sans version RFC.
-const serviceTaxonomyIdSchema = z.string().trim().min(1).max(200);
+const serviceTaxonomyIdSchema = z.string().guid({ message: "Invalid UUID" });
 export const serviceAdminFiltersSchema = z.object({
   organizationId: serviceOrganizationIdSchema, page: z.coerce.number().int().positive().max(10_000).default(1), limit: z.coerce.number().int().min(1).max(100).default(20), search: z.string().trim().max(120).optional(), status: serviceStatusSchema.optional(), categoryId: serviceTaxonomyIdSchema.optional(), tagId: serviceTaxonomyIdSchema.optional(), authorId: z.string().trim().min(1).max(200).optional(), providerId: z.string().trim().min(1).max(200).optional(), featured: queryBooleanSchema, mobile: queryBooleanSchema, locale: localeSchema.optional(), sortBy: z.enum(["createdAt", "updatedAt", "publishedAt", "title", "priceMinor", "ratingAverage100", "viewCount"]).default("updatedAt"), sortOrder: z.enum(["asc", "desc"]).default("desc"),
 });
