@@ -141,7 +141,7 @@ const isUpdated =
 
   {/* Galleries */}
   {galleries.length > 0 && (
-    <section class="flex flex-col gap-4">
+    <section id="blog-galleries" class="flex flex-col gap-4">
       {galleries.map((gallery) => (
         <div class="flex flex-col gap-2">
           {gallery.title && <h3 class="font-medium">{gallery.title}</h3>}
@@ -154,7 +154,9 @@ const isUpdated =
                       <Image
                         src={m.file.url}
                         alt={m.altText}
-                        inferSize={true}
+                        width={800}
+                        height={800}
+                        inferSize={false}
                         class="aspect-square w-full object-cover"
                       />
                       {m.caption && (
