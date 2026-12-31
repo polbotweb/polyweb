@@ -118,3 +118,133 @@ const views = [
                 <th class="px-3 py-1.5">{t.entries.entryDate}</th>
                 <th class="px-3 py-1.5">{t.entries.journal}</th>
                 <th class="px-3 py-1.5">{t.entries.entryNumber}</th>
+                <th class="px-3 py-1.5">{t.entries.label}</th>
+                <th class="px-3 py-1.5">{t.lettrage.code}</th>
+                <th class="px-3 py-1.5 text-right">{t.common.debit}</th>
+                <th class="px-3 py-1.5 text-right">{t.common.credit}</th>
+                <th class="px-3 py-1.5 text-right">{t.common.balance}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y">
+              {sec.movements.map((m) => (
+                <tr>
+                  <td class="px-3 py-1.5 whitespace-nowrap">{m.entryDate}</td>
+                  <td class="px-3 py-1.5 font-mono">{m.journalCode}</td>
+                  <td class="px-3 py-1.5 font-mono">{m.entryNumber}</td>
+                  <td class="px-3 py-1.5">{m.label}</td>
+                  <td class="px-3 py-1.5 font-mono">{m.letteringCode ?? ""}</td>
+                  <td class="px-3 py-1.5 text-right font-mono">{m.debitMinor > 0 ? formatMinor(m.debitMinor, locale) : ""}</td>
+                  <td class="px-3 py-1.5 text-right font-mono">{m.creditMinor > 0 ? formatMinor(m.creditMinor, locale) : ""}</td>
+                  <td class="px-3 py-1.5 text-right font-mono">{formatMinor(m.runningBalanceMinor, locale)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ))}
+    </section>
+  )}
+
+  {aged411 && aged401 && (
+    <section class="grid gap-6 lg:grid-cols-2">
+      {[{ title: t.lettrage.customers, rows: aged411 }, { title: t.lettrage.suppliers, rows: aged401 }].map((blk) => (
+        <div class="overflow-x-auto rounded-lg border">
+          <h2 class="border-b bg-muted/40 px-4 py-2 font-semibold">{blk.title}</h2>
+          <table class="w-full text-left text-xs">
+            <thead class="border-b">
+              <tr>
+                <th class="px-2 py-2">{t.entries.auxLabel}</th>
+                <th class="px-2 py-2 text-right">{t.reports.bucket0to30}</th>
+                <th class="px-2 py-2 text-right">{t.reports.bucket31to60}</th>
+                <th class="px-2 py-2 text-right">{t.reports.bucket61to90}</th>
+                <th class="px-2 py-2 text-right">{t.reports.bucketOver90}</th>
+                <th class="px-2 py-2 text-right">{t.common.total}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y">
+              {blk.rows.length === 0 ? (
+                <tr><td colspan="6" class="px-3 py-4 text-center text-muted-foreground">{t.common.noData}</td></tr>
+              ) : blk.rows.map((r) => (
+                <tr>
+                  <td class="px-2 py-2">{r.auxLabel}</td>
+                  <td class="px-2 py-2 text-right font-mono">{formatMinor(r.currentMinor, locale)}</td>
+                  <td class="px-2 py-2 text-right font-mono">{formatMinor(r.days31to60Minor, locale)}</td>
+                  <td class="px-2 py-2 text-right font-mono">{formatMinor(r.days61to90Minor, locale)}</td>
+                  <td class="px-2 py-2 text-right font-mono">{formatMinor(r.over90Minor, locale)}</td>
+                  <td class="px-2 py-2 text-right font-mono font-semibold">{formatMinor(r.totalMinor, locale)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ))}
+    </section>
+  )}
+
+  {income && (
+    <section class="flex flex-col gap-4">
+      <div class="grid gap-4 sm:grid-cols-4">
+        <div class="rounded-lg border p-4"><p class="text-xs text-muted-foreground">{t.reports.operatingResult}</p><p class="mt-1 text-xl font-bold">{formatMinor(income.operatingResultMinor, locale)}</p></div>
+        <div class="rounded-lg border p-4"><p class="text-xs text-muted-foreground">{t.reports.financialResult}</p><p class="mt-1 text-xl font-bold">{formatMinor(income.financialResultMinor, locale)}</p></div>
+        <div class="rounded-lg border p-4"><p class="text-xs text-muted-foreground">{t.reports.exceptionalResult}</p><p class="mt-1 text-xl font-bold">{formatMinor(income.exceptionalResultMinor, locale)}</p></div>
+        <div class="rounded-lg border p-4"><p class="text-xs text-muted-foreground">{t.reports.netResult}</p><p class="mt-1 text-xl font-bold">{formatMinor(income.netResultMinor, locale)}</p></div>
+      </div>
+      <div class="grid gap-6 lg:grid-cols-2">
+        {[income.operatingIncome, income.operatingExpenses, income.financialIncome, income.financialExpenses].map((sec) => (
+          <div class="rounded-lg border">
+            <div class="flex justify-between border-b bg-muted/40 px-4 py-2 font-semibold text-sm">
+              <span>{sec.label}</span>
+              <span class="font-mono">{formatMinor(sec.amountMinor, locale)}</span>
+            </div>
+            <ul class="divide-y text-sm">
+              {sec.accounts.map((a) => (
+                <li class="flex justify-between px-4 py-2">
+                  <span><span class="font-mono text-muted-foreground">{a.code}</span> {a.label}</span>
+                  <span class="font-mono">{formatMinor(a.amountMinor, locale)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {balance && (
+    <section class="flex flex-col gap-4">
+      <div class="flex items-center justify-between rounded-lg border p-4 text-sm font-semibold">
+        <span>{t.reports.totalAssets} : <span class="font-mono">{formatMinor(balance.assets.totalMinor, locale)}</span></span>
+        <span>{t.reports.totalLiabilities} : <span class="font-mono">{formatMinor(balance.liabilitiesAndEquity.totalMinor, locale)}</span></span>
+        <span>{balance.balanced ? t.common.balanced : t.common.unbalanced}</span>
+      </div>
+      <div class="grid gap-6 lg:grid-cols-2">
+        <div class="flex flex-col gap-3 rounded-lg border p-4">
+          <h2 class="text-lg font-semibold">{t.reports.assets}</h2>
+          {[balance.assets.fixedAssets, balance.assets.inventory, balance.assets.receivables, balance.assets.cash].map((sec) => (
+            <div>
+              <div class="flex justify-between border-b py-1 text-sm font-medium"><span>{sec.label}</span><span class="font-mono">{formatMinor(sec.amountMinor, locale)}</span></div>
+              <ul class="divide-y text-xs">
+                {sec.accounts.map((a) => <li class="flex justify-between py-1"><span>{a.code} {a.label}</span><span class="font-mono">{formatMinor(a.amountMinor, locale)}</span></li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <div class="flex flex-col gap-3 rounded-lg border p-4">
+          <h2 class="text-lg font-semibold">{t.reports.liabilitiesAndEquity}</h2>
+          {[balance.liabilitiesAndEquity.equity, balance.liabilitiesAndEquity.provisionsAndLoans, balance.liabilitiesAndEquity.payables].map((sec) => (
+            <div>
+              <div class="flex justify-between border-b py-1 text-sm font-medium"><span>{sec.label}</span><span class="font-mono">{formatMinor(sec.amountMinor, locale)}</span></div>
+              <ul class="divide-y text-xs">
+                {sec.accounts.map((a) => <li class="flex justify-between py-1"><span>{a.code} {a.label}</span><span class="font-mono">{formatMinor(a.amountMinor, locale)}</span></li>)}
+              </ul>
+            </div>
+          ))}
+          <div class="flex justify-between border-t pt-2 text-sm font-semibold">
+            <span>{t.reports.netResult}</span>
+            <span class="font-mono">{formatMinor(balance.liabilitiesAndEquity.netResultMinor, locale)}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+</AccountingPage>
