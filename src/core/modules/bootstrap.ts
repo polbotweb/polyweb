@@ -17,7 +17,9 @@ import { coursesModule } from "@/modules/courses/module";
 import { formationsModule } from "@/modules/formations/module";
 import { classifiedsModule } from "@/modules/classifieds/module";
 import { bankingModule } from "@/modules/banking/module";
+import { einvoicingModule } from "@/modules/einvoicing/module";
 import { bankingApi } from "@/modules/banking/api/public-api";
+import { einvoicingApi } from "@/modules/einvoicing/api/public-api";
 import { registerBankingReconciliation } from "@/modules/banking/reconciliation";
 import { registerSalesReconciliation } from "@/modules/sales/reconciliation";
 import { registerPurchasingReconciliation } from "@/modules/purchasing/reconciliation";
@@ -65,6 +67,7 @@ export function bootstrapModules(): void {
   registerModule(formationsModule);
   registerModule(classifiedsModule);
   registerModule(bankingModule);
+  registerModule(einvoicingModule);
   // Modules optionnels, activés par variable d'environnement
   if (process.env.PAYMENTS_ENABLED === "true") registerModule(paymentsModule);
   if (blogModule.searchDefinition) registerSearchResource(blogModule.searchDefinition);

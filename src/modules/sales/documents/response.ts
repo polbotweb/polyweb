@@ -36,8 +36,13 @@ export const salesPdfResponse = (id: string, organizationId: string | null, loca
     const themeCss = yield* Effect.promise(() => getActiveThemeCss().catch(() => ""));
     const profileRow = yield* sellerProfileOf(organizationId);
     const seller = profileRow ? toSellerProfile(profileRow) : null;
-    const visual = yield* renderSalesDocumentPdf(doc, { locale, themeCss, seller }).pipe(Effect.provide(PuppeteerPdfRendererLive));
-    const facturX = yield* Effect.result(salesFacturXml(doc, seller, locale));
+    const exemptionOverrides = yield* Effect.tryPromise(() =>
+      import("@/modules/einvoicing/services/settings.service").then(({ einvoiceSettingsService }) =>
+        Effect.runPromise(einvoiceSettingsService.get(organizationId)).then((cfg) => cfg.vatExemptionOverrides),
+      ),
+    ).pipe(Effect.catch(() => Effect.succeed(null)));
+    const visual = yield* renderSalesDocumentPdf(doc, { locale, themeCss, seller, exemptionOverrides }).pipe(Effect.provide(PuppeteerPdfRendererLive));
+    const facturX = yield* Effect.result(salesFacturXml(doc, seller, locale, exemptionOverrides));
     const pdf = facturX._tag === "Success"
       ? yield* embedFacturX(visual, facturX.success.xml, { title: `${doc.number} — ${doc.title}`, author: seller?.legalName, producer: "polyweb" })
       : visual;

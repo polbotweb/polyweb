@@ -167,6 +167,9 @@ for (const lang of locales) {
   adminUrls.push(`${BASE}/${lang}/admin/banking`);
   adminUrls.push(`${BASE}/${lang}/admin/banking/settings`);
   adminUrls.push(`${BASE}/${lang}/admin/accounting`);
+  // Facturation électronique : back-office organisation (Librairie des Arcades seedée) et supervision Super-Admin.
+  for (const sub of ['', '/ereporting', '/directory', '/settings']) adminUrls.push(`${BASE}/${lang}/organizations/librairie-arcades-sainte-claire/admin/einvoicing${sub}`);
+  adminUrls.push(`${BASE}/${lang}/admin/einvoicing/supervision`);
   // Exports, imports, recherche globale et réglages de recherche (lot 4).
   for (const sub of ['exports', 'imports', 'search?q=a11y', 'settings/search']) adminUrls.push(`${BASE}/${lang}/admin/${sub}`);
 

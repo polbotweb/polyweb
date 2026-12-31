@@ -1,5 +1,7 @@
 /** Page « Mon espace client » : session requise, données strictement limitées au compte connecté. */
 import type { AstroGlobal } from "astro";
+import { Effect } from "effect";
+import type { CustomerEInvoiceSummary } from "@/modules/einvoicing/services/customer.service";
 import { requireAuth } from "@/lib/auth-guards";
 import { isPaymentsEnabled } from "@/core/payments";
 import { runApp } from "@/lib/effect/http";
@@ -13,6 +15,18 @@ export async function portalPage(Astro: AstroGlobal) {
   Astro.response.headers.set("x-robots-tag", "noindex, nofollow");
   const overview = await runApp(portalOverview(guard.user.id));
   const payments = isPaymentsEnabled();
-  const invoices = overview.invoices.map((invoice) => ({ ...invoice, payable: payments && isPayableInvoice(invoice) }));
+  const summaries: Record<string, CustomerEInvoiceSummary> = overview.invoices.length > 0
+    ? await runApp(
+      Effect.tryPromise(async () => {
+        const { customerEInvoiceSummaries } = await import("@/modules/einvoicing/services/customer.service");
+        return Effect.runPromise(customerEInvoiceSummaries(overview.invoices));
+      }).pipe(Effect.catch(() => Effect.succeed({} as Record<string, CustomerEInvoiceSummary>))),
+    )
+    : {};
+  const invoices = overview.invoices.map((invoice) => ({
+    ...invoice,
+    payable: payments && isPayableInvoice(invoice),
+    einvoice: summaries[invoice.id] ?? null,
+  }));
   return { locale: guard.locale, user: guard.user, authT: guard.authT, overview: { ...overview, invoices } };
 }

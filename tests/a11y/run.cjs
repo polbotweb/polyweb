@@ -111,9 +111,15 @@ function savePa11yReport(rawJson) {
   // « non propre » dès que son tableau est non vide, quelle que soit la cause.
   const nonCleanUrls = urls.filter(u => Array.isArray(results[u]) && results[u].length > 0);
   const runErrorUrls = nonCleanUrls.filter(u => results[u].some(i => !i.code));
-  const allClean = urls.length > 0 && nonCleanUrls.length === 0 && passes === urls.length;
+  const expectedUrls = typeof data.total === 'number' ? data.total : urls.length;
+  const missingCount = Math.max(0, expectedUrls - urls.length);
+  const allClean = urls.length > 0 && nonCleanUrls.length === 0 && passes === urls.length && missingCount === 0;
 
   lines.push(`  Total URLs tested:  ${urls.length}`);
+  if (missingCount > 0) {
+    lines.push(`  Missing URLs:       ${missingCount} / ${expectedUrls}`);
+    logError(`Pa11y incomplet : ${missingCount} URL sur ${expectedUrls} non auditées.`);
+  }
   lines.push(`  Passed:             ${passes}/${urls.length}  ${allClean ? '✅' : '❌'}`);
   lines.push(`  Failed:             ${nonCleanUrls.length}/${urls.length}${runErrorUrls.length ? `  (dont ${runErrorUrls.length} non auditée(s) : erreur d'exécution)` : ''}`);
   lines.push('');
@@ -292,13 +298,19 @@ async function main() {
 
     if (runPa11y) {
       log('─── Pa11y-ci ───');
-      const pa11yJson = runCapture('npx pa11y-ci --config .pa11yci.cjs --json', 'pa11y-ci --json');
-      if (pa11yJson) {
-        const hasFailures = savePa11yReport(pa11yJson);
-        if (hasFailures) exitCode = 1;
-      } else {
-        logError('Pa11y produced no output');
+      try {
+        const pa11yJson = runCapture('node tests/a11y/pa11y-run.cjs --config .pa11yci.cjs --json', 'pa11y-ci --json');
+        if (pa11yJson) {
+          const hasFailures = savePa11yReport(pa11yJson);
+          // undefined : rapport illisible, donc en échec.
+          if (hasFailures !== false) exitCode = 1;
+        } else {
+          logError('Pa11y produced no output');
+          exitCode = 1;
+        }
+      } catch (e) {
         exitCode = 1;
+        logError('Pa11y en échec : ' + (e && e.message ? e.message : String(e)));
       }
     }
 
@@ -310,23 +322,19 @@ async function main() {
         log('Cleaned previous .lighthouseci/ reports');
       }
 
+      // Chaque audit est exécuté même si un audit précédent a échoué,
+      // afin que la QA donne un résultat complet. Le code final reste en échec.
       log('─── Lighthouse CI (public) ───');
       if (!run('pnpm a11y:lighthouse', 'lighthouse')) {
-        // chrome-launcher on Windows/Node 25 may crash with EPERM on cleanup
-        // even though audits completed. Check if reports exist before failing.
-        const hasReports = fs.existsSync(lhDir) &&
-          fs.readdirSync(lhDir).some(f => f.startsWith('lhr-') && f.endsWith('.json'));
-        if (!hasReports) exitCode = 1;
-        else log('Lighthouse public: exit error ignored (reports exist)');
+        exitCode = 1;
+        logError('Lighthouse public en échec : poursuite des audits authentifiés.');
       }
       run('pnpm a11y:lighthouse:rename', 'lighthouse:rename');
 
       log('─── Lighthouse CI (authenticated) ───');
       if (!run('pnpm a11y:lighthouse:authed', 'lighthouse:authed')) {
-        const hasReports = fs.existsSync(lhDir) &&
-          fs.readdirSync(lhDir).some(f => f.startsWith('lhr-') && f.endsWith('.json'));
-        if (!hasReports) exitCode = 1;
-        else log('Lighthouse authed: exit error ignored (reports exist)');
+        exitCode = 1;
+        logError('Lighthouse authentifié en échec.');
       }
       run('pnpm a11y:lighthouse:rename', 'lighthouse:rename');
 

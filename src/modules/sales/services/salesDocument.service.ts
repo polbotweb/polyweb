@@ -424,18 +424,29 @@ export const salesService = {
   transition: (id: string, to: SalesStatus, owner: LockOwner, locale?: string, today = salesToday()) =>
     Effect.gen(function* () {
       yield* salesLock.ensureNotLockedByOther(id, owner, locale);
-      return yield* dbTransaction("sales.transition", (tx) =>
+      const row = yield* dbTransaction("sales.transition", (tx) =>
         Effect.gen(function* () {
           const current = yield* required(tx, id, true);
           if (DERIVED.includes(to) || !canTransition(workflowFor(current.kind), current.status, to)) {
             return yield* fail("BAD_REQUEST", "Transition de statut invalide : " + current.status + " → " + to + ".");
           }
-          const row = to === NUMBERED_AT[current.kind] && !current.number
+          const next = to === NUMBERED_AT[current.kind] && !current.number
             ? yield* issue(tx, current, to, today)
             : (yield* dbTry("sales.transition", () => tx.update(sales).set({ status: to }).where(eq(sales.id, id)).returning()))[0];
-          yield* revision(tx, row, owner.userId, "Transition " + current.status + " → " + to);
-          return row;
+          yield* revision(tx, next, owner.userId, "Transition " + current.status + " → " + to);
+          return next;
         }));
+      if ((row.kind === "invoice" || row.kind === "credit_note") && row.status === "ISSUED") {
+        yield* Effect.tryPromise(async () => {
+          const { einvoiceSettingsService } = await import("@/modules/einvoicing/services/settings.service");
+          const { einvoiceTransmissionService } = await import("@/modules/einvoicing/services/transmission.service");
+          const cfg = await Effect.runPromise(einvoiceSettingsService.get(row.organizationId));
+          if (cfg.enabled) {
+            await Effect.runPromise(einvoiceTransmissionService.createDraftFromSalesDocument(row.organizationId, row.id, owner.userId));
+          }
+        }).pipe(Effect.ignore);
+      }
+      return row;
     }),
 
   /** Devis accepté → facture brouillon (lignes copiées), devis CONVERTED. */
@@ -463,18 +474,27 @@ export const salesService = {
 
   /** Encaissement : facture verrouillée (FOR UPDATE), plafonné au restant dû, statut recalculé. */
   recordPayment: (invoiceId: string, input: { readonly amountMinor: number; readonly method: PaymentMethod; readonly paidAt: string; readonly reference?: string | null }, authorId: string) =>
-    dbTransaction("sales.recordPayment", (tx) =>
-      Effect.gen(function* () {
-        const invoice = yield* required(tx, invoiceId, true);
-        if (invoice.kind !== "invoice") return yield* fail("BAD_REQUEST", "Encaissement uniquement sur une facture.");
-        const balance = { grossMinor: invoice.grossMinor, paidMinor: invoice.paidMinor, creditedMinor: invoice.creditedMinor };
-        yield* validatePayment(invoice.status, balance, input.amountMinor).pipe(Effect.catch((error) => fail("BAD_REQUEST", error.message)));
-        const [payment] = yield* dbTry("sales.payment.insert", () =>
-          tx.insert(salesPayments).values({ documentId: invoice.id, organizationId: invoice.organizationId, amountMinor: input.amountMinor, currency: invoice.currency, method: input.method, paidAt: input.paidAt, reference: input.reference ?? null, createdBy: authorId }).returning());
-        const row = yield* applyInvoiceBalance(tx, invoice, { paidMinor: invoice.paidMinor + input.amountMinor }, "sales.payment.apply");
-        yield* revision(tx, row, authorId, "Encaissement " + input.amountMinor);
-        return { payment, document: row };
-      })),
+    Effect.gen(function* () {
+      const res = yield* dbTransaction("sales.recordPayment", (tx) =>
+        Effect.gen(function* () {
+          const invoice = yield* required(tx, invoiceId, true);
+          if (invoice.kind !== "invoice") return yield* fail("BAD_REQUEST", "Encaissement uniquement sur une facture.");
+          const balance = { grossMinor: invoice.grossMinor, paidMinor: invoice.paidMinor, creditedMinor: invoice.creditedMinor };
+          yield* validatePayment(invoice.status, balance, input.amountMinor).pipe(Effect.catch((error) => fail("BAD_REQUEST", error.message)));
+          const [payment] = yield* dbTry("sales.payment.insert", () =>
+            tx.insert(salesPayments).values({ documentId: invoice.id, organizationId: invoice.organizationId, amountMinor: input.amountMinor, currency: invoice.currency, method: input.method, paidAt: input.paidAt, reference: input.reference ?? null, createdBy: authorId }).returning());
+          const row = yield* applyInvoiceBalance(tx, invoice, { paidMinor: invoice.paidMinor + input.amountMinor }, "sales.payment.apply");
+          yield* revision(tx, row, authorId, "Encaissement " + input.amountMinor);
+          return { payment, document: row };
+        }));
+      if (res.document.status === "PAID") {
+        yield* Effect.tryPromise(async () => {
+          const { einvoiceTransmissionService } = await import("@/modules/einvoicing/services/transmission.service");
+          await Effect.runPromise(einvoiceTransmissionService.markSalesDocumentPaid(res.document.organizationId, res.document.id, authorId));
+        }).pipe(Effect.ignore);
+      }
+      return res;
+    }),
 
   /** Relance : enregistre le prochain niveau dû (unique par facture et niveau), ou null si rien à relancer. */
   recordReminder: (

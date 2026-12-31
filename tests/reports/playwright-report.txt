@@ -1,6 +1,6 @@
 ════════════════════════════════════════════════════════════════════════════════
   PLAYWRIGHT E2E TEST REPORT
-  Generated: 2026-12-24 15:53:54
+  Generated: 2026-12-31 04:22:54
 ════════════════════════════════════════════════════════════════════════════════
 
   ✅ a11y.spec.ts  (39/57 tests passed, 18 skipped)
@@ -17,6 +17,7 @@
   ✅ csp.spec.ts  (18/18 tests passed)
   ✅ customer-portal.spec.ts  (1/3 tests passed, 2 skipped)
   ✅ dashboard-admin.spec.ts  (2/6 tests passed, 4 skipped)
+  ✅ einvoicing-admin.spec.ts  (15/15 tests passed)
   ✅ exports-search.spec.ts  (5/15 tests passed, 10 skipped)
   ✅ forums.spec.ts  (1/3 tests passed, 2 skipped)
   ✅ logistics-admin.spec.ts  (1/3 tests passed, 2 skipped)
@@ -49,12 +50,12 @@
   SUMMARY
 ════════════════════════════════════════════════════════════════════════════════
 
-  Total tests:   438
-  Passed:        322  ✅
+  Total tests:   453
+  Passed:        337  ✅
   Failed:        0  
   Skipped:       116
-  Duration:      931.9s
+  Duration:      967.1s
 
 ════════════════════════════════════════════════════════════════════════════════
-  END OF REPORT — 322/438 passed
+  END OF REPORT — 337/453 passed
 ════════════════════════════════════════════════════════════════════════════════

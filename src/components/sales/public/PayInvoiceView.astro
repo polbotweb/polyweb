@@ -8,10 +8,19 @@ import { amountDue } from "@/modules/sales/domain/payments";
 import type { PayNotice } from "@/modules/sales/public/pay-page";
 import { Button } from "@atoms/button";
 import PublicNotice from "@/components/bookings/public/PublicNotice.astro";
+import { getEInvoicingTranslations } from "@/modules/einvoicing/i18n";
+import type { EInvoiceLifecycleStatus } from "@/core/einvoice";
 
-interface Props { locale: Locale; invoice: SalesDocumentRow | null; token: string; payable: boolean; notice: PayNotice }
-const { locale, invoice, token, payable, notice } = Astro.props;
+export interface PublicEInvoiceSummary {
+  readonly lifecycleStatus: EInvoiceLifecycleStatus;
+  readonly format: string;
+  readonly transmittedAt: Date | null;
+  readonly events: readonly { readonly toStatus: EInvoiceLifecycleStatus; readonly afnorCode: string | null; readonly occurredAt: Date }[];
+}
+interface Props { locale: Locale; invoice: SalesDocumentRow | null; token: string; payable: boolean; notice: PayNotice; einvoice?: PublicEInvoiceSummary | null }
+const { locale, invoice, token, payable, notice, einvoice = null } = Astro.props;
 const t = getSalesPayTranslations(locale);
+const te = getEInvoicingTranslations(locale);
 const code = invoice?.currency.toUpperCase() ?? "";
 const due = !invoice ? "" : isCurrencyCode(code) ? formatMoney({ amountMinor: amountDue(invoice), currency: code }, locale) : `${amountDue(invoice)} ${invoice.currency}`;
 const dueDate = invoice?.dueDate ? new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${invoice.dueDate}T12:00:00Z`)) : null;
@@ -36,6 +45,28 @@ const dueDate = invoice?.dueDate ? new Intl.DateTimeFormat(locale, { dateStyle: 
           <div><Button type="submit" aria-describedby="pay-note">{t.pay.split("{amount}").join(due)}</Button></div>
         </form>
       ) : <p class="text-foreground" data-testid="invoice-settled">{t.settled}</p>}
+      {einvoice && (
+        <section class="grid gap-3 rounded-lg border border-border p-5" aria-labelledby="einvoice-lifecycle-title" data-testid="einvoice-lifecycle">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="einvoice-lifecycle-title" class="text-lg font-semibold text-foreground">{te.title}</h2>
+            <span class="inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium">
+              {te.statuses[einvoice.lifecycleStatus]}
+            </span>
+          </div>
+          {einvoice.events.length > 0 && (
+            <ol class="grid gap-1.5 text-sm text-muted-foreground">
+              {einvoice.events.map((ev) => (
+                <li class="flex flex-wrap items-center justify-between gap-2">
+                  <span>{te.statuses[ev.toStatus]}{ev.afnorCode ? ` (${ev.afnorCode})` : ""}</span>
+                  <time datetime={ev.occurredAt.toISOString()}>
+                    {new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Paris" }).format(ev.occurredAt)}
+                  </time>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+      )}
     </>
   )}
 </section>

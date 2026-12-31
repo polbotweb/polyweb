@@ -4,11 +4,12 @@
  * la clé n'est jamais nulle, donc l'unicité partielle « un signalement ouvert par signaleur et
  * par cible » vaut aussi pour les anonymes (`NULL` ne serait jamais en conflit).
  */
-import { createHash, createHmac } from "node:crypto";
+import { createHmac } from "node:crypto";
+import { deriveKey } from "@/core/secrets";
 
 export type ReporterIdentity = { readonly userId: string } | { readonly ip: string | null };
 
-const keyFrom = (secret: string) => createHash("sha256").update(`polyweb:moderation-reporter:${secret}`).digest();
+const keyFrom = (secret: string) => deriveKey(secret, "moderation.reporter");
 
 export function reporterKey(identity: ReporterIdentity, secret: string): string {
   const subject = "userId" in identity ? `u:${identity.userId}` : `a:${identity.ip ?? "unknown"}`;

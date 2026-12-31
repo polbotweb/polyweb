@@ -72,10 +72,11 @@ run('pnpm test:report'); // ALWAYS regenerate vitest-report.txt from JSON
 
 // ── 3) E2E + accessibility (full mode only) ──────────────────────────
 let e2eCode = 0;
+let a11yCode = 0;
 if (!offline) {
   e2eCode = run('pnpm test:e2e');
   run('pnpm test:e2e:report'); // ALWAYS regenerate playwright-report.txt
-  run('pnpm a11y'); // regenerates pa11y + lighthouse reports
+  a11yCode = run('pnpm a11y'); // regenerates pa11y + lighthouse reports
 }
 
 // ── 4) Global aggregated report ──────────────────────────────────────
@@ -91,13 +92,15 @@ const finalCode = gateCode !== 0
       ? reportCode
       : e2eCode !== 0
         ? e2eCode
-        : reportCode;
+        : a11yCode !== 0
+          ? a11yCode
+          : reportCode;
 
 console.log(`\n${'═'.repeat(82)}`);
 console.log(
   `${finalCode === 0 ? '✅ QA PASSED' : '❌ QA FAILED'} (exit ${finalCode})` +
     `  [check:${checkCode} build:${buildCode} lint:${lintCode} test:${testCode}` +
-    `${offline ? '' : ` e2e:${e2eCode}`} report:${reportCode}]`,
+    `${offline ? '' : ` e2e:${e2eCode} a11y:${a11yCode}`} report:${reportCode}]`,
 );
 console.log(`${'═'.repeat(82)}`);
 process.exit(finalCode);

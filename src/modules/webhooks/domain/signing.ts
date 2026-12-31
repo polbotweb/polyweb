@@ -6,7 +6,8 @@
  * Côté récepteur : `verifyWebhookSignature(header, rawBody, secret)` (copiable
  * tel quel, sans dépendance) — tolérance d'horloge par défaut 5 min.
  */
-import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { deriveKey } from '@/core/secrets';
 
 export const SIGNATURE_HEADER = 'Polyweb-Signature';
 
@@ -46,18 +47,19 @@ export function verifyWebhookSignature(
 
 // ─── Chiffrement du secret au repos ───────────────────────────────────
 
-const keyFrom = (signingSecret: string) => createHash('sha256').update(`polyweb:webhook-secret:${signingSecret}`).digest();
+// Clé AES dérivée par HKDF-SHA256 (core/secrets), usage dédié aux secrets de webhooks.
+const keyFrom = (signingSecret: string) => deriveKey(signingSecret, 'webhooks.secret');
 
 export function encryptSecret(plain: string, signingSecret: string): string {
   const iv = randomBytes(12);
   const cipher = createCipheriv('aes-256-gcm', keyFrom(signingSecret), iv);
   const ct = Buffer.concat([cipher.update(plain, 'utf8'), cipher.final()]);
-  return ['v1', iv.toString('base64url'), cipher.getAuthTag().toString('base64url'), ct.toString('base64url')].join(':');
+  return ['v2', iv.toString('base64url'), cipher.getAuthTag().toString('base64url'), ct.toString('base64url')].join(':');
 }
 
 export function decryptSecret(encoded: string, signingSecret: string): string {
   const [v, iv, tag, ct] = encoded.split(':');
-  if (v !== 'v1' || !iv || !tag || !ct) throw new Error('Unsupported secret encoding');
+  if (v !== 'v2' || !iv || !tag || !ct) throw new Error('Unsupported secret encoding');
   const decipher = createDecipheriv('aes-256-gcm', keyFrom(signingSecret), Buffer.from(iv, 'base64url'));
   decipher.setAuthTag(Buffer.from(tag, 'base64url'));
   return Buffer.concat([decipher.update(Buffer.from(ct, 'base64url')), decipher.final()]).toString('utf8');

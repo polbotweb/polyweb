@@ -1,0 +1,21 @@
+export default [
+  {
+    id: "e3000001-0000-4000-8000-000000000001",
+    organizationId: "a0000005-0000-4000-8000-000000000005",
+    flowType: "b2c_transactions",
+    frequency: "decadal",
+    periodStart: "2026-09-01",
+    periodEnd: "2026-09-10",
+    status: "ACCEPTED",
+    provider: "sandbox",
+    transactionCount: 38,
+    currency: "EUR",
+    netMinor: 192000,
+    taxMinor: 10560,
+    grossMinor: 202560,
+    vatBreakdown: [{ category: "S", ratePercent: "5.5", baseMinor: 192000, taxMinor: 10560 }],
+    payloadSha256: "e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
+    externalId: "SBX-EREP-202609D1",
+    submittedAt: new Date("2026-09-11T07:00:00.000Z"),
+  },
+];
