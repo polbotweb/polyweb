@@ -4,7 +4,7 @@
  * a temporary config file for each user type with the right Cookie.
  */
 
-const { execFileSync, execSync } = require('node:child_process');
+const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const config = require('../../lighthouserc.cjs');
@@ -69,13 +69,6 @@ function run(urls, cookie, label) {
     execFileSync(process.execPath, [path.resolve(__dirname, 'lhci-guard.cjs'), '--config', tmpConfig, '--label', label], {
       stdio: 'inherit',
     });
-  } catch (e) {
-    // chrome-launcher on Windows/Node 25 crashes with EPERM on temp dir cleanup
-    // even though the audit completed. Check if reports were actually generated.
-    const lhDir = path.resolve(__dirname, '../../.lighthouseci');
-    const hasReports = fs.existsSync(lhDir) &&
-      fs.readdirSync(lhDir).some(f => f.startsWith('lhr-') && f.endsWith('.json'));
-    throw e;
   } finally {
     // Clean up temp config (contient le cookie)
     try { fs.unlinkSync(tmpConfig); } catch { /* ignore */ }
@@ -87,11 +80,17 @@ function run(urls, cookie, label) {
   }
 }
 
-// Run authenticated pages
-run(config._authedUrls, config._userCookie, 'authed');
-
-// Run admin pages
-run(config._adminUrls, config._adminCookie, 'admin');
-
-// Run shop checkout pages (guest cart cookie)
-run(config._shopUrls, config._shopCartCookie, 'shop');
+// Un échec sur un profil n'empêche pas l'audit des profils suivants.
+const profiles = [
+  [config._authedUrls, config._userCookie, 'authed'],
+  [config._adminUrls, config._adminCookie, 'admin'],
+  [config._shopUrls, config._shopCartCookie, 'shop'],
+];
+for (const [urls, cookie, label] of profiles) {
+  try {
+    run(urls, cookie, label);
+  } catch (e) {
+    process.exitCode = 1;
+    console.error('[lhci] ' + label + ' : audit en échec (code ' + (e && e.status != null ? e.status : 1) + ').');
+  }
+}

@@ -298,13 +298,19 @@ async function main() {
 
     if (runPa11y) {
       log('─── Pa11y-ci ───');
-      const pa11yJson = runCapture('node tests/a11y/pa11y-run.cjs --config .pa11yci.cjs --json', 'pa11y-ci --json');
-      if (pa11yJson) {
-        const hasFailures = savePa11yReport(pa11yJson);
-        if (hasFailures) exitCode = 1;
-      } else {
-        logError('Pa11y produced no output');
+      try {
+        const pa11yJson = runCapture('node tests/a11y/pa11y-run.cjs --config .pa11yci.cjs --json', 'pa11y-ci --json');
+        if (pa11yJson) {
+          const hasFailures = savePa11yReport(pa11yJson);
+          // undefined : rapport illisible, donc en échec.
+          if (hasFailures !== false) exitCode = 1;
+        } else {
+          logError('Pa11y produced no output');
+          exitCode = 1;
+        }
+      } catch (e) {
         exitCode = 1;
+        logError('Pa11y en échec : ' + (e && e.message ? e.message : String(e)));
       }
     }
 
@@ -316,19 +322,19 @@ async function main() {
         log('Cleaned previous .lighthouseci/ reports');
       }
 
+      // Chaque audit est exécuté même si un audit précédent a échoué,
+      // afin que la QA donne un résultat complet. Le code final reste en échec.
       log('─── Lighthouse CI (public) ───');
       if (!run('pnpm a11y:lighthouse', 'lighthouse')) {
         exitCode = 1;
-        logError('Lighthouse public en echec : les audits authentifies ne sont pas lances.');
+        logError('Lighthouse public en échec : poursuite des audits authentifiés.');
       }
       run('pnpm a11y:lighthouse:rename', 'lighthouse:rename');
 
-      if (exitCode === 0) {
       log('─── Lighthouse CI (authenticated) ───');
       if (!run('pnpm a11y:lighthouse:authed', 'lighthouse:authed')) {
         exitCode = 1;
-        logError('Lighthouse authentifie en echec.');
-      }
+        logError('Lighthouse authentifié en échec.');
       }
       run('pnpm a11y:lighthouse:rename', 'lighthouse:rename');
 

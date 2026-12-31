@@ -75,6 +75,11 @@ function assertionsPassed(assertions) {
   return Array.isArray(assertions) && assertions.length > 0 && assertions.every((a) => a.passed !== false);
 }
 
+function clearAssertions() {
+  // Ne jamais réutiliser les assertions d'un audit précédent si celui-ci s'interrompt.
+  fs.rmSync(path.join(LH_DIR, 'assertion-results.json'), { force: true });
+}
+
 function preserveReports() {
   // Le renommage donne un nom stable aux rapports deja collectes.
   // La reprise efface seulement les lhr-* : les rapports nommes restent.
@@ -99,6 +104,7 @@ function writeRetryConfig(urls) {
 
 async function main() {
   log('demarrage');
+  clearAssertions();
   const first = await runLhci(configPath);
   if (first.code === 0 && !first.stalled) {
     log('termine sans echec');
@@ -128,6 +134,7 @@ async function main() {
   const retryConfig = writeRetryConfig(urls);
   let retry;
   try {
+    clearAssertions();
     retry = await runLhci(retryConfig);
   } finally {
     try { fs.unlinkSync(retryConfig); } catch {}
