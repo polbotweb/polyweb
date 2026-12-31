@@ -1155,31 +1155,34 @@ for (const [file, content] of Object.entries(files)) {
 
 // Ébauche de galerie de captures (src/modules/<domaine>/screenshots.ts), fusionnée par pnpm screenshots:generate.
 const screenshotsStub = join(moduleDir, "screenshots.ts");
-if (!existsSync(screenshotsStub)) {
-  const pages: Record<string, unknown>[] = [
-    { id: "index", label: "Liste publique", route: "/fr/" + name, area: "front", profile: "anonymous" },
-    { id: "pagination", label: "Liste publique, page 2", route: "/fr/" + name + "?page=2", area: "front", profile: "anonymous" },
-    ...(withTaxonomy ? [{
-      id: "category", label: "Catégorie", route: "/fr/" + name,
-      area: "front", profile: "anonymous",
-      discover: { from: "/fr/" + name, prefix: "/fr/" + name + "/category/", depth: 1 },
-    }] : []),
-    {
-      id: "detail", label: "Fiche détaillée", route: "/fr/" + name,
-      area: "front", profile: "anonymous",
-      discover: { from: "/fr/" + name, prefix: "/fr/" + name + "/", depth: 1 },
-    },
-    { id: "org-index", label: "Back-office organisation", route: "/fr/organizations/mairie-annecy/admin/" + name, area: "org-admin", profile: "org-admin" },
-    { id: "admin-index", label: "Super-Admin", route: "/fr/admin/" + name, area: "super-admin", profile: "super-admin" },
-  ];
+// Création exclusive : conserve le fichier existant sans course entre vérification et écriture.
+const pages: Record<string, unknown>[] = [
+  { id: "index", label: "Liste publique", route: "/fr/" + name, area: "front", profile: "anonymous" },
+  { id: "pagination", label: "Liste publique, page 2", route: "/fr/" + name + "?page=2", area: "front", profile: "anonymous" },
+  ...(withTaxonomy ? [{
+    id: "category", label: "Catégorie", route: "/fr/" + name,
+    area: "front", profile: "anonymous",
+    discover: { from: "/fr/" + name, prefix: "/fr/" + name + "/category/", depth: 1 },
+  }] : []),
+  {
+    id: "detail", label: "Fiche détaillée", route: "/fr/" + name,
+    area: "front", profile: "anonymous",
+    discover: { from: "/fr/" + name, prefix: "/fr/" + name + "/", depth: 1 },
+  },
+  { id: "org-index", label: "Back-office organisation", route: "/fr/organizations/mairie-annecy/admin/" + name, area: "org-admin", profile: "org-admin" },
+  { id: "admin-index", label: "Super-Admin", route: "/fr/admin/" + name, area: "super-admin", profile: "super-admin" },
+];
+try {
   writeFileSync(
     screenshotsStub,
     "// Galerie de captures d'écran du module " + name + " (docs/screenshots/" + name + "/).\n" +
     "// Créé par pnpm module:new : adapter les routes après enregistrement des pages.\n" +
     "export default " + JSON.stringify({ module: name, label: pascal, stub: true, pages }, null, 2) + ";\n",
-    "utf8",
+    { encoding: "utf8", flag: "wx" },
   );
   console.log("  " + screenshotsStub);
+} catch (error) {
+  if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
 }
 
 // Inscription au registre des permissions (src/modules/permissions.ts, entre les marqueurs).
