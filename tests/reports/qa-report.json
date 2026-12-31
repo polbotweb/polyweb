@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24 00:57:19",
+  "generatedAt": "2026-12-31 06:28:39",
   "overall": "green",
   "reportsAvailable": 6,
   "sections": [
@@ -7,11 +7,11 @@
       "key": "check",
       "title": "Type & Template Check (astro check)",
       "ok": true,
-      "summary": "0 errors, 0 warnings, 120 hints",
+      "summary": "0 errors, 0 warnings, 125 hints",
       "metrics": {
         "errors": 0,
         "warnings": 0,
-        "hints": 120
+        "hints": 125
       }
     },
     {
@@ -28,10 +28,10 @@
       "key": "vitest",
       "title": "Unit & Integration Tests (Vitest)",
       "ok": true,
-      "summary": "2749/2750 passed, 1 skipped",
+      "summary": "2819/2820 passed, 1 skipped",
       "metrics": {
-        "total": 2750,
-        "passed": 2749,
+        "total": 2820,
+        "passed": 2819,
         "failed": 0,
         "skipped": 1
       }
@@ -40,22 +40,22 @@
       "key": "playwright",
       "title": "End-to-End Tests (Playwright)",
       "ok": true,
-      "summary": "320/432 passed, 112 skipped",
+      "summary": "337/453 passed, 116 skipped",
       "metrics": {
-        "total": 432,
-        "passed": 320,
+        "total": 453,
+        "passed": 337,
         "failed": 0,
-        "skipped": 112
+        "skipped": 116
       }
     },
     {
       "key": "pa11y",
       "title": "Accessibility Audit (Pa11y — WCAG 2.1 AAA)",
       "ok": true,
-      "summary": "392/392 URLs clean",
+      "summary": "412/412 URLs clean",
       "metrics": {
-        "urls": 392,
-        "passes": 392,
+        "urls": 412,
+        "passes": 412,
         "errors": 0,
         "notAudited": 0,
         "rules": 0
@@ -65,9 +65,9 @@
       "key": "lighthouse",
       "title": "Performance & Quality Audit (Lighthouse CI)",
       "ok": true,
-      "summary": "348 page(s) audited, all ≥90",
+      "summary": "368 page(s) audited, all ≥90",
       "metrics": {
-        "pages": 348,
+        "pages": 368,
         "belowThreshold": 0
       }
     }

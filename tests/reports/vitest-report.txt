@@ -1,6 +1,6 @@
 ════════════════════════════════════════════════════════════════════════════════
   VITEST UNIT & INTEGRATION TEST REPORT
-  Generated: 2026-12-24 11:51:09
+  Generated: 2026-12-31 00:13:28
 ════════════════════════════════════════════════════════════════════════════════
 
   ✅ tests/integration/audit-append-only.test.ts  (4/4 passed)
@@ -32,6 +32,10 @@
   ✅ tests/integration/db-commands-effect.test.ts  (10/10 passed)
   ✅ tests/integration/db-health.test.ts  (4/4 passed)
   ✅ tests/integration/draft-preview.test.ts  (4/4 passed)
+  ✅ tests/integration/einvoicing-customer.test.ts  (1/1 passed)
+  ✅ tests/integration/einvoicing-vat-exemptions.test.ts  (2/2 passed)
+  ✅ tests/integration/einvoicing-webhook-auto.test.ts  (2/2 passed)
+  ✅ tests/integration/einvoicing.test.ts  (4/4 passed)
   ✅ tests/integration/erp-dashboard.test.ts  (6/6 passed)
   ✅ tests/integration/events-module.test.ts  (4/4 passed)
   ✅ tests/integration/exchange-rates.test.ts  (5/5 passed)
@@ -139,6 +143,9 @@
   ✅ tests/unit/editor-dom-safety.test.ts  (4/4 passed)
   ✅ tests/unit/effect-action.test.ts  (6/6 passed)
   ✅ tests/unit/effect-run.test.ts  (4/4 passed)
+  ✅ tests/unit/einvoice-connectors-2026.test.ts  (16/16 passed)
+  ✅ tests/unit/einvoice-core-2026.test.ts  (10/10 passed)
+  ✅ tests/unit/einvoice-vat-exemptions.test.ts  (5/5 passed)
   ✅ tests/unit/event-outbox-helpers.test.ts  (9/9 passed)
   ✅ tests/unit/extract-ip.test.ts  (19/19 passed)
   ✅ tests/unit/i18n-key-completeness.test.ts  (7/7 passed)
@@ -165,6 +172,7 @@
   ✅ tests/unit/notifications-reminders.test.ts  (7/7 passed)
   ✅ tests/unit/notifications-unsubscribe.test.ts  (3/3 passed)
   ✅ tests/unit/origin-check.test.ts  (9/9 passed)
+  ✅ tests/unit/pa11y-run.test.ts  (3/3 passed)
   ✅ tests/unit/pdf-chromium.test.ts  (9/9 passed)
   ✅ tests/unit/pdf-puppeteer.test.ts  (3/3 passed)
   ✅ tests/unit/permissions-registry.test.ts  (3/3 passed)
@@ -219,11 +227,11 @@
   ✅ tests/integration/search/search.test.ts  (4/5 passed, 1 skipped)
   ✅ tests/integration/storage/s3.test.ts  (5/5 passed)
   ✅ tests/unit/approvals/policy.test.ts  (8/8 passed)
-  ✅ tests/unit/attributes/validation.test.ts  (2/2 passed)
+  ✅ tests/unit/blog/status-transitions.test.ts  (17/17 passed)
   ✅ tests/unit/banking/domain.test.ts  (18/18 passed)
   ✅ tests/unit/banking/fec-ledger.test.ts  (6/6 passed)
   ✅ tests/unit/banking/parsers.test.ts  (31/31 passed)
-  ✅ tests/unit/blog/status-transitions.test.ts  (17/17 passed)
+  ✅ tests/unit/attributes/validation.test.ts  (2/2 passed)
   ✅ tests/unit/bookings/admin-resource.test.ts  (3/3 passed)
   ✅ tests/unit/bookings/domain.test.ts  (5/5 passed)
   ✅ tests/unit/bookings/guest.test.ts  (7/7 passed)
@@ -238,6 +246,8 @@
   ✅ tests/unit/cms/module-registry.test.ts  (2/2 passed)
   ✅ tests/unit/cms/resource-contract.test.ts  (6/6 passed)
   ✅ tests/unit/cms/workflow.test.ts  (4/4 passed)
+  ✅ tests/unit/crm/admin-resource.test.ts  (3/3 passed)
+  ✅ tests/unit/crm/domain.test.ts  (9/9 passed)
   ✅ tests/unit/core/category-taxonomy.test.ts  (5/5 passed)
   ✅ tests/unit/core/documents.test.ts  (9/9 passed)
   ✅ tests/unit/core/einvoice-pdfa.test.ts  (4/4 passed)
@@ -245,8 +255,6 @@
   ✅ tests/unit/core/money.test.ts  (29/29 passed)
   ✅ tests/unit/core/numbering.test.ts  (3/3 passed)
   ✅ tests/unit/core/payments.test.ts  (19/19 passed)
-  ✅ tests/unit/crm/admin-resource.test.ts  (3/3 passed)
-  ✅ tests/unit/crm/domain.test.ts  (9/9 passed)
   ✅ tests/unit/dashboard/metrics.test.ts  (3/3 passed)
   ✅ tests/unit/dashboard/period.test.ts  (8/8 passed)
   ✅ tests/unit/database/migration-sql.test.ts  (12/12 passed)
@@ -257,13 +265,13 @@
   ✅ tests/unit/effect/foundation.test.ts  (4/4 passed)
   ✅ tests/unit/exports/dates-token.test.ts  (8/8 passed)
   ✅ tests/unit/exports/legacy-csv.test.ts  (6/6 passed)
-  ✅ tests/unit/exports/registry-contract.test.ts  (165/165 passed)
+  ✅ tests/unit/exports/registry-contract.test.ts  (169/169 passed)
   ✅ tests/unit/exports/writers.test.ts  (18/18 passed)
   ✅ tests/unit/forums/i18n.test.ts  (1/1 passed)
   ✅ tests/unit/forums/rules.test.ts  (11/11 passed)
   ✅ tests/unit/fx/fx.test.ts  (6/6 passed)
   ✅ tests/unit/hardening/backup-schedule.test.ts  (4/4 passed)
-  ✅ tests/unit/hardening/csrf-contract.test.ts  (62/62 passed)
+  ✅ tests/unit/hardening/csrf-contract.test.ts  (64/64 passed)
   ✅ tests/unit/hardening/deliverability.test.ts  (7/7 passed)
   ✅ tests/unit/hardening/headers-boot.test.ts  (14/14 passed)
   ✅ tests/unit/hardening/ops-core.test.ts  (24/24 passed)
@@ -312,12 +320,12 @@
   SUMMARY
 ════════════════════════════════════════════════════════════════════════════════
 
-  Total tests:   2771
-  Passed:        2770  ✅
+  Total tests:   2820
+  Passed:        2819  ✅
   Failed:        0  
   Skipped:       1
-  Duration:      44s
+  Duration:      61s
 
 ════════════════════════════════════════════════════════════════════════════════
-  END OF REPORT — 2770/2771 passed
+  END OF REPORT — 2819/2820 passed
 ════════════════════════════════════════════════════════════════════════════════
