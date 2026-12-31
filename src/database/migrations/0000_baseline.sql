@@ -3412,6 +3412,15 @@ CREATE TABLE "accounting_settings" (
 	"role_codes" jsonb DEFAULT '{}'::jsonb NOT NULL,
 	"journals" jsonb DEFAULT '{}'::jsonb NOT NULL,
 	"lettering_enabled" boolean DEFAULT true NOT NULL,
+	"chart_preset" text DEFAULT 'pcg_company' NOT NULL,
+	"vat_regime" text DEFAULT 'normal' NOT NULL,
+	"vat_declaration_period" text DEFAULT 'monthly' NOT NULL,
+	"auto_post_entries" boolean DEFAULT true NOT NULL,
+	"default_currency" text DEFAULT 'EUR' NOT NULL,
+	"fiscal_year_start_month" integer DEFAULT 1 NOT NULL,
+	"fiscal_year_start_day" integer DEFAULT 1 NOT NULL,
+	"analytic_axes" jsonb DEFAULT '[]'::jsonb NOT NULL,
+	"siren_override" text,
 	"updated_by" text,
 	"created_at" timestamp DEFAULT now() NOT NULL,
 	"updated_at" timestamp DEFAULT now() NOT NULL
@@ -4251,6 +4260,140 @@ CREATE TABLE "ereporting_batches" (
 	"updated_at" timestamp DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
+CREATE TABLE "accounting_entries" (
+	"id" text PRIMARY KEY NOT NULL,
+	"organization_id" text,
+	"fiscal_year_id" text NOT NULL,
+	"period_id" text,
+	"journal_code" text NOT NULL,
+	"journal_label" text NOT NULL,
+	"entry_number" text NOT NULL,
+	"entry_date" date NOT NULL,
+	"piece_ref" text NOT NULL,
+	"piece_date" date NOT NULL,
+	"label" text NOT NULL,
+	"status" text DEFAULT 'DRAFT' NOT NULL,
+	"validation_date" date,
+	"validated_by" text,
+	"source_module" text DEFAULT 'manual' NOT NULL,
+	"source_id" text,
+	"currency" text DEFAULT 'EUR' NOT NULL,
+	"reversed_entry_id" text,
+	"prev_hash" text,
+	"entry_hash" text,
+	"created_by" text,
+	"created_at" timestamp DEFAULT now() NOT NULL,
+	"updated_at" timestamp DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "accounting_lines" (
+	"id" text PRIMARY KEY NOT NULL,
+	"organization_id" text,
+	"entry_id" text NOT NULL,
+	"line_order" integer DEFAULT 0 NOT NULL,
+	"account_code" text NOT NULL,
+	"account_label" text NOT NULL,
+	"aux_account" text,
+	"aux_label" text,
+	"label" text NOT NULL,
+	"debit_minor" bigint DEFAULT 0 NOT NULL,
+	"credit_minor" bigint DEFAULT 0 NOT NULL,
+	"currency_amount_minor" bigint,
+	"currency_code" text,
+	"lettering_code" text,
+	"lettering_date" date,
+	"analytic_axis" text,
+	"due_date" date,
+	"created_at" timestamp DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "accounting_od_templates" (
+	"id" text PRIMARY KEY NOT NULL,
+	"organization_id" text,
+	"code" text NOT NULL,
+	"name" text NOT NULL,
+	"description" text,
+	"journal_code" text DEFAULT 'OD' NOT NULL,
+	"lines" jsonb DEFAULT '[]'::jsonb NOT NULL,
+	"active" boolean DEFAULT true NOT NULL,
+	"created_at" timestamp DEFAULT now() NOT NULL,
+	"updated_at" timestamp DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "accounting_periods" (
+	"id" text PRIMARY KEY NOT NULL,
+	"organization_id" text,
+	"fiscal_year_id" text NOT NULL,
+	"year" integer NOT NULL,
+	"month" integer NOT NULL,
+	"start_date" date NOT NULL,
+	"end_date" date NOT NULL,
+	"status" text DEFAULT 'OPEN' NOT NULL,
+	"locked_at" timestamp,
+	"locked_by" text,
+	"created_at" timestamp DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "fec_exports" (
+	"id" text PRIMARY KEY NOT NULL,
+	"organization_id" text,
+	"fiscal_year_id" text NOT NULL,
+	"filename" text NOT NULL,
+	"format" text DEFAULT 'pipe' NOT NULL,
+	"encoding" text DEFAULT 'utf-8' NOT NULL,
+	"entry_count" integer DEFAULT 0 NOT NULL,
+	"line_count" integer DEFAULT 0 NOT NULL,
+	"total_debit_minor" bigint DEFAULT 0 NOT NULL,
+	"total_credit_minor" bigint DEFAULT 0 NOT NULL,
+	"sha256" text NOT NULL,
+	"validation_status" text DEFAULT 'VALID' NOT NULL,
+	"validation_report" jsonb DEFAULT '{}'::jsonb NOT NULL,
+	"generated_by" text,
+	"created_at" timestamp DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "fiscal_years" (
+	"id" text PRIMARY KEY NOT NULL,
+	"organization_id" text,
+	"code" text NOT NULL,
+	"label" text NOT NULL,
+	"start_date" date NOT NULL,
+	"end_date" date NOT NULL,
+	"status" text DEFAULT 'OPEN' NOT NULL,
+	"closed_at" timestamp,
+	"closed_by" text,
+	"closing_entry_id" text,
+	"opening_entry_id" text,
+	"fec_sha256" text,
+	"fec_generated_at" timestamp,
+	"created_at" timestamp DEFAULT now() NOT NULL,
+	"updated_at" timestamp DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "vat_declarations" (
+	"id" text PRIMARY KEY NOT NULL,
+	"organization_id" text,
+	"fiscal_year_id" text NOT NULL,
+	"regime" text NOT NULL,
+	"period_start" date NOT NULL,
+	"period_end" date NOT NULL,
+	"status" text DEFAULT 'DRAFT' NOT NULL,
+	"taxable_base_minor" bigint DEFAULT 0 NOT NULL,
+	"exempt_base_minor" bigint DEFAULT 0 NOT NULL,
+	"vat_collected_minor" bigint DEFAULT 0 NOT NULL,
+	"vat_deductible_goods_minor" bigint DEFAULT 0 NOT NULL,
+	"vat_deductible_assets_minor" bigint DEFAULT 0 NOT NULL,
+	"vat_net_due_minor" bigint DEFAULT 0 NOT NULL,
+	"vat_credit_minor" bigint DEFAULT 0 NOT NULL,
+	"breakdown" jsonb DEFAULT '{}'::jsonb NOT NULL,
+	"entry_id" text,
+	"validated_at" timestamp,
+	"validated_by" text,
+	"filed_at" timestamp,
+	"created_at" timestamp DEFAULT now() NOT NULL,
+	"updated_at" timestamp DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
 ALTER TABLE "account" ADD CONSTRAINT "account_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "invitation" ADD CONSTRAINT "invitation_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "invitation" ADD CONSTRAINT "invitation_inviter_id_user_id_fk" FOREIGN KEY ("inviter_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
@@ -4889,6 +5032,27 @@ ALTER TABLE "einvoice_transmissions" ADD CONSTRAINT "einvoice_transmissions_crea
 ALTER TABLE "ereporting_batches" ADD CONSTRAINT "ereporting_batches_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "ereporting_batches" ADD CONSTRAINT "ereporting_batches_validated_by_user_id_fk" FOREIGN KEY ("validated_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "ereporting_batches" ADD CONSTRAINT "ereporting_batches_created_by_user_id_fk" FOREIGN KEY ("created_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "accounting_entries" ADD CONSTRAINT "accounting_entries_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "accounting_entries" ADD CONSTRAINT "accounting_entries_fiscal_year_id_fiscal_years_id_fk" FOREIGN KEY ("fiscal_year_id") REFERENCES "public"."fiscal_years"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "accounting_entries" ADD CONSTRAINT "accounting_entries_period_id_accounting_periods_id_fk" FOREIGN KEY ("period_id") REFERENCES "public"."accounting_periods"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "accounting_entries" ADD CONSTRAINT "accounting_entries_validated_by_user_id_fk" FOREIGN KEY ("validated_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "accounting_entries" ADD CONSTRAINT "accounting_entries_reversed_entry_id_accounting_entries_id_fk" FOREIGN KEY ("reversed_entry_id") REFERENCES "public"."accounting_entries"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "accounting_entries" ADD CONSTRAINT "accounting_entries_created_by_user_id_fk" FOREIGN KEY ("created_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "accounting_lines" ADD CONSTRAINT "accounting_lines_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "accounting_lines" ADD CONSTRAINT "accounting_lines_entry_id_accounting_entries_id_fk" FOREIGN KEY ("entry_id") REFERENCES "public"."accounting_entries"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "accounting_od_templates" ADD CONSTRAINT "accounting_od_templates_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "accounting_periods" ADD CONSTRAINT "accounting_periods_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "accounting_periods" ADD CONSTRAINT "accounting_periods_fiscal_year_id_fiscal_years_id_fk" FOREIGN KEY ("fiscal_year_id") REFERENCES "public"."fiscal_years"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "accounting_periods" ADD CONSTRAINT "accounting_periods_locked_by_user_id_fk" FOREIGN KEY ("locked_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "fec_exports" ADD CONSTRAINT "fec_exports_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "fec_exports" ADD CONSTRAINT "fec_exports_fiscal_year_id_fiscal_years_id_fk" FOREIGN KEY ("fiscal_year_id") REFERENCES "public"."fiscal_years"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "fec_exports" ADD CONSTRAINT "fec_exports_generated_by_user_id_fk" FOREIGN KEY ("generated_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "fiscal_years" ADD CONSTRAINT "fiscal_years_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "fiscal_years" ADD CONSTRAINT "fiscal_years_closed_by_user_id_fk" FOREIGN KEY ("closed_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "vat_declarations" ADD CONSTRAINT "vat_declarations_organization_id_organization_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "vat_declarations" ADD CONSTRAINT "vat_declarations_fiscal_year_id_fiscal_years_id_fk" FOREIGN KEY ("fiscal_year_id") REFERENCES "public"."fiscal_years"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "vat_declarations" ADD CONSTRAINT "vat_declarations_entry_id_accounting_entries_id_fk" FOREIGN KEY ("entry_id") REFERENCES "public"."accounting_entries"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "vat_declarations" ADD CONSTRAINT "vat_declarations_validated_by_user_id_fk" FOREIGN KEY ("validated_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "account_userId_idx" ON "account" USING btree ("user_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "account_issuer_account_id_uidx" ON "account" USING btree ("issuer","account_id");--> statement-breakpoint
 CREATE INDEX "invitation_organizationId_idx" ON "invitation" USING btree ("organization_id");--> statement-breakpoint
@@ -5433,4 +5597,18 @@ CREATE INDEX "einvoice_tx_org_status_idx" ON "einvoice_transmissions" USING btre
 CREATE INDEX "einvoice_tx_org_dir_idx" ON "einvoice_transmissions" USING btree ("organization_id","direction");--> statement-breakpoint
 CREATE INDEX "einvoice_tx_source_idx" ON "einvoice_transmissions" USING btree ("source_module","source_document_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "einvoice_tx_org_ext_uidx" ON "einvoice_transmissions" USING btree (coalesce("organization_id", ''),"provider","external_id") WHERE "einvoice_transmissions"."external_id" is not null;--> statement-breakpoint
-CREATE INDEX "ereporting_org_period_idx" ON "ereporting_batches" USING btree ("organization_id","flow_type","period_start");
+CREATE INDEX "ereporting_org_period_idx" ON "ereporting_batches" USING btree ("organization_id","flow_type","period_start");--> statement-breakpoint
+CREATE UNIQUE INDEX "accounting_entries_org_fy_j_num_uidx" ON "accounting_entries" USING btree (coalesce("organization_id", ''),"fiscal_year_id","journal_code","entry_number");--> statement-breakpoint
+CREATE INDEX "accounting_entries_org_fy_date_idx" ON "accounting_entries" USING btree ("organization_id","fiscal_year_id","entry_date");--> statement-breakpoint
+CREATE INDEX "accounting_entries_org_status_idx" ON "accounting_entries" USING btree ("organization_id","status");--> statement-breakpoint
+CREATE INDEX "accounting_entries_source_idx" ON "accounting_entries" USING btree ("organization_id","source_module","source_id");--> statement-breakpoint
+CREATE INDEX "accounting_lines_entry_idx" ON "accounting_lines" USING btree ("entry_id","line_order");--> statement-breakpoint
+CREATE INDEX "accounting_lines_org_account_idx" ON "accounting_lines" USING btree ("organization_id","account_code");--> statement-breakpoint
+CREATE INDEX "accounting_lines_org_lettering_idx" ON "accounting_lines" USING btree ("organization_id","account_code","lettering_code");--> statement-breakpoint
+CREATE UNIQUE INDEX "accounting_od_templates_org_code_uidx" ON "accounting_od_templates" USING btree (coalesce("organization_id", ''),"code");--> statement-breakpoint
+CREATE UNIQUE INDEX "accounting_periods_fy_ym_uidx" ON "accounting_periods" USING btree ("fiscal_year_id","year","month");--> statement-breakpoint
+CREATE INDEX "accounting_periods_org_idx" ON "accounting_periods" USING btree ("organization_id","fiscal_year_id");--> statement-breakpoint
+CREATE INDEX "fec_exports_org_fy_idx" ON "fec_exports" USING btree ("organization_id","fiscal_year_id","created_at");--> statement-breakpoint
+CREATE UNIQUE INDEX "fiscal_years_org_code_uidx" ON "fiscal_years" USING btree (coalesce("organization_id", ''),"code");--> statement-breakpoint
+CREATE INDEX "fiscal_years_org_status_idx" ON "fiscal_years" USING btree ("organization_id","status");--> statement-breakpoint
+CREATE INDEX "vat_declarations_org_fy_idx" ON "vat_declarations" USING btree ("organization_id","fiscal_year_id","period_start");

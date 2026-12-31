@@ -1,0 +1,83 @@
+---
+/** Plan comptable par organisation : presets PCG/Micro/Association/M57 et comptes personnalisés. */
+import { Effect } from "effect";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
+import { Button } from "@atoms/button";
+import AccountingPage from "@/components/accounting/admin/AccountingPage.astro";
+import { ACCOUNT_KINDS } from "@/core/accounting/chart";
+import { CHART_PRESETS } from "@/core/accounting/presets";
+import { accountingConfig } from "@/core/accounting/service";
+import { getAccountingTranslations } from "@/modules/accounting/i18n";
+import { hasAccountingPermissionEffect } from "@/modules/accounting/permissions";
+
+export const prerender = false;
+const result = await resolveAdminTenant(Astro, { accounting: ["read"] });
+if ("redirect" in result) return result.redirect;
+const { locale, authT, organizationId, adminBase } = result;
+const t = getAccountingTranslations(locale);
+const showSupervision = !Astro.locals.orgAdmin && Astro.locals.user?.role === "admin";
+
+const [config, canSettings] = await Promise.all([
+  Effect.runPromise(accountingConfig(organizationId)),
+  Effect.runPromise(hasAccountingPermissionEffect(Astro, ["settings"], organizationId)),
+]);
+const input = "min-h-11 rounded-md border bg-background px-3 text-sm";
+---
+<AccountingPage locale={locale} authT={authT} title={t.chart.title} active="chart" adminBase={adminBase} showSupervision={showSupervision}>
+  {canSettings && (
+    <section class="grid gap-6 lg:grid-cols-2">
+      <form data-acc-form="applyChartPreset" data-org-id={organizationId ?? ""} data-done={t.common.saved} class="flex flex-col gap-3 rounded-lg border p-4">
+        <h2 class="text-lg font-semibold">{t.chart.applyPresetTitle}</h2>
+        <p class="text-sm text-muted-foreground">{t.chart.presetHelp}</p>
+        <select name="preset" aria-label={t.chart.applyPresetTitle} class={input}>
+          {CHART_PRESETS.map((p) => <option value={p} selected={config.general.chartPreset === p}>{t.presets[p]}</option>)}
+        </select>
+        <p data-acc-feedback class="text-sm" role="alert" hidden></p>
+        <div><Button type="submit">{t.chart.applyPresetBtn}</Button></div>
+      </form>
+
+      <form data-acc-form="upsertAccount" data-org-id={organizationId ?? ""} data-done={t.common.saved} class="flex flex-col gap-3 rounded-lg border p-4">
+        <h2 class="text-lg font-semibold">{t.chart.addAccount}</h2>
+        <div class="grid gap-3 sm:grid-cols-3">
+          <label class="flex flex-col gap-1 text-sm">
+            <span>{t.chart.code}</span>
+            <input name="code" class={input} required minlength="3" maxlength="20" pattern="[0-9A-Za-z]+" placeholder="706100" />
+          </label>
+          <label class="flex flex-col gap-1 text-sm sm:col-span-2">
+            <span>{t.chart.label}</span>
+            <input name="label" class={input} required maxlength="120" placeholder="Prestations de conseil" />
+          </label>
+          <label class="flex flex-col gap-1 text-sm sm:col-span-2">
+            <span>{t.chart.kind}</span>
+            <select name="kind" class={input}>
+              {ACCOUNT_KINDS.map((k) => <option value={k}>{t.chart.kinds[k]}</option>)}
+            </select>
+          </label>
+        </div>
+        <p data-acc-feedback class="text-sm" role="alert" hidden></p>
+        <div><Button type="submit" variant="outline">{t.common.save}</Button></div>
+      </form>
+    </section>
+  )}
+
+  <section class="overflow-x-auto rounded-lg border">
+    <table class="w-full text-left text-sm">
+      <thead class="border-b bg-muted/50">
+        <tr>
+          <th class="px-3 py-2">{t.chart.code}</th>
+          <th class="px-3 py-2">{t.chart.label}</th>
+          <th class="px-3 py-2">{t.chart.kind}</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y">
+        {config.accounts.map((a) => (
+          <tr>
+            <td class="px-3 py-2 font-mono font-medium">{a.code}</td>
+            <td class="px-3 py-2">{a.label}</td>
+            <td class="px-3 py-2 text-muted-foreground">{t.chart.kinds[a.kind]}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+</AccountingPage>

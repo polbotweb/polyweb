@@ -1,0 +1,47 @@
+---
+/** Supervision Super-Admin multi-organisations : exercices, écritures, régime TVA et dernier FEC. */
+import { Effect } from "effect";
+import { requireAdmin } from "@/lib/auth-guards";
+import AccountingPage from "@/components/accounting/admin/AccountingPage.astro";
+import { getAccountingTranslations } from "@/modules/accounting/i18n";
+import { supervisionService } from "@/modules/accounting/services";
+
+export const prerender = false;
+const guard = await requireAdmin(Astro);
+if ("redirect" in guard) return guard.redirect;
+const { locale, authT } = guard;
+const t = getAccountingTranslations(locale);
+const rows = await Effect.runPromise(supervisionService.overview());
+---
+<AccountingPage locale={locale} authT={authT} title={t.supervision.title} active="supervision" adminBase={`/${locale}/admin`} showSupervision={true}>
+  <div class="overflow-x-auto rounded-lg border">
+    <table class="w-full text-left text-sm">
+      <thead class="border-b bg-muted/50">
+        <tr>
+          <th class="px-3 py-2">{t.supervision.organization}</th>
+          <th class="px-3 py-2">{t.supervision.siren}</th>
+          <th class="px-3 py-2">{t.supervision.preset}</th>
+          <th class="px-3 py-2">{t.supervision.vatRegime}</th>
+          <th class="px-3 py-2">{t.supervision.fiscalYears}</th>
+          <th class="px-3 py-2">{t.supervision.entries}</th>
+          <th class="px-3 py-2">{t.supervision.lastFec}</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y">
+        {rows.map((r) => (
+          <tr>
+            <td class="px-3 py-2 font-medium">
+              <a href={`/${locale}/organizations/${r.slug}/admin/accounting`} class="underline underline-offset-2">{r.name}</a>
+            </td>
+            <td class="px-3 py-2 font-mono">{r.siren ?? "—"}</td>
+            <td class="px-3 py-2 text-xs">{t.presets[r.chartPreset]}</td>
+            <td class="px-3 py-2 text-xs">{t.vatRegimes[r.vatRegime]}</td>
+            <td class="px-3 py-2 font-mono">{r.openFiscalYears} / {r.closedFiscalYears}</td>
+            <td class="px-3 py-2 font-mono">{r.postedEntries} / {r.draftEntries}</td>
+            <td class="px-3 py-2 text-xs font-mono">{r.lastFec ? `${r.lastFec.filename} (${t.statuses[r.lastFec.validationStatus]})` : "—"}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</AccountingPage>

@@ -90,7 +90,7 @@ export const fr = {
       bankFees: "Frais bancaires", writeOffLoss: "Pertes sur écarts", writeOffGain: "Profits sur écarts", fxLoss: "Pertes de change", fxGain: "Gains de change", discountGiven: "Escomptes accordés",
       discountReceived: "Escomptes obtenus", suspense: "Compte d'attente", internalTransfer: "Virements internes", customerAdvance: "Avances clients", supplierAdvance: "Avances fournisseurs", paymentClearing: "Encaissements carte",
     },
-    journalKinds: { sales: "Ventes", purchases: "Achats", bank: "Banque", misc: "Opérations diverses" }, code: "Numéro", label: "Libellé", kind: "Classe",
+    journalKinds: { sales: "Ventes", purchases: "Achats", bank: "Banque", misc: "Opérations diverses", opening: "À-Nouveaux", closing: "Clôture" }, code: "Numéro", label: "Libellé", kind: "Classe",
     kinds: { asset: "Actif", liability: "Passif", equity: "Capitaux", income: "Produit", expense: "Charge" }, addAccount: "Ajouter / modifier un compte", active: "Actif", inactive: "Inactif", activate: "Activer", deactivate: "Désactiver",
     defaultValue: "Défaut : {value}",
   },

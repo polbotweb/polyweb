@@ -41,6 +41,7 @@ import { logisticsActions } from "@/modules/logistics/actions";
 import { purchasingActions } from "@/modules/purchasing/actions";
 import { bankingActions } from "@/modules/banking/actions";
 import { einvoicingActions } from "@/modules/einvoicing/actions";
+import { accountingActions } from "@/modules/accounting/actions";
 import { subscriptionsActions } from "@/modules/subscriptions/actions";
 import { bookingsActions } from "@/modules/bookings/actions";
 import { coursesActions } from "@/modules/courses/actions";
@@ -73,6 +74,7 @@ export const server = {
   purchasing: purchasingActions,
   banking: bankingActions,
   einvoicing: einvoicingActions,
+  accounting: accountingActions,
   subscriptions: subscriptionsActions,
   bookings: bookingsActions,
   forums: { ...forumsActions, ...forumsCommunityActions },

@@ -117,6 +117,8 @@ pnpm dev
 
 ```
 src/components/
+accounting/
+  admin/
 admin/
   DraftPreviewLinkButton.astro
   ForceReleaseLockButton.astro
@@ -460,6 +462,14 @@ data/
   116c-annecy-einvoice-status-events.data.ts
   116d-annecy-ereporting-batches.data.ts
   116e-annecy-einvoice-directory.data.ts
+  117-annecy-accounting-settings.data.ts
+  117b-annecy-fiscal-years.data.ts
+  117c-annecy-accounting-periods.data.ts
+  117d-annecy-accounting-entries.data.ts
+  117e-annecy-accounting-lines.data.ts
+  117f-annecy-accounting-od-templates.data.ts
+  117g-annecy-vat-declarations.data.ts
+  117h-annecy-fec-exports.data.ts
   11b-blog-category-translations.data.ts
   12-blog-tags.data.ts
   12b-blog-tag-translations.data.ts
@@ -971,7 +981,10 @@ Accessibles sous `/[lang]/organizations/[slug]/admin/<module>/*`, protégés par
 src/core/
 accounting/
   chart.ts
+  fec.ts
   index.ts
+  presets.ts
+  reports.ts
   schema.ts
   service.ts
 admin/
@@ -1309,6 +1322,43 @@ workflow/
 xml/
   index.ts
 src/modules/
+accounting/
+  actions/
+    index.ts
+  api/
+    public-api.ts
+  capabilities.ts
+  client/
+    init.ts
+  exports.ts
+  i18n/
+    ar.ts
+    en.ts
+    es.ts
+    format.ts
+    fr.ts
+    index.ts
+  module.ts
+  notifications/
+    definitions.ts
+  permissions/
+    index.ts
+    statements.ts
+  privacy.ts
+  schema/
+    index.ts
+  screenshots.ts
+  searchables.ts
+  services/
+    entry.service.ts
+    fec.service.ts
+    fiscal-year.service.ts
+    imputation.service.ts
+    index.ts
+    lettrage.service.ts
+    reports.service.ts
+    supervision.service.ts
+    vat.service.ts
 api/
   domain/
     openapi.ts
@@ -2271,6 +2321,8 @@ src/pages/
 api/
   account/
     sessions.ts
+  accounting/
+    fec/
   admin/
     deployment-profile.ts
     forms/

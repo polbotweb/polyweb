@@ -170,7 +170,7 @@ export const BUSINESS_ROLE_PRESETS: readonly BusinessRolePreset[] = [
     permissions: {
       purchasing: ['create', 'read', 'update', 'send', 'approve', 'invoice', 'payment', 'export'],
       sales: ['read', 'issue', 'payment', 'export'],
-      accounting: ['read', 'manage', 'export'],
+      accounting: ['read', 'manage', 'post', 'close', 'export'],
       banking: ['read', 'import', 'reconcile', 'approve', 'export'],
       einvoicing: ['read', 'create', 'emit', 'export'],
       audit: ['read', 'export'],

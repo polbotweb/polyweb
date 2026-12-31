@@ -18,6 +18,7 @@ import { shopSearchables } from "@/modules/shop/searchables";
 import { subscriptionsSearchables } from "@/modules/subscriptions/searchables";
 import { taxSearchables } from "@/modules/tax/searchables";
 import { einvoicingSearchables } from "@/modules/einvoicing/searchables";
+import { accountingSearchables } from "@/modules/accounting/searchables";
 // @module-search:imports
 
 export const MODULE_SEARCHABLES: readonly (readonly SearchableDefinition[])[] = [
@@ -35,6 +36,7 @@ export const MODULE_SEARCHABLES: readonly (readonly SearchableDefinition[])[] = 
   servicesSearchables,
   classifiedsSearchables,
   einvoicingSearchables,
+  accountingSearchables,
   // @module-search:list
 ];
 

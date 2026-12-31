@@ -17,6 +17,38 @@ const parse = (table: string): Readonly<Record<string, Labels>> => {
 };
 
 export const KEY_LABELS = parse(`
+taxableBase|Base taxable|Taxable base|Base imponible|الوعاء الخاضع
+exemptBase|Base exonérée|Exempt base|Base exenta|الوعاء المعفى
+vatCollected|TVA collectée|Output VAT|IVA repercutido|الضريبة المحصلة
+vatDeductibleGoods|TVA déductible ABS|Input VAT goods|IVA soportado bienes|ضريبة السلع القابلة للخصم
+vatDeductibleAssets|TVA déductible immo|Input VAT assets|IVA soportado immo|ضريبة الأصول القابلة للخصم
+vatNetDue|TVA nette due|Net VAT due|IVA neto a ingresar|صافي الضريبة المستحقة
+vatCredit|Crédit TVA|VAT credit|Crédito IVA|رصيد الضريبة
+totalDebit|Total débit|Total debit|Total debe|إجمالي المدين
+totalCredit|Total crédit|Total credit|Total haber|إجمالي الدائن
+sourceId|ID source|Source ID|ID origen|معرّف المصدر
+startDate|Date de début|Start date|Fecha de inicio|تاريخ البداية
+endDate|Date de fin|End date|Fecha de fin|تاريخ النهاية
+entryNumber|N° écriture|Entry number|N.º asiento|رقم القيد
+entryDate|Date écriture|Entry date|Fecha asiento|تاريخ القيد
+pieceDate|Date pièce|Piece date|Fecha documento|تاريخ المستند
+validationDate|Date validation|Validation date|Fecha validación|تاريخ الاعتماد
+entryHash|Empreinte SHA-256|SHA-256 hash|Huella SHA-256|بصمة SHA-256
+fecSha256|Empreinte FEC|FEC SHA-256|Huella FEC|بصمة FEC
+regime|Régime TVA|VAT regime|Régimen IVA|نظام الضريبة
+taxableBaseMinor|Base taxable|Taxable base|Base imponible|الوعاء الخاضع
+exemptBaseMinor|Base exonérée|Exempt base|Base exenta|الوعاء المعفى
+vatCollectedMinor|TVA collectée|Output VAT|IVA repercutido|الضريبة المحصلة
+vatDeductibleGoodsMinor|TVA déductible ABS|Input VAT goods|IVA soportado bienes|ضريبة السلع القابلة للخصم
+vatDeductibleAssetsMinor|TVA déductible immo|Input VAT assets|IVA soportado immo|ضريبة الأصول القابلة للخصم
+vatNetDueMinor|TVA nette due|Net VAT due|IVA neto a ingresar|صافي الضريبة المستحقة
+vatCreditMinor|Crédit TVA|VAT credit|Crédito IVA|رصيد الضريبة
+filedAt|Déclarée le|Filed at|Presentada el|تاريخ التصريح
+entryCount|Écritures|Entries|Asientos|القيود
+totalDebitMinor|Total débit|Total debit|Total debe|إجمالي المدين
+totalCreditMinor|Total crédit|Total credit|Total haber|إجمالي الدائن
+validationStatus|Conformité LPF|LPF status|Estado LPF|حالة LPF
+encoding|Encodage|Encoding|Codificación|الترميز
 errorCode|Code erreur|Error code|Código de error|رمز الخطأ
 errorMessage|Message d'erreur|Error message|Mensaje de error|رسالة الخطأ
 sourceModule|Module source|Source module|Módulo origen|الوحدة المصدر

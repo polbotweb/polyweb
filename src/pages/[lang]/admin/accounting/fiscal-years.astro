@@ -1,0 +1,103 @@
+---
+/** Exercices comptables, périodes mensuelles verrouillables et clôture annuelle + À-Nouveaux. */
+import { Effect } from "effect";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
+import { Button } from "@atoms/button";
+import AccountingPage from "@/components/accounting/admin/AccountingPage.astro";
+import { getAccountingTranslations } from "@/modules/accounting/i18n";
+import { hasAccountingPermissionEffect } from "@/modules/accounting/permissions";
+import { fiscalYearService } from "@/modules/accounting/services";
+
+export const prerender = false;
+const result = await resolveAdminTenant(Astro, { accounting: ["read"] });
+if ("redirect" in result) return result.redirect;
+const { locale, authT, organizationId, adminBase } = result;
+const t = getAccountingTranslations(locale);
+const showSupervision = !Astro.locals.orgAdmin && Astro.locals.user?.role === "admin";
+
+const [fiscalYears, canManage, canClose] = await Promise.all([
+  Effect.runPromise(fiscalYearService.list(organizationId)),
+  Effect.runPromise(hasAccountingPermissionEffect(Astro, ["manage"], organizationId)),
+  Effect.runPromise(hasAccountingPermissionEffect(Astro, ["close"], organizationId)),
+]);
+const periodsByFy = new Map(
+  await Promise.all(fiscalYears.map(async (fy) => [fy.id, await Effect.runPromise(fiscalYearService.listPeriods(organizationId, fy.id))] as const)),
+);
+const input = "min-h-11 rounded-md border bg-background px-3 text-sm";
+---
+<AccountingPage locale={locale} authT={authT} title={t.fiscalYears.title} active="fiscal-years" adminBase={adminBase} showSupervision={showSupervision}>
+  {canManage && (
+    <form data-acc-form="createFiscalYear" data-org-id={organizationId ?? ""} data-done={t.common.saved} class="grid gap-3 rounded-lg border p-4 sm:grid-cols-5">
+      <h2 class="text-lg font-semibold sm:col-span-5">{t.fiscalYears.createTitle}</h2>
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.fiscalYears.code}</span>
+        <input name="code" class={input} required placeholder="2027" />
+      </label>
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.fiscalYears.label}</span>
+        <input name="label" class={input} required placeholder="Exercice 2027" />
+      </label>
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.fiscalYears.startDate}</span>
+        <input type="date" name="startDate" class={input} required value="2027-01-01" />
+      </label>
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.fiscalYears.endDate}</span>
+        <input type="date" name="endDate" class={input} required value="2027-12-31" />
+      </label>
+      <div class="flex items-end"><Button type="submit">{t.common.create}</Button></div>
+      <p data-acc-feedback class="text-sm sm:col-span-5" role="alert" hidden></p>
+    </form>
+  )}
+
+  <div class="flex flex-col gap-6">
+    {fiscalYears.length === 0 ? (
+      <p class="rounded-lg border p-6 text-sm text-muted-foreground">{t.common.noFiscalYear}</p>
+    ) : fiscalYears.map((fy) => {
+      const periods = periodsByFy.get(fy.id) ?? [];
+      return (
+        <section class="flex flex-col gap-4 rounded-lg border p-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-semibold">{fy.label} ({fy.code})</h2>
+              <p class="text-sm text-muted-foreground">{fy.startDate} → {fy.endDate} — <strong>{t.statuses[fy.status]}</strong></p>
+              {fy.fecSha256 && <p class="mt-1 font-mono text-xs text-muted-foreground">{t.fiscalYears.fecHash} : {fy.fecSha256}</p>}
+            </div>
+            {fy.status === "OPEN" && canClose && (
+              <Button
+                type="button"
+                variant="outline"
+                data-acc-action="closeFiscalYear"
+                data-confirm={t.fiscalYears.closeHelp}
+                data-payload={JSON.stringify({ organizationId, fiscalYearId: fy.id })}
+              >
+                {t.fiscalYears.closeFiscalYear}
+              </Button>
+            )}
+          </div>
+          {fy.status === "OPEN" && <p class="text-xs text-muted-foreground">{t.fiscalYears.closeHelp}</p>}
+          {periods.length > 0 && (
+            <div class="grid gap-2 sm:grid-cols-4 lg:grid-cols-6">
+              {periods.map((p) => (
+                <div class="flex items-center justify-between gap-2 rounded-md border px-2.5 py-2 text-xs">
+                  <span class="font-mono">{p.year}-{String(p.month).padStart(2, "0")}</span>
+                  <span class="text-muted-foreground">{t.statuses[p.status]}</span>
+                  {fy.status === "OPEN" && canClose && (
+                    <button
+                      type="button"
+                      class="underline underline-offset-2"
+                      data-acc-action="setPeriodStatus"
+                      data-payload={JSON.stringify({ organizationId, periodId: p.id, status: p.status === "OPEN" ? "LOCKED" : "OPEN" })}
+                    >
+                      {p.status === "OPEN" ? t.fiscalYears.lockPeriod : t.fiscalYears.unlockPeriod}
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      );
+    })}
+  </div>
+</AccountingPage>

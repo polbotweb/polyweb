@@ -18,8 +18,11 @@ import { formationsModule } from "@/modules/formations/module";
 import { classifiedsModule } from "@/modules/classifieds/module";
 import { bankingModule } from "@/modules/banking/module";
 import { einvoicingModule } from "@/modules/einvoicing/module";
+import { accountingModule } from "@/modules/accounting/module";
 import { bankingApi } from "@/modules/banking/api/public-api";
 import { einvoicingApi } from "@/modules/einvoicing/api/public-api";
+import { accountingApi } from "@/modules/accounting/api/public-api";
+import { registerAccountingEventHandlers } from "@/modules/accounting/services/imputation.service";
 import { registerBankingReconciliation } from "@/modules/banking/reconciliation";
 import { registerSalesReconciliation } from "@/modules/sales/reconciliation";
 import { registerPurchasingReconciliation } from "@/modules/purchasing/reconciliation";
@@ -68,6 +71,7 @@ export function bootstrapModules(): void {
   registerModule(classifiedsModule);
   registerModule(bankingModule);
   registerModule(einvoicingModule);
+  registerModule(accountingModule);
   // Modules optionnels, activés par variable d'environnement
   if (process.env.PAYMENTS_ENABLED === "true") registerModule(paymentsModule);
   if (blogModule.searchDefinition) registerSearchResource(blogModule.searchDefinition);
@@ -76,7 +80,8 @@ export function bootstrapModules(): void {
   registerInternalLinkResolver(blogInternalLinkResolver);
   registerInternalLinkResolver(serviceInternalLinkResolver);
   // API publique v1 + événements webhooks : chaque module déclare ses ressources, scopes et événements.
-  for (const api of [salesApi, shopApi, logisticsApi, crmApi, bookingsApi, subscriptionsApi, bankingApi]) registerModuleApi(api);
+  for (const api of [salesApi, shopApi, logisticsApi, crmApi, bookingsApi, subscriptionsApi, bankingApi, einvoicingApi, accountingApi]) registerModuleApi(api);
+  registerAccountingEventHandlers();
   // Rapprochement bancaire : sources de pièces déclarées par chaque module propriétaire (core/reconciliation).
   registerSalesReconciliation();
   registerPurchasingReconciliation();

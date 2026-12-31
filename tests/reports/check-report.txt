@@ -1,12 +1,12 @@
 
-> polyweb@0.0.1 check /workspace/polyweb-screenshots
+> polyweb@0.0.1 check /workspace/polyweb-accounting
 > NODE_OPTIONS=--max-old-space-size=4096 astro check
 
-12:24:45 [@astrojs/node] Enabling sessions with filesystem storage
-12:24:45 [content] Syncing content
-12:24:45 [content] Synced content
-12:24:45 [types] Generated 132ms
-12:24:45 [check] Getting diagnostics for Astro files in /workspace/polyweb-screenshots...
+17:46:02 [@astrojs/node] Enabling sessions with filesystem storage
+17:46:02 [content] Syncing content
+17:46:02 [content] Synced content
+17:46:02 [types] Generated 129ms
+17:46:02 [check] Getting diagnostics for Astro files in /workspace/polyweb-accounting...
 [96msrc/actions/admin/pages.ts[0m:[93m4[0m:[93m38[0m - [93mwarning[0m[90m ts(6133): [0m'isNotNull' is declared but its value is never read.
 
 [7m4[0m import { eq, and, asc, desc, isNull, isNotNull, inArray, max } from "drizzle-orm";
@@ -115,11 +115,6 @@
 
 [7m51[0m function columnSchema(column: CrudColumn): z.ZodTypeAny {
 [7m  [0m [93m                                             ~~~~~~~~~~[0m
-
-[96msrc/core/modules/bootstrap.ts[0m:[93m22[0m:[93m1[0m - [93mwarning[0m[90m ts(6133): [0m'einvoicingApi' is declared but its value is never read.
-
-[7m22[0m import { einvoicingApi } from "@/modules/einvoicing/api/public-api";
-[7m  [0m [93m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
 
 [96msrc/core/tenancy/legal.ts[0m:[93m6[0m:[93m1[0m - [93mwarning[0m[90m ts(6133): [0m'eq' is declared but its value is never read.
 
@@ -573,8 +568,8 @@
 [7m12[0m import { orgModuleSettings, tax, user } from '@/database/schemas';
 [7m  [0m [93m                            ~~~[0m
 
-Result (2555 files): 
+Result (2586 files): 
 - 0 errors
 - 0 warnings
-- 122 hints
+- 121 hints
 

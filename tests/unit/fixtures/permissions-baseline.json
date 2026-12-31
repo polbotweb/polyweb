@@ -317,7 +317,10 @@
     "accounting": [
       "read",
       "manage",
-      "export"
+      "post",
+      "close",
+      "export",
+      "settings"
     ],
     "exports": [
       "read",
@@ -646,7 +649,10 @@
     "accounting": [
       "read",
       "manage",
-      "export"
+      "post",
+      "close",
+      "export",
+      "settings"
     ],
     "exports": [
       "read",
@@ -1243,7 +1249,10 @@
     "accounting": [
       "read",
       "manage",
-      "export"
+      "post",
+      "close",
+      "export",
+      "settings"
     ],
     "exports": [
       "read",
@@ -1568,7 +1577,10 @@
     "accounting": [
       "read",
       "manage",
-      "export"
+      "post",
+      "close",
+      "export",
+      "settings"
     ],
     "exports": [
       "read",

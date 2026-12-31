@@ -1,25 +1,72 @@
 ══════════════════════════════════════════════════════════════════════════════════
   POLYWEB — GLOBAL QA REPORT
-  Generated: 2026-12-31 14:01:43
+  Generated: 2026-12-31 17:55:35
 ══════════════════════════════════════════════════════════════════════════════════
 
   ✅ Type & Template Check (astro check)
-     0 errors, 0 warnings, 122 hints
+     0 errors, 0 warnings, 121 hints
 
   ✅ Lint (ESLint)
      0 errors, 0 warnings
 
-  ✅ Unit & Integration Tests (Vitest)
-     2845/2846 passed, 1 skipped
+  ❌ Unit & Integration Tests (Vitest)
+     2821/2854 passed, 10 skipped, 23 failed
+
+  • tests/integration/auth.test.ts › Auth — User Deletion (RGPD) admin can remove a user
+    error: relation "accounting_entries" does not exist
+  • tests/integration/banking-reconciliation.test.ts › banking — rapprochement rapproche la ligne avec la facture : paiement réel, facture payée, lettrage
+    DbError: Database error during accounting.settings
+  • tests/integration/banking-reconciliation.test.ts › banking — rapprochement annule le rapprochement : contre-passation, facture rouverte, ligne à nouveau ouverte
+    DbError: Database error during accounting.settings
+  • tests/integration/banking-reconciliation.test.ts › banking — rapprochement un écart au-delà du seuil part en approbation ; l'auteur ne peut pas s'auto-approuver (hors admin plateforme)
+    DbError: Database error during accounting.settings
+  • tests/integration/banking-reconciliation.test.ts › banking — règles simule puis applique une règle de frais bancaires (écriture au grand livre)
+    DbError: Database error during accounting.settings
+  • tests/integration/db-commands-effect.test.ts › commandes db:* Effect (base jetable) db:migrate : applique toutes les migrations puis ne fait plus rien
+    Error: Command failed: /home/box/node26-latest/bin/node node_modules/tsx/dist/cli.mjs src/database/commands/db.migrate.ts
+  • tests/integration/db-commands-effect.test.ts › commandes db:* Effect (base jetable) db:infra : dry run puis application
+    Error: Command failed: /home/box/node26-latest/bin/node node_modules/tsx/dist/cli.mjs src/database/commands/db.infra.ts
+  • tests/integration/db-commands-effect.test.ts › commandes db:* Effect (base jetable) db:seed : insère le manifest, relance idempotente
+    Error: Command failed: /home/box/node26-latest/bin/node node_modules/tsx/dist/cli.mjs src/database/commands/db.seed.ts
+  • tests/integration/db-commands-effect.test.ts › commandes db:* Effect (base jetable) db:seed-media : indexe les uploads puis ignore les déjà indexés
+    error: relation "media_files" does not exist
+  • tests/integration/db-commands-effect.test.ts › commandes db:* Effect (base jetable) db:backfill-variants : rien à traiter sur une base sans média
+    Error: Command failed: /home/box/node26-latest/bin/node node_modules/tsx/dist/cli.mjs src/database/commands/db.migrate.ts
+  • tests/integration/db-commands-effect.test.ts › commandes db:* Effect (base jetable) db:sync LOCAL → TEST puis db:compare LOCAL TEST : identiques
+    Error: Command failed: /home/box/node26-latest/bin/node node_modules/tsx/dist/cli.mjs src/database/commands/db.migrate.ts
+  • tests/integration/exports-search.test.ts › exports — registre exécuté sur Postgres chaque export lit sans erreur dans l’organisation A et ne renvoie aucune ligne de B
+    AssertionError: expected [ 'accounting.entries', …(3) ] to deeply equal []
+  • tests/integration/sales-fec.test.ts › FEC — génération (tenant, période) fichier conforme : nom, 18 colonnes, CRLF, ISO 8859-15, tri, numérotation, équilibre ; empreinte et totaux enregistrés
+    AssertionError: expected 'FAILED' to be 'READY' // Object.is equality
+  • tests/integration/sales-fec.test.ts › FEC — génération (tenant, période) export prêt figé : nouvelle génération (même forcée) ignorée, fichier inchangé
+    AssertionError: expected { status: 'FAILED', …(2) } to deeply equal { status: 'SKIPPED' }
+  • tests/integration/sales-fec.test.ts › FEC — génération (tenant, période) sans SIREN : échec motivé ; relance manuelle forcée immédiate, cron seulement après le délai
+    AssertionError: expected 0 to be greater than or equal to 1
+  • tests/integration/sales-fec.test.ts › FEC — génération (tenant, période) cron : un second passage ne refait rien pour ces tenants ; PENDING périmé repris
+    AssertionError: expected 'FAILED' to be 'READY' // Object.is equality
+  • tests/integration/sales-fec.test.ts › FEC — génération (tenant, période) période vide : fichier avec en-tête seul ; période invalide refusée
+    AssertionError: expected 'FAILED' to be 'READY' // Object.is equality
+  • tests/integration/sales-fec.test.ts › FEC — génération (tenant, période) listes : par tenant et back-office (nom du tenant, auteur ou cron)
+    AssertionError: expected { …(17) } to match object { …(3) }
+  • tests/integration/sales-fec.test.ts › FEC — téléchargement admin : octets identiques, en-têtes privés, audit
+    AssertionError: expected 404 to be 200 // Object.is equality
+  • tests/integration/sales-fec.test.ts › FEC — téléchargement fichier altéré en stockage : 500, rien n’est servi
+    TypeError: The "path" argument must be of type string. Received null
+  • tests/integration/sales-fec.test.ts › FEC — action manuelle mois révolu : génération forcée, retour statut et audit
+    AssertionError: expected 'FAILED' to be 'READY' // Object.is equality
+  • tests/integration/hardening/hardening-db.test.ts › RGPD : export puis effacement exporte, efface le privé, conserve le journal d'audit sans lien
+    error: relation "accounting_entries" does not exist
+  • tests/integration/hardening/hardening-db.test.ts › POST /api/account/sessions révoque une de ses sessions, jamais celle d’un autre ni la courante
+    AssertionError: expected [ 'hd-mybuwinn-a', …(2) ] to deeply equal [ 'hd-mybuwinn-a', 'hd-mybuwinn-x' ]
 
   ✅ End-to-End Tests (Playwright)
-     337/453 passed, 116 skipped
+     0/0 passed
 
   ✅ Accessibility Audit (Pa11y — WCAG 2.1 AAA)
      412/412 URLs clean
 
   ✅ Performance & Quality Audit (Lighthouse CI)
-     368 page(s) audited, all ≥90
+     6 page(s) audited, all ≥90
 
 ══════════════════════════════════════════════════════════════════════════════════
   GLOBAL STATUS
@@ -29,19 +76,19 @@
      Index : docs/screenshots/README.md
 
   Reports in scope: 6/6 (check, lint, vitest, playwright, pa11y, lighthouse)
-  Overall:           ✅ ALL GREEN
+  Overall:           ❌ ISSUES DETECTED
 
   ┌─────────────────────────────────────────────┬──────────────┬─────────┐
   │ Report                                      │ Status       │ Result  │
   ├─────────────────────────────────────────────┼──────────────┼─────────┤
   │ Astro check                                 │ GREEN        │ 0 error │
   │ ESLint                                      │ GREEN        │ 0 error │
-  │ Vitest (unit/integration)                   │ GREEN        │ 2845/28 │
-  │ Playwright (e2e)                            │ GREEN        │ 337/453 │
+  │ Vitest (unit/integration)                   │ RED          │ 2821/28 │
+  │ Playwright (e2e)                            │ GREEN        │ 0/0 pas │
   │ Pa11y (a11y)                                │ GREEN        │ 412/412 │
-  │ Lighthouse (perf)                           │ GREEN        │ 368 pag │
+  │ Lighthouse (perf)                           │ GREEN        │ 6 page( │
   └─────────────────────────────────────────────┴──────────────┴─────────┘
 
 ══════════════════════════════════════════════════════════════════════════════════
-  END OF GLOBAL REPORT — ALL GREEN
+  END OF GLOBAL REPORT — ACTION REQUIRED
 ══════════════════════════════════════════════════════════════════════════════════

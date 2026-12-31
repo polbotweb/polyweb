@@ -1,0 +1,97 @@
+---
+/** Export FEC officiel conforme art. A47 A-1 LPF : génération, validation, historique SHA-256 et téléchargement. */
+import { Effect } from "effect";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
+import { Button } from "@atoms/button";
+import AccountingPage from "@/components/accounting/admin/AccountingPage.astro";
+import { getAccountingTranslations } from "@/modules/accounting/i18n";
+import { formatMinor } from "@/modules/accounting/i18n/format";
+import { hasAccountingPermissionEffect } from "@/modules/accounting/permissions";
+import { fecService, fiscalYearService } from "@/modules/accounting/services";
+
+export const prerender = false;
+const result = await resolveAdminTenant(Astro, { accounting: ["read"] });
+if ("redirect" in result) return result.redirect;
+const { locale, authT, organizationId, adminBase } = result;
+const t = getAccountingTranslations(locale);
+const showSupervision = !Astro.locals.orgAdmin && Astro.locals.user?.role === "admin";
+
+const [fiscalYears, exportsList, canExport] = await Promise.all([
+  Effect.runPromise(fiscalYearService.list(organizationId)),
+  Effect.runPromise(fecService.listExports(organizationId)),
+  Effect.runPromise(hasAccountingPermissionEffect(Astro, ["export"], organizationId)),
+]);
+const input = "min-h-11 rounded-md border bg-background px-3 text-sm";
+---
+<AccountingPage locale={locale} authT={authT} title={t.fec.title} active="fec" adminBase={adminBase} showSupervision={showSupervision}>
+  {fiscalYears.length > 0 && canExport && (
+    <form data-acc-form="generateFec" data-org-id={organizationId ?? ""} data-done={t.common.saved} class="grid gap-3 rounded-lg border p-4 sm:grid-cols-4">
+      <h2 class="text-lg font-semibold sm:col-span-4">{t.fec.generateTitle}</h2>
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.dashboard.activeFiscalYear}</span>
+        <select name="fiscalYearId" class={input}>
+          {fiscalYears.map((fy) => <option value={fy.id}>{fy.label} ({t.statuses[fy.status]})</option>)}
+        </select>
+      </label>
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.fec.format}</span>
+        <select name="format" class={input}>
+          <option value="pipe">{t.fec.pipe}</option>
+          <option value="tab">{t.fec.tab}</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.fec.encoding}</span>
+        <select name="encoding" class={input}>
+          <option value="utf-8">{t.fec.utf8}</option>
+          <option value="iso-8859-15">{t.fec.iso885915}</option>
+        </select>
+      </label>
+      <div class="flex items-end"><Button type="submit">{t.fec.generateBtn}</Button></div>
+      <p data-acc-feedback class="text-sm sm:col-span-4" role="alert" hidden></p>
+    </form>
+  )}
+
+  <section class="flex flex-col gap-3">
+    <h2 class="text-lg font-semibold">{t.fec.history}</h2>
+    <div class="overflow-x-auto rounded-lg border">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b bg-muted/50">
+          <tr>
+            <th class="px-3 py-2">{t.fec.filename}</th>
+            <th class="px-3 py-2">{t.fec.format}</th>
+            <th class="px-3 py-2">{t.fec.entriesLines}</th>
+            <th class="px-3 py-2 text-right">{t.common.debit}</th>
+            <th class="px-3 py-2">{t.fec.validation}</th>
+            <th class="px-3 py-2">SHA-256</th>
+            <th class="px-3 py-2">{t.common.actions}</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y">
+          {exportsList.length === 0 ? (
+            <tr><td colspan="7" class="px-3 py-6 text-center text-muted-foreground">{t.common.noData}</td></tr>
+          ) : exportsList.map((ex) => (
+            <tr>
+              <td class="px-3 py-2 font-mono font-medium">{ex.filename}</td>
+              <td class="px-3 py-2 font-mono text-xs">{ex.format} / {ex.encoding}</td>
+              <td class="px-3 py-2 font-mono">{ex.entryCount} / {ex.lineCount}</td>
+              <td class="px-3 py-2 text-right font-mono">{formatMinor(ex.totalDebitMinor, locale)}</td>
+              <td class="px-3 py-2 font-medium">{t.statuses[ex.validationStatus]}</td>
+              <td class="max-w-40 truncate px-3 py-2 font-mono text-xs" title={ex.sha256}>{ex.sha256}</td>
+              <td class="px-3 py-2">
+                {canExport && (
+                  <a
+                    href={`/api/accounting/fec/${ex.id}${organizationId ? `?orgId=${encodeURIComponent(organizationId)}` : ""}`}
+                    class="inline-flex min-h-9 items-center rounded-md border px-3 text-xs font-medium hover:bg-muted"
+                  >
+                    {t.fec.download}
+                  </a>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</AccountingPage>
