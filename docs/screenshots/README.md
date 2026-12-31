@@ -2,7 +2,7 @@
 
 > Preuve vivante et bienveillante de l'interface de polyweb : chaque image montre l'état réel d'une page, sans jugement. Générée par `pnpm screenshots:generate` à partir du manifeste `scripts/screenshots/manifest.ts` (seed Cité d'Annecy, français, bureau 1440×900). Ne pas modifier à la main.
 
-**190 captures** sur 190 pages du manifeste. Index machine : [index.json](./index.json).
+**201 captures** sur 201 pages du manifeste. Index machine : [index.json](./index.json).
 
 ## Sommaire
 
@@ -28,6 +28,7 @@
 - [Tableaux de bord](#dashboard) (dashboard)
 - [CRM](#crm) (crm)
 - [Ventes](#sales) (sales)
+- [Facturation électronique](#einvoicing) (einvoicing)
 - [Achats](#purchasing) (purchasing)
 - [Banque](#banking) (banking)
 - [Taxes](#tax) (tax)
@@ -1101,6 +1102,80 @@
 `/fr/admin/sales/fec` · profil `super-admin`
 
 ![Export FEC](./sales/admin-fec.png)
+
+## Facturation électronique
+
+<a id="einvoicing"></a>
+
+### Back-office organisation (Mairie d'Annecy)
+
+#### Back-office facturation électronique
+
+`/fr/organizations/mairie-annecy/admin/einvoicing` · profil `org-admin`
+
+![Back-office facturation électronique](./einvoicing/org-index.png)
+
+#### Transmission de facture électronique
+
+`/fr/organizations/mairie-annecy/admin/einvoicing/e1000001-0000-4000-8000-000000000001` · profil `org-admin`
+
+![Transmission de facture électronique](./einvoicing/org-detail.png)
+
+#### Réglages de facturation électronique
+
+`/fr/organizations/mairie-annecy/admin/einvoicing/settings` · profil `org-admin`
+
+![Réglages de facturation électronique](./einvoicing/org-settings.png)
+
+#### Annuaire de facturation électronique
+
+`/fr/organizations/mairie-annecy/admin/einvoicing/directory` · profil `org-admin`
+
+![Annuaire de facturation électronique](./einvoicing/org-directory.png)
+
+#### E-reporting
+
+`/fr/organizations/mairie-annecy/admin/einvoicing/ereporting` · profil `org-admin`
+
+![E-reporting](./einvoicing/org-ereporting.png)
+
+### Super-Admin
+
+#### Super-Admin facturation électronique
+
+`/fr/admin/einvoicing` · profil `super-admin`
+
+![Super-Admin facturation électronique](./einvoicing/admin-index.png)
+
+#### Super-Admin : transmission de facture électronique
+
+`/fr/admin/einvoicing/e1000001-0000-4000-8000-000000000005` · profil `super-admin`
+
+![Super-Admin : transmission de facture électronique](./einvoicing/admin-detail.png)
+
+#### Super-Admin : réglages de facturation électronique
+
+`/fr/admin/einvoicing/settings` · profil `super-admin`
+
+![Super-Admin : réglages de facturation électronique](./einvoicing/admin-settings.png)
+
+#### Super-Admin : annuaire de facturation électronique
+
+`/fr/admin/einvoicing/directory` · profil `super-admin`
+
+![Super-Admin : annuaire de facturation électronique](./einvoicing/admin-directory.png)
+
+#### Super-Admin : e-reporting
+
+`/fr/admin/einvoicing/ereporting` · profil `super-admin`
+
+![Super-Admin : e-reporting](./einvoicing/admin-ereporting.png)
+
+#### Super-Admin : supervision de la facturation électronique
+
+`/fr/admin/einvoicing/supervision` · profil `super-admin`
+
+![Super-Admin : supervision de la facturation électronique](./einvoicing/admin-supervision.png)
 
 ## Achats
 

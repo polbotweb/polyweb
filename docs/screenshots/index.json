@@ -7,8 +7,8 @@
   },
   "organization": "mairie-annecy",
   "totals": {
-    "pages": 190,
-    "captured": 190,
+    "pages": 201,
+    "captured": 201,
     "missing": 0
   },
   "modules": [
@@ -1477,6 +1477,112 @@
           "profile": "org-admin",
           "status": "captured",
           "file": "sales/org-detail.png"
+        }
+      ]
+    },
+    {
+      "module": "einvoicing",
+      "label": "Facturation électronique",
+      "stub": false,
+      "pages": [
+        {
+          "id": "org-index",
+          "label": "Back-office facturation électronique",
+          "route": "/fr/organizations/mairie-annecy/admin/einvoicing",
+          "area": "org-admin",
+          "profile": "org-admin",
+          "status": "captured",
+          "file": "einvoicing/org-index.png"
+        },
+        {
+          "id": "org-detail",
+          "label": "Transmission de facture électronique",
+          "route": "/fr/organizations/mairie-annecy/admin/einvoicing/e1000001-0000-4000-8000-000000000001",
+          "area": "org-admin",
+          "profile": "org-admin",
+          "status": "captured",
+          "file": "einvoicing/org-detail.png"
+        },
+        {
+          "id": "org-settings",
+          "label": "Réglages de facturation électronique",
+          "route": "/fr/organizations/mairie-annecy/admin/einvoicing/settings",
+          "area": "org-admin",
+          "profile": "org-admin",
+          "status": "captured",
+          "file": "einvoicing/org-settings.png"
+        },
+        {
+          "id": "org-directory",
+          "label": "Annuaire de facturation électronique",
+          "route": "/fr/organizations/mairie-annecy/admin/einvoicing/directory",
+          "area": "org-admin",
+          "profile": "org-admin",
+          "status": "captured",
+          "file": "einvoicing/org-directory.png"
+        },
+        {
+          "id": "org-ereporting",
+          "label": "E-reporting",
+          "route": "/fr/organizations/mairie-annecy/admin/einvoicing/ereporting",
+          "area": "org-admin",
+          "profile": "org-admin",
+          "status": "captured",
+          "file": "einvoicing/org-ereporting.png"
+        },
+        {
+          "id": "admin-index",
+          "label": "Super-Admin facturation électronique",
+          "route": "/fr/admin/einvoicing",
+          "area": "super-admin",
+          "profile": "super-admin",
+          "status": "captured",
+          "file": "einvoicing/admin-index.png"
+        },
+        {
+          "id": "admin-detail",
+          "label": "Super-Admin : transmission de facture électronique",
+          "route": "/fr/admin/einvoicing/e1000001-0000-4000-8000-000000000005",
+          "area": "super-admin",
+          "profile": "super-admin",
+          "status": "captured",
+          "file": "einvoicing/admin-detail.png"
+        },
+        {
+          "id": "admin-settings",
+          "label": "Super-Admin : réglages de facturation électronique",
+          "route": "/fr/admin/einvoicing/settings",
+          "area": "super-admin",
+          "profile": "super-admin",
+          "status": "captured",
+          "file": "einvoicing/admin-settings.png"
+        },
+        {
+          "id": "admin-directory",
+          "label": "Super-Admin : annuaire de facturation électronique",
+          "route": "/fr/admin/einvoicing/directory",
+          "area": "super-admin",
+          "profile": "super-admin",
+          "status": "captured",
+          "file": "einvoicing/admin-directory.png"
+        },
+        {
+          "id": "admin-ereporting",
+          "label": "Super-Admin : e-reporting",
+          "route": "/fr/admin/einvoicing/ereporting",
+          "area": "super-admin",
+          "profile": "super-admin",
+          "status": "captured",
+          "file": "einvoicing/admin-ereporting.png"
+        },
+        {
+          "id": "admin-supervision",
+          "label": "Super-Admin : supervision de la facturation électronique",
+          "route": "/fr/admin/einvoicing/supervision",
+          "area": "super-admin",
+          "profile": "super-admin",
+          "status": "captured",
+          "file": "einvoicing/admin-supervision.png"
         }
       ]
     },
