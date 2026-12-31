@@ -1,0 +1,120 @@
+---
+/** États financiers : Balance générale, Grand Livre, Balance âgée, Compte de résultat et Bilan. */
+import { Effect } from "effect";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
+import { Button } from "@atoms/button";
+import AccountingPage from "@/components/accounting/admin/AccountingPage.astro";
+import { getAccountingTranslations } from "@/modules/accounting/i18n";
+import { formatMinor } from "@/modules/accounting/i18n/format";
+import { fiscalYearService, reportsService } from "@/modules/accounting/services";
+
+export const prerender = false;
+const result = await resolveAdminTenant(Astro, { accounting: ["read"] });
+if ("redirect" in result) return result.redirect;
+const { locale, authT, organizationId, adminBase } = result;
+const t = getAccountingTranslations(locale);
+const showSupervision = !Astro.locals.orgAdmin && Astro.locals.user?.role === "admin";
+const base = `${adminBase}/accounting`;
+
+const fiscalYears = await Effect.runPromise(fiscalYearService.list(organizationId));
+const fyId = Astro.url.searchParams.get("fy") ?? fiscalYears.find((f) => f.status === "OPEN")?.id ?? fiscalYears[0]?.id;
+const activeFy = fiscalYears.find((f) => f.id === fyId) ?? null;
+const view = Astro.url.searchParams.get("view") ?? "trial-balance";
+const today = new Date().toISOString().slice(0, 10);
+
+const [tb, gl, aged411, aged401, income, balance] = activeFy
+  ? await Promise.all([
+      view === "trial-balance" ? Effect.runPromise(reportsService.trialBalance(organizationId, activeFy.id)) : null,
+      view === "general-ledger" ? Effect.runPromise(reportsService.generalLedger(organizationId, activeFy.id)) : null,
+      view === "aged-balance" ? Effect.runPromise(reportsService.agedBalance(organizationId, activeFy.id, "411", today)) : null,
+      view === "aged-balance" ? Effect.runPromise(reportsService.agedBalance(organizationId, activeFy.id, "401", today)) : null,
+      view === "income-statement" ? Effect.runPromise(reportsService.incomeStatement(organizationId, activeFy.id)) : null,
+      view === "balance-sheet" ? Effect.runPromise(reportsService.balanceSheet(organizationId, activeFy.id)) : null,
+    ])
+  : [null, null, null, null, null, null];
+
+const views = [
+  { id: "trial-balance", label: t.reports.trialBalance },
+  { id: "general-ledger", label: t.reports.generalLedger },
+  { id: "aged-balance", label: t.reports.agedBalance },
+  { id: "income-statement", label: t.reports.incomeStatement },
+  { id: "balance-sheet", label: t.reports.balanceSheet },
+];
+---
+<AccountingPage locale={locale} authT={authT} title={t.reports.title} active="reports" adminBase={adminBase} showSupervision={showSupervision}>
+  <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
+    <div class="flex flex-wrap gap-2">
+      {views.map((v) => (
+        <a
+          href={`${base}/reports?view=${v.id}${activeFy ? `&fy=${activeFy.id}` : ""}`}
+          class:list={["inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium", { "bg-primary text-primary-foreground": view === v.id, "border hover:bg-muted": view !== v.id }]}
+        >
+          {v.label}
+        </a>
+      ))}
+    </div>
+    {fiscalYears.length > 0 && (
+      <form method="get" class="flex items-center gap-2">
+        <input type="hidden" name="view" value={view} />
+        <select name="fy" aria-label={t.dashboard.activeFiscalYear} class="min-h-11 rounded-md border bg-background px-3 text-sm">
+          {fiscalYears.map((fy) => <option value={fy.id} selected={fy.id === activeFy?.id}>{fy.label}</option>)}
+        </select>
+        <Button type="submit" variant="outline">{t.common.filter}</Button>
+      </form>
+    )}
+  </div>
+
+  {tb && (
+    <section class="overflow-x-auto rounded-lg border">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b bg-muted/50">
+          <tr>
+            <th class="px-3 py-2">{t.chart.code}</th>
+            <th class="px-3 py-2">{t.chart.label}</th>
+            <th class="px-3 py-2 text-right">{t.common.debit}</th>
+            <th class="px-3 py-2 text-right">{t.common.credit}</th>
+            <th class="px-3 py-2 text-right">{t.common.balance} ({t.common.debit})</th>
+            <th class="px-3 py-2 text-right">{t.common.balance} ({t.common.credit})</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y">
+          {tb.rows.map((r) => (
+            <tr>
+              <td class="px-3 py-2 font-mono">{r.accountCode}</td>
+              <td class="px-3 py-2">{r.accountLabel}</td>
+              <td class="px-3 py-2 text-right font-mono">{formatMinor(r.debitMinor, locale)}</td>
+              <td class="px-3 py-2 text-right font-mono">{formatMinor(r.creditMinor, locale)}</td>
+              <td class="px-3 py-2 text-right font-mono">{r.balanceDebitMinor > 0 ? formatMinor(r.balanceDebitMinor, locale) : ""}</td>
+              <td class="px-3 py-2 text-right font-mono">{r.balanceCreditMinor > 0 ? formatMinor(r.balanceCreditMinor, locale) : ""}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot class="border-t bg-muted/40 font-semibold">
+          <tr>
+            <td colspan="2" class="px-3 py-2">{t.common.total} ({tb.balanced ? t.common.balanced : t.common.unbalanced})</td>
+            <td class="px-3 py-2 text-right font-mono">{formatMinor(tb.totalDebitMinor, locale)}</td>
+            <td class="px-3 py-2 text-right font-mono">{formatMinor(tb.totalCreditMinor, locale)}</td>
+            <td class="px-3 py-2 text-right font-mono">{formatMinor(tb.totalBalanceDebitMinor, locale)}</td>
+            <td class="px-3 py-2 text-right font-mono">{formatMinor(tb.totalBalanceCreditMinor, locale)}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </section>
+  )}
+
+  {gl && (
+    <section class="flex flex-col gap-4">
+      {gl.length === 0 ? (
+        <p class="rounded-lg border p-6 text-sm text-muted-foreground">{t.common.noData}</p>
+      ) : gl.map((sec) => (
+        <div class="overflow-x-auto rounded-lg border">
+          <div class="flex items-center justify-between border-b bg-muted/40 px-4 py-2 text-sm font-semibold">
+            <span class="font-mono">{sec.accountCode} — {sec.accountLabel}</span>
+            <span class="font-mono">{t.common.balance} : {formatMinor(sec.closingBalanceMinor, locale)}</span>
+          </div>
+          <table class="w-full text-left text-xs">
+            <thead class="border-b bg-muted/20">
+              <tr>
+                <th class="px-3 py-1.5">{t.entries.entryDate}</th>
+                <th class="px-3 py-1.5">{t.entries.journal}</th>
+                <th class="px-3 py-1.5">{t.entries.entryNumber}</th>

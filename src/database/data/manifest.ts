@@ -171,4 +171,12 @@ export const seedManifest: SeedEntry[] = [
   { dataFile: '116c-annecy-einvoice-status-events.data.ts', schemaExport: 'einvoiceStatusEvents', label: 'Annecy e-invoicing AFNOR status events' },
   { dataFile: '116d-annecy-ereporting-batches.data.ts', schemaExport: 'ereportingBatches', label: 'Annecy e-reporting batches' },
   { dataFile: '116e-annecy-einvoice-directory.data.ts', schemaExport: 'einvoiceDirectoryCache', label: 'Annecy PPF directory cache' },
+  { dataFile: '117-annecy-accounting-settings.data.ts', schemaExport: 'accountingSettings', label: 'Annecy accounting settings (PCG/Micro/Asso/M57)' },
+  { dataFile: '117b-annecy-fiscal-years.data.ts', schemaExport: 'fiscalYears', label: 'Annecy accounting fiscal years' },
+  { dataFile: '117c-annecy-accounting-periods.data.ts', schemaExport: 'accountingPeriods', label: 'Annecy accounting monthly periods' },
+  { dataFile: '117d-annecy-accounting-entries.data.ts', schemaExport: 'accountingEntries', label: 'Annecy accounting journal entries' },
+  { dataFile: '117e-annecy-accounting-lines.data.ts', schemaExport: 'accountingLines', label: 'Annecy accounting journal lines' },
+  { dataFile: '117f-annecy-accounting-od-templates.data.ts', schemaExport: 'accountingOdTemplates', label: 'Annecy accounting OD templates' },
+  { dataFile: '117g-annecy-vat-declarations.data.ts', schemaExport: 'vatDeclarations', label: 'Annecy accounting VAT declarations' },
+  { dataFile: '117h-annecy-fec-exports.data.ts', schemaExport: 'fecExports', label: 'Annecy accounting FEC exports' },
 ];

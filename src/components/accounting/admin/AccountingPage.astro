@@ -1,0 +1,90 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import AuthLayout from "@organisms/AuthLayout/AuthLayout.astro";
+import AdminSidebar from "@organisms/AdminSidebar/AdminSidebar.astro";
+import type { AuthTranslations, Locale } from "@i18n/config";
+import { getAccountingTranslations } from "@/modules/accounting/i18n";
+
+export type AccountingTab =
+  | "overview"
+  | "entries"
+  | "chart"
+  | "fiscal-years"
+  | "lettrage"
+  | "vat"
+  | "reports"
+  | "fec"
+  | "settings"
+  | "supervision";
+
+interface Props {
+  locale: Locale;
+  authT: AuthTranslations;
+  title: string;
+  active: AccountingTab;
+  adminBase: string;
+  showSupervision?: boolean;
+}
+
+const { locale, authT, title, active, adminBase, showSupervision = false } = Astro.props;
+const t = getAccountingTranslations(locale);
+const base = `${adminBase}/accounting`;
+const tabs: { id: AccountingTab; href: string; label: string }[] = [
+  { id: "overview", href: base, label: t.nav.overview },
+  { id: "entries", href: `${base}/entries`, label: t.nav.entries },
+  { id: "chart", href: `${base}/chart`, label: t.nav.chart },
+  { id: "fiscal-years", href: `${base}/fiscal-years`, label: t.nav.fiscalYears },
+  { id: "lettrage", href: `${base}/lettrage`, label: t.nav.lettrage },
+  { id: "vat", href: `${base}/vat`, label: t.nav.vat },
+  { id: "reports", href: `${base}/reports`, label: t.nav.reports },
+  { id: "fec", href: `${base}/fec`, label: t.nav.fec },
+  { id: "settings", href: `${base}/settings`, label: t.nav.settings },
+  ...(showSupervision ? [{ id: "supervision" as const, href: `/${locale}/admin/accounting/supervision`, label: t.nav.supervision }] : []),
+];
+---
+<BaseLayout title={title} description={t.subtitle}>
+  <AuthLayout title={title}>
+    <AdminSidebar slot="sidebar" t={authT} locale={locale} activeItem="accounting" />
+    <main
+      class="mx-auto flex w-full max-w-7xl flex-col gap-6 bg-background text-foreground px-4 py-8 sm:px-6 lg:px-8"
+      data-accounting-root
+      data-organization-id={Astro.locals.orgAdmin?.organizationId ?? ""}
+    >
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-semibold">{title}</h1>
+          <p class="mt-1 text-sm text-muted-foreground">{t.subtitle}</p>
+        </div>
+        <slot name="actions" />
+      </div>
+
+      <nav aria-label={t.title} class="flex flex-wrap gap-2 border-b pb-2">
+        {tabs.map((tab) => (
+          <a
+            href={tab.href}
+            aria-current={active === tab.id ? "page" : undefined}
+            class:list={[
+              "inline-flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-medium transition-colors",
+              {
+                "bg-primary text-primary-foreground": active === tab.id,
+                "text-muted-foreground hover:bg-muted hover:text-foreground": active !== tab.id,
+              },
+            ]}
+          >
+            {tab.label}
+          </a>
+        ))}
+      </nav>
+
+      <p data-acc-global-feedback class="text-sm font-medium" aria-live="polite" hidden></p>
+      <slot />
+    </main>
+  </AuthLayout>
+</BaseLayout>
+
+<script>
+  import { initAccountingAdmin } from "@/modules/accounting/client/init";
+
+  initAccountingAdmin();
+  document.addEventListener("astro:after-swap", initAccountingAdmin);
+</script>

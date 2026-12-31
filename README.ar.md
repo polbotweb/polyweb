@@ -117,6 +117,8 @@ pnpm dev
 
 ```
 src/components/
+accounting/
+  admin/
 admin/
   DraftPreviewLinkButton.astro
   ForceReleaseLockButton.astro
@@ -944,7 +946,10 @@ src/middleware.ts
 src/core/
 accounting/
   chart.ts
+  fec.ts
   index.ts
+  presets.ts
+  reports.ts
   schema.ts
   service.ts
 admin/
@@ -1282,6 +1287,42 @@ workflow/
 xml/
   index.ts
 src/modules/
+accounting/
+  actions/
+    index.ts
+  api/
+    public-api.ts
+  capabilities.ts
+  client/
+    init.ts
+  exports.ts
+  i18n/
+    ar.ts
+    en.ts
+    es.ts
+    fr.ts
+    index.ts
+  module.ts
+  notifications/
+    definitions.ts
+  permissions/
+    index.ts
+    statements.ts
+  privacy.ts
+  schema/
+    index.ts
+  screenshots.ts
+  searchables.ts
+  services/
+    entry.service.ts
+    fec.service.ts
+    fiscal-year.service.ts
+    imputation.service.ts
+    index.ts
+    lettrage.service.ts
+    reports.service.ts
+    supervision.service.ts
+    vat.service.ts
 api/
   domain/
     openapi.ts
@@ -2244,6 +2285,8 @@ src/pages/
 api/
   account/
     sessions.ts
+  accounting/
+    fec/
   admin/
     deployment-profile.ts
     forms/
@@ -2415,7 +2458,6 @@ favicon.ico
 favicon.svg
 uploads/
   images/
-  media/
 ```
 
 ### الرفع والمعالجة

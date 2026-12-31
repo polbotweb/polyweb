@@ -1,0 +1,116 @@
+---
+/** Lettrage manuel et automatique des comptes de tiers (411 Clients / 401 Fournisseurs). */
+import { Effect } from "effect";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
+import { Button } from "@atoms/button";
+import AccountingPage from "@/components/accounting/admin/AccountingPage.astro";
+import { getAccountingTranslations } from "@/modules/accounting/i18n";
+import { formatMinor } from "@/modules/accounting/i18n/format";
+import { hasAccountingPermissionEffect } from "@/modules/accounting/permissions";
+import { fiscalYearService, lettrageService } from "@/modules/accounting/services";
+
+export const prerender = false;
+const result = await resolveAdminTenant(Astro, { accounting: ["read"] });
+if ("redirect" in result) return result.redirect;
+const { locale, authT, organizationId, adminBase } = result;
+const t = getAccountingTranslations(locale);
+const showSupervision = !Astro.locals.orgAdmin && Astro.locals.user?.role === "admin";
+const base = `${adminBase}/accounting`;
+
+const [fiscalYears, canManage] = await Promise.all([
+  Effect.runPromise(fiscalYearService.list(organizationId)),
+  Effect.runPromise(hasAccountingPermissionEffect(Astro, ["manage"], organizationId)),
+]);
+const fyId = Astro.url.searchParams.get("fy") ?? fiscalYears.find((f) => f.status === "OPEN")?.id ?? fiscalYears[0]?.id;
+const prefix: "411" | "401" = Astro.url.searchParams.get("account") === "401" ? "401" : "411";
+const activeFy = fiscalYears.find((f) => f.id === fyId) ?? null;
+
+const lines = activeFy ? await Effect.runPromise(lettrageService.listLines(organizationId, activeFy.id, prefix)) : [];
+---
+<AccountingPage locale={locale} authT={authT} title={t.lettrage.title} active="lettrage" adminBase={adminBase} showSupervision={showSupervision}>
+  {activeFy && canManage && (
+    <div slot="actions" class="flex flex-wrap gap-2">
+      <Button
+        type="button"
+        data-acc-action="autoLetter"
+        data-payload={JSON.stringify({ organizationId, fiscalYearId: activeFy.id, accountPrefix: prefix })}
+      >
+        {t.lettrage.autoLetter} ({prefix})
+      </Button>
+      <Button type="button" variant="outline" data-manual-letter-btn data-org-id={organizationId ?? ""} disabled>
+        {t.lettrage.manualLetter}
+      </Button>
+    </div>
+  )}
+
+  <div class="flex flex-wrap items-center justify-between gap-4 rounded-lg border p-4 text-sm">
+    <div class="flex gap-2">
+      <a href={`${base}/lettrage?account=411${activeFy ? `&fy=${activeFy.id}` : ""}`} class:list={["rounded-md px-3 py-2 font-medium", { "bg-primary text-primary-foreground": prefix === "411", border: prefix !== "411" }]}>{t.lettrage.customers}</a>
+      <a href={`${base}/lettrage?account=401${activeFy ? `&fy=${activeFy.id}` : ""}`} class:list={["rounded-md px-3 py-2 font-medium", { "bg-primary text-primary-foreground": prefix === "401", border: prefix !== "401" }]}>{t.lettrage.suppliers}</a>
+    </div>
+    <div>
+      <span>{t.lettrage.selectedBalance} : </span>
+      <strong class="font-mono" data-letter-delta>0.00 €</strong>
+    </div>
+  </div>
+
+  <div class="overflow-x-auto rounded-lg border">
+    <table class="w-full text-left text-sm">
+      <thead class="border-b bg-muted/50">
+        <tr>
+          <th class="px-3 py-2"><span class="sr-only">Sélection</span></th>
+          <th class="px-3 py-2">{t.entries.entryDate}</th>
+          <th class="px-3 py-2">{t.entries.entryNumber}</th>
+          <th class="px-3 py-2">{t.entries.account}</th>
+          <th class="px-3 py-2">{t.entries.auxLabel}</th>
+          <th class="px-3 py-2">{t.entries.label}</th>
+          <th class="px-3 py-2 text-right">{t.common.debit}</th>
+          <th class="px-3 py-2 text-right">{t.common.credit}</th>
+          <th class="px-3 py-2">{t.lettrage.code}</th>
+          <th class="px-3 py-2">{t.common.actions}</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y">
+        {lines.length === 0 ? (
+          <tr><td colspan="10" class="px-3 py-6 text-center text-muted-foreground">{t.common.noData}</td></tr>
+        ) : lines.map((l) => (
+          <tr>
+            <td class="px-3 py-2">
+              {!l.letteringCode && canManage && (
+                <input
+                  type="checkbox"
+                  aria-label={`${l.entryNumber} ${l.label}`}
+                  data-letter-check
+                  value={l.lineId}
+                  data-debit={l.debitMinor}
+                  data-credit={l.creditMinor}
+                />
+              )}
+            </td>
+            <td class="px-3 py-2 whitespace-nowrap">{l.entryDate}</td>
+            <td class="px-3 py-2 font-mono">{l.entryNumber}</td>
+            <td class="px-3 py-2 font-mono">{l.accountCode}</td>
+            <td class="px-3 py-2">{l.auxLabel ?? l.auxAccount ?? "—"}</td>
+            <td class="px-3 py-2">{l.label}</td>
+            <td class="px-3 py-2 text-right font-mono">{l.debitMinor > 0 ? formatMinor(l.debitMinor, locale) : ""}</td>
+            <td class="px-3 py-2 text-right font-mono">{l.creditMinor > 0 ? formatMinor(l.creditMinor, locale) : ""}</td>
+            <td class="px-3 py-2 font-mono font-semibold">{l.letteringCode ?? "—"}</td>
+            <td class="px-3 py-2">
+              {l.letteringCode && canManage && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  data-acc-action="unletterCode"
+                  data-payload={JSON.stringify({ organizationId, accountCode: l.accountCode, letteringCode: l.letteringCode })}
+                >
+                  {t.lettrage.unletter}
+                </Button>
+              )}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</AccountingPage>

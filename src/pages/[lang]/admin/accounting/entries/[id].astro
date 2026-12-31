@@ -1,0 +1,80 @@
+---
+/** Détail d'une écriture comptable (lignes, empreinte SHA-256, validation / extourne). */
+import { Effect } from "effect";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
+import { Button } from "@atoms/button";
+import AccountingPage from "@/components/accounting/admin/AccountingPage.astro";
+import { getAccountingTranslations } from "@/modules/accounting/i18n";
+import { formatMinor } from "@/modules/accounting/i18n/format";
+import { hasAccountingPermissionEffect } from "@/modules/accounting/permissions";
+import { entryService } from "@/modules/accounting/services";
+
+export const prerender = false;
+const result = await resolveAdminTenant(Astro, { accounting: ["read"] });
+if ("redirect" in result) return result.redirect;
+const { locale, authT, organizationId, adminBase } = result;
+const t = getAccountingTranslations(locale);
+const showSupervision = !Astro.locals.orgAdmin && Astro.locals.user?.role === "admin";
+const id = Astro.params.id ?? "";
+
+const [entry, canPost] = await Promise.all([
+  Effect.runPromise(entryService.getEntry(organizationId, id)),
+  Effect.runPromise(hasAccountingPermissionEffect(Astro, ["post"], organizationId)),
+]);
+if (!entry) return new Response("Not Found", { status: 404 });
+---
+<AccountingPage locale={locale} authT={authT} title={`${t.entries.detailTitle} — ${entry.entryNumber}`} active="entries" adminBase={adminBase} showSupervision={showSupervision}>
+  <div slot="actions" class="flex gap-2">
+    {entry.status === "DRAFT" && canPost && (
+      <Button type="button" data-acc-action="postEntry" data-payload={JSON.stringify({ organizationId, entryId: entry.id })}>{t.entries.post}</Button>
+    )}
+    {entry.status === "POSTED" && canPost && !entry.reversedEntryId && (
+      <Button type="button" variant="outline" data-acc-action="reverseEntry" data-payload={JSON.stringify({ organizationId, entryId: entry.id })}>{t.entries.reverse}</Button>
+    )}
+  </div>
+
+  <p class="rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground">{t.entries.immutabilityNotice}</p>
+
+  <dl class="grid gap-3 rounded-lg border p-4 text-sm sm:grid-cols-3">
+    <div><dt class="text-muted-foreground">{t.entries.journal}</dt><dd class="font-mono font-medium">{entry.journalCode} — {entry.journalLabel}</dd></div>
+    <div><dt class="text-muted-foreground">{t.entries.entryDate}</dt><dd>{entry.entryDate}</dd></div>
+    <div><dt class="text-muted-foreground">{t.entries.pieceRef}</dt><dd class="font-mono">{entry.pieceRef} ({entry.pieceDate})</dd></div>
+    <div><dt class="text-muted-foreground">{t.common.status}</dt><dd class="font-medium">{t.statuses[entry.status]} {entry.validationDate ? `(${entry.validationDate})` : ""}</dd></div>
+    <div><dt class="text-muted-foreground">{t.entries.source}</dt><dd>{entry.sourceModule} {entry.sourceId ? `(${entry.sourceId})` : ""}</dd></div>
+    <div><dt class="text-muted-foreground">{t.common.hashChain}</dt><dd class="truncate font-mono text-xs" title={entry.entryHash ?? ""}>{entry.entryHash ?? "—"}</dd></div>
+  </dl>
+
+  <div class="overflow-x-auto rounded-lg border">
+    <table class="w-full text-left text-sm">
+      <thead class="border-b bg-muted/50">
+        <tr>
+          <th class="px-3 py-2">{t.entries.account}</th>
+          <th class="px-3 py-2">{t.entries.auxAccount}</th>
+          <th class="px-3 py-2">{t.entries.label}</th>
+          <th class="px-3 py-2">{t.lettrage.code}</th>
+          <th class="px-3 py-2 text-right">{t.common.debit}</th>
+          <th class="px-3 py-2 text-right">{t.common.credit}</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y">
+        {entry.lines.map((l) => (
+          <tr>
+            <td class="px-3 py-2 font-mono">{l.accountCode} — {l.accountLabel}</td>
+            <td class="px-3 py-2 font-mono">{l.auxAccount ? `${l.auxAccount} (${l.auxLabel ?? ""})` : "—"}</td>
+            <td class="px-3 py-2">{l.label}</td>
+            <td class="px-3 py-2 font-mono">{l.letteringCode ?? "—"}</td>
+            <td class="px-3 py-2 text-right font-mono">{l.debitMinor > 0 ? formatMinor(l.debitMinor, locale, entry.currency) : ""}</td>
+            <td class="px-3 py-2 text-right font-mono">{l.creditMinor > 0 ? formatMinor(l.creditMinor, locale, entry.currency) : ""}</td>
+          </tr>
+        ))}
+      </tbody>
+      <tfoot class="border-t bg-muted/40 font-semibold">
+        <tr>
+          <td colspan="4" class="px-3 py-2">{t.common.total}</td>
+          <td class="px-3 py-2 text-right font-mono">{formatMinor(entry.totalDebitMinor, locale, entry.currency)}</td>
+          <td class="px-3 py-2 text-right font-mono">{formatMinor(entry.totalCreditMinor, locale, entry.currency)}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</AccountingPage>

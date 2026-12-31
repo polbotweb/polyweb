@@ -170,7 +170,7 @@ export const BUSINESS_ROLE_PRESETS: readonly BusinessRolePreset[] = [
     permissions: {
       purchasing: ['create', 'read', 'update', 'send', 'approve', 'invoice', 'payment', 'export'],
       sales: ['read', 'issue', 'payment', 'export'],
-      accounting: ['read', 'manage', 'export'],
+      accounting: ['read', 'manage', 'post', 'close', 'export'],
       banking: ['read', 'import', 'reconcile', 'approve', 'export'],
       einvoicing: ['read', 'create', 'emit', 'export'],
       audit: ['read', 'export'],
@@ -448,44 +448,3 @@ export const installBusinessRolePreset = (input: {
               .insert(organizationRole)
               .values({
                 id: crypto.randomUUID(),
-                organizationId: input.organizationId,
-                role: roleSlug,
-                permission: permissionJson,
-                createdAt: now,
-                updatedAt: now,
-              })
-              .returning(),
-          )
-        )[0]!;
-
-    yield* logAuditEventEffect({
-      userId: input.actorUserId ?? null,
-      organizationId: input.organizationId,
-      module: 'tenancy',
-      action: 'tenancy.role_preset.install',
-      resource: 'organization_role',
-      resourceId: row.id,
-      metadata: { presetKey: preset.key, roleSlug, sector: preset.sector },
-    });
-    return row;
-  });
-
-/** Installe tout le pack de rôles d'un secteur pour une organisation (idempotent). */
-export const installSectorRolePack = (
-  organizationId: string,
-  sector: BusinessRoleSector,
-  actorUserId?: string | null,
-) =>
-  Effect.gen(function* () {
-    const presets = listBusinessRolePresets(sector);
-    const installed = [];
-    for (const preset of presets) {
-      const row = yield* installBusinessRolePreset({
-        organizationId,
-        presetKey: preset.key,
-        actorUserId,
-      });
-      installed.push(row);
-    }
-    return installed;
-  });

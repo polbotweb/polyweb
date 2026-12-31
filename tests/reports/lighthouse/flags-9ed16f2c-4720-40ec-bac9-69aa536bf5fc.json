@@ -1,0 +1,1 @@
+{"chromeFlags":"--no-sandbox --disable-setuid-sandbox --disable-dev-shm-usage --disable-gpu --disable-extensions --disable-component-extensions-with-background-pages --headless=new","preset":"desktop","maxWaitForLoad":45000,"chromePath":"/home/box/.cache/ms-playwright/chromium-1260/chrome-linux64/chrome"}

@@ -1,0 +1,98 @@
+---
+/** Déclarations de TVA (CA3, CA12, Franchise en base art. 293 B, Exonéré art. 261). */
+import { Effect } from "effect";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
+import { Button } from "@atoms/button";
+import AccountingPage from "@/components/accounting/admin/AccountingPage.astro";
+import { getAccountingTranslations } from "@/modules/accounting/i18n";
+import { formatMinor } from "@/modules/accounting/i18n/format";
+import { hasAccountingPermissionEffect } from "@/modules/accounting/permissions";
+import { fiscalYearService, vatService } from "@/modules/accounting/services";
+
+export const prerender = false;
+const result = await resolveAdminTenant(Astro, { accounting: ["read"] });
+if ("redirect" in result) return result.redirect;
+const { locale, authT, organizationId, adminBase } = result;
+const t = getAccountingTranslations(locale);
+const showSupervision = !Astro.locals.orgAdmin && Astro.locals.user?.role === "admin";
+
+const [fiscalYears, declarations, canManage, canPost] = await Promise.all([
+  Effect.runPromise(fiscalYearService.list(organizationId)),
+  Effect.runPromise(vatService.list(organizationId)),
+  Effect.runPromise(hasAccountingPermissionEffect(Astro, ["manage"], organizationId)),
+  Effect.runPromise(hasAccountingPermissionEffect(Astro, ["post"], organizationId)),
+]);
+const activeFy = fiscalYears.find((f) => f.status === "OPEN") ?? fiscalYears[0] ?? null;
+const input = "min-h-11 rounded-md border bg-background px-3 text-sm";
+---
+<AccountingPage locale={locale} authT={authT} title={t.vat.title} active="vat" adminBase={adminBase} showSupervision={showSupervision}>
+  {activeFy && canManage && (
+    <form data-acc-form="prepareVat" data-org-id={organizationId ?? ""} data-done={t.common.saved} class="grid gap-3 rounded-lg border p-4 sm:grid-cols-4">
+      <h2 class="text-lg font-semibold sm:col-span-4">{t.vat.prepareTitle}</h2>
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.dashboard.activeFiscalYear}</span>
+        <select name="fiscalYearId" class={input}>
+          {fiscalYears.map((fy) => <option value={fy.id} selected={fy.id === activeFy.id}>{fy.label}</option>)}
+        </select>
+      </label>
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.vat.periodStart}</span>
+        <input type="date" name="periodStart" class={input} required value={activeFy.startDate} />
+      </label>
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.vat.periodEnd}</span>
+        <input type="date" name="periodEnd" class={input} required value={activeFy.endDate} />
+      </label>
+      <div class="flex items-end"><Button type="submit">{t.vat.prepareBtn}</Button></div>
+      <p data-acc-feedback class="text-sm sm:col-span-4" role="alert" hidden></p>
+    </form>
+  )}
+
+  <div class="overflow-x-auto rounded-lg border">
+    <table class="w-full text-left text-sm">
+      <thead class="border-b bg-muted/50">
+        <tr>
+          <th class="px-3 py-2">{t.vat.regime}</th>
+          <th class="px-3 py-2">{t.vat.periodStart}</th>
+          <th class="px-3 py-2">{t.vat.periodEnd}</th>
+          <th class="px-3 py-2 text-right">{t.vat.taxableBase}</th>
+          <th class="px-3 py-2 text-right">{t.vat.exemptBase}</th>
+          <th class="px-3 py-2 text-right">{t.vat.vatCollected}</th>
+          <th class="px-3 py-2 text-right">{t.vat.vatDeductibleGoods}</th>
+          <th class="px-3 py-2 text-right">{t.vat.vatNetDue}</th>
+          <th class="px-3 py-2 text-right">{t.vat.vatCredit}</th>
+          <th class="px-3 py-2">{t.common.status}</th>
+          <th class="px-3 py-2">{t.common.actions}</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y">
+        {declarations.length === 0 ? (
+          <tr><td colspan="11" class="px-3 py-6 text-center text-muted-foreground">{t.common.noData}</td></tr>
+        ) : declarations.map((d) => (
+          <tr>
+            <td class="px-3 py-2 font-mono font-medium">{d.regime}</td>
+            <td class="px-3 py-2 whitespace-nowrap">{d.periodStart}</td>
+            <td class="px-3 py-2 whitespace-nowrap">{d.periodEnd}</td>
+            <td class="px-3 py-2 text-right font-mono">{formatMinor(d.taxableBaseMinor, locale)}</td>
+            <td class="px-3 py-2 text-right font-mono">{formatMinor(d.exemptBaseMinor, locale)}</td>
+            <td class="px-3 py-2 text-right font-mono">{formatMinor(d.vatCollectedMinor, locale)}</td>
+            <td class="px-3 py-2 text-right font-mono">{formatMinor(d.vatDeductibleGoodsMinor + d.vatDeductibleAssetsMinor, locale)}</td>
+            <td class="px-3 py-2 text-right font-mono font-semibold">{formatMinor(d.vatNetDueMinor, locale)}</td>
+            <td class="px-3 py-2 text-right font-mono">{formatMinor(d.vatCreditMinor, locale)}</td>
+            <td class="px-3 py-2">{t.statuses[d.status]}</td>
+            <td class="px-3 py-2">
+              <div class="flex flex-wrap gap-1">
+                {d.status === "DRAFT" && canPost && (
+                  <Button type="button" size="sm" data-acc-action="validateVat" data-payload={JSON.stringify({ organizationId, declarationId: d.id, generateOdEntry: true })}>{t.vat.validateBtn}</Button>
+                )}
+                {d.status === "VALIDATED" && canManage && (
+                  <Button type="button" size="sm" variant="outline" data-acc-action="markVatFiled" data-payload={JSON.stringify({ organizationId, declarationId: d.id })}>{t.vat.markFiledBtn}</Button>
+                )}
+              </div>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</AccountingPage>

@@ -1,0 +1,217 @@
+---
+/** Journal comptable & saisie d'écritures manuelles (OD) + modèles OD + vérification SHA-256. */
+import { Effect } from "effect";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
+import { Button } from "@atoms/button";
+import AccountingPage from "@/components/accounting/admin/AccountingPage.astro";
+import { getAccountingTranslations } from "@/modules/accounting/i18n";
+import { formatMinor } from "@/modules/accounting/i18n/format";
+import { hasAccountingPermissionEffect } from "@/modules/accounting/permissions";
+import { accountingConfig } from "@/core/accounting/service";
+import { entryService, fiscalYearService } from "@/modules/accounting/services";
+
+export const prerender = false;
+const result = await resolveAdminTenant(Astro, { accounting: ["read"] });
+if ("redirect" in result) return result.redirect;
+const { locale, authT, organizationId, adminBase } = result;
+const t = getAccountingTranslations(locale);
+const showSupervision = !Astro.locals.orgAdmin && Astro.locals.user?.role === "admin";
+const base = `${adminBase}/accounting`;
+
+const [fiscalYears, config, templates, canManage, canPost] = await Promise.all([
+  Effect.runPromise(fiscalYearService.list(organizationId)),
+  Effect.runPromise(accountingConfig(organizationId)),
+  Effect.runPromise(entryService.listOdTemplates(organizationId)),
+  Effect.runPromise(hasAccountingPermissionEffect(Astro, ["manage"], organizationId)),
+  Effect.runPromise(hasAccountingPermissionEffect(Astro, ["post"], organizationId)),
+]);
+const fyId = Astro.url.searchParams.get("fy") ?? fiscalYears.find((f) => f.status === "OPEN")?.id ?? fiscalYears[0]?.id;
+const journalFilter = Astro.url.searchParams.get("journal") || undefined;
+const statusFilter = (Astro.url.searchParams.get("status") as "DRAFT" | "POSTED" | null) || undefined;
+const activeFy = fiscalYears.find((f) => f.id === fyId) ?? null;
+
+const [entries, chainCheck] = activeFy
+  ? await Promise.all([
+      Effect.runPromise(entryService.listEntries(organizationId, { fiscalYearId: activeFy.id, journalCode: journalFilter, status: statusFilter, limit: 200 })),
+      Effect.runPromise(entryService.verifyHashChain(organizationId, activeFy.id)),
+    ])
+  : [[], null];
+const cur = config.general.defaultCurrency || "EUR";
+const input = "min-h-11 rounded-md border bg-background px-3 text-sm";
+const today = new Date().toISOString().slice(0, 10);
+---
+<AccountingPage locale={locale} authT={authT} title={t.entries.title} active="entries" adminBase={adminBase} showSupervision={showSupervision}>
+  {chainCheck && (
+    <div slot="actions" class="flex items-center gap-2 rounded-md border px-3 py-2 text-xs font-medium">
+      <span>{t.common.hashChain} :</span>
+      <span>{chainCheck.valid ? `${t.common.verified} (${chainCheck.checkedCount})` : `${chainCheck.brokenEntryIds.length} anomalies`}</span>
+    </div>
+  )}
+
+  <form method="get" class="flex flex-wrap items-end gap-3 rounded-lg border p-4">
+    <label class="flex flex-col gap-1 text-sm">
+      <span>{t.dashboard.activeFiscalYear}</span>
+      <select name="fy" class={input}>
+        {fiscalYears.map((fy) => <option value={fy.id} selected={fy.id === activeFy?.id}>{fy.label}</option>)}
+      </select>
+    </label>
+    <label class="flex flex-col gap-1 text-sm">
+      <span>{t.entries.journal}</span>
+      <select name="journal" class={input}>
+        <option value="">{t.common.all}</option>
+        {Object.values(config.journals).map((j) => <option value={j.code} selected={j.code === journalFilter}>{j.code} — {j.label}</option>)}
+      </select>
+    </label>
+    <label class="flex flex-col gap-1 text-sm">
+      <span>{t.common.status}</span>
+      <select name="status" class={input}>
+        <option value="">{t.common.all}</option>
+        <option value="DRAFT" selected={statusFilter === "DRAFT"}>{t.statuses.DRAFT}</option>
+        <option value="POSTED" selected={statusFilter === "POSTED"}>{t.statuses.POSTED}</option>
+      </select>
+    </label>
+    <Button type="submit" variant="outline">{t.common.filter}</Button>
+  </form>
+
+  {activeFy && activeFy.status === "OPEN" && canManage && (
+    <section class="rounded-lg border p-4">
+      <h2 class="mb-3 text-lg font-semibold">{t.entries.newEntry}</h2>
+      <form data-acc-form="createEntry" data-org-id={organizationId ?? ""} data-done={t.common.saved} class="flex flex-col gap-4">
+        <input type="hidden" name="fiscalYearId" value={activeFy.id} />
+        <div class="grid gap-3 sm:grid-cols-4">
+          <label class="flex flex-col gap-1 text-sm">
+            <span>{t.entries.journal}</span>
+            <select name="journalCode" class={input}>
+              {Object.values(config.journals).map((j) => <option value={j.code} selected={j.code === "OD"}>{j.code} — {j.label}</option>)}
+            </select>
+          </label>
+          <label class="flex flex-col gap-1 text-sm">
+            <span>{t.entries.entryDate}</span>
+            <input type="date" name="entryDate" class={input} required value={today >= activeFy.startDate && today <= activeFy.endDate ? today : activeFy.startDate} />
+          </label>
+          <label class="flex flex-col gap-1 text-sm">
+            <span>{t.entries.pieceRef}</span>
+            <input type="text" name="pieceRef" class={input} required maxlength="60" placeholder="OD-2026-001" />
+          </label>
+          <label class="flex flex-col gap-1 text-sm">
+            <span>{t.entries.label}</span>
+            <input type="text" name="label" class={input} required maxlength="200" placeholder="Opération diverse" />
+          </label>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-medium">{t.entries.lines}</span>
+            <span class="font-mono text-xs text-muted-foreground" data-entry-balance>0.00 € / 0.00 €</span>
+          </div>
+          <div data-entry-lines class="flex flex-col gap-2">
+            {[0, 1].map(() => (
+              <div data-entry-line class="grid gap-2 sm:grid-cols-5">
+                <input type="text" name="line_account" list="acc-chart-codes" class={input} placeholder="607000" aria-label={t.entries.account} required />
+                <input type="text" name="line_aux" class={input} placeholder="CLI- / FOU-" aria-label={t.entries.auxAccount} />
+                <input type="text" name="line_label" class={input} placeholder={t.entries.label} aria-label={t.entries.label} />
+                <input type="number" step="0.01" min="0" name="line_debit" class={input} placeholder={t.common.debit} aria-label={t.common.debit} />
+                <input type="number" step="0.01" min="0" name="line_credit" class={input} placeholder={t.common.credit} aria-label={t.common.credit} />
+              </div>
+            ))}
+          </div>
+          <datalist id="acc-chart-codes">
+            {config.accounts.map((a) => <option value={a.code}>{a.code} — {a.label}</option>)}
+          </datalist>
+          <div>
+            <Button type="button" variant="outline" data-add-entry-line>{t.entries.addLine}</Button>
+          </div>
+        </div>
+
+        {canPost && (
+          <label class="flex min-h-11 items-center gap-2 text-sm">
+            <input type="checkbox" name="postImmediately" />
+            <span>{t.entries.postImmediately}</span>
+          </label>
+        )}
+        <p data-acc-feedback class="text-sm" role="alert" hidden></p>
+        <div><Button type="submit">{t.common.create}</Button></div>
+      </form>
+    </section>
+  )}
+
+  {activeFy && activeFy.status === "OPEN" && templates.length > 0 && canManage && (
+    <section class="rounded-lg border p-4">
+      <h2 class="mb-3 text-lg font-semibold">{t.entries.odTemplates}</h2>
+      <form data-acc-form="applyOdTemplate" data-org-id={organizationId ?? ""} data-done={t.common.saved} class="grid gap-3 sm:grid-cols-5">
+        <input type="hidden" name="fiscalYearId" value={activeFy.id} />
+        <label class="flex flex-col gap-1 text-sm">
+          <span>{t.entries.odTemplates}</span>
+          <select name="templateId" class={input}>
+            {templates.map((tpl) => <option value={tpl.id}>{tpl.code} — {tpl.name}</option>)}
+          </select>
+        </label>
+        <label class="flex flex-col gap-1 text-sm">
+          <span>{t.entries.entryDate}</span>
+          <input type="date" name="entryDate" class={input} required value={activeFy.startDate} />
+        </label>
+        <label class="flex flex-col gap-1 text-sm">
+          <span>{t.entries.pieceRef}</span>
+          <input type="text" name="pieceRef" class={input} required placeholder="OD-TPL-01" />
+        </label>
+        <label class="flex flex-col gap-1 text-sm">
+          <span>{t.entries.baseAmountEur}</span>
+          <input type="number" step="0.01" min="0.01" name="baseAmountMinor" data-type="eur" class={input} required placeholder="1000.00" />
+        </label>
+        <div class="flex items-end">
+          <Button type="submit" variant="outline">{t.entries.applyTemplate}</Button>
+        </div>
+        <p data-acc-feedback class="text-sm sm:col-span-5" role="alert" hidden></p>
+      </form>
+    </section>
+  )}
+
+  <section class="overflow-x-auto rounded-lg border">
+    <table class="w-full text-left text-sm">
+      <thead class="border-b bg-muted/50">
+        <tr>
+          <th class="px-3 py-2">{t.entries.entryDate}</th>
+          <th class="px-3 py-2">{t.entries.journal}</th>
+          <th class="px-3 py-2">{t.entries.entryNumber}</th>
+          <th class="px-3 py-2">{t.entries.pieceRef}</th>
+          <th class="px-3 py-2">{t.entries.label}</th>
+          <th class="px-3 py-2">{t.entries.source}</th>
+          <th class="px-3 py-2 text-right">{t.common.debit}</th>
+          <th class="px-3 py-2 text-right">{t.common.credit}</th>
+          <th class="px-3 py-2">{t.common.status}</th>
+          <th class="px-3 py-2">{t.common.actions}</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y">
+        {entries.length === 0 ? (
+          <tr><td colspan="10" class="px-3 py-6 text-center text-muted-foreground">{t.common.noData}</td></tr>
+        ) : entries.map((e) => (
+          <tr>
+            <td class="px-3 py-2 whitespace-nowrap">{e.entryDate}</td>
+            <td class="px-3 py-2 font-mono">{e.journalCode}</td>
+            <td class="px-3 py-2 font-mono"><a href={`${base}/entries/${e.id}`} class="underline underline-offset-2">{e.entryNumber}</a></td>
+            <td class="px-3 py-2 font-mono">{e.pieceRef}</td>
+            <td class="px-3 py-2">{e.label}</td>
+            <td class="px-3 py-2 text-xs">{e.sourceModule}</td>
+            <td class="px-3 py-2 text-right font-mono">{formatMinor(e.totalDebitMinor, locale, cur)}</td>
+            <td class="px-3 py-2 text-right font-mono">{formatMinor(e.totalCreditMinor, locale, cur)}</td>
+            <td class="px-3 py-2">{t.statuses[e.status]}</td>
+            <td class="px-3 py-2">
+              <div class="flex flex-wrap gap-1">
+                {e.status === "DRAFT" && canPost && (
+                  <Button type="button" size="sm" data-acc-action="postEntry" data-payload={JSON.stringify({ organizationId, entryId: e.id })}>{t.entries.post}</Button>
+                )}
+                {e.status === "DRAFT" && canManage && (
+                  <Button type="button" size="sm" variant="outline" data-acc-action="deleteDraftEntry" data-payload={JSON.stringify({ organizationId, entryId: e.id })}>{t.common.delete}</Button>
+                )}
+                {e.status === "POSTED" && canPost && !e.reversedEntryId && (
+                  <Button type="button" size="sm" variant="outline" data-acc-action="reverseEntry" data-payload={JSON.stringify({ organizationId, entryId: e.id })}>{t.entries.reverse}</Button>
+                )}
+              </div>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+</AccountingPage>

@@ -1,89 +1,152 @@
 ---
-/** Comptabilité : comptes par rôle, journaux, lettrage FEC, plan comptable de l'organisation. */
+/** Tableau de bord Comptabilité générale (KPIs, exercice actif, synchro automatique, dernières écritures). */
 import { Effect } from "effect";
 import { resolveAdminTenant } from "@/lib/admin/tenant-context";
 import { Button } from "@atoms/button";
-import BankingPage from "@/components/banking/admin/BankingPage.astro";
-import StatusBadge from "@/components/banking/admin/StatusBadge.astro";
-import { ACCOUNT_KINDS, ACCOUNT_ROLES, DEFAULT_JOURNALS, DEFAULT_ROLE_ACCOUNTS, JOURNAL_KINDS } from "@/core/accounting/chart";
-import { accountingConfig, listTenantAccounts } from "@/core/accounting/service";
-import { fill, getBankingTranslations } from "@/modules/banking/i18n";
-import { hasBankingPermission } from "@/modules/banking/permissions";
+import AccountingPage from "@/components/accounting/admin/AccountingPage.astro";
+import { getAccountingTranslations } from "@/modules/accounting/i18n";
+import { formatMinor } from "@/modules/accounting/i18n/format";
+import { hasAccountingPermissionEffect } from "@/modules/accounting/permissions";
+import { accountingConfig } from "@/core/accounting/service";
+import { entryService, fiscalYearService, reportsService } from "@/modules/accounting/services";
 
 export const prerender = false;
 const result = await resolveAdminTenant(Astro, { accounting: ["read"] });
 if ("redirect" in result) return result.redirect;
 const { locale, authT, organizationId, adminBase } = result;
-const t = getBankingTranslations(locale);
-const [config, tenantAccounts, canManage] = await Promise.all([
-  Effect.runPromise(accountingConfig(organizationId)),
-  Effect.runPromise(listTenantAccounts(organizationId)),
-  hasBankingPermission(Astro, { accounting: ["manage"] }),
-]);
-const tenantCodes = new Map(tenantAccounts.map((row) => [row.code, row]));
-const input = "min-h-11 rounded-md border px-3";
----
-<BankingPage locale={locale} authT={authT} title={t.accounting.title} active={null} sidebar="accounting">
-  <p class="text-sm text-muted-foreground">{t.accounting.help}</p>
-  <form class="flex max-w-4xl flex-col gap-6" data-banking-form="saveAccountingSettings" data-done={t.common.saved}>
-    <fieldset class="grid gap-3 rounded-md border p-4 sm:grid-cols-2" disabled={!canManage}>
-      <legend class="px-1 font-medium">{t.accounting.roles}</legend>
-      {ACCOUNT_ROLES.map((role) => (
-        <label class="flex flex-col gap-1">
-          <span>{t.accounting.roleLabels[role]}</span>
-          <select class={input} name={`roleCodes.${role}`}>
-            {config.accounts.map((account) => <option value={account.code} selected={config.roles[role].code === account.code}>{account.code} — {account.label}</option>)}
-          </select>
-          <span class="text-xs text-muted-foreground">{fill(t.accounting.defaultValue, { value: `${DEFAULT_ROLE_ACCOUNTS[role].code} — ${DEFAULT_ROLE_ACCOUNTS[role].label}` })}</span>
-        </label>
-      ))}
-    </fieldset>
-    <fieldset class="grid gap-3 rounded-md border p-4 sm:grid-cols-2" disabled={!canManage}>
-      <legend class="px-1 font-medium">{t.accounting.journals}</legend>
-      {JOURNAL_KINDS.map((kind) => (
-        <div class="grid grid-cols-3 gap-2">
-          <span class="col-span-3 font-medium">{t.accounting.journalKinds[kind]}</span>
-          <label class="flex flex-col gap-1"><span>{t.accounting.code}</span><input class={input} name={`journals.${kind}.code`} required maxlength="10" value={config.journals[kind].code} /></label>
-          <label class="col-span-2 flex flex-col gap-1"><span>{t.accounting.label}</span><input class={input} name={`journals.${kind}.label`} required maxlength="60" value={config.journals[kind].label} /></label>
-          <span class="col-span-3 text-xs text-muted-foreground">{fill(t.accounting.defaultValue, { value: `${DEFAULT_JOURNALS[kind].code} — ${DEFAULT_JOURNALS[kind].label}` })}</span>
-        </div>
-      ))}
-    </fieldset>
-    <label class="flex min-h-11 items-center gap-2"><input type="checkbox" name="letteringEnabled" data-type="bool" checked={config.letteringEnabled} disabled={!canManage} /><span>{t.accounting.lettering}</span></label>
-    <p class="text-sm text-destructive" role="alert" tabindex="-1" data-form-error hidden></p>
-    {canManage && <div><Button type="submit">{t.common.save}</Button></div>}
-  </form>
+const t = getAccountingTranslations(locale);
+const showSupervision = !Astro.locals.orgAdmin && Astro.locals.user?.role === "admin";
+const base = `${adminBase}/accounting`;
 
-  <section class="flex flex-col gap-3" aria-labelledby="chart">
-    <h2 id="chart" class="text-xl font-semibold">{t.accounting.accounts}</h2>
-    <ul class="flex flex-col gap-1">
-      {[...config.accounts, ...tenantAccounts.filter((row) => !row.active).map((row) => ({ code: row.code, label: row.label, kind: row.kind }))].sort((a, b) => a.code.localeCompare(b.code)).map((account) => {
-        const own = tenantCodes.get(account.code);
-        const active = own ? own.active : true;
-        return (
-          <li class="flex flex-wrap items-center gap-3 border-b py-1">
-            <span class="w-24 font-mono" dir="ltr">{account.code}</span>
-            <span class="flex-1">{account.label}</span>
-            <span class="text-sm text-muted-foreground">{t.accounting.kinds[account.kind]}</span>
-            {!active && <StatusBadge label={t.accounting.inactive} />}
-            {canManage && own && (
-              <button class="min-h-11 rounded-md border px-3" type="button" data-banking-action="setChartAccountActive" data-payload={JSON.stringify({ code: account.code, active: !active })} data-done={t.common.saved}>
-                {active ? t.accounting.deactivate : t.accounting.activate}
-              </button>
-            )}
-          </li>
-        );
-      })}
-    </ul>
-    {canManage && (
-      <form class="grid max-w-4xl gap-3 sm:grid-cols-4" data-banking-form="upsertChartAccount" data-done={t.common.saved}>
-        <h3 class="font-medium sm:col-span-4">{t.accounting.addAccount}</h3>
-        <label class="flex flex-col gap-1"><span>{t.accounting.code}</span><input class={input} name="code" required minlength="3" maxlength="20" pattern="[0-9A-Za-z]+" /></label>
-        <label class="flex flex-col gap-1 sm:col-span-2"><span>{t.accounting.label}</span><input class={input} name="label" required maxlength="120" /></label>
-        <label class="flex flex-col gap-1"><span>{t.accounting.kind}</span><select class={input} name="kind">{ACCOUNT_KINDS.map((kind) => <option value={kind}>{t.accounting.kinds[kind]}</option>)}</select></label>
-        <p class="text-sm text-destructive sm:col-span-4" role="alert" tabindex="-1" data-form-error hidden></p>
-        <div class="sm:col-span-4"><Button type="submit">{t.common.save}</Button></div>
+const [fiscalYears, config, canManage] = await Promise.all([
+  Effect.runPromise(fiscalYearService.list(organizationId)),
+  Effect.runPromise(accountingConfig(organizationId)),
+  Effect.runPromise(hasAccountingPermissionEffect(Astro, ["manage"], organizationId)),
+]);
+const requestedFy = Astro.url.searchParams.get("fy");
+const activeFy = fiscalYears.find((f) => f.id === requestedFy) ?? fiscalYears.find((f) => f.status === "OPEN") ?? fiscalYears[0] ?? null;
+
+const [kpis, recentEntries] = activeFy
+  ? await Promise.all([
+      Effect.runPromise(reportsService.dashboardKpis(organizationId, activeFy.id)),
+      Effect.runPromise(entryService.listEntries(organizationId, { fiscalYearId: activeFy.id, limit: 10 })),
+    ])
+  : [null, []];
+const cur = config.general.defaultCurrency || "EUR";
+---
+<AccountingPage locale={locale} authT={authT} title={t.title} active="overview" adminBase={adminBase} showSupervision={showSupervision}>
+  {activeFy && canManage && (
+    <div slot="actions" class="flex flex-wrap items-center gap-2">
+      <Button
+        type="button"
+        data-acc-action="syncFromModules"
+        data-payload={JSON.stringify({ organizationId, fiscalYearId: activeFy.id })}
+        data-done={t.dashboard.syncDone}
+      >
+        {t.dashboard.syncModules}
+      </Button>
+    </div>
+  )}
+
+  <section class="flex flex-wrap items-center justify-between gap-4 rounded-lg border p-4">
+    <div class="flex flex-wrap items-center gap-3 text-sm">
+      <span class="font-medium">{t.dashboard.activeFiscalYear} :</span>
+      {activeFy ? (
+        <span class="rounded-md bg-muted px-2.5 py-1 font-semibold">
+          {activeFy.label} ({activeFy.startDate} → {activeFy.endDate}) — {t.statuses[activeFy.status]}
+        </span>
+      ) : (
+        <span class="text-muted-foreground">{t.common.noFiscalYear}</span>
+      )}
+      <span class="rounded-md border px-2.5 py-1 text-xs">{t.presets[config.general.chartPreset]}</span>
+      <span class="rounded-md border px-2.5 py-1 text-xs">{t.vatRegimes[config.general.vatRegime]}</span>
+    </div>
+    {fiscalYears.length > 1 && (
+      <form method="get" class="flex items-center gap-2">
+        <select name="fy" aria-label={t.dashboard.activeFiscalYear} class="min-h-11 rounded-md border bg-background px-3 text-sm">
+          {fiscalYears.map((fy) => <option value={fy.id} selected={fy.id === activeFy?.id}>{fy.label} ({t.statuses[fy.status]})</option>)}
+        </select>
+        <Button type="submit" variant="outline">{t.common.filter}</Button>
       </form>
     )}
   </section>
-</BankingPage>
+
+  {kpis && (
+    <section aria-label="KPIs" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="rounded-lg border p-4">
+        <p class="text-xs font-medium text-muted-foreground">{t.dashboard.revenue}</p>
+        <p class="mt-1 text-2xl font-bold">{formatMinor(kpis.revenueMinor, locale, cur)}</p>
+      </div>
+      <div class="rounded-lg border p-4">
+        <p class="text-xs font-medium text-muted-foreground">{t.dashboard.expenses}</p>
+        <p class="mt-1 text-2xl font-bold">{formatMinor(kpis.expensesMinor, locale, cur)}</p>
+      </div>
+      <div class="rounded-lg border p-4">
+        <p class="text-xs font-medium text-muted-foreground">{t.dashboard.netResult}</p>
+        <p class="mt-1 text-2xl font-bold">{formatMinor(kpis.netResultMinor, locale, cur)}</p>
+      </div>
+      <div class="rounded-lg border p-4">
+        <p class="text-xs font-medium text-muted-foreground">{t.dashboard.cash}</p>
+        <p class="mt-1 text-2xl font-bold">{formatMinor(kpis.cashMinor, locale, cur)}</p>
+      </div>
+      <div class="rounded-lg border p-4">
+        <p class="text-xs font-medium text-muted-foreground">{t.dashboard.receivables}</p>
+        <p class="mt-1 text-xl font-semibold">{formatMinor(kpis.receivablesMinor, locale, cur)}</p>
+      </div>
+      <div class="rounded-lg border p-4">
+        <p class="text-xs font-medium text-muted-foreground">{t.dashboard.payables}</p>
+        <p class="mt-1 text-xl font-semibold">{formatMinor(kpis.payablesMinor, locale, cur)}</p>
+      </div>
+      <div class="rounded-lg border p-4">
+        <p class="text-xs font-medium text-muted-foreground">{t.dashboard.letteringRate}</p>
+        <p class="mt-1 text-xl font-semibold">{kpis.letteringRatePercent} %</p>
+      </div>
+      <div class="rounded-lg border p-4">
+        <p class="text-xs font-medium text-muted-foreground">{t.dashboard.postedEntries} / {t.dashboard.draftEntries}</p>
+        <p class="mt-1 text-xl font-semibold">{kpis.postedEntryCount} / {kpis.draftEntryCount}</p>
+        <p class="mt-1 text-xs text-muted-foreground">{kpis.trialBalanceBalanced && kpis.balanceSheetBalanced ? t.common.balanced : t.common.unbalanced}</p>
+      </div>
+    </section>
+  )}
+
+  <section class="flex flex-col gap-3">
+    <div class="flex items-center justify-between">
+      <h2 class="text-lg font-semibold">{t.dashboard.recentEntries}</h2>
+      <a href={`${base}/entries`} class="text-sm font-medium underline underline-offset-4">{t.nav.entries}</a>
+    </div>
+    {recentEntries.length === 0 ? (
+      <p class="rounded-lg border p-6 text-sm text-muted-foreground">{t.common.noData}</p>
+    ) : (
+      <div class="overflow-x-auto rounded-lg border">
+        <table class="w-full text-left text-sm">
+          <thead class="border-b bg-muted/50">
+            <tr>
+              <th class="px-3 py-2">{t.entries.entryDate}</th>
+              <th class="px-3 py-2">{t.entries.journal}</th>
+              <th class="px-3 py-2">{t.entries.entryNumber}</th>
+              <th class="px-3 py-2">{t.entries.pieceRef}</th>
+              <th class="px-3 py-2">{t.entries.label}</th>
+              <th class="px-3 py-2 text-right">{t.common.amount}</th>
+              <th class="px-3 py-2">{t.common.status}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y">
+            {recentEntries.map((e) => (
+              <tr>
+                <td class="px-3 py-2 whitespace-nowrap">{e.entryDate}</td>
+                <td class="px-3 py-2 font-mono">{e.journalCode}</td>
+                <td class="px-3 py-2 font-mono">
+                  <a href={`${base}/entries/${e.id}`} class="underline underline-offset-2">{e.entryNumber}</a>
+                </td>
+                <td class="px-3 py-2 font-mono">{e.pieceRef}</td>
+                <td class="px-3 py-2">{e.label}</td>
+                <td class="px-3 py-2 text-right font-mono">{formatMinor(e.totalDebitMinor, locale, cur)}</td>
+                <td class="px-3 py-2">{t.statuses[e.status]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </section>
+</AccountingPage>

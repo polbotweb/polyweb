@@ -1,6 +1,6 @@
 ════════════════════════════════════════════════════════════════════════════════
   VITEST UNIT & INTEGRATION TEST REPORT
-  Generated: 2026-12-31 12:26:51
+  Generated: 2026-12-31 17:48:28
 ════════════════════════════════════════════════════════════════════════════════
 
   ✅ tests/integration/audit-append-only.test.ts  (4/4 passed)
@@ -10,8 +10,8 @@
   ✅ tests/integration/auth-flow.test.ts  (5/5 passed)
   ✅ tests/integration/auth-org.test.ts  (5/5 passed)
   ✅ tests/integration/auth-plugins.test.ts  (6/6 passed)
-  ✅ tests/integration/auth.test.ts  (13/13 passed)
-  ✅ tests/integration/banking-reconciliation.test.ts  (10/10 passed)
+  ❌ tests/integration/auth.test.ts  (5/13 passed, 7 skipped)
+  ❌ tests/integration/banking-reconciliation.test.ts  (6/10 passed)
   ✅ tests/integration/baseline-schema.test.ts  (4/4 passed)
   ✅ tests/integration/blog-actions.test.ts  (8/8 passed)
   ✅ tests/integration/blog-bulk-core.test.ts  (3/3 passed)
@@ -29,7 +29,7 @@
   ✅ tests/integration/create-polyweb.test.ts  (5/5 passed)
   ✅ tests/integration/crm-module.test.ts  (6/6 passed)
   ✅ tests/integration/crud-engine.test.ts  (2/2 passed)
-  ✅ tests/integration/db-commands-effect.test.ts  (10/10 passed)
+  ❌ tests/integration/db-commands-effect.test.ts  (4/10 passed)
   ✅ tests/integration/db-health.test.ts  (4/4 passed)
   ✅ tests/integration/draft-preview.test.ts  (4/4 passed)
   ✅ tests/integration/einvoicing-customer.test.ts  (1/1 passed)
@@ -40,7 +40,7 @@
   ✅ tests/integration/events-module.test.ts  (4/4 passed)
   ✅ tests/integration/exchange-rates.test.ts  (5/5 passed)
   ✅ tests/integration/export.test.ts  (3/3 passed)
-  ✅ tests/integration/exports-search.test.ts  (11/11 passed)
+  ❌ tests/integration/exports-search.test.ts  (10/11 passed)
   ✅ tests/integration/formations-module.test.ts  (4/4 passed)
   ✅ tests/integration/forums-module.test.ts  (17/17 passed)
   ✅ tests/integration/legal-cms.test.ts  (19/19 passed)
@@ -63,7 +63,7 @@
   ✅ tests/integration/purchasing-invoices.test.ts  (4/4 passed)
   ✅ tests/integration/purchasing-module.test.ts  (5/5 passed)
   ✅ tests/integration/refunds.test.ts  (12/12 passed)
-  ✅ tests/integration/sales-fec.test.ts  (11/11 passed)
+  ❌ tests/integration/sales-fec.test.ts  (2/11 passed)
   ✅ tests/integration/sales-fx.test.ts  (3/3 passed)
   ✅ tests/integration/sales-module.test.ts  (8/8 passed)
   ✅ tests/integration/sales-payments.test.ts  (3/3 passed)
@@ -71,7 +71,7 @@
   ✅ tests/integration/sales-seller-profile.test.ts  (3/3 passed)
   ✅ tests/integration/saved-views.test.ts  (7/7 passed)
   ✅ tests/integration/seed-demo-login.test.ts  (1/1 passed)
-  ✅ tests/integration/seed-idempotent.test.ts  (2/2 passed)
+  ✅ tests/integration/seed-idempotent.test.ts  (0/2 passed, 2 skipped)
   ✅ tests/integration/services-bulk-core.test.ts  (5/5 passed)
   ✅ tests/integration/services-facets.test.ts  (2/2 passed)
   ✅ tests/integration/shop-checkout.test.ts  (10/10 passed)
@@ -208,13 +208,13 @@
   ✅ tests/unit/upload.test.ts  (24/24 passed)
   ✅ tests/integration/backup/backup.test.ts  (6/6 passed)
   ✅ tests/integration/effect/db.test.ts  (3/3 passed)
-  ✅ tests/integration/hardening/hardening-db.test.ts  (8/8 passed)
+  ❌ tests/integration/hardening/hardening-db.test.ts  (6/8 passed)
   ✅ tests/integration/hardening/shared-store.test.ts  (5/5 passed)
+  ✅ tests/integration/locks/core-locks-pg.test.ts  (8/8 passed)
   ✅ tests/integration/loaders/blog-loader-effect.test.ts  (8/8 passed)
   ✅ tests/integration/loaders/navigation-consent-effect.test.ts  (3/3 passed)
   ✅ tests/integration/loaders/page-loader-effect.test.ts  (4/4 passed)
   ✅ tests/integration/loaders/site-media-admin-effect.test.ts  (3/3 passed)
-  ✅ tests/integration/locks/core-locks-pg.test.ts  (8/8 passed)
   ✅ tests/integration/observability/observability.test.ts  (5/5 passed)
   ✅ tests/integration/platform/api-resources.test.ts  (7/7 passed)
   ✅ tests/integration/platform/api-v1.test.ts  (8/8 passed)
@@ -227,12 +227,12 @@
   ✅ tests/integration/platform/webhooks.test.ts  (6/6 passed)
   ✅ tests/integration/search/search.test.ts  (4/5 passed, 1 skipped)
   ✅ tests/integration/storage/s3.test.ts  (5/5 passed)
-  ✅ tests/unit/attributes/validation.test.ts  (2/2 passed)
   ✅ tests/unit/approvals/policy.test.ts  (8/8 passed)
+  ✅ tests/unit/attributes/validation.test.ts  (2/2 passed)
+  ✅ tests/unit/blog/status-transitions.test.ts  (17/17 passed)
   ✅ tests/unit/banking/domain.test.ts  (18/18 passed)
   ✅ tests/unit/banking/fec-ledger.test.ts  (6/6 passed)
   ✅ tests/unit/banking/parsers.test.ts  (31/31 passed)
-  ✅ tests/unit/blog/status-transitions.test.ts  (17/17 passed)
   ✅ tests/unit/bookings/admin-resource.test.ts  (3/3 passed)
   ✅ tests/unit/bookings/domain.test.ts  (5/5 passed)
   ✅ tests/unit/bookings/guest.test.ts  (7/7 passed)
@@ -266,7 +266,7 @@
   ✅ tests/unit/effect/foundation.test.ts  (4/4 passed)
   ✅ tests/unit/exports/dates-token.test.ts  (8/8 passed)
   ✅ tests/unit/exports/legacy-csv.test.ts  (6/6 passed)
-  ✅ tests/unit/exports/registry-contract.test.ts  (169/169 passed)
+  ✅ tests/unit/exports/registry-contract.test.ts  (177/177 passed)
   ✅ tests/unit/exports/writers.test.ts  (18/18 passed)
   ✅ tests/unit/forums/i18n.test.ts  (1/1 passed)
   ✅ tests/unit/forums/rules.test.ts  (11/11 passed)
@@ -306,7 +306,6 @@
   ✅ tests/unit/scripts/public-pagination.test.ts  (2/2 passed)
   ✅ tests/unit/scripts/screenshots-gallery.test.ts  (10/10 passed)
   ✅ tests/unit/search/searchables-contract.test.ts  (9/9 passed)
-  ✅ tests/unit/sepa/pain001.test.ts  (4/4 passed)
   ✅ tests/unit/services/admin-actions.test.ts  (4/4 passed)
   ✅ tests/unit/services/admin-contract.test.ts  (3/3 passed)
   ✅ tests/unit/services/admin-resource.test.ts  (3/3 passed)
@@ -316,6 +315,7 @@
   ✅ tests/unit/services/workflow.test.ts  (3/3 passed)
   ✅ tests/unit/shop/checkout-domain.test.ts  (12/12 passed)
   ✅ tests/unit/shop/returns-domain.test.ts  (7/7 passed)
+  ✅ tests/unit/sepa/pain001.test.ts  (4/4 passed)
   ✅ tests/unit/subscriptions/lifecycle.test.ts  (8/8 passed)
   ✅ tests/unit/webhooks/signing-ssrf.test.ts  (7/7 passed)
 
@@ -323,12 +323,222 @@
   SUMMARY
 ════════════════════════════════════════════════════════════════════════════════
 
-  Total tests:   2846
-  Passed:        2845  ✅
-  Failed:        0  
-  Skipped:       1
-  Duration:      53s
+  Total tests:   2854
+  Passed:        2821  
+  Failed:        23  ❌
+  Skipped:       10
+  Duration:      67s
 
 ════════════════════════════════════════════════════════════════════════════════
-  END OF REPORT — 2845/2846 passed
+  FAILURES
+════════════════════════════════════════════════════════════════════════════════
+
+  Suite: tests/integration/auth.test.ts
+  Test:  Auth — User Deletion (RGPD) admin can remove a user
+────────────────────────────────────────────────────────────────────────────────
+  error: relation "accounting_entries" does not exist
+    at /workspace/polyweb-accounting/node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:694:17
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async statementTimeoutMs (/workspace/polyweb-accounting
+
+
+  Suite: tests/integration/banking-reconciliation.test.ts
+  Test:  banking — rapprochement rapproche la ligne avec la facture : paiement réel, facture payée, lettrage
+────────────────────────────────────────────────────────────────────────────────
+  DbError: Database error during accounting.settings
+    at catch (/workspace/polyweb-accounting/src/lib/effect/run.ts:16:49)
+    at file:///workspace/polyweb-accounting/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:890:40
+    at ~effect/Utils/internal (file:///workspace/
+
+
+  Suite: tests/integration/banking-reconciliation.test.ts
+  Test:  banking — rapprochement annule le rapprochement : contre-passation, facture rouverte, ligne à nouveau ouverte
+────────────────────────────────────────────────────────────────────────────────
+  DbError: Database error during accounting.settings
+    at catch (/workspace/polyweb-accounting/src/lib/effect/run.ts:16:49)
+    at file:///workspace/polyweb-accounting/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:890:40
+    at ~effect/Utils/internal (file:///workspace/
+
+
+  Suite: tests/integration/banking-reconciliation.test.ts
+  Test:  banking — rapprochement un écart au-delà du seuil part en approbation ; l'auteur ne peut pas s'auto-approuver (hors admin plateforme)
+────────────────────────────────────────────────────────────────────────────────
+  DbError: Database error during accounting.settings
+    at catch (/workspace/polyweb-accounting/src/lib/effect/run.ts:16:49)
+    at file:///workspace/polyweb-accounting/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:890:40
+    at ~effect/Utils/internal (file:///workspace/
+
+
+  Suite: tests/integration/banking-reconciliation.test.ts
+  Test:  banking — règles simule puis applique une règle de frais bancaires (écriture au grand livre)
+────────────────────────────────────────────────────────────────────────────────
+  DbError: Database error during accounting.settings
+    at catch (/workspace/polyweb-accounting/src/lib/effect/run.ts:16:49)
+    at file:///workspace/polyweb-accounting/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:890:40
+    at ~effect/Utils/internal (file:///workspace/
+
+
+  Suite: tests/integration/db-commands-effect.test.ts
+  Test:  commandes db:* Effect (base jetable) db:migrate : applique toutes les migrations puis ne fait plus rien
+────────────────────────────────────────────────────────────────────────────────
+  Error: Command failed: /home/box/node26-latest/bin/node node_modules/tsx/dist/cli.mjs src/database/commands/db.migrate.ts
+◇ injected env (0) from .env
+[31m  ❌ Erreur : migration 0000_baseline : operator class "gin_trgm_ops" does not exist for access method "gin"[0m
+[31m[db:migrate] échec :[0m mi
+
+
+  Suite: tests/integration/db-commands-effect.test.ts
+  Test:  commandes db:* Effect (base jetable) db:infra : dry run puis application
+────────────────────────────────────────────────────────────────────────────────
+  Error: Command failed: /home/box/node26-latest/bin/node node_modules/tsx/dist/cli.mjs src/database/commands/db.infra.ts
+◇ injected env (0) from .env
+[31m  ❌ Erreur dans 01-triggers.sql: 01-triggers.sql #4 : relation "public.audit_log" does not exist[0m
+[31m[db:infra] échec :[0m 01-triggers.sql #
+
+
+  Suite: tests/integration/db-commands-effect.test.ts
+  Test:  commandes db:* Effect (base jetable) db:seed : insère le manifest, relance idempotente
+────────────────────────────────────────────────────────────────────────────────
+  Error: Command failed: /home/box/node26-latest/bin/node node_modules/tsx/dist/cli.mjs src/database/commands/db.seed.ts
+◇ injected env (0) from .env
+[31m[ERR] media folders: Failed query: insert into "media_folders" ("id", "organization_id", "name", "parent_id", "sort_order", "created_at", "updated_
+
+
+  Suite: tests/integration/db-commands-effect.test.ts
+  Test:  commandes db:* Effect (base jetable) db:seed-media : indexe les uploads puis ignore les déjà indexés
+────────────────────────────────────────────────────────────────────────────────
+  error: relation "media_files" does not exist
+    at /workspace/polyweb-accounting/node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:694:17
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /workspace/polyweb-accounting/tests/integration/db-comma
+
+
+  Suite: tests/integration/db-commands-effect.test.ts
+  Test:  commandes db:* Effect (base jetable) db:backfill-variants : rien à traiter sur une base sans média
+────────────────────────────────────────────────────────────────────────────────
+  Error: Command failed: /home/box/node26-latest/bin/node node_modules/tsx/dist/cli.mjs src/database/commands/db.migrate.ts
+◇ injected env (0) from .env
+[31m  ❌ Erreur : migration 0000_baseline : operator class "gin_trgm_ops" does not exist for access method "gin"[0m
+[31m[db:migrate] échec :[0m mi
+
+
+  Suite: tests/integration/db-commands-effect.test.ts
+  Test:  commandes db:* Effect (base jetable) db:sync LOCAL → TEST puis db:compare LOCAL TEST : identiques
+────────────────────────────────────────────────────────────────────────────────
+  Error: Command failed: /home/box/node26-latest/bin/node node_modules/tsx/dist/cli.mjs src/database/commands/db.migrate.ts
+◇ injected env (0) from .env
+[31m  ❌ Erreur : migration 0000_baseline : operator class "gin_trgm_ops" does not exist for access method "gin"[0m
+[31m[db:migrate] échec :[0m mi
+
+
+  Suite: tests/integration/exports-search.test.ts
+  Test:  exports — registre exécuté sur Postgres chaque export lit sans erreur dans l’organisation A et ne renvoie aucune ligne de B
+────────────────────────────────────────────────────────────────────────────────
+  AssertionError: expected [ 'accounting.entries', …(3) ] to deeply equal []
+    at /workspace/polyweb-accounting/tests/integration/exports-search.test.ts:79:22
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///workspace/polyweb-accounting/node_mod
+
+
+  Suite: tests/integration/sales-fec.test.ts
+  Test:  FEC — génération (tenant, période) fichier conforme : nom, 18 colonnes, CRLF, ISO 8859-15, tri, numérotation, équilibre ; empreinte et totaux enregistrés
+────────────────────────────────────────────────────────────────────────────────
+  AssertionError: expected 'FAILED' to be 'READY' // Object.is equality
+    at /workspace/polyweb-accounting/tests/integration/sales-fec.test.ts:112:27
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///workspace/polyweb-accounting/node_modules/.pnp
+
+
+  Suite: tests/integration/sales-fec.test.ts
+  Test:  FEC — génération (tenant, période) export prêt figé : nouvelle génération (même forcée) ignorée, fichier inchangé
+────────────────────────────────────────────────────────────────────────────────
+  AssertionError: expected { status: 'FAILED', …(2) } to deeply equal { status: 'SKIPPED' }
+    at /workspace/polyweb-accounting/tests/integration/sales-fec.test.ts:157:124
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///workspace/polyweb-account
+
+
+  Suite: tests/integration/sales-fec.test.ts
+  Test:  FEC — génération (tenant, période) sans SIREN : échec motivé ; relance manuelle forcée immédiate, cron seulement après le délai
+────────────────────────────────────────────────────────────────────────────────
+  AssertionError: expected 0 to be greater than or equal to 1
+    at /workspace/polyweb-accounting/tests/integration/sales-fec.test.ts:176:26
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///workspace/polyweb-accounting/node_modules/.pnpm/vitest@5
+
+
+  Suite: tests/integration/sales-fec.test.ts
+  Test:  FEC — génération (tenant, période) cron : un second passage ne refait rien pour ces tenants ; PENDING périmé repris
+────────────────────────────────────────────────────────────────────────────────
+  AssertionError: expected 'FAILED' to be 'READY' // Object.is equality
+    at /workspace/polyweb-accounting/tests/integration/sales-fec.test.ts:186:120
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///workspace/polyweb-accounting/node_modules/.pn
+
+
+  Suite: tests/integration/sales-fec.test.ts
+  Test:  FEC — génération (tenant, période) période vide : fichier avec en-tête seul ; période invalide refusée
+────────────────────────────────────────────────────────────────────────────────
+  AssertionError: expected 'FAILED' to be 'READY' // Object.is equality
+    at /workspace/polyweb-accounting/tests/integration/sales-fec.test.ts:191:26
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///workspace/polyweb-accounting/node_modules/.pnp
+
+
+  Suite: tests/integration/sales-fec.test.ts
+  Test:  FEC — génération (tenant, période) listes : par tenant et back-office (nom du tenant, auteur ou cron)
+────────────────────────────────────────────────────────────────────────────────
+  AssertionError: expected { …(17) } to match object { …(3) }
+(14 matching properties omitted from actual)
+    at Proxy.<anonymous> (file:///workspace/polyweb-accounting/node_modules/.pnpm/vitest@5.1.2_@opentelemetry+api@1.10.0_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_js_d67b6cb3972e86d48d5185c21
+
+
+  Suite: tests/integration/sales-fec.test.ts
+  Test:  FEC — téléchargement admin : octets identiques, en-têtes privés, audit
+────────────────────────────────────────────────────────────────────────────────
+  AssertionError: expected 404 to be 200 // Object.is equality
+    at /workspace/polyweb-accounting/tests/integration/sales-fec.test.ts:220:29
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///workspace/polyweb-accounting/node_modules/.pnpm/vitest@
+
+
+  Suite: tests/integration/sales-fec.test.ts
+  Test:  FEC — téléchargement fichier altéré en stockage : 500, rien n’est servi
+────────────────────────────────────────────────────────────────────────────────
+  TypeError: The "path" argument must be of type string. Received null
+    at Proxy.join (node:path:1345:7)
+    at /workspace/polyweb-accounting/tests/integration/sales-fec.test.ts:234:19
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///workspace/
+
+
+  Suite: tests/integration/sales-fec.test.ts
+  Test:  FEC — action manuelle mois révolu : génération forcée, retour statut et audit
+────────────────────────────────────────────────────────────────────────────────
+  AssertionError: expected 'FAILED' to be 'READY' // Object.is equality
+    at /workspace/polyweb-accounting/tests/integration/sales-fec.test.ts:252:26
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///workspace/polyweb-accounting/node_modules/.pnp
+
+
+  Suite: tests/integration/hardening/hardening-db.test.ts
+  Test:  RGPD : export puis effacement exporte, efface le privé, conserve le journal d'audit sans lien
+────────────────────────────────────────────────────────────────────────────────
+  error: relation "accounting_entries" does not exist
+    at /workspace/polyweb-accounting/node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/client.js:694:17
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async sectionRows (/workspace/polyweb-accounting/src/co
+
+
+  Suite: tests/integration/hardening/hardening-db.test.ts
+  Test:  POST /api/account/sessions révoque une de ses sessions, jamais celle d’un autre ni la courante
+────────────────────────────────────────────────────────────────────────────────
+  AssertionError: expected [ 'hd-mybuwinn-a', …(2) ] to deeply equal [ 'hd-mybuwinn-a', 'hd-mybuwinn-x' ]
+    at /workspace/polyweb-accounting/tests/integration/hardening/hardening-db.test.ts:128:42
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file://
+
+
+════════════════════════════════════════════════════════════════════════════════
+  END OF REPORT — 2821/2854 passed
 ════════════════════════════════════════════════════════════════════════════════

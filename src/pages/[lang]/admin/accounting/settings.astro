@@ -1,0 +1,112 @@
+---
+/** Paramètres comptables : réglages généraux par organisation + rôles/journaux/lettrage core/accounting. */
+import { Effect } from "effect";
+import { resolveAdminTenant } from "@/lib/admin/tenant-context";
+import { Button } from "@atoms/button";
+import AccountingPage from "@/components/accounting/admin/AccountingPage.astro";
+import { ACCOUNT_ROLES, DEFAULT_JOURNALS, DEFAULT_ROLE_ACCOUNTS, JOURNAL_KINDS, VAT_DECLARATION_PERIODS } from "@/core/accounting/chart";
+import { CHART_PRESETS } from "@/core/accounting/presets";
+import { accountingConfig } from "@/core/accounting/service";
+import { VAT_REGIMES } from "@/core/tenancy/legal.schema";
+import { getAccountingTranslations } from "@/modules/accounting/i18n";
+import { hasAccountingPermissionEffect } from "@/modules/accounting/permissions";
+import { fill, getBankingTranslations } from "@/modules/banking/i18n";
+
+export const prerender = false;
+const result = await resolveAdminTenant(Astro, { accounting: ["read"] });
+if ("redirect" in result) return result.redirect;
+const { locale, authT, organizationId, adminBase } = result;
+const t = getAccountingTranslations(locale);
+const bt = getBankingTranslations(locale);
+const showSupervision = !Astro.locals.orgAdmin && Astro.locals.user?.role === "admin";
+
+const [config, canSettings, canManage] = await Promise.all([
+  Effect.runPromise(accountingConfig(organizationId)),
+  Effect.runPromise(hasAccountingPermissionEffect(Astro, ["settings"], organizationId)),
+  Effect.runPromise(hasAccountingPermissionEffect(Astro, ["manage"], organizationId)),
+]);
+const input = "min-h-11 rounded-md border bg-background px-3 text-sm";
+---
+<AccountingPage locale={locale} authT={authT} title={t.settings.title} active="settings" adminBase={adminBase} showSupervision={showSupervision}>
+  <form data-acc-form="saveGeneralSettings" data-org-id={organizationId ?? ""} data-done={t.common.saved} class="flex max-w-4xl flex-col gap-4 rounded-lg border p-4">
+    <h2 class="text-lg font-semibold">{t.settings.generalSection}</h2>
+    <fieldset class="grid gap-3 sm:grid-cols-2" disabled={!canSettings}>
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.settings.chartPreset}</span>
+        <select name="chartPreset" class={input}>
+          {CHART_PRESETS.map((p) => <option value={p} selected={config.general.chartPreset === p}>{t.presets[p]}</option>)}
+        </select>
+      </label>
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.settings.vatRegime}</span>
+        <select name="vatRegime" class={input}>
+          {VAT_REGIMES.map((r) => <option value={r} selected={config.general.vatRegime === r}>{t.vatRegimes[r]}</option>)}
+        </select>
+      </label>
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.settings.vatPeriod}</span>
+        <select name="vatDeclarationPeriod" class={input}>
+          {VAT_DECLARATION_PERIODS.map((p) => <option value={p} selected={config.general.vatDeclarationPeriod === p}>{p}</option>)}
+        </select>
+      </label>
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.settings.currency}</span>
+        <input name="defaultCurrency" class={input} required minlength="3" maxlength="3" value={config.general.defaultCurrency} />
+      </label>
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.settings.fyStartMonth}</span>
+        <input type="number" name="fiscalYearStartMonth" data-type="int" min="1" max="12" class={input} value={config.general.fiscalYearStartMonth} />
+      </label>
+      <label class="flex flex-col gap-1 text-sm">
+        <span>{t.settings.sirenOverride}</span>
+        <input name="sirenOverride" data-type="nullable" class={input} maxlength="20" value={config.general.sirenOverride ?? ""} />
+      </label>
+      <label class="flex flex-col gap-1 text-sm sm:col-span-2">
+        <span>{t.settings.analyticAxes}</span>
+        <input name="analyticAxesRaw" class={input} value={config.general.analyticAxes.join(", ")} placeholder="Projet, Agence, Budget" />
+      </label>
+      <label class="flex min-h-11 items-center gap-2 text-sm sm:col-span-2">
+        <input type="checkbox" name="autoPostEntries" checked={config.general.autoPostEntries} />
+        <span>{t.settings.autoPost}</span>
+      </label>
+    </fieldset>
+    <p data-acc-feedback class="text-sm" role="alert" hidden></p>
+    {canSettings && <div><Button type="submit">{t.common.save}</Button></div>}
+  </form>
+
+  <section class="flex max-w-4xl flex-col gap-4 rounded-lg border p-4">
+    <h2 class="text-lg font-semibold">{t.settings.rolesAndJournals}</h2>
+    <form class="flex flex-col gap-6" data-banking-form="saveAccountingSettings" data-done={bt.common.saved}>
+      <fieldset class="grid gap-3 rounded-md border p-4 sm:grid-cols-2" disabled={!canManage}>
+        <legend class="px-1 font-medium">{bt.accounting.roles}</legend>
+        {ACCOUNT_ROLES.map((role) => (
+          <label class="flex flex-col gap-1 text-sm">
+            <span>{bt.accounting.roleLabels[role]}</span>
+            <select class={input} name={`roleCodes.${role}`}>
+              {config.accounts.map((account) => <option value={account.code} selected={config.roles[role].code === account.code}>{account.code} — {account.label}</option>)}
+            </select>
+            <span class="text-xs text-muted-foreground">{fill(bt.accounting.defaultValue, { value: `${DEFAULT_ROLE_ACCOUNTS[role].code} — ${DEFAULT_ROLE_ACCOUNTS[role].label}` })}</span>
+          </label>
+        ))}
+      </fieldset>
+      <fieldset class="grid gap-3 rounded-md border p-4 sm:grid-cols-2" disabled={!canManage}>
+        <legend class="px-1 font-medium">{bt.accounting.journals}</legend>
+        {JOURNAL_KINDS.map((kind) => (
+          <div class="grid grid-cols-3 gap-2 text-sm">
+            <span class="col-span-3 font-medium">{bt.accounting.journalKinds[kind]}</span>
+            <label class="flex flex-col gap-1"><span>{bt.accounting.code}</span><input class={input} name={`journals.${kind}.code`} required maxlength="10" value={config.journals[kind].code} /></label>
+            <label class="col-span-2 flex flex-col gap-1"><span>{bt.accounting.label}</span><input class={input} name={`journals.${kind}.label`} required maxlength="60" value={config.journals[kind].label} /></label>
+            <span class="col-span-3 text-xs text-muted-foreground">{fill(bt.accounting.defaultValue, { value: `${DEFAULT_JOURNALS[kind].code} — ${DEFAULT_JOURNALS[kind].label}` })}</span>
+          </div>
+        ))}
+      </fieldset>
+      <label class="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="letteringEnabled" data-type="bool" checked={config.letteringEnabled} disabled={!canManage} /><span>{bt.accounting.lettering}</span></label>
+      <p class="text-sm text-destructive" role="alert" tabindex="-1" data-form-error hidden></p>
+      {canManage && <div><Button type="submit">{bt.common.save}</Button></div>}
+    </form>
+  </section>
+</AccountingPage>
+
+<script>
+  import "@/modules/banking/client/init";
+</script>

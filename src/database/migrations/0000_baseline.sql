@@ -1,3 +1,7 @@
+-- Baseline pré-production générée depuis les schémas Drizzle (src/database/schemas.ts).
+-- Règle : avant mise en production, modifier les schémas et régénérer cette baseline (pas de migrations incrémentales).
+CREATE EXTENSION IF NOT EXISTS unaccent;--> statement-breakpoint
+CREATE EXTENSION IF NOT EXISTS pg_trgm;--> statement-breakpoint
 CREATE TABLE "account" (
 	"id" text PRIMARY KEY NOT NULL,
 	"issuer" text DEFAULT '' NOT NULL,
