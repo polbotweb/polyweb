@@ -177,31 +177,31 @@ test.describe('Auth guards', () => {
 
 test.describe('Public pages', () => {
   test('about page loads', async ({ page }) => {
-    const response = await page.goto('/fr/a-propos', { waitUntil: 'networkidle' });
+    const response = await page.goto('/fr/a-propos', { waitUntil: 'domcontentloaded' });
     expect(response?.status()).toBe(200);
     await expect(page.locator('main, [role="main"], article').first()).toBeVisible();
   });
 
   test('contact page loads', async ({ page }) => {
-    const response = await page.goto('/fr/contact', { waitUntil: 'networkidle' });
+    const response = await page.goto('/fr/contact', { waitUntil: 'domcontentloaded' });
     expect(response?.status()).toBe(200);
     await expect(page.locator('main, [role="main"], article').first()).toBeVisible();
   });
 
   test('legal page loads', async ({ page }) => {
-    const response = await page.goto('/fr/mentions-legales', { waitUntil: 'networkidle' });
+    const response = await page.goto('/fr/mentions-legales', { waitUntil: 'domcontentloaded' });
     expect(response?.status()).toBe(200);
     await expect(page.locator('main, [role="main"], article').first()).toBeVisible();
   });
 
   test('forgot password page loads', async ({ page }) => {
-    const response = await page.goto('/fr/auth/mot-de-passe-oublie', { waitUntil: 'networkidle' });
+    const response = await page.goto('/fr/auth/mot-de-passe-oublie', { waitUntil: 'domcontentloaded' });
     expect(response?.status()).toBe(200);
     await expect(page.locator('input[name="email"], input[type="email"]').first()).toBeVisible();
   });
 
   test('Spanish locale loads correctly', async ({ page }) => {
-    const response = await page.goto('/es/', { waitUntil: 'networkidle' });
+    const response = await page.goto('/es/', { waitUntil: 'domcontentloaded' });
     expect(response?.status()).toBe(200);
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
   });

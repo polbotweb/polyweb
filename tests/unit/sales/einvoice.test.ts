@@ -80,7 +80,8 @@ describe('sales → Factur-X', () => {
     ];
     const model = await Effect.runPromise(salesToEInvoice({ ...invoice, lines, netMinor: 1_500, taxMinor: 0, grossMinor: 1_500 }, seller, 'fr'));
     expect(model.lines.map((line) => line.vatCategory)).toEqual(['E', 'Z']);
-    expect(model.exemptionReasons?.E?.text).toBe('Exonération de TVA');
+    expect(model.exemptionReasons?.E).toMatchObject({ code: 'VATEX-FR-CGI261-7' });
+    expect(model.exemptionReasons?.E?.text).toContain('Exonération de TVA');
   });
 
   it('refus motivés : devis, brouillon, sans profil, totaux divergents', async () => {

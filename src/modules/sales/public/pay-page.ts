@@ -44,5 +44,13 @@ export async function payInvoicePage(Astro: AstroGlobal) {
   if (!invoice) Astro.response.status = 404;
   const payable = !!invoice && isPayableInvoice(invoice);
   if (!notice && payable && Astro.url.searchParams.get("paid") === "1") notice = { kind: "success", text: "processing" };
-  return { locale, invoice, token, payable, notice };
+  const einvoice = invoice
+    ? await runApp(
+      Effect.tryPromise(async () => {
+        const { einvoiceTransmissionService } = await import("@/modules/einvoicing/services/transmission.service");
+        return Effect.runPromise(einvoiceTransmissionService.publicSummaryForSalesDocument(invoice.organizationId, invoice.id));
+      }).pipe(Effect.catch(() => Effect.succeed(null))),
+    )
+    : null;
+  return { locale, invoice, token, payable, notice, einvoice };
 }

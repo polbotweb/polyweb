@@ -344,6 +344,13 @@
     "ops": [
       "read",
       "update"
+    ],
+    "einvoicing": [
+      "read",
+      "create",
+      "emit",
+      "manage",
+      "export"
     ]
   },
   "adminRole": {
@@ -666,6 +673,13 @@
     "ops": [
       "read",
       "update"
+    ],
+    "einvoicing": [
+      "read",
+      "create",
+      "emit",
+      "manage",
+      "export"
     ]
   },
   "editorRole": {
@@ -1256,6 +1270,13 @@
     "ops": [
       "read",
       "update"
+    ],
+    "einvoicing": [
+      "read",
+      "create",
+      "emit",
+      "manage",
+      "export"
     ]
   },
   "orgAdminRole": {
@@ -1571,6 +1592,13 @@
     ],
     "ops": [
       "read"
+    ],
+    "einvoicing": [
+      "read",
+      "create",
+      "emit",
+      "manage",
+      "export"
     ]
   },
   "orgMemberRole": {
@@ -1697,6 +1725,9 @@
     ],
     "imports": [],
     "search": [
+      "read"
+    ],
+    "einvoicing": [
       "read"
     ]
   }

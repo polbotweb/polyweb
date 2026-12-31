@@ -26,6 +26,8 @@ export interface EInvoiceParty {
   readonly name: string;
   /** N° de TVA (BT-31 / BT-48). */
   readonly vatId?: string | null;
+  /** Identifiant d'enregistrement fiscal du vendeur (BT-32, schéma CII `FC` / UBL `TaxScheme=FC`), ex. SIREN en franchise en base de TVA (art. 293 B) ou exonération art. 261 sans n° de TVA. */
+  readonly taxRegistrationId?: string | null;
   /** Identifiant légal (BT-30 / BT-47), ex. SIREN avec le schéma ISO 6523 `0002`. */
   readonly legalId?: { readonly value: string; readonly scheme?: string | null } | null;
   readonly address: EInvoiceAddress;

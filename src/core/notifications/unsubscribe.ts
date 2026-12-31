@@ -3,7 +3,8 @@
  * HMAC-SHA256 d'une clé dérivée du secret de signature, avec date d'expiration.
  * Le jeton désigne un utilisateur, une catégorie et un canal ; il ne contient pas d'email.
  */
-import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import { deriveKey } from '@/core/secrets';
 import { Effect } from 'effect';
 import { AppConfig } from '@/lib/effect/config';
 import type { NotificationChannel } from './registry';
@@ -17,7 +18,7 @@ export interface UnsubscribeClaims {
   readonly expiresAt: number;
 }
 
-const keyFrom = (secret: string) => createHash('sha256').update(`polyweb:notifications-unsubscribe:${secret}`).digest();
+const keyFrom = (secret: string) => deriveKey(secret, 'notifications.unsubscribe');
 const sign = (body: string, secret: string) => createHmac('sha256', keyFrom(secret)).update(body).digest('base64url');
 
 export function signUnsubscribeToken(claims: Omit<UnsubscribeClaims, 'expiresAt'>, secret: string, now = Date.now(), ttlMs = UNSUBSCRIBE_TTL_MS): string {

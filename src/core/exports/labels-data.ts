@@ -17,6 +17,30 @@ const parse = (table: string): Readonly<Record<string, Labels>> => {
 };
 
 export const KEY_LABELS = parse(`
+errorCode|Code erreur|Error code|Código de error|رمز الخطأ
+errorMessage|Message d'erreur|Error message|Mensaje de error|رسالة الخطأ
+sourceModule|Module source|Source module|Módulo origen|الوحدة المصدر
+counterpartySiret|SIRET tiers|Counterparty SIRET|SIRET tercero|رقم SIRET للطرف المقابل
+counterpartyPaId|PA destinataire|Counterparty PA ID|ID PA tercero|معرّف منصة الطرف المقابل
+archiveStorageKey|Clé d'archive probante|Archive storage key|Clave de archivo|مفتاح الأرشيف الثبوتي
+archiveSealedAt|Scellé le|Archive sealed at|Sellado el|تاريخ الختم
+validatedBy|Validé par|Validated by|Validado por|معتمد من طرف
+validatedAt|Validé le|Validated at|Validado el|تاريخ الاعتماد
+transmittedAt|Transmis à la PA le|Transmitted at|Transmitido el|تاريخ الإرسال للمنصة
+vatBreakdown|Ventilation TVA|VAT breakdown|Desglose IVA|تفصيل الضريبة
+direction|Sens|Direction|Sentido|الاتجاه
+documentType|Type de document|Document type|Tipo de documento|نوع المستند
+lifecycleStatus|Statut AFNOR|AFNOR status|Estado AFNOR|حالة AFNOR
+counterpartySiren|SIREN tiers|Counterparty SIREN|SIREN tercero|رقم SIREN للطرف المقابل
+payloadSha256|Empreinte SHA-256|SHA-256 hash|Huella SHA-256|بصمة SHA-256
+batchId|Lot (id)|Batch (id)|Lote (id)|الدفعة (معرّف)
+flowType|Type de flux|Flow type|Tipo de flujo|نوع التدفق
+frequency|Fréquence|Frequency|Frecuencia|الوتيرة
+periodStart|Début de période|Period start|Inicio de período|بداية الفترة
+periodEnd|Fin de période|Period end|Fin de período|نهاية الفترة
+transactionCount|Nombre d'opérations|Transaction count|Número de operaciones|عدد المعاملات
+profile|Profil Factur-X|Factur-X profile|Perfil Factur-X|ملف Factur-X
+submittedAt|Transmis le|Submitted at|Enviado el|تاريخ الإرسال
 withdrawalExempt|Exempté rétractation|Withdrawal exempt|Exento desistimiento|معفى من الانسحاب
 withdrawalExemptReason|Motif exemption rétractation|Withdrawal exempt reason|Motivo exención desistimiento|سبب الإعفاء من الانسحاب
 sellerSiren|SIREN vendeur|Seller SIREN|SIREN vendedor|رقم SIREN للبائع

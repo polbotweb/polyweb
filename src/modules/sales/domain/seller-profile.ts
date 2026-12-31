@@ -19,9 +19,12 @@ export interface SellerProfileInput {
   readonly email?: string | null;
   readonly iban?: string | null;
   readonly bic?: string | null;
+  readonly vatRegime?: "normal" | "simplified" | "franchise_293b" | "exempt" | null;
 }
 
-export type SellerProfile = { readonly [K in keyof SellerProfileInput]-?: SellerProfileInput[K] extends string ? string : string | null };
+export type SellerProfile = { readonly [K in Exclude<keyof SellerProfileInput, "vatRegime">]-?: SellerProfileInput[K] extends string ? string : string | null } & {
+  readonly vatRegime?: SellerProfileInput["vatRegime"];
+};
 
 /** Schéma ISO 6523 du SIREN français. */
 export const SIREN_SCHEME = "0002";
@@ -81,5 +84,6 @@ export const normalizeSellerProfile = (input: SellerProfileInput): Effect.Effect
       legalName, vatNumber, legalId, legalIdScheme: legalId ? legalIdScheme : null,
       addressLine1: text(input.addressLine1), addressLine2: text(input.addressLine2), postcode, city: text(input.city),
       country, email, iban, bic,
+      ...(input.vatRegime !== undefined ? { vatRegime: input.vatRegime } : {}),
     };
   });

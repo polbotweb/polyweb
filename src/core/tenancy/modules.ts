@@ -35,6 +35,7 @@ export const ORG_MODULES = [
   { id: 'sales', group: 'finance', permission: { sales: ['read'] }, defaultEnabled: true, subpage: 'sales' },
   { id: 'purchasing', group: 'finance', permission: { purchasing: ['read'] }, defaultEnabled: true, subpage: 'purchasing' },
   { id: 'banking', group: 'finance', permission: { banking: ['read'] }, defaultEnabled: true, subpage: 'banking' },
+  { id: 'einvoicing', group: 'finance', permission: { einvoicing: ['read'] }, defaultEnabled: true, subpage: 'einvoicing' },
   { id: 'accounting', group: 'finance', permission: { accounting: ['read'] }, defaultEnabled: true, subpage: 'accounting' },
   { id: 'tax', group: 'finance', permission: { tax: ['read'] }, defaultEnabled: true, subpage: 'tax' },
   // Opérations & CRM

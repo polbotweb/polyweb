@@ -22,6 +22,7 @@ import { bookingsExports } from "@/modules/bookings/exports";
 import { forumsExports } from "@/modules/forums/exports";
 import { classifiedsExports } from "@/modules/classifieds/exports";
 import { bankingExports } from "@/modules/banking/exports";
+import { einvoicingExports } from "@/modules/einvoicing/exports";
 // @module-exports:imports
 
 export const MODULE_EXPORTS: readonly (readonly ExportDefinition[])[] = [
@@ -42,6 +43,7 @@ export const MODULE_EXPORTS: readonly (readonly ExportDefinition[])[] = [
   forumsExports,
   classifiedsExports,
   bankingExports,
+  einvoicingExports,
   // @module-exports:list
 ];
 

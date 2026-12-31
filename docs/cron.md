@@ -20,6 +20,7 @@ tournent souvent et décident elles-mêmes selon le fuseau réglé.
 | `backup` | `/api/cron/backup` | `*/15 * * * *` | toutes les 15 minutes | core | continue | 3600 s | Sauvegarde chiffrée quotidienne à l’heure locale réglée (défaut 02:30 Europe/Paris), copie externe, rotation. |
 | `banking` | `/api/cron/banking` | `5 * * * *` | chaque heure à :05 | banking | en pause | 300 s | Banque : chaque organisation à son heure (flux, rapprochement, résumé quotidien). |
 | `classifieds` | `/api/cron/classifieds` | `25 * * * *` | chaque heure à :25 | classifieds | en pause | 300 s | Expiration des petites annonces et relances avant échéance. |
+| `einvoicing` | `/api/cron/einvoicing` | `20 * * * *` | chaque heure à :20 | einvoicing | en pause | 300 s | Facturation électronique : statuts AFNOR des transmissions ouvertes et relève des factures entrantes, par organisation activée. |
 | `exports` | `/api/cron/exports` | `* * * * *` | chaque minute | exports | en pause | 300 s | Traite les exports et imports asynchrones, planifications d’exports. |
 | `fx-rates` | `/api/cron/fx-rates` | `30 15 * * 1-5` | chaque jour à 15:30 UTC, du lundi au vendredi | multi-currency | en pause | 300 s | Import des taux de change BCE (jours ouvrés). |
 | `housekeeping` | `/api/cron/housekeeping` | `17 * * * *` | chaque heure à :17 | core | continue | 300 s | Ménage : limites de débit expirées, journal d’invalidation, rétention (e-mails, webhooks, formulaires, crons, CSP, consentements). |

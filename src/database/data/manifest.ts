@@ -98,6 +98,7 @@ export const seedManifest: SeedEntry[] = [
   { dataFile: '54-annecy-purchasing-suppliers.data.ts', schemaExport: 'purchasingSuppliers', label: 'Annecy purchasing suppliers' },
   { dataFile: '54b-annecy-purchasing-orders.data.ts', schemaExport: 'purchasingOrders', label: 'Annecy purchasing orders' },
   { dataFile: '55-annecy-sales-documents.data.ts', schemaExport: 'sales', label: 'Annecy sales documents' },
+  { dataFile: '55b-annecy-sales-document-lines.data.ts', schemaExport: 'salesDocumentLines', label: 'Annecy sales document lines' },
   { dataFile: '56-annecy-subscription-plans.data.ts', schemaExport: 'subscriptionPlans', label: 'Annecy subscription plans' },
   { dataFile: '56b-annecy-subscription-prices.data.ts', schemaExport: 'subscriptionPrices', label: 'Annecy subscription prices' },
   { dataFile: '57-annecy-forums.data.ts', schemaExport: 'forums', label: 'Annecy citizen forums' },
@@ -166,4 +167,9 @@ export const seedManifest: SeedEntry[] = [
   { dataFile: '113-annecy-forum-topic-tags.data.ts', schemaExport: 'forumTopicTags', label: 'Annecy forumTopicTags' },
   { dataFile: '114-annecy-form-submissions.data.ts', schemaExport: 'formSubmissions', label: 'Annecy formSubmissions' },
   { dataFile: '115-annecy-search-synonyms.data.ts', schemaExport: 'searchSynonyms', label: 'Annecy searchSynonyms' },
+  { dataFile: '116-annecy-einvoice-settings.data.ts', schemaExport: 'einvoiceSettings', label: 'Annecy e-invoicing PA settings' },
+  { dataFile: '116b-annecy-einvoice-transmissions.data.ts', schemaExport: 'einvoiceTransmissions', label: 'Annecy e-invoicing transmissions' },
+  { dataFile: '116c-annecy-einvoice-status-events.data.ts', schemaExport: 'einvoiceStatusEvents', label: 'Annecy e-invoicing AFNOR status events' },
+  { dataFile: '116d-annecy-ereporting-batches.data.ts', schemaExport: 'ereportingBatches', label: 'Annecy e-reporting batches' },
+  { dataFile: '116e-annecy-einvoice-directory.data.ts', schemaExport: 'einvoiceDirectoryCache', label: 'Annecy PPF directory cache' },
 ];

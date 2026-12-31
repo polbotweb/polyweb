@@ -20,6 +20,7 @@ import { bookingsPermissions } from "@/modules/bookings/permissions/statements";
 import { forumsPermissions } from "@/modules/forums/permissions/statements";
 import { classifiedsPermissions } from "@/modules/classifieds/permissions/statements";
 import { bankingPermissions } from "@/modules/banking/permissions/statements";
+import { einvoicingPermissions } from "@/modules/einvoicing/permissions/statements";
 // @module-permissions:imports
 
 export const MODULE_PERMISSIONS = [
@@ -42,6 +43,7 @@ export const MODULE_PERMISSIONS = [
   forumsPermissions,
   classifiedsPermissions,
   bankingPermissions,
+  einvoicingPermissions,
   // @module-permissions:list
 ] as const;
 

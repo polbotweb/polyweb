@@ -158,7 +158,8 @@ function collectPa11y() {
   // Toute URL au tableau non vide est donc non propre → rouge, sans exception.
   const nonCleanUrls = urls.filter((u) => Array.isArray(results[u]) && results[u].length > 0);
   const runErrorUrls = nonCleanUrls.filter((u) => results[u].some((i) => !i.code));
-  const ok = urls.length > 0 && errors === 0 && nonCleanUrls.length === 0 && passes === urls.length;
+  const missingCount = typeof data.total === 'number' ? Math.max(0, data.total - urls.length) : 0;
+  const ok = urls.length > 0 && errors === 0 && nonCleanUrls.length === 0 && passes === urls.length && missingCount === 0;
 
   // Group issues by rule (issues sans code = erreur d'exécution de l'audit)
   const byRule = {};
@@ -177,6 +178,8 @@ function collectPa11y() {
   const extra = [];
   if (errors) extra.push(`${errors} issue(s) across ${Object.keys(byRule).length} rule(s)`);
   if (runErrorUrls.length) extra.push(`${runErrorUrls.length} URL(s) not audited (run error)`);
+
+  if (missingCount) extra.push(`${missingCount} URL(s) missing from report (${data.total} expected)`);
 
   return {
     key: 'pa11y',

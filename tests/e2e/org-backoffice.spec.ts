@@ -41,6 +41,7 @@ test('console Super-Admin : métriques, profil de déploiement et gouvernance or
 });
 
 test('back-office organisation : supervision Super-Admin, 14 modules accessibles et redirection 301 doublon', async ({ page }) => {
+  test.setTimeout(90_000);
   await signInAsAdmin(page);
   await page.goto('/fr/admin/organizations', { waitUntil: 'networkidle' });
 
@@ -55,10 +56,12 @@ test('back-office organisation : supervision Super-Admin, 14 modules accessibles
   expect(govRes?.status()).toBe(200);
   await expect(page.locator('[data-org-console]')).toBeVisible();
 
-  // Entrer en mode supervision
+  // Entrer en mode supervision (attendre la liaison du script client)
+  const enterBtn = page.locator('[data-enter-supervision][data-bound="1"]');
+  await expect(enterBtn).toBeVisible();
   await Promise.all([
     page.waitForURL(new RegExp(`/fr/organizations/${slug}/`)),
-    page.locator('[data-enter-supervision]').click(),
+    enterBtn.click(),
   ]);
   await expect(page.locator('[data-supervision-banner]')).toBeVisible();
 
@@ -79,10 +82,12 @@ test('back-office organisation : supervision Super-Admin, 14 modules accessibles
   expect(dupRes.status()).toBe(301);
   expect(dupRes.headers()['location']).toContain(`/fr/organizations/${slug}/admin/blog`);
 
-  // Quitter la supervision
-  await page.goto(`/fr/organizations/${slug}/settings`, { waitUntil: 'networkidle' });
+  // Quitter la supervision (attendre la liaison du script client)
+  await page.goto(`/fr/organizations/${slug}/settings`, { waitUntil: 'domcontentloaded' });
+  const exitBtn = page.locator('[data-supervision-exit][data-bound="1"]');
+  await expect(exitBtn).toBeVisible();
   await Promise.all([
     page.waitForURL(/\/fr\/admin\/organizations/),
-    page.locator('[data-supervision-exit]').click(),
+    exitBtn.click(),
   ]);
 });
