@@ -17,6 +17,9 @@ const parse = (table: string): Readonly<Record<string, Labels>> => {
 };
 
 export const KEY_LABELS = parse(`
+sourceId|ID source|Source ID|ID origen|معرّف المصدر
+startDate|Date de début|Start date|Fecha de inicio|تاريخ البداية
+endDate|Date de fin|End date|Fecha de fin|تاريخ النهاية
 entryNumber|N° écriture|Entry number|N.º asiento|رقم القيد
 entryDate|Date écriture|Entry date|Fecha asiento|تاريخ القيد
 pieceDate|Date pièce|Piece date|Fecha documento|تاريخ المستند
