@@ -146,7 +146,6 @@ export const seedManifest: SeedEntry[] = [
   { dataFile: '92-annecy-bank-ledger-entries.data.ts', schemaExport: 'bankLedgerEntries', label: 'Annecy bankLedgerEntries' },
   { dataFile: '93-annecy-bank-ledger-lines.data.ts', schemaExport: 'bankLedgerLines', label: 'Annecy bankLedgerLines' },
   { dataFile: '94-annecy-bank-rules.data.ts', schemaExport: 'bankRules', label: 'Annecy bankRules' },
-  { dataFile: '95-annecy-sales-document-lines.data.ts', schemaExport: 'salesDocumentLines', label: 'Annecy salesDocumentLines' },
   { dataFile: '96-annecy-sales-payments.data.ts', schemaExport: 'salesPayments', label: 'Annecy salesPayments' },
   { dataFile: '97-annecy-product-variants.data.ts', schemaExport: 'productVariants', label: 'Annecy productVariants' },
   { dataFile: '98-annecy-payments.data.ts', schemaExport: 'payments', label: 'Annecy payments' },

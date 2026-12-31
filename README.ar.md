@@ -577,7 +577,6 @@ data/
   92-annecy-bank-ledger-entries.data.ts
   93-annecy-bank-ledger-lines.data.ts
   94-annecy-bank-rules.data.ts
-  95-annecy-sales-document-lines.data.ts
   96-annecy-sales-payments.data.ts
   97-annecy-product-variants.data.ts
   98-annecy-payments.data.ts
