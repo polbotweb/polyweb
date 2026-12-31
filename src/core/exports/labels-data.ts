@@ -553,4 +553,24 @@ liability|Passif|Liability|Pasivo|خصوم
 equity|Capitaux propres|Equity|Patrimonio neto|حقوق الملكية
 income|Produit|Income|Ingreso|إيرادات
 expense|Charge|Expense|Gasto|مصروفات
+entryNumber|N° écriture|Entry number|N.º asiento|رقم القيد
+entryDate|Date écriture|Entry date|Fecha asiento|تاريخ القيد
+pieceDate|Date pièce|Piece date|Fecha documento|تاريخ المستند
+validationDate|Date validation|Validation date|Fecha validación|تاريخ الاعتماد
+entryHash|Empreinte SHA-256|SHA-256 hash|Huella SHA-256|بصمة SHA-256
+fecSha256|Empreinte FEC|FEC SHA-256|Huella FEC|بصمة FEC
+regime|Régime TVA|VAT regime|Régimen IVA|نظام الضريبة
+taxableBaseMinor|Base taxable|Taxable base|Base imponible|الوعاء الخاضع
+exemptBaseMinor|Base exonérée|Exempt base|Base exenta|الوعاء المعفى
+vatCollectedMinor|TVA collectée|Output VAT|IVA repercutido|الضريبة المحصلة
+vatDeductibleGoodsMinor|TVA déductible ABS|Input VAT goods|IVA soportado bienes|ضريبة السلع القابلة للخصم
+vatDeductibleAssetsMinor|TVA déductible immo|Input VAT assets|IVA soportado immo|ضريبة الأصول القابلة للخصم
+vatNetDueMinor|TVA nette due|Net VAT due|IVA neto a ingresar|صافي الضريبة المستحقة
+vatCreditMinor|Crédit TVA|VAT credit|Crédito IVA|رصيد الضريبة
+filedAt|Déclarée le|Filed at|Presentada el|تاريخ التصريح
+entryCount|Écritures|Entries|Asientos|القيود
+totalDebitMinor|Total débit|Total debit|Total debe|إجمالي المدين
+totalCreditMinor|Total crédit|Total credit|Total haber|إجمالي الدائن
+validationStatus|Conformité LPF|LPF status|Estado LPF|حالة LPF
+encoding|Encodage|Encoding|Codificación|الترميز
 `);
