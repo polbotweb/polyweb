@@ -1,0 +1,5 @@
+// Données fictives complémentaires de la Cité d’Annecy.
+export default [
+  { id: "demo-mairie-ledger", organizationId: "a0000001-0000-4000-8000-000000000001", bankAccountId: "bank-mairie-annecy", reconciliationId: "demo-mairie-reconciliation-1", transactionId: "demo-mairie-bank-tx-1", kind: "manual", date: "2026-06-03", journalCode: "BQ", journalLabel: "Banque Régie", pieceRef: "FAC-2026-0001", label: "Encaissement location salle Pierre Lamy", createdBy: "a1000002-0000-4000-8000-000000000002", createdAt: new Date("2026-06-11T09:00:00.000Z") },
+  { id: "demo-platform-ledger", organizationId: null, bankAccountId: "platform-bank-mairie-annecy", reconciliationId: "demo-platform-reconciliation-1", transactionId: "demo-platform-bank-tx-1", kind: "manual", date: "2026-06-03", journalCode: "BQ", journalLabel: "Banque Régie", pieceRef: "FAC-2026-0001", label: "Encaissement location salle Pierre Lamy", createdBy: "a1000001-0000-4000-8000-000000000001", createdAt: new Date("2026-06-11T09:00:00.000Z") },
+];

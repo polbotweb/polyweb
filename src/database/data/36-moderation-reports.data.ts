@@ -30,4 +30,7 @@ export default [
     reason: "other", description: "Rapport ciblant directement le service.", status: "resolved",
     resolvedBy: "44444444-4444-4444-4444-444444444444", resolvedAt: new Date("2026-02-22T12:00:00.000Z"), createdAt: new Date("2026-02-22T11:00:00.000Z"),
   },
+  // Activité complémentaire de la Cité d’Annecy.
+  { id: "b1000000-0000-4000-8000-000000000001", module: "forums", targetType: "topic", targetId: "ftop-voie-verte", organizationId: "a0000001-0000-4000-8000-000000000001", reporterId: "33333333-3333-3333-3333-333333333333", reporterKey: "seed:annecy-forum-1", reason: "off_topic", description: "Une partie de la discussion concerne le stationnement automobile. Pouvez-vous séparer les sujets ?", status: "open", createdAt: new Date("2026-06-13T09:00:00.000Z") },
+  { id: "b1000000-0000-4000-8000-000000000002", module: "classifieds", targetType: "ad", targetId: "cad-annecy-2", organizationId: "a0000001-0000-4000-8000-000000000001", reporterId: "22222222-2222-2222-2222-222222222222", reporterKey: "seed:annecy-ad-1", reason: "other", description: "Cette annonce semble identique à une autre annonce déjà publiée.", status: "open", createdAt: new Date("2026-06-14T09:00:00.000Z") },
 ];

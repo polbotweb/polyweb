@@ -1,0 +1,5 @@
+// Données fictives complémentaires de la Cité d’Annecy.
+export default [
+  { id: "demo-mairie-purchase-invoice-line", invoiceId: "demo-mairie-purchase-invoice", position: 1, kind: "stock", itemId: "item-mairie-chaise", sku: "CTM-CHA-PL", description: "Chaise pliante salle municipale", quantity: 60, unitPriceMinor: 2500, taxCategory: "standard", ratePercent: "20", netMinor: 150000, taxMinor: 30000, orderLineId: "demo-mairie-po-chairs-line", receiptLineId: "demo-mairie-receipt-line", matchStatus: "matched", accepted: true },
+  { id: "demo-platform-purchase-invoice-line", invoiceId: "demo-platform-purchase-invoice", position: 1, kind: "stock", itemId: "platform-item-mairie-chaise", sku: "CTM-CHA-PL", description: "Chaise pliante salle municipale", quantity: 60, unitPriceMinor: 2500, taxCategory: "standard", ratePercent: "20", netMinor: 150000, taxMinor: 30000, orderLineId: "demo-platform-po-chairs-line", receiptLineId: "demo-platform-receipt-line", matchStatus: "matched", accepted: true },
+];

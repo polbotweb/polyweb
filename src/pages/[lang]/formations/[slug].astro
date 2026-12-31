@@ -1,4 +1,6 @@
 ---
+import { Effect } from "effect";
+import { resolvePublicScope } from "@/core/tenancy/public-scope";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import FormationsDetail from "@/components/formations/FormationsDetail.astro";
 import { loadPublishedFormationBySlug } from "@/modules/formations/loaders";
@@ -7,18 +9,21 @@ import { toLocale } from "@i18n/utils";
 
 export const prerender = false;
 const locale = toLocale(Astro.params.lang);
+const resolvedScope = await Effect.runPromise(resolvePublicScope(Astro.url, "formations"));
+if (!resolvedScope) return new Response(null, { status: 404 });
+const scope = resolvedScope;
 const slug = Astro.params.slug;
-if (!slug) return Astro.redirect(`/${locale}/formations`);
+if (!slug) return Astro.redirect(`/${locale}/formations${scope.suffix}`);
 
-const item = await loadPublishedFormationBySlug(locale, slug, null);
-if (!item) return Astro.redirect(`/${locale}/formations`);
+const item = await loadPublishedFormationBySlug(locale, slug, scope.organizationId);
+if (!item) return Astro.redirect(`/${locale}/formations${scope.suffix}`);
 
 const t = getFormationsTranslations(locale);
 const formatPrice = (minor: number, currency: string) => new Intl.NumberFormat(locale, { style: "currency", currency }).format(minor / 100);
-const canonical = new URL(`/${locale}/formations/${item.slug}`, Astro.url.origin).href;
+const canonical = new URL(`/${locale}/formations/${item.slug}${scope.suffix}`, Astro.url.origin).href;
 ---
 <BaseLayout title={`${item.metaTitle ?? item.title} — ${t.meta.title}`} description={item.metaDescription ?? item.excerpt ?? t.meta.description} canonical={canonical}>
   <main class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
-    <FormationsDetail item={item} t={t} formatPrice={formatPrice} backHref={`/${locale}/formations`} />
+    <FormationsDetail item={item} t={t} formatPrice={formatPrice} backHref={`/${locale}/formations${scope.suffix}`} />
   </main>
 </BaseLayout>

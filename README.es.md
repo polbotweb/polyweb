@@ -260,6 +260,7 @@ molecules/
   DataView/
   ExportButton/
   ModulePermissionGrid/
+  PublicPagination.astro
   ScrollRegion/
 notifications/
   NotificationsView.astro
@@ -358,14 +359,14 @@ images/
 ### Componentes
 
 - **atoms/** — 48 components
-- **molecules/** — 6 components
+- **molecules/** — 7 components
 - **organisms/** — 18 components
 - **pages/** — 12 components
 - **wow/** — 9 components
 
 ### Estilos y tokens
 
-`global.css` — 86 CSS custom properties
+`global.css` — 87 CSS custom properties
 
 ```css
 --animate-accordion-down: accordion-down 0.2s ease-out;
@@ -374,7 +375,7 @@ images/
 --color-foreground: var(--foreground);
 --color-card: var(--card);
 --color-card-foreground: var(--card-foreground);
-/* ... 80 more */
+/* ... 81 more */
 ```
 
 ### Tests
@@ -437,7 +438,28 @@ data/
   09-legal-pages.data.ts
   09b-legal-sections.data.ts
   10-consent-settings.data.ts
+  100-annecy-order-lines.data.ts
+  101-annecy-refunds.data.ts
+  102-annecy-order-returns.data.ts
+  103-annecy-order-return-lines.data.ts
+  104-annecy-contract-withdrawals.data.ts
+  105-annecy-subscriptions.data.ts
+  106-annecy-export-jobs.data.ts
+  107-annecy-import-jobs.data.ts
+  108-annecy-carts.data.ts
+  109-annecy-cart-lines.data.ts
   11-blog-categories.data.ts
+  110-annecy-api-tokens.data.ts
+  111-annecy-webhooks.data.ts
+  112-annecy-forum-tags.data.ts
+  113-annecy-forum-topic-tags.data.ts
+  114-annecy-form-submissions.data.ts
+  115-annecy-search-synonyms.data.ts
+  116-annecy-einvoice-settings.data.ts
+  116b-annecy-einvoice-transmissions.data.ts
+  116c-annecy-einvoice-status-events.data.ts
+  116d-annecy-ereporting-batches.data.ts
+  116e-annecy-einvoice-directory.data.ts
   11b-blog-category-translations.data.ts
   12-blog-tags.data.ts
   12b-blog-tag-translations.data.ts
@@ -509,6 +531,7 @@ data/
   55-annecy-sales-documents.data.ts
   55b-annecy-sales-document-lines.data.ts
   56-annecy-subscription-plans.data.ts
+  56b-annecy-subscription-prices.data.ts
   57-annecy-forums.data.ts
   57b-annecy-forum-categories.data.ts
   57c-annecy-forum-topics.data.ts
@@ -520,11 +543,44 @@ data/
   59c-annecy-org-staff-profiles.data.ts
   59d-annecy-org-roles.data.ts
   60-annecy-org-legal-profiles.data.ts
-  61-annecy-einvoice-settings.data.ts
-  61b-annecy-einvoice-transmissions.data.ts
-  61c-annecy-einvoice-status-events.data.ts
-  61d-annecy-ereporting-batches.data.ts
-  61e-annecy-einvoice-directory.data.ts
+  61-annecy-content-types.data.ts
+  62-annecy-content-entries.data.ts
+  63-annecy-content-entry-translations.data.ts
+  64-annecy-classified-favorites.data.ts
+  65-annecy-classified-saved-searches.data.ts
+  66-annecy-course-lessons.data.ts
+  67-annecy-course-lesson-translations.data.ts
+  68-annecy-forum-posts.data.ts
+  69-annecy-forum-sanctions.data.ts
+  70-annecy-messaging-conversations.data.ts
+  71-annecy-messaging-messages.data.ts
+  72-annecy-messaging-conversation-states.data.ts
+  73-annecy-crm-activities.data.ts
+  74-annecy-logistics.data.ts
+  75-annecy-logistics-shipment-lines.data.ts
+  76-annecy-logistics-inventory-counts.data.ts
+  77-annecy-logistics-stock-movements.data.ts
+  78-annecy-logistics-inventory-count-lines.data.ts
+  79-annecy-purchasing-order-lines.data.ts
+  80-annecy-purchasing-supplier-items.data.ts
+  81-annecy-purchasing-receipts.data.ts
+  82-annecy-purchasing-receipt-lines.data.ts
+  83-annecy-purchasing-invoices.data.ts
+  84-annecy-purchasing-invoice-lines.data.ts
+  85-annecy-purchasing-reorder-rules.data.ts
+  86-annecy-purchasing-reorder-suggestions.data.ts
+  87-annecy-bank-imports.data.ts
+  88-annecy-bank-statements.data.ts
+  89-annecy-bank-transactions.data.ts
+  90-annecy-bank-reconciliations.data.ts
+  91-annecy-bank-reconciliation-lines.data.ts
+  92-annecy-bank-ledger-entries.data.ts
+  93-annecy-bank-ledger-lines.data.ts
+  94-annecy-bank-rules.data.ts
+  96-annecy-sales-payments.data.ts
+  97-annecy-product-variants.data.ts
+  98-annecy-payments.data.ts
+  99-annecy-orders.data.ts
   manifest.ts
 drizzle.ts
 env.ts
@@ -1140,6 +1196,7 @@ privacy/
   registry.ts
   server/
     data.ts
+public-pagination.ts
 reconciliation/
   candidates.ts
   index.ts
@@ -1211,6 +1268,7 @@ tenancy/
   legal.ts
   modules.ts
   personal.ts
+  public-scope.ts
   rls.ts
   schema.ts
   scope.ts
@@ -1536,7 +1594,6 @@ einvoicing/
   capabilities.ts
   client/
     init.ts
-  domain/
   exports.ts
   i18n/
     ar.ts
@@ -2358,6 +2415,7 @@ favicon.ico
 favicon.svg
 uploads/
   images/
+  media/
 ```
 
 ### Carga y procesamiento
@@ -2525,6 +2583,7 @@ workflows/
   ci.yml
   codeql.yml
   preview.yml
+  screenshots.yml
 ```
 
 ### Pipeline CI/CD
@@ -2542,6 +2601,75 @@ Pipeline de GitHub Actions en cada push/PR hacia `main`:
 - **Pa11y** — conformidad WCAG AAA
 - **Lighthouse CI** — rendimiento, accesibilidad, buenas prácticas, SEO
 
+### Galería de capturas de pantalla por módulo
+
+Prueba viva y benevolente de la interfaz: la [galería por módulo](docs/screenshots/README.md) muestra, en francés, el front público (listas, categorías, fichas, paginación y desplazamiento según el módulo), las funciones relacionadas (galería, comentarios y reseñas del blog, reseñas de servicios...) así como el back-office de la organización y el Super-Admin. Las imágenes utilizan los datos de demostración de la ciudad de Annecy. Formato: PNG optimizado, 1440×900 en escritorio y 390×844 en móvil.
+
+<details>
+<summary>Generar, documentar y mantener la galería</summary>
+
+#### Primeros pasos
+
+Utilice una base PostgreSQL local dedicada a la demostración, nunca una base de producción. Instale las dependencias con `pnpm install` y prepare la base de datos y Chromium:
+
+```bash
+pnpm db:migrate
+pnpm db:infra
+pnpm db:seed
+pnpm exec playwright install chromium
+pnpm qa:report --screenshots
+pnpm screenshots:generate
+pnpm qa:report --screenshots --module=blog --skip-build
+SCREENSHOTS_PORT=4338 pnpm screenshots:generate --out=/tmp/polyweb-gallery --require-complete
+pnpm screenshots:generate --base-url=http://localhost:4338 --informational
+pnpm exec vitest run tests/unit/scripts/screenshots-gallery.test.ts tests/unit/scripts/new-module.test.ts
+```
+
+`pnpm qa:report --screenshots` es el punto de entrada desde el script de informes. Sin esta opción, `pnpm qa:report` solo incluye el último informe de capturas disponible. La QA completa también añade la galería de forma informativa. El informe se escribe en `tests/reports/screenshots-report.txt` y `tests/reports/screenshots-report.json`.
+
+#### Opciones
+
+- `--module=<id>`: regenera un solo módulo y conserva las capturas de los demás.
+- `--skip-build`: reutiliza la compilación `dist/` existente; de lo contrario, el generador compila la aplicación.
+- `--base-url=<url>`: utiliza un servidor ya iniciado con la base de demostración (o la variable `SCREENSHOTS_BASE_URL`).
+- `SCREENSHOTS_PORT`: puerto del servidor temporal, 4337 por defecto. Se rechaza un puerto ocupado.
+- `--out=<dir>`: carpeta de salida, `docs/screenshots` por defecto.
+- `--summary=<file>`: escribe un resumen Markdown.
+- `--informational`: no devuelve un error si la generación encuentra un problema.
+- `--require-complete`: conserva la galería anterior si falta una página de un módulo establecido.
+- `SCREENSHOTS_DEMO_PASSWORD`: sustituye la contraseña predeterminada de las cuentas de demostración.
+
+#### Perfiles
+
+- **Usuarios, clientes y redactores**: consulte el índice visual para descubrir las páginas públicas, las vistas con sesión iniciada y las interacciones.
+- **Administradores de organización y Super-Admin**: las secciones separadas de cada módulo muestran las pantallas accesibles para cada rol.
+- **Desarrolladores**: añada o modifique entradas en `scripts/screenshots/manifest.ts`. Cada página define un identificador, una etiqueta, una ruta, un espacio, un perfil y, si es necesario, clics, pasos del ratón, esperas o desplazamientos.
+- **Responsables de mantenimiento y auditores**: `docs/screenshots/index.json` enumera cada ruta, perfil, estado y archivo; las diferencias de Git permiten auditar los cambios visuales.
+
+#### Nuevos módulos
+
+`pnpm module:new <nombre>` crea `src/modules/<nombre>/screenshots.ts`, con la lista pública, la paginación, la categoría si se usa `--taxonomy`, la ficha detallada, el back-office de la organización y el Super-Admin. Este archivo se fusiona automáticamente. Adapte las rutas a las páginas registradas y elimine `stub: true` cuando el módulo esté activo.
+
+#### Vistas públicas de las organizaciones
+
+Las listas y fichas de la tienda, los eventos, los cursos y las formaciones aceptan `?org=<slug>` para mostrar solo el contenido público de una organización, por ejemplo `/fr/events?org=mairie-annecy`. Sin este parámetro muestran el contenido global. Una organización desconocida o suspendida, o un módulo desactivado, devuelve 404.
+
+Las listas públicas de la tienda, los eventos, los cursos y las formaciones muestran 12 elementos por página de forma predeterminada. `?page=<n>&perPage=<n>` selecciona una página y el número de elementos (hasta 48), conservando la organización seleccionada. El índice del blog también acepta `perPage` (hasta 100). Las suscripciones públicas aceptan `?org=<slug>`. El servidor temporal de capturas activa el módulo opcional de pagos únicamente con el proveedor simulado.
+
+#### CI y sincronización
+
+El workflow `.github/workflows/screenshots.yml` es únicamente informativo. No se ejecuta en las PR en borrador. En una PR lista, publica un artefacto `screenshots-gallery` conservado durante siete días, con la misma visibilidad que el repositorio, y no escribe nada en las ramas.
+
+Tras una CI correcta de un push en `main`, un trabajo de captura prepara una base de datos aislada y regenera la galería. Un trabajo separado, el único con permiso de escritura, reemplaza únicamente `docs/screenshots`. Comprueba la protección y las reglas de `main`, se detiene si `main` ha avanzado y envía un commit `[skip ci]` sin forzar. Si la rama está protegida, no se elude ninguna protección: sincronice las imágenes mediante una PR.
+
+#### Seguridad, rendimiento y resolución de problemas
+
+Utilice exclusivamente datos de demostración: las capturas se versionan. Las imágenes se escriben en una carpeta temporal y se publican al final; una interrupción conserva la galería anterior. Las redirecciones inesperadas y las páginas de error se indican como no disponibles en lugar de presentarse como capturas válidas. Las ilustraciones que faltan en los medios de demostración se crean temporalmente y después se eliminan. Los nombres de archivo permanecen estables para facilitar la revisión.
+
+Si falla el inicio de sesión, compruebe que los datos iniciales existen y que el servidor utiliza la base correcta. Si el puerto está ocupado, elija otro `SCREENSHOTS_PORT`. Para una página no encontrada, consulte el informe y corrija la ruta o los datos de demostración. Después de añadir una página, regenere la galería, compruebe las imágenes y haga commit de `docs/screenshots` junto con la funcionalidad. Genere este README con `pnpm readme:generate`.
+
+</details>
+
 ### Comandos
 
 | Command |
@@ -2549,6 +2677,7 @@ Pipeline de GitHub Actions en cada push/PR hacia `main`:
 | `pnpm lint` |
 | `pnpm lint:fix` |
 | `pnpm check` |
+| `pnpm screenshots:generate` |
 | `pnpm test` |
 | `pnpm test:watch` |
 | `pnpm test:report` |

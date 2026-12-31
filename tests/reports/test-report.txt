@@ -1,646 +1,669 @@
 
-> polyweb@0.0.1 test /workspace/polyweb-einvoice
+> polyweb@0.0.1 test /workspace/polyweb-screenshots
 > vitest run -- --coverage
 
 
- RUN  v5.1.2 /workspace/polyweb-einvoice
+ RUN  v5.1.2 /workspace/polyweb-screenshots
 
- ✓ tests/integration/create-polyweb.test.ts (5 tests) 5263ms
-   ✓ create-polyweb end to end (built CLI, local template) (2)
-     ✓ creates a project with renamed package, fresh secrets and a git commit 2865ms
- ✓ tests/unit/media-variants.test.ts (15 tests) 5263ms
+ ✓ tests/unit/media-variants.test.ts (15 tests) 4837ms
    ✓ variantes responsive (11)
-     ✓ produit des variantes strictement plus étroites que la source 447ms
-     ✓ n'émet jamais de largeur au-delà du plafond, l'original restant le choix au-dessus 449ms
-     ✓ préserve le ratio de la source 448ms
-     ✓ assainit les noms de fichier : aucune espace dans les URLs de variante 376ms
-     ✓ assainit les accents et caractères exotiques 471ms
-     ✓ écrit réellement les fichiers sur disque 407ms
-     ✓ réduit fortement le poids servi : une carte de blog ne doit pas coûter 3 Mo 396ms
+     ✓ produit des variantes strictement plus étroites que la source 435ms
+     ✓ n'émet jamais de largeur au-delà du plafond, l'original restant le choix au-dessus 418ms
+     ✓ préserve le ratio de la source 416ms
+     ✓ assainit les noms de fichier : aucune espace dans les URLs de variante 370ms
+     ✓ assainit les accents et caractères exotiques 367ms
+     ✓ écrit réellement les fichiers sur disque 372ms
+     ✓ réduit fortement le poids servi : une carte de blog ne doit pas coûter 3 Mo 382ms
    ✓ decodeAndValidate (4)
-     ✓ rejette une bombe de pixels (décompression vers une image gigantesque) 1972ms
- ✓ tests/integration/create-admin.test.ts (2 tests) 5610ms
+     ✓ rejette une bombe de pixels (décompression vers une image gigantesque) 1821ms
+ ✓ tests/integration/create-polyweb.test.ts (5 tests) 5628ms
+   ✓ create-polyweb end to end (built CLI, local template) (2)
+     ✓ creates a project with renamed package, fresh secrets and a git commit 3235ms
+ ✓ tests/integration/create-admin.test.ts (2 tests) 5246ms
    ✓ admin:create (repris de les-rochers-blancs) (2)
-     ✓ crée un admin vérifié dont le mot de passe fonctionne avec Better Auth 2592ms
-     ✓ réinitialise le mot de passe si le compte existe déjà 2959ms
- ✓ tests/integration/sales-pdf.test.ts (9 tests) 2787ms
+     ✓ crée un admin vérifié dont le mot de passe fonctionne avec Better Auth 2455ms
+     ✓ réinitialise le mot de passe si le compte existe déjà 2717ms
+ ✓ tests/integration/sales-pdf.test.ts (9 tests) 2700ms
    ✓ PDF des documents de vente (Puppeteer) (7)
-     ✓ fr : PDF valide, libellés et données extraits 769ms
-     ✓ Chromium ne survit pas au processus Node tué (SIGKILL, ex. arrêt du webServer Playwright) 575ms
+     ✓ fr : PDF valide, libellés et données extraits 743ms
+     ✓ Chromium ne survit pas au processus Node tué (SIGKILL, ex. arrêt du webServer Playwright) 619ms
    ✓ Factur-X : PDF Chromium réel → PDF/A-3B (1)
-     ✓ XML joint extractible et valide XSD, polices embarquées, page conservée 600ms
- ✓ tests/integration/audit.test.ts (8 tests) 3966ms
+     ✓ XML joint extractible et valide XSD, polices embarquées, page conservée 573ms
+ ✓ tests/integration/audit.test.ts (8 tests) 3654ms
    ✓ Audit — Hooks integration (6)
-     ✓ logs SIGN_UP when a user signs up 896ms
+     ✓ logs SIGN_UP when a user signs up 847ms
      ✓ logs USER_ROLE_CHANGE when admin changes role 537ms
-     ✓ does not log passwords in metadata 742ms
-     ✓ logs SIGN_IN_FAILED for bad credentials 633ms
-     ✓ filters metadata to SAFE_FIELDS only (no password in metadata) 816ms
- ✓ tests/integration/backup/backup.test.ts (6 tests) 3978ms
+     ✓ does not log passwords in metadata 690ms
+     ✓ logs SIGN_IN_FAILED for bad credentials 596ms
+     ✓ filters metadata to SAFE_FIELDS only (no password in metadata) 718ms
+ ✓ tests/integration/backup/backup.test.ts (6 tests) 3407ms
    ✓ backup → verify (brick m) (3)
-     ✓ creates an archive with manifest, checksum, migrations and media 386ms
-     ✓ restores into a scratch database (RESTORE_TEST_DATABASE_URL) with media 3459ms
- ✓ tests/integration/auth-plugins.test.ts (6 tests) 2550ms
-   ✓ Better Auth — admin plugin (4)
-     ✓ admin can set a role and find it via listUsers 520ms
-     ✓ admin can ban and unban a user to control access 598ms
-     ✓ a regular user cannot change roles 409ms
-   ✓ Better Auth — organization plugin (2)
-     ✓ owner can invite a member, and a non-member cannot read the organization 499ms
- ✓ tests/integration/seed-idempotent.test.ts (1 test) 13698ms
-   ✓ db:seed idempotent (1)
-     ✓ un second seed ne crée aucune ligne 7543ms
- ✓ tests/unit/exports/writers.test.ts (18 tests) 1136ms
-   ✓ ODS (2)
-     ✓ LibreOffice convertit le fichier si installé (contrôle local non bloquant) 671ms
+     ✓ creates an archive with manifest, checksum, migrations and media 397ms
+     ✓ restores into a scratch database (RESTORE_TEST_DATABASE_URL) with media 2889ms
 stdout | tests/integration/bookings-public.test.ts > parcours public bookings > crée la réservation visiteur, envoie l’e-mail avec le lien signé
-[00:12:42.038] WARN (#32): [events] undeclared event booking.created
+[12:26:10.102] WARN (#32): [events] undeclared event booking.created
 
 stdout | tests/integration/bookings-public.test.ts > parcours public bookings > sérialise les envois concurrents sur le même créneau
-[00:12:42.097] WARN (#52): [events] undeclared event booking.created
+[12:26:10.180] WARN (#52): [events] undeclared event booking.created
 
 stdout | tests/integration/bookings-public.test.ts > parcours public bookings > réservation conservée si l’e-mail échoue
-[00:12:42.147] WARN (#100): [events] undeclared event booking.created
+[12:26:10.214] WARN (#100): [events] undeclared event booking.created
 
 stdout | tests/integration/bookings-public.test.ts > parcours public bookings > réservation conservée si l’e-mail échoue
-[00:12:42.149] WARN (#100): booking confirmation email failed { _tag: 'MailError', message: 'smtp down' }
+[12:26:10.216] WARN (#100): booking confirmation email failed { _tag: 'MailError', message: 'smtp down' }
 
 stdout | tests/integration/bookings-public.test.ts > parcours public bookings > annule par lien signé, de façon idempotente, et libère le créneau
-[00:12:42.162] WARN (#109): [events] undeclared event booking.canceled
+[12:26:10.232] WARN (#109): [events] undeclared event booking.canceled
 
 stdout | tests/integration/bookings-public.test.ts > parcours public bookings > refuse l’annulation d’une réservation commencée
-[00:12:42.182] WARN (#116): [events] undeclared event booking.created
+[12:26:10.259] WARN (#116): [events] undeclared event booking.created
 
- ✓ tests/integration/bookings-public.test.ts (12 tests) 2413ms
- ✓ tests/integration/pages-bulk-core.test.ts (4 tests) 913ms
-   ✓ pages bulk (core/bulk) (4)
-     ✓ publie tout, un instantané de version par page, audit batchId commun 803ms
- ✓ tests/integration/auth-advanced.test.ts (10 tests) 1919ms
-   ✓ Auth — Change Password (2)
-     ✓ changePassword updates credentials 446ms
- ✓ tests/integration/auth-extensions.test.ts (5 tests) 1507ms
-   ✓ 2FA TOTP (2)
-     ✓ active la 2FA, impose l’étape TOTP à la connexion et accepte un code valide 646ms
-     ✓ un code de secours permet de terminer la connexion 485ms
- ✓ tests/integration/services-bulk-core.test.ts (5 tests) 941ms
-   ✓ bulkServiceLifecycle (core/bulk) (5)
-     ✓ publie tout et audite avec un batchId commun 836ms
- ✓ tests/integration/forums-module.test.ts (17 tests) 1319ms
-stdout | tests/integration/exports-search.test.ts > exports — registre exécuté sur Postgres > archive ZIP : job asynchrone, worker, téléchargement signé, anti-injection
-[00:12:45.955] WARN (#90): [events] undeclared event export.completed
-
- ✓ tests/integration/platform/api-resources.test.ts (7 tests) 579ms
- ✓ tests/integration/logistics-inventory.test.ts (9 tests) 1606ms
-   ✓ cohérence stock ⇔ grand livre (1)
-     ✓ niveaux = somme du grand livre = modèle attendu, jamais négatifs, après 120 opérations aléatoires 1167ms
- ✓ tests/integration/auth.test.ts (13 tests) 1335ms
- ✓ tests/integration/exports-search.test.ts (11 tests) 1602ms
-   ✓ recherche globale admin (3)
-     ✓ plateforme : aucun résultat d’organisation, utilisateur sans permission → vide 709ms
-stdout | tests/integration/shop-returns.test.ts > boutique : demande de retour > commande livrée uniquement, quantités plafonnées, ligne d’une autre commande refusée, numéro RMA
-[00:12:48.318] WARN (#21): [events] undeclared event order.paid
-
-stdout | tests/integration/shop-returns.test.ts > boutique : demande de retour > commande livrée uniquement, quantités plafonnées, ligne d’une autre commande refusée, numéro RMA
-[00:12:48.431] WARN (#29): [events] undeclared event order.paid
-
-stdout | tests/integration/shop-returns.test.ts > boutique : demande de retour > commande livrée uniquement, quantités plafonnées, ligne d’une autre commande refusée, numéro RMA
-[00:12:48.467] WARN (#31): [events] undeclared event order.shipped
-
-stdout | tests/integration/shop-returns.test.ts > boutique : demande de retour > commande livrée uniquement, quantités plafonnées, ligne d’une autre commande refusée, numéro RMA
-[00:12:48.548] WARN (#41): [events] undeclared event order.paid
-
-stdout | tests/integration/shop-returns.test.ts > boutique : demande de retour > commande livrée uniquement, quantités plafonnées, ligne d’une autre commande refusée, numéro RMA
-[00:12:48.565] WARN (#43): [events] undeclared event order.shipped
-
-stdout | tests/integration/shop-returns.test.ts > boutique : traitement du retour > workflow ordonné, inspection validée, remise en stock au grand livre puis remboursement idempotent
-[00:12:48.752] WARN (#82): [events] undeclared event order.paid
-
-stdout | tests/integration/shop-returns.test.ts > boutique : traitement du retour > workflow ordonné, inspection validée, remise en stock au grand livre puis remboursement idempotent
-[00:12:48.766] WARN (#84): [events] undeclared event order.shipped
-
- ✓ tests/integration/blog-bulk-core.test.ts (3 tests) 996ms
-   ✓ bulkBlogPostLifecycle (core/bulk) (3)
-     ✓ publie tout, crée une révision par article et audite avec un batchId commun 875ms
-stdout | tests/integration/shop-returns.test.ts > boutique : traitement du retour > rien d’accepté : retour clos sans remboursement ni stock
-[00:12:48.947] WARN (#123): [events] undeclared event order.paid
-
-stdout | tests/integration/shop-returns.test.ts > boutique : traitement du retour > rien d’accepté : retour clos sans remboursement ni stock
-[00:12:48.956] WARN (#125): [events] undeclared event order.shipped
-
-stdout | tests/integration/shop-returns.test.ts > boutique : traitement du retour > remboursement en attente confirmé par webhook → retour remboursé
-[00:12:49.043] WARN (#145): [events] undeclared event order.paid
-
-stdout | tests/integration/shop-returns.test.ts > boutique : traitement du retour > remboursement en attente confirmé par webhook → retour remboursé
-[00:12:49.057] WARN (#147): [events] undeclared event order.shipped
-
- ✓ tests/unit/database/seed-data-contract.test.ts (2 tests) 1390ms
+ ✓ tests/integration/bookings-public.test.ts (12 tests) 2431ms
+ ✓ tests/unit/exports/writers.test.ts (18 tests) 979ms
+   ✓ ODS (2)
+     ✓ LibreOffice convertit le fichier si installé (contrôle local non bloquant) 523ms
+ ✓ tests/unit/database/seed-data-contract.test.ts (2 tests) 1196ms
    ✓ seed data contract (2)
-     ✓ maps every manifest entry to an existing non-empty dataset and schema table 1388ms
-stdout | tests/integration/shop-returns.test.ts > boutique : traitement du retour > refus du fournisseur : le retour reste inspecté, nouvelle tentative avec une nouvelle clé
-[00:12:49.154] WARN (#172): [events] undeclared event order.paid
+     ✓ maps every manifest entry to an existing non-empty dataset and schema table 1194ms
+ ✓ tests/integration/auth-plugins.test.ts (6 tests) 2390ms
+   ✓ Better Auth — admin plugin (4)
+     ✓ admin can set a role and find it via listUsers 625ms
+     ✓ admin can ban and unban a user to control access 511ms
+     ✓ a regular user cannot change roles 350ms
+   ✓ Better Auth — organization plugin (2)
+     ✓ owner can invite a member, and a non-member cannot read the organization 457ms
+ ✓ tests/integration/auth-advanced.test.ts (10 tests) 1703ms
+   ✓ Auth — Change Password (2)
+     ✓ changePassword updates credentials 388ms
+stdout | tests/integration/exports-search.test.ts > exports — registre exécuté sur Postgres > archive ZIP : job asynchrone, worker, téléchargement signé, anti-injection
+[12:26:15.010] WARN (#90): [events] undeclared event export.completed
 
-stdout | tests/integration/shop-returns.test.ts > boutique : traitement du retour > refus du fournisseur : le retour reste inspecté, nouvelle tentative avec une nouvelle clé
-[00:12:49.160] WARN (#174): [events] undeclared event order.shipped
-
- ✓ tests/integration/shop-returns.test.ts (6 tests) 1126ms
-   ✓ boutique : demande de retour (1)
-     ✓ commande livrée uniquement, quantités plafonnées, ligne d’une autre commande refusée, numéro RMA 420ms
- ✓ tests/integration/blog-actions.test.ts (8 tests) 957ms
-   ✓ blog actions — integration (real DB) (8)
-     ✓ listBlogPostRevisions returns revisions for a seeded post 745ms
- ✓ tests/integration/category-taxonomy.test.ts (10 tests) 439ms
+ ✓ tests/integration/seed-idempotent.test.ts (2 tests) 16583ms
+   ✓ db:seed idempotent (2)
+     ✓ un second seed ne crée aucune ligne 10702ms
+ ✓ tests/integration/auth-extensions.test.ts (5 tests) 1474ms
+   ✓ 2FA TOTP (2)
+     ✓ active la 2FA, impose l’étape TOTP à la connexion et accepte un code valide 644ms
+     ✓ un code de secours permet de terminer la connexion 428ms
+ ✓ tests/integration/exports-search.test.ts (11 tests) 1364ms
+   ✓ recherche globale admin (3)
+     ✓ plateforme : aucun résultat d’organisation, utilisateur sans permission → vide 524ms
+ ✓ tests/integration/forums-module.test.ts (17 tests) 1246ms
+ ✓ tests/integration/logistics-inventory.test.ts (9 tests) 1179ms
+   ✓ cohérence stock ⇔ grand livre (1)
+     ✓ niveaux = somme du grand livre = modèle attendu, jamais négatifs, après 120 opérations aléatoires 880ms
+ ✓ tests/integration/blog-bulk-core.test.ts (3 tests) 793ms
+   ✓ bulkBlogPostLifecycle (core/bulk) (3)
+     ✓ publie tout, crée une révision par article et audite avec un batchId commun 698ms
+ ✓ tests/integration/services-bulk-core.test.ts (5 tests) 853ms
+   ✓ bulkServiceLifecycle (core/bulk) (5)
+     ✓ publie tout et audite avec un batchId commun 738ms
+ ✓ tests/integration/auth.test.ts (13 tests) 1059ms
 stdout | tests/integration/platform/webhooks.test.ts > webhooks > schedules retries with backoff, then succeeds via the cron processor
-[00:12:50.419] WARN (#26): webhook delivery failed {
-  deliveryId: '38386c3f-097f-4f2e-a9a6-1512760a1efe',
+[12:26:18.698] WARN (#26): webhook delivery failed {
+  deliveryId: '6d26c361-37c1-4cfd-8728-6bc3e89a802c',
   status: 500,
   error: null
 }
 
 stdout | tests/integration/platform/webhooks.test.ts > webhooks > schedules retries with backoff, then succeeds via the cron processor
-[00:12:50.427] WARN (#27): webhook delivery failed {
-  deliveryId: '5aa783de-fe36-433e-bdea-09a213a7b40d',
+[12:26:18.712] WARN (#27): webhook delivery failed {
+  deliveryId: '0af45994-1b0d-4c3d-b272-a4772938b6b9',
   status: 500,
   error: null
 }
 
 stdout | tests/integration/platform/webhooks.test.ts > webhooks > marks 410 Gone as dead and disables the webhook; manual redelivery works
-[00:12:50.502] WARN (#42): webhook delivery failed {
-  deliveryId: '11b46d1c-40a9-43ee-9a81-94ef5e2b668d',
+[12:26:18.739] WARN (#42): webhook delivery failed {
+  deliveryId: '3d71b69c-ddcb-4da3-89ae-cf58fce4da21',
   status: 410,
   error: null
 }
 
 stdout | tests/integration/refunds.test.ts > réactions des modules > Sales : avoir émis au TTC exact + encaissement négatif ; montant inatteignable refusé avant le fournisseur
-[00:12:50.904] WARN (#103): [events] undeclared event invoice.issued
+[12:26:18.738] WARN (#103): [events] undeclared event invoice.issued
 
 stdout | tests/integration/refunds.test.ts > réactions des modules > Sales : avoir émis au TTC exact + encaissement négatif ; montant inatteignable refusé avant le fournisseur
-[00:12:51.015] WARN (#107): [events] undeclared event invoice.paid
+[12:26:18.807] WARN (#107): [events] undeclared event invoice.paid
 
+stdout | tests/integration/refunds.test.ts > réactions des modules > Sales : avoir émis au TTC exact + encaissement négatif ; montant inatteignable refusé avant le fournisseur
+[12:26:18.857] WARN (#112): [events] undeclared event credit_note.issued
+
+stdout | tests/integration/refunds.test.ts > réactions des modules > Sales : avoir émis au TTC exact + encaissement négatif ; montant inatteignable refusé avant le fournisseur
+[12:26:18.903] WARN (#115): [events] undeclared event credit_note.issued
+
+stdout | tests/integration/refunds.test.ts > réactions des modules > Bookings : acompte remboursé en totalité → réservation annulée ; partiel sans effet
+[12:26:18.941] WARN (#122): [events] undeclared event booking.created
+
+ ✓ tests/integration/auth-flow.test.ts (5 tests) 760ms
+ ✓ tests/integration/refunds.test.ts (12 tests) 1027ms
 stdout | tests/integration/platform/webhooks.test.ts > webhooks > records network failures (connection refused) without throwing
-[00:12:51.136] WARN (#51): webhook delivery failed {
-  deliveryId: '15c45f2b-209f-42a8-8607-ed026ac217ec',
+[12:26:19.371] WARN (#51): webhook delivery failed {
+  deliveryId: 'f8674064-6e69-4628-a721-aaeb7a5138b3',
   status: 0,
   error: 'bad port'
 }
 
-stdout | tests/integration/refunds.test.ts > réactions des modules > Sales : avoir émis au TTC exact + encaissement négatif ; montant inatteignable refusé avant le fournisseur
-[00:12:51.167] WARN (#112): [events] undeclared event credit_note.issued
-
-stdout | tests/integration/sales-module.test.ts > module sales > émissions concurrentes : numéros consécutifs sans doublon ni trou
-[00:12:51.185] WARN (#16): [events] undeclared event invoice.issued
-
-stdout | tests/integration/sales-module.test.ts > module sales > émissions concurrentes : numéros consécutifs sans doublon ni trou
-[00:12:51.203] WARN (#19): [events] undeclared event invoice.issued
-
- ✓ tests/integration/platform/webhooks.test.ts (6 tests) 1029ms
+ ✓ tests/integration/platform/webhooks.test.ts (6 tests) 883ms
    ✓ webhooks (6)
-     ✓ records network failures (connection refused) without throwing 622ms
-stdout | tests/integration/refunds.test.ts > réactions des modules > Sales : avoir émis au TTC exact + encaissement négatif ; montant inatteignable refusé avant le fournisseur
-[00:12:51.265] WARN (#115): [events] undeclared event credit_note.issued
+     ✓ records network failures (connection refused) without throwing 614ms
+ ✓ tests/integration/pages-bulk-core.test.ts (4 tests) 875ms
+   ✓ pages bulk (core/bulk) (4)
+     ✓ publie tout, un instantané de version par page, audit batchId commun 755ms
+stdout | tests/integration/shop-returns.test.ts > boutique : demande de retour > commande livrée uniquement, quantités plafonnées, ligne d’une autre commande refusée, numéro RMA
+[12:26:20.075] WARN (#21): [events] undeclared event order.paid
+
+stdout | tests/integration/shop-returns.test.ts > boutique : demande de retour > commande livrée uniquement, quantités plafonnées, ligne d’une autre commande refusée, numéro RMA
+[12:26:20.137] WARN (#29): [events] undeclared event order.paid
+
+stdout | tests/integration/shop-returns.test.ts > boutique : demande de retour > commande livrée uniquement, quantités plafonnées, ligne d’une autre commande refusée, numéro RMA
+[12:26:20.149] WARN (#31): [events] undeclared event order.shipped
+
+stdout | tests/integration/shop-returns.test.ts > boutique : demande de retour > commande livrée uniquement, quantités plafonnées, ligne d’une autre commande refusée, numéro RMA
+[12:26:20.197] WARN (#41): [events] undeclared event order.paid
+
+stdout | tests/integration/shop-returns.test.ts > boutique : demande de retour > commande livrée uniquement, quantités plafonnées, ligne d’une autre commande refusée, numéro RMA
+[12:26:20.207] WARN (#43): [events] undeclared event order.shipped
+
+stdout | tests/integration/shop-returns.test.ts > boutique : traitement du retour > workflow ordonné, inspection validée, remise en stock au grand livre puis remboursement idempotent
+[12:26:20.372] WARN (#82): [events] undeclared event order.paid
+
+stdout | tests/integration/shop-returns.test.ts > boutique : traitement du retour > workflow ordonné, inspection validée, remise en stock au grand livre puis remboursement idempotent
+[12:26:20.392] WARN (#84): [events] undeclared event order.shipped
+
+stdout | tests/integration/shop-returns.test.ts > boutique : traitement du retour > rien d’accepté : retour clos sans remboursement ni stock
+[12:26:20.624] WARN (#123): [events] undeclared event order.paid
+
+stdout | tests/integration/shop-returns.test.ts > boutique : traitement du retour > rien d’accepté : retour clos sans remboursement ni stock
+[12:26:20.638] WARN (#125): [events] undeclared event order.shipped
+
+stdout | tests/integration/shop-returns.test.ts > boutique : traitement du retour > remboursement en attente confirmé par webhook → retour remboursé
+[12:26:20.828] WARN (#145): [events] undeclared event order.paid
+
+stdout | tests/integration/shop-returns.test.ts > boutique : traitement du retour > remboursement en attente confirmé par webhook → retour remboursé
+[12:26:20.853] WARN (#147): [events] undeclared event order.shipped
+
+stdout | tests/integration/shop-returns.test.ts > boutique : traitement du retour > refus du fournisseur : le retour reste inspecté, nouvelle tentative avec une nouvelle clé
+[12:26:21.253] WARN (#172): [events] undeclared event order.paid
+
+stdout | tests/integration/shop-returns.test.ts > boutique : traitement du retour > refus du fournisseur : le retour reste inspecté, nouvelle tentative avec une nouvelle clé
+[12:26:21.282] WARN (#174): [events] undeclared event order.shipped
+
+ ✓ tests/integration/shop-returns.test.ts (6 tests) 1576ms
+   ✓ boutique : traitement du retour (5)
+     ✓ remboursement en attente confirmé par webhook → retour remboursé 442ms
+ ✓ tests/integration/blog-actions.test.ts (8 tests) 1263ms
+   ✓ blog actions — integration (real DB) (8)
+     ✓ listBlogPostRevisions returns revisions for a seeded post 1023ms
+ ✓ tests/integration/classifieds-module.test.ts (1 test) 895ms
+   ✓ classifieds — module (1)
+     ✓ seed, héritage, cycle de vie, FTS, contact malgré préférence, blocage, expiration 637ms
+ ✓ tests/integration/saved-views.test.ts (7 tests) 724ms
+   ✓ vues enregistrées (7)
+     ✓ crée une vue avec une requête canonique (valeurs invalides retirées) 546ms
+stdout | tests/integration/sales-module.test.ts > module sales > émissions concurrentes : numéros consécutifs sans doublon ni trou
+[12:26:22.737] WARN (#16): [events] undeclared event invoice.issued
+
+stdout | tests/integration/banking-reconciliation.test.ts > banking — import et cloisonnement > crée un compte et importe un relevé OFX ; le même fichier est ignoré
+[12:26:22.757] WARN (#4): [events] undeclared event banking.imported
 
 stdout | tests/integration/sales-module.test.ts > module sales > émissions concurrentes : numéros consécutifs sans doublon ni trou
-[00:12:51.307] WARN (#18): [events] undeclared event invoice.issued
-
-stdout | tests/integration/refunds.test.ts > réactions des modules > Bookings : acompte remboursé en totalité → réservation annulée ; partiel sans effet
-[00:12:51.320] WARN (#122): [events] undeclared event booking.created
+[12:26:22.837] WARN (#17): [events] undeclared event invoice.issued
 
 stdout | tests/integration/sales-module.test.ts > module sales > émissions concurrentes : numéros consécutifs sans doublon ni trou
-[00:12:51.325] WARN (#17): [events] undeclared event invoice.issued
+[12:26:22.851] WARN (#20): [events] undeclared event invoice.issued
 
 stdout | tests/integration/sales-module.test.ts > module sales > émissions concurrentes : numéros consécutifs sans doublon ni trou
-[00:12:51.339] WARN (#21): [events] undeclared event invoice.issued
+[12:26:22.860] WARN (#18): [events] undeclared event invoice.issued
 
 stdout | tests/integration/sales-module.test.ts > module sales > émissions concurrentes : numéros consécutifs sans doublon ni trou
-[00:12:51.351] WARN (#20): [events] undeclared event invoice.issued
+[12:26:22.870] WARN (#19): [events] undeclared event invoice.issued
+
+stdout | tests/integration/sales-module.test.ts > module sales > émissions concurrentes : numéros consécutifs sans doublon ni trou
+[12:26:22.879] WARN (#21): [events] undeclared event invoice.issued
 
 stdout | tests/integration/sales-module.test.ts > module sales > document émis : modification et transitions dérivées refusées
-[00:12:51.380] WARN (#36): [events] undeclared event invoice.issued
-
-stdout | tests/integration/sales-module.test.ts > module sales > encaissements : partiel puis soldé, dépassement refusé
-[00:12:51.420] WARN (#45): [events] undeclared event invoice.issued
-
-stdout | tests/integration/sales-module.test.ts > module sales > encaissements : partiel puis soldé, dépassement refusé
-[00:12:51.465] WARN (#52): [events] undeclared event invoice.paid
-
-stdout | tests/integration/sales-module.test.ts > module sales > avoir total : facture CREDITED, second avoir plafonné
-[00:12:51.491] WARN (#57): [events] undeclared event invoice.issued
-
-stdout | tests/integration/sales-module.test.ts > module sales > avoir total : facture CREDITED, second avoir plafonné
-[00:12:51.525] WARN (#62): [events] undeclared event credit_note.issued
-
-stdout | tests/integration/sales-module.test.ts > module sales > relances : un niveau à la fois, idempotent le même jour
-[00:12:51.567] WARN (#69): [events] undeclared event invoice.issued
-
- ✓ tests/integration/refunds.test.ts (12 tests) 1393ms
-   ✓ réactions des modules (2)
-     ✓ Sales : avoir émis au TTC exact + encaissement négatif ; montant inatteignable refusé avant le fournisseur 425ms
- ✓ tests/integration/sales-module.test.ts (8 tests) 837ms
-   ✓ module sales (8)
-     ✓ émissions concurrentes : numéros consécutifs sans doublon ni trou 380ms
- ✓ tests/integration/auth-flow.test.ts (5 tests) 919ms
- ✓ tests/integration/storage/s3.test.ts (5 tests) 23360ms
-stdout | tests/integration/sales-fx.test.ts > ventes multi-devise > fige la contre-valeur EUR d’une facture USD et verrouille la devise de tenue
-[00:12:52.878] WARN (#6): [events] undeclared event invoice.issued
-
-stdout | tests/integration/sales-fx.test.ts > ventes multi-devise > fige la contre-valeur EUR d’une facture USD et verrouille la devise de tenue
-[00:12:53.141] WARN (#12): [events] undeclared event credit_note.issued
-
-stdout | tests/integration/sales-fx.test.ts > ventes multi-devise > applique le taux 1 dans la devise de tenue
-[00:12:53.188] WARN (#16): [events] undeclared event invoice.issued
-
- ✓ tests/integration/sales-fx.test.ts (3 tests) 693ms
-   ✓ ventes multi-devise (3)
-     ✓ fige la contre-valeur EUR d’une facture USD et verrouille la devise de tenue 358ms
-stdout | tests/integration/sales-fec.test.ts
-[00:12:53.599] WARN (#4): [events] undeclared event invoice.issued
-
- ✓ tests/integration/locks/core-locks-pg.test.ts (8 tests) 367ms
-stdout | tests/integration/shop-checkout.test.ts > boutique : commande et paiement > crée la commande (prix TTC serveur, TVA, numéro sans trou), réserve le stock et vide le panier
-[00:12:53.644] WARN (#61): [events] undeclared event order.paid
-
-stdout | tests/integration/sales-fec.test.ts
-[00:12:53.662] WARN (#9): [events] undeclared event invoice.issued
-
-stdout | tests/integration/shop-checkout.test.ts > boutique : commande et paiement > crée la commande (prix TTC serveur, TVA, numéro sans trou), réserve le stock et vide le panier
-[00:12:53.692] WARN (#70): [events] undeclared event order.shipped
-
-stdout | tests/integration/sales-fec.test.ts
-[00:12:53.699] WARN (#14): [events] undeclared event invoice.issued
-
-stdout | tests/integration/shop-checkout.test.ts > boutique : commande et paiement > crée la commande (prix TTC serveur, TVA, numéro sans trou), réserve le stock et vide le panier
-[00:12:53.731] WARN (#76): [events] undeclared event order.refunded
-
-stdout | tests/integration/sales-fec.test.ts
-[00:12:53.800] WARN (#23): [events] undeclared event credit_note.issued
-
-stdout | tests/integration/sales-fec.test.ts
-[00:12:53.842] WARN (#28): [events] undeclared event invoice.issued
-
-stdout | tests/integration/shop-checkout.test.ts > boutique : commande et paiement > expiration du paiement → EXPIRED et stock libéré ; paiement tardif acquis avec manque consigné
-[00:12:53.850] ERROR (#89): [shop] commande payée avec stock insuffisant {
-  orderId: '1b739e67-7635-4ed3-81b1-2970eedc4d88',
-  skus: 'SHOP-MYAT8F6K-TEE'
-}
-
-stdout | tests/integration/shop-checkout.test.ts > boutique : commande et paiement > expiration du paiement → EXPIRED et stock libéré ; paiement tardif acquis avec manque consigné
-[00:12:53.859] WARN (#88): [events] undeclared event order.paid
-
-stdout | tests/integration/sales-fec.test.ts > FEC — génération (tenant, période) > sans SIREN : échec motivé ; relance manuelle forcée immédiate, cron seulement après le délai
-[00:12:53.907] WARN (#36): sales.fec: export en échec {
-  exportId: '8755d34c-68e2-414e-92de-fd22c76cdca9',
-  organizationId: 'fec-myat8fi0-nosiren',
-  period: '2031-03',
-  error: 'Export FEC impossible (siren) : profil vendeur absent'
-}
-
-stdout | tests/integration/sales-fec.test.ts > FEC — génération (tenant, période) > sans SIREN : échec motivé ; relance manuelle forcée immédiate, cron seulement après le délai
-[00:12:53.914] WARN (#38): sales.fec: export en échec {
-  exportId: '8755d34c-68e2-414e-92de-fd22c76cdca9',
-  organizationId: 'fec-myat8fi0-nosiren',
-  period: '2031-03',
-  error: 'Export FEC impossible (siren) : profil vendeur absent'
-}
-
-stdout | tests/integration/sales-fec.test.ts > FEC — téléchargement > fichier altéré en stockage : 500, rien n’est servi
-[00:12:54.038] ERROR (#53): sales.fec: empreinte du fichier stocké différente {
-  exportId: '92af7bc7-8d81-4b29-8168-7602362935a3',
-  storageKey: 'fec/fec-myat8fi0-org/2031-03/732829320FEC20310331.txt'
-}
-
- ✓ tests/integration/sales-fec.test.ts (11 tests) 674ms
- ✓ tests/integration/shop-checkout.test.ts (10 tests) 1122ms
- ✓ tests/integration/classifieds-module.test.ts (1 test) 823ms
-   ✓ classifieds — module (1)
-     ✓ seed, héritage, cycle de vie, FTS, contact malgré préférence, blocage, expiration 657ms
-stdout | tests/integration/hardening/hardening-db.test.ts > outbox d'événements > diffuse une fois, puis ignore la ligne déjà diffusée
-[00:12:54.876] WARN (#14): [events] undeclared event hd-myat8ggm.event
-
- ✓ tests/integration/loaders/blog-loader-effect.test.ts (8 tests) 415ms
- ✓ tests/integration/hardening/hardening-db.test.ts (8 tests) 441ms
- ✓ tests/integration/phase-0b-rls-cms-compliance.test.ts (3 tests) 407ms
-stdout | tests/integration/notifications-reminders.test.ts > invoice reminders > queues the customer email and notifies the author once per level
-[00:12:55.646] WARN (#4): [events] undeclared event invoice.issued
-
-stdout | tests/integration/notifications-reminders.test.ts > invoice reminders > queues the customer email and notifies the author once per level
-[00:12:55.678] INFO (#7): reminders.sales.invoices { candidates: 0, sent: 0 }
-
-stdout | tests/integration/notifications-reminders.test.ts > invoice reminders > queues the customer email and notifies the author once per level
-[00:12:55.700] INFO (#8): reminders.sales.invoices { candidates: 1, sent: 1 }
-
-stdout | tests/integration/notifications-reminders.test.ts > invoice reminders > queues the customer email and notifies the author once per level
-[00:12:55.705] INFO (#10): reminders.sales.invoices { candidates: 1, sent: 0 }
-
-stdout | tests/integration/notifications-reminders.test.ts > invoice reminders > queues the customer email and notifies the author once per level
-[00:12:55.729] INFO (#12): reminders.sales.invoices { candidates: 1, sent: 1 }
-
-stdout | tests/integration/notifications-reminders.test.ts > invoice reminders > skips the email without a customer address but still notifies, and ignores paid invoices
-[00:12:55.782] WARN (#17): [events] undeclared event invoice.issued
-
-stdout | tests/integration/notifications-reminders.test.ts > invoice reminders > skips the email without a customer address but still notifies, and ignores paid invoices
-[00:12:55.829] WARN (#22): [events] undeclared event invoice.issued
-
- ✓ tests/integration/tenant-guards.test.ts (20 tests) 620ms
-stdout | tests/integration/notifications-reminders.test.ts > invoice reminders > skips the email without a customer address but still notifies, and ignores paid invoices
-[00:12:55.865] WARN (#25): [events] undeclared event invoice.paid
-
-stdout | tests/integration/notifications-reminders.test.ts > invoice reminders > skips the email without a customer address but still notifies, and ignores paid invoices
-[00:12:55.893] INFO (#28): reminders.sales.invoices { candidates: 1, sent: 1 }
-
- ✓ tests/unit/i18n-translations.test.ts (12 tests) 579ms
-   ✓ getHomeTranslations (4)
-     ✓ loads fr and has required keys 534ms
-stdout | tests/integration/notifications-reminders.test.ts > invoice reminders > sends the customer reminder as transactional: author preferences ignored, no unsubscribe headers
-[00:12:55.982] WARN (#33): [events] undeclared event invoice.issued
-
-stdout | tests/integration/notifications-reminders.test.ts > invoice reminders > sends the customer reminder as transactional: author preferences ignored, no unsubscribe headers
-[00:12:56.036] INFO (#36): reminders.sales.invoices { candidates: 1, sent: 1 }
-
-stdout | tests/integration/notifications-reminders.test.ts > invoice reminders > localizes the reminder from the organization site defaultLocale, with a validated fallback
-[00:12:56.156] WARN (#46): [events] undeclared event invoice.issued
-
-stdout | tests/integration/notifications-reminders.test.ts > invoice reminders > localizes the reminder from the organization site defaultLocale, with a validated fallback
-[00:12:56.174] INFO (#49): reminders.sales.invoices { candidates: 1, sent: 1 }
-
- ✓ tests/integration/notifications-reminders.test.ts (4 tests) 826ms
- ✓ tests/integration/purchasing-module.test.ts (5 tests) 378ms
-stdout | tests/integration/banking-reconciliation.test.ts > banking — import et cloisonnement > crée un compte et importe un relevé OFX ; le même fichier est ignoré
-[00:12:57.346] WARN (#4): [events] undeclared event banking.imported
+[12:26:22.912] WARN (#36): [events] undeclared event invoice.issued
 
 stdout | tests/integration/banking-reconciliation.test.ts > banking — rapprochement > rapproche la ligne avec la facture : paiement réel, facture payée, lettrage
-[00:12:57.586] WARN (#17): [events] undeclared event banking.reconciled
+[12:26:22.921] WARN (#17): [events] undeclared event banking.reconciled
 
-stdout | tests/integration/subscriptions.test.ts > récepteur d'événements > abonnement inconnu : unmatched
-[00:12:57.634] WARN (#18): [subscriptions] abonnement fournisseur inconnu {
-  providerSubscriptionId: 'sb-myat8ile-nope',
-  type: 'customer.subscription.updated'
-}
+stdout | tests/integration/sales-module.test.ts > module sales > encaissements : partiel puis soldé, dépassement refusé
+[12:26:22.940] WARN (#45): [events] undeclared event invoice.issued
 
 stdout | tests/integration/banking-reconciliation.test.ts > banking — rapprochement > annule le rapprochement : contre-passation, facture rouverte, ligne à nouveau ouverte
-[00:12:57.636] WARN (#19): [events] undeclared event banking.unreconciled
+[12:26:22.949] WARN (#19): [events] undeclared event banking.unreconciled
 
-stdout | tests/integration/subscriptions.test.ts > récepteur d'événements > création : rattachement par métadonnée, puis doublon ignoré
-[00:12:57.652] WARN (#19): [events] undeclared event subscription.created
+stdout | tests/integration/sales-module.test.ts > module sales > encaissements : partiel puis soldé, dépassement refusé
+[12:26:22.957] WARN (#52): [events] undeclared event invoice.paid
 
- ✓ tests/integration/auth-org.test.ts (5 tests) 722ms
-stdout | tests/integration/subscriptions.test.ts > récepteur d'événements > métadonnée incohérente (autre abonnement fournisseur) : non rattachée
-[00:12:57.679] WARN (#24): [subscriptions] abonnement fournisseur inconnu {
-  providerSubscriptionId: 'sb-myat8ile-psub-2',
+stdout | tests/integration/sales-module.test.ts > module sales > avoir total : facture CREDITED, second avoir plafonné
+[12:26:22.978] WARN (#57): [events] undeclared event invoice.issued
+
+stdout | tests/integration/sales-module.test.ts > module sales > avoir total : facture CREDITED, second avoir plafonné
+[12:26:23.005] WARN (#62): [events] undeclared event credit_note.issued
+
+stdout | tests/integration/banking-reconciliation.test.ts > banking — rapprochement > un écart au-delà du seuil part en approbation ; l'auteur ne peut pas s'auto-approuver (hors admin plateforme)
+[12:26:23.023] WARN (#29): [events] undeclared event banking.reconciled
+
+stdout | tests/integration/sales-module.test.ts > module sales > relances : un niveau à la fois, idempotent le même jour
+[12:26:23.032] WARN (#69): [events] undeclared event invoice.issued
+
+ ✓ tests/integration/storage/s3.test.ts (5 tests) 23154ms
+stdout | tests/integration/banking-reconciliation.test.ts > banking — flux et versements (fournisseurs injectés) > flux GoCardless : refusé tant que désactivé ; identifiants scellés, liaison et synchronisation via l'import commun
+[12:26:23.156] WARN (#58): [events] undeclared event banking.imported
+
+ ✓ tests/integration/sales-module.test.ts (8 tests) 726ms
+   ✓ module sales (8)
+     ✓ émissions concurrentes : numéros consécutifs sans doublon ni trou 322ms
+ ✓ tests/integration/banking-reconciliation.test.ts (10 tests) 663ms
+ ✓ tests/integration/auth-org.test.ts (5 tests) 589ms
+ ✓ tests/integration/platform/api-v1.test.ts (8 tests) 516ms
+ ✓ tests/unit/i18n-translations.test.ts (12 tests) 446ms
+   ✓ getHomeTranslations (4)
+     ✓ loads fr and has required keys 420ms
+stdout | tests/integration/shop-checkout.test.ts > boutique : commande et paiement > crée la commande (prix TTC serveur, TVA, numéro sans trou), réserve le stock et vide le panier
+[12:26:24.414] WARN (#61): [events] undeclared event order.paid
+
+stdout | tests/integration/shop-checkout.test.ts > boutique : commande et paiement > crée la commande (prix TTC serveur, TVA, numéro sans trou), réserve le stock et vide le panier
+[12:26:24.434] WARN (#70): [events] undeclared event order.shipped
+
+stdout | tests/integration/shop-checkout.test.ts > boutique : commande et paiement > crée la commande (prix TTC serveur, TVA, numéro sans trou), réserve le stock et vide le panier
+[12:26:24.461] WARN (#76): [events] undeclared event order.refunded
+
+stdout | tests/integration/sales-fx.test.ts > ventes multi-devise > fige la contre-valeur EUR d’une facture USD et verrouille la devise de tenue
+[12:26:24.484] WARN (#6): [events] undeclared event invoice.issued
+
+stdout | tests/integration/shop-checkout.test.ts > boutique : commande et paiement > expiration du paiement → EXPIRED et stock libéré ; paiement tardif acquis avec manque consigné
+[12:26:24.540] ERROR (#89): [shop] commande payée avec stock insuffisant {
+  orderId: 'd60906c5-d664-48f5-9ab4-32cb5a194855',
+  skus: 'SHOP-MYBJFQBF-TEE'
+}
+
+stdout | tests/integration/shop-checkout.test.ts > boutique : commande et paiement > expiration du paiement → EXPIRED et stock libéré ; paiement tardif acquis avec manque consigné
+[12:26:24.551] WARN (#88): [events] undeclared event order.paid
+
+stdout | tests/integration/sales-fx.test.ts > ventes multi-devise > fige la contre-valeur EUR d’une facture USD et verrouille la devise de tenue
+[12:26:24.611] WARN (#12): [events] undeclared event credit_note.issued
+
+stdout | tests/integration/sales-fx.test.ts > ventes multi-devise > applique le taux 1 dans la devise de tenue
+[12:26:24.641] WARN (#16): [events] undeclared event invoice.issued
+
+ ✓ tests/integration/sales-fx.test.ts (3 tests) 359ms
+stdout | tests/integration/sales-fec.test.ts
+[12:26:24.759] WARN (#4): [events] undeclared event invoice.issued
+
+stdout | tests/integration/sales-fec.test.ts
+[12:26:24.807] WARN (#9): [events] undeclared event invoice.issued
+
+ ✓ tests/integration/shop-checkout.test.ts (10 tests) 689ms
+stdout | tests/integration/sales-fec.test.ts
+[12:26:24.834] WARN (#14): [events] undeclared event invoice.issued
+
+stdout | tests/integration/sales-fec.test.ts
+[12:26:24.895] WARN (#23): [events] undeclared event credit_note.issued
+
+stdout | tests/integration/notifications-reminders.test.ts > invoice reminders > queues the customer email and notifies the author once per level
+[12:26:24.935] WARN (#4): [events] undeclared event invoice.issued
+
+stdout | tests/integration/sales-fec.test.ts
+[12:26:24.939] WARN (#28): [events] undeclared event invoice.issued
+
+stdout | tests/integration/notifications-reminders.test.ts > invoice reminders > queues the customer email and notifies the author once per level
+[12:26:24.957] INFO (#7): reminders.sales.invoices { candidates: 0, sent: 0 }
+
+stdout | tests/integration/notifications-reminders.test.ts > invoice reminders > queues the customer email and notifies the author once per level
+[12:26:24.975] INFO (#8): reminders.sales.invoices { candidates: 1, sent: 1 }
+
+stdout | tests/integration/sales-fec.test.ts > FEC — génération (tenant, période) > sans SIREN : échec motivé ; relance manuelle forcée immédiate, cron seulement après le délai
+[12:26:24.975] WARN (#36): sales.fec: export en échec {
+  exportId: '51a5b65e-43dd-49e9-8717-a7b6c4f70e31',
+  organizationId: 'fec-mybjfqqa-nosiren',
+  period: '2031-03',
+  error: 'Export FEC impossible (siren) : profil vendeur absent'
+}
+
+stdout | tests/integration/notifications-reminders.test.ts > invoice reminders > queues the customer email and notifies the author once per level
+[12:26:24.979] INFO (#10): reminders.sales.invoices { candidates: 1, sent: 0 }
+
+stdout | tests/integration/sales-fec.test.ts > FEC — génération (tenant, période) > sans SIREN : échec motivé ; relance manuelle forcée immédiate, cron seulement après le délai
+[12:26:24.979] WARN (#38): sales.fec: export en échec {
+  exportId: '51a5b65e-43dd-49e9-8717-a7b6c4f70e31',
+  organizationId: 'fec-mybjfqqa-nosiren',
+  period: '2031-03',
+  error: 'Export FEC impossible (siren) : profil vendeur absent'
+}
+
+stdout | tests/integration/notifications-reminders.test.ts > invoice reminders > queues the customer email and notifies the author once per level
+[12:26:24.994] INFO (#12): reminders.sales.invoices { candidates: 1, sent: 1 }
+
+stdout | tests/integration/notifications-reminders.test.ts > invoice reminders > skips the email without a customer address but still notifies, and ignores paid invoices
+[12:26:25.037] WARN (#17): [events] undeclared event invoice.issued
+
+stdout | tests/integration/portal.test.ts > portail client : rattachement > e-mail non vérifié : rien n'est rattaché ; après vérification : rattachement idempotent
+[12:26:25.042] WARN (#24): [events] undeclared event invoice.issued
+
+stdout | tests/integration/sales-fec.test.ts > FEC — téléchargement > fichier altéré en stockage : 500, rien n’est servi
+[12:26:25.064] ERROR (#53): sales.fec: empreinte du fichier stocké différente {
+  exportId: 'ed69ae38-c20a-4312-8e9f-0dada4c57f07',
+  storageKey: 'fec/fec-mybjfqqa-org/2031-03/732829320FEC20310331.txt'
+}
+
+stdout | tests/integration/notifications-reminders.test.ts > invoice reminders > skips the email without a customer address but still notifies, and ignores paid invoices
+[12:26:25.068] WARN (#22): [events] undeclared event invoice.issued
+
+stdout | tests/integration/notifications-reminders.test.ts > invoice reminders > skips the email without a customer address but still notifies, and ignores paid invoices
+[12:26:25.092] WARN (#25): [events] undeclared event invoice.paid
+
+stdout | tests/integration/notifications-reminders.test.ts > invoice reminders > skips the email without a customer address but still notifies, and ignores paid invoices
+[12:26:25.112] INFO (#28): reminders.sales.invoices { candidates: 1, sent: 1 }
+
+stdout | tests/integration/notifications-reminders.test.ts > invoice reminders > sends the customer reminder as transactional: author preferences ignored, no unsubscribe headers
+[12:26:25.143] WARN (#33): [events] undeclared event invoice.issued
+
+stdout | tests/integration/portal.test.ts > portail client : IDOR > listes limitées au compte (factures émises seulement, remboursements des paiements possédés)
+[12:26:25.148] WARN (#36): [events] undeclared event invoice.issued
+
+stdout | tests/integration/notifications-reminders.test.ts > invoice reminders > sends the customer reminder as transactional: author preferences ignored, no unsubscribe headers
+[12:26:25.155] INFO (#36): reminders.sales.invoices { candidates: 1, sent: 1 }
+
+ ✓ tests/integration/sales-fec.test.ts (11 tests) 508ms
+stdout | tests/integration/portal.test.ts > portail client : IDOR > listes limitées au compte (factures émises seulement, remboursements des paiements possédés)
+[12:26:25.181] WARN (#43): [events] undeclared event invoice.issued
+
+stdout | tests/integration/notifications-reminders.test.ts > invoice reminders > localizes the reminder from the organization site defaultLocale, with a validated fallback
+[12:26:25.206] WARN (#46): [events] undeclared event invoice.issued
+
+stdout | tests/integration/notifications-reminders.test.ts > invoice reminders > localizes the reminder from the organization site defaultLocale, with a validated fallback
+[12:26:25.229] INFO (#49): reminders.sales.invoices { candidates: 1, sent: 1 }
+
+stdout | tests/integration/portal.test.ts > portail client : IDOR > l'identifiant d'autrui ≡ inexistant : aucun accès, aucun lien signé
+[12:26:25.243] WARN (#50): [events] undeclared event invoice.issued
+
+stdout | tests/integration/portal.test.ts > portail client : IDOR > réservation publique par un client connecté : rattachée à son compte
+[12:26:25.294] WARN (#69): [events] undeclared event booking.created
+
+ ✓ tests/integration/notifications-reminders.test.ts (4 tests) 487ms
+ ✓ tests/integration/portal.test.ts (8 tests) 502ms
+ ✓ tests/unit/einvoice-vat-exemptions.test.ts (5 tests) 438ms
+ ✓ tests/integration/loaders/blog-loader-effect.test.ts (8 tests) 416ms
+ ✓ tests/integration/locks/core-locks-pg.test.ts (8 tests) 297ms
+ ✓ tests/integration/tenant-guards.test.ts (20 tests) 403ms
+ ✓ tests/integration/logistics-module.test.ts (6 tests) 301ms
+ ✓ tests/unit/port-guard.test.ts (2 tests) 316ms
+   ✓ a11y port guard (2)
+     ✓ detects and kills a stale listener bound only to IPv6 [::1] 311ms
+ ✓ tests/integration/moderation-core.test.ts (13 tests) 421ms
+stdout | tests/integration/crm-module.test.ts > module crm > dédoublonne les contacts par tenant et refuse une société d’un autre tenant
+[12:26:27.265] WARN (#6): [events] undeclared event contact.created
+
+stdout | tests/integration/crm-module.test.ts > module crm > dédoublonne les contacts par tenant et refuse une société d’un autre tenant
+[12:26:27.276] WARN (#10): [events] undeclared event contact.created
+
+stdout | tests/integration/crm-module.test.ts > module crm > dédoublonne les contacts par tenant et refuse une société d’un autre tenant
+[12:26:27.287] WARN (#14): [events] undeclared event contact.updated
+
+ ✓ tests/unit/upload.test.ts (24 tests) 471ms
+ ✓ tests/integration/crm-module.test.ts (6 tests) 333ms
+stdout | tests/integration/payments.test.ts > acompte de réservation > retient l’acompte de la ressource et confirme la demande au paiement
+[12:26:27.870] WARN (#34): [events] undeclared event booking.created
+
+ ✓ tests/integration/platform/sites.test.ts (5 tests) 426ms
+   ✓ multi-site — façade Effect (brique j) (1)
+     ✓ mappe les erreurs en erreurs typées 312ms
+stdout | tests/integration/payments.test.ts > acompte de réservation > expire la demande quand le paiement expire
+[12:26:27.915] WARN (#39): [events] undeclared event booking.created
+
+stdout | tests/integration/payments.test.ts > acompte de réservation > balaie les demandes échues sans paiement (cron)
+[12:26:27.946] WARN (#44): [events] undeclared event booking.created
+
+ ✓ tests/integration/erp-dashboard.test.ts (6 tests) 443ms
+ ✓ tests/integration/payments.test.ts (7 tests) 362ms
+ ✓ tests/unit/scripts/new-module.test.ts (11 tests) 29790ms
+   ✓ scripts/new-module.ts (10)
+     ✓ declares the module notifications and registers them in modules/notifications.ts between the markers (idempotent) 373ms
+     ✓ scaffolds exports.ts and searchables.ts and registers them in modules/{exports,search}.ts between the markers (idempotent) 434ms
+     ✓ scaffolds the module moderation adapters and registers them in modules/moderation.ts between the markers (idempotent) 403ms
+     ✓ names the main SQL table after the pluralized entity (not the domain) and auxiliary tables after the singular entity, with --table override and collision guard 934ms
+     ✓ --taxonomy opts the module into the generic core category taxonomy (tables, store, actions, capability, facet) 381ms
+     ✓ refuses invalid names and existing modules 322ms
+   ✓ scripts/new-module.ts — module généré compilable (1)
+     ✓ type-checks against core abstractions (incl. --taxonomy) and passes the capability contract 26571ms
+ ✓ tests/integration/purchasing-module.test.ts (5 tests) 294ms
+stdout | tests/integration/sales-payments.test.ts > sales : paiement en ligne d’une facture > lien signé : seul le bon jeton ouvre la facture
+[12:26:28.581] WARN (#13): [events] undeclared event invoice.issued
+
+stdout | tests/unit/scripts/screenshots-gallery.test.ts > galerie de captures : intégrations > intègre le rapport des captures sans modifier le verdict global
+[screenshots] information : génération non terminée.
+
+ ✓ tests/unit/scripts/screenshots-gallery.test.ts (10 tests) 312ms
+stdout | tests/integration/sales-payments.test.ts > sales : paiement en ligne d’une facture > webhook payé → encaissement carte, facture PAID ; doublon ignoré
+[12:26:28.638] WARN (#23): [events] undeclared event invoice.issued
+
+stdout | tests/integration/sales-payments.test.ts > sales : paiement en ligne d’une facture > webhook payé → encaissement carte, facture PAID ; doublon ignoré
+[12:26:28.675] WARN (#27): [events] undeclared event invoice.paid
+
+stdout | tests/integration/sales-payments.test.ts > sales : paiement en ligne d’une facture > paiement partiel préalable : le lien demande le restant dû, statut PARTIALLY_PAID → PAID
+[12:26:28.714] WARN (#35): [events] undeclared event invoice.issued
+
+stdout | tests/integration/sales-payments.test.ts > sales : paiement en ligne d’une facture > paiement partiel préalable : le lien demande le restant dû, statut PARTIALLY_PAID → PAID
+[12:26:28.746] WARN (#41): [events] undeclared event invoice.paid
+
+stdout | tests/integration/bookings-module.test.ts > module bookings > réserve en heure locale et refuse hors plage, chevauchement, capacité, autre tenant
+[12:26:28.800] WARN (#10): [events] undeclared event booking.created
+
+ ✓ tests/integration/sales-payments.test.ts (3 tests) 307ms
+stdout | tests/integration/bookings-module.test.ts > module bookings > réserve en heure locale et refuse hors plage, chevauchement, capacité, autre tenant
+[12:26:28.835] WARN (#20): [events] undeclared event booking.created
+
+stdout | tests/integration/bookings-module.test.ts > module bookings > sérialise deux réservations concurrentes sur le même créneau
+[12:26:28.862] WARN (#22): [events] undeclared event booking.created
+
+stdout | tests/integration/bookings-module.test.ts > module bookings > confirme (numéro RES), refuse les transitions invalides, libère le créneau à l'annulation
+[12:26:28.926] WARN (#38): [events] undeclared event booking.canceled
+
+stdout | tests/integration/bookings-module.test.ts > module bookings > confirme (numéro RES), refuse les transitions invalides, libère le créneau à l'annulation
+[12:26:28.941] WARN (#40): [events] undeclared event booking.created
+
+stdout | tests/integration/bookings-module.test.ts > module bookings > modifie le créneau (hors soi-même) et protège la ressource
+[12:26:28.962] WARN (#45): [events] undeclared event booking.created
+
+ ✓ tests/integration/bookings-module.test.ts (6 tests) 379ms
+ ✓ tests/integration/category-taxonomy.test.ts (10 tests) 430ms
+stdout | tests/integration/hardening/hardening-db.test.ts > outbox d'événements > diffuse une fois, puis ignore la ligne déjà diffusée
+[12:26:29.807] WARN (#14): [events] undeclared event hd-mybjfum3.event
+
+ ✓ tests/integration/search/search.test.ts (5 tests | 1 skipped) 338ms
+ ✓ tests/integration/messaging-core.test.ts (2 tests) 297ms
+ ✓ tests/integration/platform/api-resources.test.ts (7 tests) 360ms
+ ✓ tests/integration/hardening/hardening-db.test.ts (8 tests) 416ms
+stdout | tests/integration/subscriptions.test.ts > récepteur d'événements > abonnement inconnu : unmatched
+[12:26:30.197] WARN (#18): [subscriptions] abonnement fournisseur inconnu {
+  providerSubscriptionId: 'sb-mybjfuy0-nope',
   type: 'customer.subscription.updated'
 }
 
-stdout | tests/integration/banking-reconciliation.test.ts > banking — rapprochement > un écart au-delà du seuil part en approbation ; l'auteur ne peut pas s'auto-approuver (hors admin plateforme)
-[00:12:57.749] WARN (#29): [events] undeclared event banking.reconciled
+stdout | tests/integration/subscriptions.test.ts > récepteur d'événements > création : rattachement par métadonnée, puis doublon ignoré
+[12:26:30.213] WARN (#19): [events] undeclared event subscription.created
+
+stdout | tests/integration/subscriptions.test.ts > récepteur d'événements > métadonnée incohérente (autre abonnement fournisseur) : non rattachée
+[12:26:30.231] WARN (#24): [subscriptions] abonnement fournisseur inconnu {
+  providerSubscriptionId: 'sb-mybjfuy0-psub-2',
+  type: 'customer.subscription.updated'
+}
 
 stdout | tests/integration/subscriptions.test.ts > récepteur d'événements > facture payée : facture Sales émise et soldée, référence fournisseur
-[00:12:57.781] WARN (#25): [events] undeclared event invoice.issued
+[12:26:30.289] WARN (#25): [events] undeclared event invoice.issued
 
 stdout | tests/integration/subscriptions.test.ts > récepteur d'événements > facture payée : facture Sales émise et soldée, référence fournisseur
-[00:12:57.789] WARN (#25): [events] undeclared event invoice.paid
+[12:26:30.297] WARN (#25): [events] undeclared event invoice.paid
 
 stdout | tests/integration/subscriptions.test.ts > récepteur d'événements > échec de prélèvement : facture Sales émise impayée, abonnement past_due
-[00:12:57.864] WARN (#29): [events] undeclared event invoice.issued
+[12:26:30.357] WARN (#29): [events] undeclared event invoice.issued
 
 stdout | tests/integration/subscriptions.test.ts > récepteur d'événements > échec de prélèvement : facture Sales émise impayée, abonnement past_due
-[00:12:57.871] WARN (#29): [events] undeclared event subscription.updated
+[12:26:30.360] WARN (#29): [events] undeclared event subscription.updated
 
 stdout | tests/integration/subscriptions.test.ts > récepteur d'événements > résiliation programmée puis suppression
-[00:12:57.884] WARN (#31): [events] undeclared event subscription.updated
+[12:26:30.371] WARN (#31): [events] undeclared event subscription.updated
 
 stdout | tests/integration/subscriptions.test.ts > récepteur d'événements > résiliation programmée puis suppression
-[00:12:57.899] WARN (#33): [events] undeclared event subscription.canceled
+[12:26:30.379] WARN (#33): [events] undeclared event subscription.canceled
 
-stdout | tests/integration/banking-reconciliation.test.ts > banking — flux et versements (fournisseurs injectés) > flux GoCardless : refusé tant que désactivé ; identifiants scellés, liaison et synchronisation via l'import commun
-[00:12:57.927] WARN (#58): [events] undeclared event banking.imported
-
-stdout | tests/integration/bookings-module.test.ts > module bookings > réserve en heure locale et refuse hors plage, chevauchement, capacité, autre tenant
-[00:12:57.969] WARN (#10): [events] undeclared event booking.created
-
- ✓ tests/integration/subscriptions.test.ts (8 tests) 472ms
-stdout | tests/integration/bookings-module.test.ts > module bookings > réserve en heure locale et refuse hors plage, chevauchement, capacité, autre tenant
-[00:12:57.999] WARN (#20): [events] undeclared event booking.created
-
-stdout | tests/integration/bookings-module.test.ts > module bookings > sérialise deux réservations concurrentes sur le même créneau
-[00:12:58.021] WARN (#22): [events] undeclared event booking.created
-
-stdout | tests/integration/bookings-module.test.ts > module bookings > confirme (numéro RES), refuse les transitions invalides, libère le créneau à l'annulation
-[00:12:58.112] WARN (#38): [events] undeclared event booking.canceled
-
-stdout | tests/integration/bookings-module.test.ts > module bookings > confirme (numéro RES), refuse les transitions invalides, libère le créneau à l'annulation
-[00:12:58.126] WARN (#40): [events] undeclared event booking.created
-
- ✓ tests/integration/banking-reconciliation.test.ts (10 tests) 920ms
-stdout | tests/integration/bookings-module.test.ts > module bookings > modifie le créneau (hors soi-même) et protège la ressource
-[00:12:58.160] WARN (#45): [events] undeclared event booking.created
-
- ✓ tests/integration/bookings-module.test.ts (6 tests) 444ms
- ✓ tests/integration/platform/api-v1.test.ts (8 tests) 645ms
-   ✓ API v1 (6)
-     ✓ refuses revoked tokens and rate-limits anonymous callers (429 + Retry-After) 320ms
- ✓ tests/integration/site-access-audit.test.ts (9 tests) 346ms
-stdout | tests/integration/sales-payments.test.ts > sales : paiement en ligne d’une facture > lien signé : seul le bon jeton ouvre la facture
-[00:12:59.463] WARN (#13): [events] undeclared event invoice.issued
-
- ✓ tests/unit/einvoice-vat-exemptions.test.ts (5 tests) 671ms
-stdout | tests/integration/sales-payments.test.ts > sales : paiement en ligne d’une facture > webhook payé → encaissement carte, facture PAID ; doublon ignoré
-[00:12:59.579] WARN (#23): [events] undeclared event invoice.issued
-
-stdout | tests/integration/sales-payments.test.ts > sales : paiement en ligne d’une facture > webhook payé → encaissement carte, facture PAID ; doublon ignoré
-[00:12:59.617] WARN (#27): [events] undeclared event invoice.paid
-
+ ✓ tests/integration/subscriptions.test.ts (8 tests) 294ms
 stdout | tests/integration/einvoicing-vat-exemptions.test.ts > Facturation électronique : franchise en base (art. 293 B) et exonération art. 261 en base réelle > la Boulangerie Solitaire de Meythet (solo, franchise 293 B sans n° TVA) émet automatiquement une facture Factur-X valide XSD
-[00:12:59.647] WARN (#2): [events] undeclared event einvoicing.submitted
-
-stdout | tests/integration/sales-payments.test.ts > sales : paiement en ligne d’une facture > paiement partiel préalable : le lien demande le restant dû, statut PARTIALLY_PAID → PAID
-[00:12:59.673] WARN (#35): [events] undeclared event invoice.issued
-
-stdout | tests/integration/sales-payments.test.ts > sales : paiement en ligne d’une facture > paiement partiel préalable : le lien demande le restant dû, statut PARTIALLY_PAID → PAID
-[00:12:59.718] WARN (#41): [events] undeclared event invoice.paid
-
- ✓ tests/integration/sales-payments.test.ts (3 tests) 487ms
- ✓ tests/integration/einvoicing-vat-exemptions.test.ts (2 tests) 409ms
- ✓ tests/integration/saved-views.test.ts (7 tests) 912ms
-   ✓ vues enregistrées (7)
-     ✓ crée une vue avec une requête canonique (valeurs invalides retirées) 730ms
-stdout | tests/integration/crm-module.test.ts > module crm > dédoublonne les contacts par tenant et refuse une société d’un autre tenant
-[00:13:00.832] WARN (#6): [events] undeclared event contact.created
-
-stdout | tests/integration/crm-module.test.ts > module crm > dédoublonne les contacts par tenant et refuse une société d’un autre tenant
-[00:13:00.856] WARN (#10): [events] undeclared event contact.created
-
-stdout | tests/integration/crm-module.test.ts > module crm > dédoublonne les contacts par tenant et refuse une société d’un autre tenant
-[00:13:00.878] WARN (#14): [events] undeclared event contact.updated
-
-stdout | tests/integration/portal.test.ts > portail client : rattachement > e-mail non vérifié : rien n'est rattaché ; après vérification : rattachement idempotent
-[00:13:01.124] WARN (#24): [events] undeclared event invoice.issued
-
- ✓ tests/integration/moderation-core.test.ts (13 tests) 671ms
- ✓ tests/integration/crm-module.test.ts (6 tests) 482ms
-stdout | tests/integration/portal.test.ts > portail client : IDOR > listes limitées au compte (factures émises seulement, remboursements des paiements possédés)
-[00:13:01.297] WARN (#36): [events] undeclared event invoice.issued
-
-stdout | tests/integration/portal.test.ts > portail client : IDOR > listes limitées au compte (factures émises seulement, remboursements des paiements possédés)
-[00:13:01.346] WARN (#43): [events] undeclared event invoice.issued
-
-stdout | tests/integration/portal.test.ts > portail client : IDOR > l'identifiant d'autrui ≡ inexistant : aucun accès, aucun lien signé
-[00:13:01.385] WARN (#50): [events] undeclared event invoice.issued
-
- ✓ tests/integration/erp-dashboard.test.ts (6 tests) 560ms
-stdout | tests/integration/portal.test.ts > portail client : IDOR > réservation publique par un client connecté : rattachée à son compte
-[00:13:01.442] WARN (#69): [events] undeclared event booking.created
-
-stdout | tests/integration/payments.test.ts > acompte de réservation > retient l’acompte de la ressource et confirme la demande au paiement
-[00:13:01.455] WARN (#34): [events] undeclared event booking.created
-
-stdout | tests/integration/payments.test.ts > acompte de réservation > expire la demande quand le paiement expire
-[00:13:01.514] WARN (#39): [events] undeclared event booking.created
-
- ✓ tests/integration/portal.test.ts (8 tests) 592ms
-stdout | tests/integration/payments.test.ts > acompte de réservation > balaie les demandes échues sans paiement (cron)
-[00:13:01.547] WARN (#44): [events] undeclared event booking.created
-
- ✓ tests/integration/payments.test.ts (7 tests) 347ms
- ✓ tests/unit/scripts/new-module.test.ts (11 tests) 34257ms
-   ✓ scripts/new-module.ts (10)
-     ✓ declares the module notifications and registers them in modules/notifications.ts between the markers (idempotent) 400ms
-     ✓ scaffolds exports.ts and searchables.ts and registers them in modules/{exports,search}.ts between the markers (idempotent) 483ms
-     ✓ scaffolds the module moderation adapters and registers them in modules/moderation.ts between the markers (idempotent) 429ms
-     ✓ names the main SQL table after the pluralized entity (not the domain) and auxiliary tables after the singular entity, with --table override and collision guard 1043ms
-     ✓ --taxonomy opts the module into the generic core category taxonomy (tables, store, actions, capability, facet) 407ms
-     ✓ refuses invalid names and existing modules 326ms
-   ✓ scripts/new-module.ts — module généré compilable (1)
-     ✓ type-checks against core abstractions (incl. --taxonomy) and passes the capability contract 30753ms
- ✓ tests/unit/core/einvoice.test.ts (16 tests) 265ms
- ✓ tests/integration/logistics-module.test.ts (6 tests) 423ms
- ✓ tests/integration/search/search.test.ts (5 tests | 1 skipped) 369ms
- ✓ tests/integration/messaging-core.test.ts (2 tests) 317ms
- ✓ tests/integration/platform/sites.test.ts (5 tests) 375ms
- ✓ tests/unit/port-guard.test.ts (2 tests) 312ms
-   ✓ a11y port guard (2)
-     ✓ detects and kills a stale listener bound only to IPv6 [::1] 307ms
- ✓ tests/unit/upload.test.ts (24 tests) 379ms
- ✓ tests/integration/sales-seller-profile.test.ts (3 tests) 161ms
- ✓ tests/integration/tenancy-rls-solo-deployment.test.ts (4 tests) 249ms
-stdout | tests/integration/einvoicing.test.ts > Module einvoicing (intégration multi-tenant, secrets chiffrés, cycle de vie AFNOR, e-reporting) > exécute un cycle complet : brouillon, émission en lot, sync AFNOR, PAID, relève entrante et e-reporting
-[00:13:04.253] WARN (#13): [events] undeclared event einvoicing.submitted
+[12:26:30.683] WARN (#2): [events] undeclared event einvoicing.submitted
 
 stdout | tests/integration/einvoicing.test.ts > Module einvoicing (intégration multi-tenant, secrets chiffrés, cycle de vie AFNOR, e-reporting) > exécute un cycle complet : brouillon, émission en lot, sync AFNOR, PAID, relève entrante et e-reporting
-[00:13:04.263] WARN (#14): [events] undeclared event einvoicing.status_changed
+[12:26:30.754] WARN (#13): [events] undeclared event einvoicing.submitted
 
 stdout | tests/integration/einvoicing.test.ts > Module einvoicing (intégration multi-tenant, secrets chiffrés, cycle de vie AFNOR, e-reporting) > exécute un cycle complet : brouillon, émission en lot, sync AFNOR, PAID, relève entrante et e-reporting
-[00:13:04.270] WARN (#15): [events] undeclared event einvoicing.status_changed
+[12:26:30.765] WARN (#14): [events] undeclared event einvoicing.status_changed
 
 stdout | tests/integration/einvoicing.test.ts > Module einvoicing (intégration multi-tenant, secrets chiffrés, cycle de vie AFNOR, e-reporting) > exécute un cycle complet : brouillon, émission en lot, sync AFNOR, PAID, relève entrante et e-reporting
-[00:13:04.276] WARN (#16): [events] undeclared event einvoicing.status_changed
+[12:26:30.771] WARN (#15): [events] undeclared event einvoicing.status_changed
 
 stdout | tests/integration/einvoicing.test.ts > Module einvoicing (intégration multi-tenant, secrets chiffrés, cycle de vie AFNOR, e-reporting) > exécute un cycle complet : brouillon, émission en lot, sync AFNOR, PAID, relève entrante et e-reporting
-[00:13:04.291] WARN (#18): [events] undeclared event einvoicing.incoming_received
+[12:26:30.781] WARN (#16): [events] undeclared event einvoicing.status_changed
 
 stdout | tests/integration/einvoicing.test.ts > Module einvoicing (intégration multi-tenant, secrets chiffrés, cycle de vie AFNOR, e-reporting) > exécute un cycle complet : brouillon, émission en lot, sync AFNOR, PAID, relève entrante et e-reporting
-[00:13:04.307] WARN (#20): [events] undeclared event einvoicing.ereporting_submitted
-
- ✓ tests/integration/export.test.ts (3 tests) 300ms
-stdout | tests/integration/einvoicing.test.ts > Module einvoicing (intégration multi-tenant, secrets chiffrés, cycle de vie AFNOR, e-reporting) > exécute un cycle complet : brouillon, émission en lot, sync AFNOR, PAID, relève entrante et e-reporting
-[00:13:04.329] WARN (#21): [events] undeclared event einvoicing.incoming_received
+[12:26:30.794] WARN (#18): [events] undeclared event einvoicing.incoming_received
 
 stdout | tests/integration/einvoicing.test.ts > Module einvoicing (intégration multi-tenant, secrets chiffrés, cycle de vie AFNOR, e-reporting) > exécute un cycle complet : brouillon, émission en lot, sync AFNOR, PAID, relève entrante et e-reporting
-[00:13:04.341] WARN (#21): [events] undeclared event einvoicing.incoming_received
+[12:26:30.813] WARN (#20): [events] undeclared event einvoicing.ereporting_submitted
 
- ✓ tests/integration/einvoicing.test.ts (4 tests) 236ms
- ✓ tests/integration/middleware.test.ts (4 tests) 431ms
- ✓ tests/integration/navigation-cycle.test.ts (6 tests) 90ms
- ✓ tests/integration/seed-demo-login.test.ts (1 test) 222ms
- ✓ tests/integration/shop-returns-public.test.ts (6 tests) 323ms
- ✓ tests/integration/loaders/site-media-admin-effect.test.ts (3 tests) 260ms
+ ✓ tests/integration/middleware.test.ts (4 tests) 304ms
+stdout | tests/integration/einvoicing.test.ts > Module einvoicing (intégration multi-tenant, secrets chiffrés, cycle de vie AFNOR, e-reporting) > exécute un cycle complet : brouillon, émission en lot, sync AFNOR, PAID, relève entrante et e-reporting
+[12:26:30.829] WARN (#21): [events] undeclared event einvoicing.incoming_received
+
+stdout | tests/integration/einvoicing.test.ts > Module einvoicing (intégration multi-tenant, secrets chiffrés, cycle de vie AFNOR, e-reporting) > exécute un cycle complet : brouillon, émission en lot, sync AFNOR, PAID, relève entrante et e-reporting
+[12:26:30.843] WARN (#21): [events] undeclared event einvoicing.incoming_received
+
+stdout | tests/integration/einvoicing.test.ts > Module einvoicing (intégration multi-tenant, secrets chiffrés, cycle de vie AFNOR, e-reporting) > exécute un cycle complet : brouillon, émission en lot, sync AFNOR, PAID, relève entrante et e-reporting
+[12:26:30.867] WARN (#21): [events] undeclared event einvoicing.incoming_received
+
+ ✓ tests/integration/einvoicing.test.ts (4 tests) 217ms
+ ✓ tests/integration/einvoicing-vat-exemptions.test.ts (2 tests) 277ms
+ ✓ tests/integration/tenancy-rls-solo-deployment.test.ts (4 tests) 219ms
+ ✓ tests/integration/shop-returns-public.test.ts (6 tests) 243ms
+ ✓ tests/integration/phase-0b-rls-cms-compliance.test.ts (3 tests) 229ms
+ ✓ tests/integration/site-access-audit.test.ts (9 tests) 177ms
+ ✓ tests/integration/platform/content.test.ts (5 tests) 223ms
+ ✓ tests/integration/exchange-rates.test.ts (5 tests) 165ms
+ ✓ tests/integration/export.test.ts (3 tests) 258ms
 stdout | tests/unit/rate-limit.test.ts > checkRateLimit > falls back to the local memory store when the shared store is unreachable
-[00:13:05.447] WARN (#10078): [rate-limit] store partagé injoignable, repli mémoire locale {
+[12:26:32.251] WARN (#10078): [rate-limit] store partagé injoignable, repli mémoire locale {
   message: 'An error occurred in Effect.tryPromise',
   cause: Error: ECONNREFUSED
-      at Object.hit (/workspace/polyweb-einvoice/tests/unit/rate-limit.test.ts:151:81)
-      at /workspace/polyweb-einvoice/src/lib/rate-limit.ts:66:68
-      at MixedScheduler.<anonymous> (file:///workspace/polyweb-einvoice/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:896:7)
-      at ~effect/Effect/evaluate (file:///workspace/polyweb-einvoice/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:915:38)
-      at FiberImpl.runLoop (file:///workspace/polyweb-einvoice/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:526:99)
-      at FiberImpl.evaluate (file:///workspace/polyweb-einvoice/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:455:23)
-      at runFiber (file:///workspace/polyweb-einvoice/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:2707:9)
-      at file:///workspace/polyweb-einvoice/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:2726:60
-      at file:///workspace/polyweb-einvoice/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:2761:19
-      at Module.<anonymous> (file:///workspace/polyweb-einvoice/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:2772:31),
+      at Object.hit (/workspace/polyweb-screenshots/tests/unit/rate-limit.test.ts:151:81)
+      at /workspace/polyweb-screenshots/src/lib/rate-limit.ts:66:68
+      at MixedScheduler.<anonymous> (file:///workspace/polyweb-screenshots/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:896:7)
+      at ~effect/Effect/evaluate (file:///workspace/polyweb-screenshots/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:915:38)
+      at FiberImpl.runLoop (file:///workspace/polyweb-screenshots/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:526:99)
+      at FiberImpl.evaluate (file:///workspace/polyweb-screenshots/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:455:23)
+      at runFiber (file:///workspace/polyweb-screenshots/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:2707:9)
+      at file:///workspace/polyweb-screenshots/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:2726:60
+      at file:///workspace/polyweb-screenshots/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:2761:19
+      at Module.<anonymous> (file:///workspace/polyweb-screenshots/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:2772:31),
   _tag: 'UnknownError',
   '~effect/Cause/UnknownError': '~effect/Cause/UnknownError'
 }
 
- ✓ tests/unit/rate-limit.test.ts (14 tests) 272ms
- ✓ tests/integration/platform/content.test.ts (5 tests) 222ms
- ✓ tests/integration/platform/forms.test.ts (6 tests) 216ms
+ ✓ tests/unit/rate-limit.test.ts (14 tests) 183ms
+ ✓ tests/integration/seed-demo-login.test.ts (1 test) 199ms
+ ✓ tests/integration/loaders/site-media-admin-effect.test.ts (3 tests) 228ms
+ ✓ tests/unit/core/einvoice.test.ts (16 tests) 202ms
 stdout | tests/integration/notifications-email-outbox.test.ts > email outbox > retries transient failures with backoff, then gives up
-[00:13:05.808] WARN (#9): [notifications] email delivery failed { template: 'demo.hello', attempts: 1, error: 'SmtpProviderError' }
+[12:26:32.710] WARN (#9): [notifications] email delivery failed { template: 'demo.hello', attempts: 1, error: 'SmtpProviderError' }
 
 stdout | tests/integration/notifications-email-outbox.test.ts > email outbox > retries transient failures with backoff, then gives up
-[00:13:05.816] WARN (#12): [notifications] email delivery failed { template: 'demo.hello', attempts: 2, error: 'SmtpProviderError' }
+[12:26:32.717] WARN (#12): [notifications] email delivery failed { template: 'demo.hello', attempts: 2, error: 'SmtpProviderError' }
 
 stdout | tests/integration/notifications-email-outbox.test.ts > email outbox > retries transient failures with backoff, then gives up
-[00:13:05.826] WARN (#15): [notifications] email delivery failed { template: 'demo.hello', attempts: 3, error: 'SmtpProviderError' }
+[12:26:32.723] WARN (#15): [notifications] email delivery failed { template: 'demo.hello', attempts: 3, error: 'SmtpProviderError' }
 
 stdout | tests/integration/notifications-email-outbox.test.ts > email outbox > retries transient failures with backoff, then gives up
-[00:13:05.839] WARN (#18): [notifications] email delivery failed { template: 'demo.hello', attempts: 4, error: 'SmtpProviderError' }
+[12:26:32.730] WARN (#18): [notifications] email delivery failed { template: 'demo.hello', attempts: 4, error: 'SmtpProviderError' }
 
 stdout | tests/integration/notifications-email-outbox.test.ts > email outbox > retries transient failures with backoff, then gives up
-[00:13:05.846] WARN (#21): [notifications] email delivery failed { template: 'demo.hello', attempts: 5, error: 'SmtpProviderError' }
+[12:26:32.737] WARN (#21): [notifications] email delivery failed { template: 'demo.hello', attempts: 5, error: 'SmtpProviderError' }
 
- ✓ tests/integration/purchasing-invoices.test.ts (4 tests) 205ms
 stdout | tests/integration/notifications-email-outbox.test.ts > email outbox > retries transient failures with backoff, then gives up
-[00:13:05.863] WARN (#24): [notifications] email delivery failed { template: 'demo.hello', attempts: 6, error: 'SmtpProviderError' }
+[12:26:32.745] WARN (#24): [notifications] email delivery failed { template: 'demo.hello', attempts: 6, error: 'SmtpProviderError' }
 
 stdout | tests/integration/notifications-email-outbox.test.ts > email outbox > fails permanently on invalid data, skips muted categories, cancels by key
-[00:13:05.889] WARN (#27): [notifications] email delivery failed {
+[12:26:32.753] WARN (#27): [notifications] email delivery failed {
   template: 'demo.hello',
   attempts: 1,
   error: 'InvalidEmailTemplateData'
 }
 
- ✓ tests/integration/notifications-email-outbox.test.ts (4 tests) 220ms
+ ✓ tests/integration/notifications-email-outbox.test.ts (4 tests) 164ms
+ ✓ tests/integration/audit-append-only.test.ts (4 tests) 125ms
+ ✓ tests/integration/contact-api.test.ts (13 tests) 159ms
+ ✓ tests/unit/exports/registry-contract.test.ts (169 tests) 141ms
+ ✓ tests/integration/blog-internal-link.test.ts (8 tests) 94ms
+ ✓ tests/integration/purchasing-invoices.test.ts (4 tests) 205ms
+ ✓ tests/integration/events-module.test.ts (4 tests) 101ms
 stdout | tests/integration/einvoicing-webhook-auto.test.ts > Facturation électronique : webhook PA et émission automatique > n'accepte que les webhooks signés par le secret de l'organisation et met à jour le cycle de vie
-[00:13:06.334] WARN (#6): [events] undeclared event einvoicing.status_changed
+[12:26:34.080] WARN (#6): [events] undeclared event einvoicing.status_changed
 
 stdout | tests/integration/einvoicing-webhook-auto.test.ts > Facturation électronique : webhook PA et émission automatique > émet automatiquement à la validation quand l'organisation est réglée en auto, sans doublon ni fuite inter-organisations
-[00:13:06.410] WARN (#12): [events] undeclared event einvoicing.submitted
+[12:26:34.167] WARN (#12): [events] undeclared event einvoicing.submitted
 
- ✓ tests/integration/einvoicing-webhook-auto.test.ts (2 tests) 191ms
- ✓ tests/integration/services-facets.test.ts (2 tests) 143ms
- ✓ tests/integration/exchange-rates.test.ts (5 tests) 215ms
- ✓ tests/unit/sales/einvoice.test.ts (8 tests) 265ms
- ✓ tests/integration/numbering.test.ts (2 tests) 116ms
- ✓ tests/integration/courses-module.test.ts (5 tests) 143ms
- ✓ tests/integration/platform/blocks-media.test.ts (2 tests) 146ms
- ✓ tests/integration/audit-append-only.test.ts (4 tests) 127ms
- ✓ tests/integration/blog-facets.test.ts (3 tests) 175ms
- ✓ tests/integration/db-commands-effect.test.ts (10 tests) 40422ms
-   ✓ commandes db:* Effect (base jetable) (10)
-     ✓ db:baseline : marque toutes les migrations sur une base existante, puis ne fait plus rien 2482ms
-     ✓ db:reset : « non » annule ; « oui » supprime les tables et l’historique 2489ms
-     ✓ db:migrate : applique toutes les migrations puis ne fait plus rien 4345ms
-     ✓ db:infra : dry run puis application 2827ms
-     ✓ db:seed : insère le manifest, relance idempotente 5731ms
-     ✓ db:seed-media : indexe les uploads puis ignore les déjà indexés 3437ms
-     ✓ db:backfill-variants : rien à traiter sur une base sans média 4538ms
-     ✓ db:sync LOCAL → TEST puis db:compare LOCAL TEST : identiques 6881ms
-     ✓ db:generate : régénère la baseline unique pré-production 0000_baseline.sql 5736ms
-     ✓ db:check : OK sur la base migrée ; URL invalide → échec (code 1) 1343ms
- ✓ tests/unit/exports/registry-contract.test.ts (169 tests) 123ms
- ✓ tests/integration/platform/preview.test.ts (3 tests) 137ms
- ✓ tests/integration/cms-admin.test.ts (14 tests) 91ms
- ✓ tests/unit/hardening/csrf-contract.test.ts (64 tests) 65ms
- ✓ tests/integration/notifications-core.test.ts (3 tests) 106ms
- ✓ tests/unit/database/services-data-invariants.test.ts (5 tests) 48ms
+ ✓ tests/integration/einvoicing-webhook-auto.test.ts (2 tests) 206ms
+ ✓ tests/integration/blog-facets.test.ts (3 tests) 158ms
+ ✓ tests/integration/platform/blocks-media.test.ts (2 tests) 180ms
+ ✓ tests/integration/sales-seller-profile.test.ts (3 tests) 158ms
+ ✓ tests/integration/platform/forms.test.ts (6 tests) 194ms
+ ✓ tests/unit/sales/einvoice.test.ts (8 tests) 161ms
+ ✓ tests/integration/shop-module.test.ts (3 tests) 115ms
+ ✓ tests/integration/crud-engine.test.ts (2 tests) 62ms
+ ✓ tests/integration/numbering.test.ts (2 tests) 98ms
+ ✓ tests/integration/platform/preview.test.ts (3 tests) 124ms
+ ✓ tests/integration/courses-module.test.ts (5 tests) 128ms
+ ✓ tests/integration/notifications-core.test.ts (3 tests) 104ms
+ ✓ tests/integration/services-facets.test.ts (2 tests) 128ms
+ ✓ tests/unit/production-hardening.test.ts (9 tests) 83ms
+ ✓ tests/integration/navigation-cycle.test.ts (6 tests) 70ms
+stdout | tests/integration/notifications-one-click.test.ts > RFC 8058 one-click unsubscribe endpoint > disables the email channel of the token category, idempotently on replay, without cookies
+[12:26:36.011] INFO (#22): notifications.unsubscribe.one_click { category: 'comments' }
+
+stdout | tests/integration/notifications-one-click.test.ts > RFC 8058 one-click unsubscribe endpoint > disables the email channel of the token category, idempotently on replay, without cookies
+[12:26:36.016] INFO (#23): notifications.unsubscribe.one_click { category: 'comments' }
+
+stdout | tests/integration/notifications-one-click.test.ts > RFC 8058 one-click unsubscribe endpoint > only the exact path, method and form content type bypass the Origin check
+[12:26:36.024] INFO (#26): notifications.unsubscribe.one_click { category: 'comments' }
+
+stdout | tests/integration/notifications-one-click.test.ts > RFC 8058 one-click unsubscribe endpoint > only the exact path, method and form content type bypass the Origin check
+[12:26:36.026] INFO (#27): notifications.unsubscribe.one_click { category: 'comments' }
+
+ ✓ tests/integration/formations-module.test.ts (4 tests) 103ms
+ ✓ tests/integration/notifications-one-click.test.ts (5 tests) 113ms
+ ✓ tests/integration/consent-cms.test.ts (25 tests) 86ms
+ ✓ tests/integration/cms-admin.test.ts (14 tests) 101ms
+ ✓ tests/unit/admin-pages.test.ts (30 tests) 67ms
+ ✓ tests/integration/loaders/navigation-consent-effect.test.ts (3 tests) 97ms
+stdout | tests/integration/platform/plugins.test.ts > plugin system (brick i) > a failing setup is recorded, rolled back and isolated
+[12:26:36.974] WARN (#15): [plugins] test-broken non activé : Plugin test-broken: boom
+
+ ✓ tests/integration/tax-module.test.ts (3 tests) 84ms
+ ✓ tests/integration/platform/plugins.test.ts (5 tests) 108ms
+ ✓ tests/integration/draft-preview.test.ts (4 tests) 81ms
+ ✓ tests/integration/loaders/page-loader-effect.test.ts (4 tests) 98ms
+ ✓ tests/integration/hardening/shared-store.test.ts (5 tests) 96ms
+ ✓ tests/integration/pages-facets.test.ts (5 tests) 68ms
+ ✓ tests/unit/i18n-key-completeness.test.ts (7 tests) 52ms
 stdout | tests/integration/observability/observability.test.ts > Sentry reporter (brick l) > sends to the envelope endpoint, respects sampling, and never fails the caller
-[00:13:08.689] WARN (#3): [sentry] envoi impossible Error: Sentry HTTP 500
-    at /workspace/polyweb-einvoice/src/lib/observability/errors.ts:112:52
+[12:26:37.527] WARN (#3): [sentry] envoi impossible Error: Sentry HTTP 500
+    at /workspace/polyweb-screenshots/src/lib/observability/errors.ts:112:52
     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
-    at sentry.capture (/workspace/polyweb-einvoice/src/lib/observability/errors.ts:118:16)
+    at sentry.capture (/workspace/polyweb-screenshots/src/lib/observability/errors.ts:118:16)
 
+ ✓ tests/unit/einvoice-core-2026.test.ts (10 tests) 66ms
 stdout | tests/integration/observability/observability.test.ts > Sentry reporter (brick l) > sends to the envelope endpoint, respects sampling, and never fails the caller
-[00:13:08.694] WARN (#4): [sentry] envoi impossible TypeError: fetch failed
-    at sentry.capture (/workspace/polyweb-einvoice/src/lib/observability/errors.ts:118:16) {
+[12:26:37.532] WARN (#4): [sentry] envoi impossible TypeError: fetch failed
+    at sentry.capture (/workspace/polyweb-screenshots/src/lib/observability/errors.ts:118:16) {
   [cause]: Error: bad port
       at makeNetworkError (node:internal/deps/undici/undici:13447:35)
       at mainFetch (node:internal/deps/undici/undici:14839:22)
@@ -648,345 +671,327 @@ stdout | tests/integration/observability/observability.test.ts > Sentry reporter
       at fetch (node:internal/deps/undici/undici:14694:20)
       at fetch (node:internal/deps/undici/undici:19795:10)
       at fetch (node:internal/bootstrap/web/exposed-window-or-worker:85:12)
-      at try (/workspace/polyweb-einvoice/src/lib/observability/errors.ts:103:13)
-      at MixedScheduler.<anonymous> (file:///workspace/polyweb-einvoice/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:896:7)
+      at try (/workspace/polyweb-screenshots/src/lib/observability/errors.ts:103:13)
+      at MixedScheduler.<anonymous> (file:///workspace/polyweb-screenshots/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:896:7)
 }
 
-stdout | tests/integration/platform/plugins.test.ts > plugin system (brick i) > a failing setup is recorded, rolled back and isolated
-[00:13:08.719] WARN (#15): [plugins] test-broken non activé : Plugin test-broken: boom
-
- ✓ tests/integration/observability/observability.test.ts (5 tests) 103ms
- ✓ tests/integration/platform/plugins.test.ts (5 tests) 113ms
- ✓ tests/integration/shop-module.test.ts (3 tests) 112ms
- ✓ tests/integration/contact-api.test.ts (13 tests) 120ms
- ✓ tests/integration/blog-internal-link.test.ts (8 tests) 152ms
- ✓ tests/integration/events-module.test.ts (4 tests) 96ms
- ✓ tests/integration/formations-module.test.ts (4 tests) 93ms
- ✓ tests/integration/hardening/shared-store.test.ts (5 tests) 118ms
- ✓ tests/integration/tax-module.test.ts (3 tests) 95ms
-stdout | tests/integration/notifications-one-click.test.ts > RFC 8058 one-click unsubscribe endpoint > disables the email channel of the token category, idempotently on replay, without cookies
-[00:13:09.756] INFO (#22): notifications.unsubscribe.one_click { category: 'comments' }
-
-stdout | tests/integration/notifications-one-click.test.ts > RFC 8058 one-click unsubscribe endpoint > disables the email channel of the token category, idempotently on replay, without cookies
-[00:13:09.762] INFO (#23): notifications.unsubscribe.one_click { category: 'comments' }
-
-stdout | tests/integration/notifications-one-click.test.ts > RFC 8058 one-click unsubscribe endpoint > only the exact path, method and form content type bypass the Origin check
-[00:13:09.779] INFO (#26): notifications.unsubscribe.one_click { category: 'comments' }
-
-stdout | tests/integration/notifications-one-click.test.ts > RFC 8058 one-click unsubscribe endpoint > only the exact path, method and form content type bypass the Origin check
-[00:13:09.788] INFO (#27): notifications.unsubscribe.one_click { category: 'comments' }
-
- ✓ tests/integration/notifications-one-click.test.ts (5 tests) 133ms
- ✓ tests/integration/effect/db.test.ts (3 tests) 82ms
- ✓ tests/unit/production-hardening.test.ts (9 tests) 102ms
+ ✓ tests/integration/observability/observability.test.ts (5 tests) 102ms
+ ✓ tests/integration/baseline-schema.test.ts (4 tests) 73ms
+ ✓ tests/unit/database/services-data-invariants.test.ts (5 tests) 56ms
+ ✓ tests/integration/db-commands-effect.test.ts (10 tests) 39021ms
+   ✓ commandes db:* Effect (base jetable) (10)
+     ✓ db:baseline : marque toutes les migrations sur une base existante, puis ne fait plus rien 2291ms
+     ✓ db:reset : « non » annule ; « oui » supprime les tables et l’historique 2213ms
+     ✓ db:migrate : applique toutes les migrations puis ne fait plus rien 3860ms
+     ✓ db:infra : dry run puis application 2082ms
+     ✓ db:seed : insère le manifest, relance idempotente 9184ms
+     ✓ db:seed-media : indexe les uploads puis ignore les déjà indexés 2920ms
+     ✓ db:backfill-variants : rien à traiter sur une base sans média 4012ms
+     ✓ db:sync LOCAL → TEST puis db:compare LOCAL TEST : identiques 6036ms
+     ✓ db:generate : régénère la baseline unique pré-production 0000_baseline.sql 4661ms
+     ✓ db:check : OK sur la base migrée ; URL invalide → échec (code 1) 1131ms
+ ✓ tests/unit/database/services-data-shape.test.ts (1 test) 59ms
+ ✓ tests/unit/i18n-urls.test.ts (32 tests) 26ms
+ ✓ tests/unit/database/migration-sql.test.ts (12 tests) 68ms
+ ✓ tests/unit/content-markdown.test.ts (9 tests) 82ms
  ✓ tests/unit/sanitize.test.ts (44 tests) 69ms
- ✓ tests/unit/database/services-data-shape.test.ts (1 test) 62ms
- ✓ tests/integration/consent-cms.test.ts (25 tests) 73ms
- ✓ tests/integration/loaders/page-loader-effect.test.ts (4 tests) 93ms
- ✓ tests/unit/cms-seeds.test.ts (12 tests) 32ms
-stdout | tests/unit/send-email.test.ts > sendEmail > retries on transient network error and eventually throws
-[00:13:10.463] WARN (#6): [SMTP] Attempt 1 failed, retrying Error: connect failed
-
-stdout | tests/unit/send-email.test.ts > sendEmail > retries on transient network error and eventually throws
-[00:13:11.463] WARN (#6): [SMTP] Attempt 2 failed, retrying Error: connect failed
-
-stdout | tests/unit/send-email.test.ts > sendEmail > retries on HTTP 429 (rate limit)
-[00:13:10.499] WARN (#7): [SMTP] Attempt 1 failed, retrying Error: HTTP 429 Too Many Requests
-
-stdout | tests/unit/send-email.test.ts > sendEmail > retries on HTTP 500/502/503/504 server errors
-[00:13:10.501] WARN (#8): [SMTP] Attempt 1 failed, retrying Error: HTTP 502 Bad Gateway
-
-stdout | tests/unit/send-email.test.ts > sendEmail > retries on HTTP 500/502/503/504 server errors
-[00:13:11.501] WARN (#8): [SMTP] Attempt 2 failed, retrying Error: HTTP 503 Service Unavailable
-
-stdout | tests/unit/send-email.test.ts > sendEmail > retries on ETIMEDOUT, ENOTFOUND, ECONNRESET, EPIPE
-[00:13:10.502] WARN (#9): [SMTP] Attempt 1 failed, retrying Error: network
-
-stdout | tests/unit/send-email.test.ts > sendEmail > retries on ETIMEDOUT, ENOTFOUND, ECONNRESET, EPIPE
-[00:13:11.502] WARN (#10): [SMTP] Attempt 1 failed, retrying Error: network
-
-stdout | tests/unit/send-email.test.ts > sendEmail > retries on ETIMEDOUT, ENOTFOUND, ECONNRESET, EPIPE
-[00:13:12.502] WARN (#11): [SMTP] Attempt 1 failed, retrying Error: network
-
-stdout | tests/unit/send-email.test.ts > sendEmail > retries on ETIMEDOUT, ENOTFOUND, ECONNRESET, EPIPE
-[00:13:13.502] WARN (#12): [SMTP] Attempt 1 failed, retrying Error: network
-
-stdout | tests/unit/send-email.test.ts > sendEmail > verifies exponential backoff delay formula: 1000 * 2^(attempt-1)
-[00:13:10.509] WARN (#13): [SMTP] Attempt 1 failed, retrying Error: fail
-
-stdout | tests/unit/send-email.test.ts > sendEmail > verifies exponential backoff delay formula: 1000 * 2^(attempt-1)
-[00:13:11.509] WARN (#13): [SMTP] Attempt 2 failed, retrying Error: fail
-
- ✓ tests/unit/send-email.test.ts (17 tests) 69ms
- ✓ tests/unit/database/migration-sql.test.ts (12 tests) 83ms
- ✓ tests/unit/i18n-key-completeness.test.ts (7 tests) 45ms
- ✓ tests/integration/loaders/navigation-consent-effect.test.ts (3 tests) 87ms
- ✓ tests/integration/baseline-schema.test.ts (4 tests) 75ms
- ✓ tests/unit/bookings/scheduling.test.ts (5 tests) 30ms
- ✓ tests/integration/legal-cms.test.ts (19 tests) 74ms
- ✓ tests/unit/einvoice-connectors-2026.test.ts (16 tests) 66ms
- ✓ tests/unit/admin-site.test.ts (7 tests) 41ms
-stdout | tests/unit/notifications-reminders.test.ts > reminder sources > runs every source, isolates failures and supports `only`
-[00:13:11.109] WARN (#1): reminders.source.failed { source: 'demo.ko', error: 'Boom' }
-
- ✓ tests/unit/purchasing/einvoice-import.test.ts (3 tests) 42ms
- ✓ tests/unit/notifications-reminders.test.ts (7 tests) 42ms
- ✓ tests/integration/pages-facets.test.ts (5 tests) 88ms
- ✓ tests/unit/smtp-env.test.ts (20 tests) 38ms
- ✓ tests/unit/middleware-timeout.test.ts (6 tests) 66ms
- ✓ tests/unit/banking/parsers.test.ts (31 tests) 39ms
- ✓ tests/unit/smtp-providers.test.ts (11 tests) 23ms
-stdout | tests/unit/smtp-send-effect.test.ts > sendEmailEffect > retries transient errors then succeeds
-[00:13:11.374] WARN (#3): [SMTP] Attempt 1 failed, retrying Error: conn
-
-stdout | tests/unit/smtp-send-effect.test.ts > sendEmailEffect > gives up after 3 attempts and writes a dead-letter record
-[00:13:11.381] WARN (#4): [SMTP] Attempt 1 failed, retrying Error: HTTP 503
-
-stdout | tests/unit/smtp-send-effect.test.ts > sendEmailEffect > gives up after 3 attempts and writes a dead-letter record
-[00:13:11.390] WARN (#4): [SMTP] Attempt 2 failed, retrying Error: HTTP 503
-
- ✓ tests/unit/smtp-send-effect.test.ts (5 tests) 34ms
- ✓ tests/unit/permissions.test.ts (37 tests) 13ms
- ✓ tests/unit/theme-tokens.test.ts (34 tests) 17ms
- ✓ tests/unit/origin-check.test.ts (9 tests) 57ms
- ✓ tests/unit/bookings/domain.test.ts (5 tests) 37ms
- ✓ tests/unit/navigation-menus.test.ts (10 tests) 42ms
- ✓ tests/unit/pa11y-run.test.ts (3 tests) 7ms
- ✓ tests/unit/banking/domain.test.ts (18 tests) 31ms
 stdout | tests/unit/request-context.test.ts > request context (middleware) > treats a failing session lookup as anonymous
-[00:13:11.974] ERROR (#5): [middleware] Session check failed {
+[12:26:38.271] ERROR (#5): [middleware] Session check failed {
   message: 'An error occurred in Effect.tryPromise',
   cause: Error: db down
-      at /workspace/polyweb-einvoice/tests/unit/request-context.test.ts:14:74
-      at MixedScheduler.<anonymous> (file:///workspace/polyweb-einvoice/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:896:7)
-      at ~effect/Effect/evaluate (file:///workspace/polyweb-einvoice/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:915:38)
-      at FiberImpl.runLoop (file:///workspace/polyweb-einvoice/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:526:99)
-      at FiberImpl.evaluate (file:///workspace/polyweb-einvoice/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:455:23)
-      at MixedScheduler.<anonymous> (file:///workspace/polyweb-einvoice/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:1316:92)
-      at ~effect/Effect/evaluate (file:///workspace/polyweb-einvoice/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:915:38)
-      at FiberImpl.runLoop (file:///workspace/polyweb-einvoice/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:526:99)
-      at FiberImpl.evaluate (file:///workspace/polyweb-einvoice/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:455:23)
-      at runFiber (file:///workspace/polyweb-einvoice/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:2707:9),
+      at /workspace/polyweb-screenshots/tests/unit/request-context.test.ts:14:74
+      at MixedScheduler.<anonymous> (file:///workspace/polyweb-screenshots/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:896:7)
+      at ~effect/Effect/evaluate (file:///workspace/polyweb-screenshots/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:915:38)
+      at FiberImpl.runLoop (file:///workspace/polyweb-screenshots/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:526:99)
+      at FiberImpl.evaluate (file:///workspace/polyweb-screenshots/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:455:23)
+      at MixedScheduler.<anonymous> (file:///workspace/polyweb-screenshots/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:1316:92)
+      at ~effect/Effect/evaluate (file:///workspace/polyweb-screenshots/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:915:38)
+      at FiberImpl.runLoop (file:///workspace/polyweb-screenshots/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:526:99)
+      at FiberImpl.evaluate (file:///workspace/polyweb-screenshots/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:455:23)
+      at runFiber (file:///workspace/polyweb-screenshots/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:2707:9),
   _tag: 'UnknownError',
   '~effect/Cause/UnknownError': '~effect/Cause/UnknownError'
 }
 
 stdout | tests/unit/request-context.test.ts > request context (middleware) > times out a slow session lookup
-[00:13:12.003] WARN (#7): [middleware] Session check timed out — returning 503
+[12:26:38.295] WARN (#7): [middleware] Session check timed out — returning 503
 
+ ✓ tests/unit/admin-navigation-items.test.ts (11 tests) 46ms
 stdout | tests/unit/request-context.test.ts > request context (middleware) > falls back to null when site resolution fails
-[00:13:12.041] ERROR (#10): [middleware] Site resolution failed { operation: 'x', cause: 'down', _tag: 'DbError' }
+[12:26:38.321] ERROR (#10): [middleware] Site resolution failed { operation: 'x', cause: 'down', _tag: 'DbError' }
 
- ✓ tests/unit/request-context.test.ts (6 tests) 84ms
- ✓ tests/unit/notifications-registry.test.ts (9 tests) 26ms
- ✓ tests/unit/phase-0b-tenancy-compliance.test.ts (7 tests) 20ms
- ✓ tests/unit/blog-taxonomy-actions.test.ts (9 tests) 44ms
- ✓ tests/integration/crud-engine.test.ts (2 tests) 70ms
- ✓ tests/unit/blog-engagement-actions.test.ts (37 tests) 80ms
- ✓ tests/unit/einvoice-core-2026.test.ts (10 tests) 87ms
+ ✓ tests/unit/request-context.test.ts (6 tests) 77ms
+ ✓ tests/unit/middleware-timeout.test.ts (6 tests) 60ms
+ ✓ tests/unit/admin-media.test.ts (26 tests) 59ms
+ ✓ tests/integration/legal-cms.test.ts (19 tests) 73ms
+ ✓ tests/unit/blog-engagement-actions.test.ts (37 tests) 82ms
+ ✓ tests/unit/smtp-env.test.ts (20 tests) 56ms
+stdout | tests/unit/send-email.test.ts > sendEmail > retries on transient network error and eventually throws
+[12:26:38.765] WARN (#6): [SMTP] Attempt 1 failed, retrying Error: connect failed
+
+stdout | tests/unit/send-email.test.ts > sendEmail > retries on transient network error and eventually throws
+[12:26:39.765] WARN (#6): [SMTP] Attempt 2 failed, retrying Error: connect failed
+
+stdout | tests/unit/send-email.test.ts > sendEmail > retries on HTTP 429 (rate limit)
+[12:26:38.774] WARN (#7): [SMTP] Attempt 1 failed, retrying Error: HTTP 429 Too Many Requests
+
+stdout | tests/unit/send-email.test.ts > sendEmail > retries on HTTP 500/502/503/504 server errors
+[12:26:38.775] WARN (#8): [SMTP] Attempt 1 failed, retrying Error: HTTP 502 Bad Gateway
+
+stdout | tests/unit/send-email.test.ts > sendEmail > retries on HTTP 500/502/503/504 server errors
+[12:26:39.775] WARN (#8): [SMTP] Attempt 2 failed, retrying Error: HTTP 503 Service Unavailable
+
+stdout | tests/unit/send-email.test.ts > sendEmail > retries on ETIMEDOUT, ENOTFOUND, ECONNRESET, EPIPE
+[12:26:38.777] WARN (#9): [SMTP] Attempt 1 failed, retrying Error: network
+
+stdout | tests/unit/send-email.test.ts > sendEmail > retries on ETIMEDOUT, ENOTFOUND, ECONNRESET, EPIPE
+[12:26:39.777] WARN (#10): [SMTP] Attempt 1 failed, retrying Error: network
+
+stdout | tests/unit/send-email.test.ts > sendEmail > retries on ETIMEDOUT, ENOTFOUND, ECONNRESET, EPIPE
+[12:26:40.777] WARN (#11): [SMTP] Attempt 1 failed, retrying Error: network
+
+stdout | tests/unit/send-email.test.ts > sendEmail > retries on ETIMEDOUT, ENOTFOUND, ECONNRESET, EPIPE
+[12:26:41.777] WARN (#12): [SMTP] Attempt 1 failed, retrying Error: network
+
+stdout | tests/unit/send-email.test.ts > sendEmail > verifies exponential backoff delay formula: 1000 * 2^(attempt-1)
+[12:26:38.781] WARN (#13): [SMTP] Attempt 1 failed, retrying Error: fail
+
+stdout | tests/unit/send-email.test.ts > sendEmail > verifies exponential backoff delay formula: 1000 * 2^(attempt-1)
+[12:26:39.781] WARN (#13): [SMTP] Attempt 2 failed, retrying Error: fail
+
+ ✓ tests/unit/send-email.test.ts (17 tests) 45ms
+ ✓ tests/unit/navigation-menus.test.ts (10 tests) 44ms
+ ✓ tests/unit/purchasing/einvoice-import.test.ts (3 tests) 58ms
+ ✓ tests/unit/content-locking.test.ts (7 tests) 50ms
+ ✓ tests/unit/blog-gallery.test.ts (7 tests) 45ms
+ ✓ tests/unit/core/einvoice-pdfa.test.ts (4 tests) 32ms
+ ✓ tests/integration/einvoicing-customer.test.ts (1 test) 58ms
+ ✓ tests/unit/einvoice-connectors-2026.test.ts (16 tests) 49ms
+ ✓ tests/unit/exports/dates-token.test.ts (8 tests) 27ms
+ ✓ tests/unit/admin-sections.test.ts (16 tests) 45ms
+ ✓ tests/unit/admin-contact.test.ts (10 tests) 37ms
+ ✓ tests/unit/origin-check.test.ts (9 tests) 39ms
+ ✓ tests/unit/admin-theme.test.ts (10 tests) 39ms
+ ✓ tests/unit/banking/parsers.test.ts (31 tests) 41ms
+ ✓ tests/integration/effect/db.test.ts (3 tests) 56ms
+ ✓ tests/unit/admin-site-social-contact-hours.test.ts (10 tests) 42ms
+ ✓ tests/unit/admin-versions.test.ts (11 tests) 44ms
+ ✓ tests/unit/admin-roles.test.ts (21 tests) 39ms
+stdout | tests/unit/event-outbox-helpers.test.ts > afterCommit > une erreur de hook n'altère pas le résultat validé
+[12:26:40.100] ERROR (#5): [db] after-commit hook failed Error: boom
+    at db.tx.t (/workspace/polyweb-screenshots/src/lib/effect/transaction.ts:49:12)
+
+ ✓ tests/unit/event-outbox-helpers.test.ts (9 tests) 13ms
+ ✓ tests/unit/admin-pages-theme.test.ts (9 tests) 38ms
+ ✓ tests/unit/db-env.test.ts (16 tests) 26ms
+ ✓ tests/unit/blog-post-actions.test.ts (7 tests) 40ms
+ ✓ tests/unit/blog-helpers.test.ts (14 tests) 38ms
 stdout | tests/unit/blog-newsletter-routes.test.ts > blog newsletter HTTP routes > turns service failures into an operationally visible 503
-[00:13:12.941] ERROR (#14): [newsletter] confirm endpoint failed { name: 'Error' }
+[12:26:40.397] ERROR (#14): [newsletter] confirm endpoint failed { name: 'Error' }
 
- ✓ tests/unit/blog-newsletter-routes.test.ts (5 tests) 67ms
- ✓ tests/integration/einvoicing-customer.test.ts (1 test) 62ms
- ✓ tests/unit/content-locking.test.ts (7 tests) 49ms
- ✓ tests/unit/core/payments.test.ts (19 tests) 63ms
- ✓ tests/unit/blog-subscription.test.ts (5 tests) 38ms
- ✓ tests/unit/i18n-urls.test.ts (32 tests) 53ms
- ✓ tests/unit/admin-helpers.test.ts (7 tests) 43ms
- ✓ tests/unit/admin-pages.test.ts (30 tests) 65ms
- ✓ tests/unit/content-markdown.test.ts (9 tests) 103ms
- ✓ tests/unit/core/einvoice-pdfa.test.ts (4 tests) 52ms
- ✓ tests/unit/admin-navigation-items.test.ts (11 tests) 50ms
- ✓ tests/unit/core/money.test.ts (29 tests) 46ms
- ✓ tests/unit/admin-theme.test.ts (10 tests) 59ms
- ✓ tests/unit/admin-media.test.ts (26 tests) 56ms
- ✓ tests/unit/admin-menus.test.ts (13 tests) 48ms
- ✓ tests/integration/db-health.test.ts (4 tests) 53ms
- ✓ tests/unit/admin-roles.test.ts (21 tests) 45ms
- ✓ tests/integration/draft-preview.test.ts (4 tests) 67ms
- ✓ tests/unit/admin-sections.test.ts (16 tests) 94ms
- ✓ tests/unit/admin-contact.test.ts (10 tests) 47ms
- ✓ tests/unit/admin-versions.test.ts (11 tests) 47ms
- ✓ tests/unit/admin-hours.test.ts (13 tests) 40ms
- ✓ tests/unit/admin-pages-theme.test.ts (9 tests) 65ms
- ✓ tests/unit/services/admin-actions.test.ts (4 tests) 41ms
- ✓ tests/unit/exports/dates-token.test.ts (8 tests) 31ms
- ✓ tests/unit/blog-helpers.test.ts (14 tests) 41ms
- ✓ tests/unit/lock-admin-release.test.ts (6 tests) 34ms
- ✓ tests/unit/admin-social.test.ts (9 tests) 41ms
- ✓ tests/unit/admin-site-social-contact-hours.test.ts (10 tests) 41ms
- ✓ tests/unit/blog-gallery.test.ts (7 tests) 43ms
- ✓ tests/unit/crm/domain.test.ts (9 tests) 13ms
- ✓ tests/unit/admin-consent.test.ts (5 tests) 40ms
- ✓ tests/unit/permissions-registry.test.ts (3 tests) 21ms
- ✓ tests/unit/inline-style.test.ts (7 tests) 28ms
- ✓ tests/unit/blog-post-actions.test.ts (7 tests) 45ms
- ✓ tests/unit/auth-data-supervision.test.ts (2 tests) 25ms
- ✓ tests/unit/cache.test.ts (12 tests) 19ms
- ✓ tests/unit/hardening/ops-core.test.ts (24 tests) 28ms
- ✓ tests/unit/modules/sales-fec.test.ts (18 tests) 32ms
- ✓ tests/unit/extract-ip.test.ts (19 tests) 34ms
- ✓ tests/unit/db-env.test.ts (16 tests) 45ms
- ✓ tests/unit/search/searchables-contract.test.ts (9 tests) 25ms
+ ✓ tests/unit/blog-newsletter-routes.test.ts (5 tests) 41ms
+ ✓ tests/integration/db-health.test.ts (4 tests) 37ms
+ ✓ tests/unit/core/payments.test.ts (19 tests) 35ms
+ ✓ tests/unit/admin-hours.test.ts (13 tests) 47ms
+ ✓ tests/unit/admin-helpers.test.ts (7 tests) 54ms
+ ✓ tests/unit/bookings/scheduling.test.ts (5 tests) 27ms
+ ✓ tests/unit/admin-social.test.ts (9 tests) 40ms
+ ✓ tests/unit/admin-menus.test.ts (13 tests) 41ms
+ ✓ tests/unit/extract-ip.test.ts (19 tests) 38ms
+stdout | tests/unit/notifications-reminders.test.ts > reminder sources > runs every source, isolates failures and supports `only`
+[12:26:40.975] WARN (#1): reminders.source.failed { source: 'demo.ko', error: 'Boom' }
+
+ ✓ tests/unit/blog-taxonomy-actions.test.ts (9 tests) 42ms
+ ✓ tests/unit/notifications-reminders.test.ts (7 tests) 44ms
+ ✓ tests/unit/admin-consent.test.ts (5 tests) 38ms
+ ✓ tests/unit/services/admin-actions.test.ts (4 tests) 33ms
+ ✓ tests/unit/admin-site.test.ts (7 tests) 34ms
+ ✓ tests/unit/subscriptions/lifecycle.test.ts (8 tests) 20ms
+ ✓ tests/unit/core/money.test.ts (29 tests) 35ms
+ ✓ tests/unit/blog-profile.test.ts (3 tests) 31ms
+ ✓ tests/unit/auth-data-supervision.test.ts (2 tests) 27ms
+ ✓ tests/unit/contact-api.test.ts (12 tests) 30ms
+ ✓ tests/unit/blog-subscription.test.ts (5 tests) 32ms
+ ✓ tests/unit/services-contract.test.ts (16 tests) 31ms
+ ✓ tests/unit/inline-style.test.ts (7 tests) 31ms
+ ✓ tests/unit/smtp-providers.test.ts (11 tests) 19ms
+ ✓ tests/unit/cms-seeds.test.ts (12 tests) 25ms
+ ✓ tests/unit/blog-link.test.ts (6 tests) 30ms
+ ✓ tests/unit/modules/tax-domain.test.ts (16 tests) 21ms
+ ✓ tests/unit/services-validation.test.ts (7 tests) 16ms
+ ✓ tests/unit/sections-sanitize.test.ts (10 tests) 28ms
+ ✓ tests/unit/shop/checkout-domain.test.ts (12 tests) 16ms
+ ✓ tests/unit/lock-admin-release.test.ts (6 tests) 29ms
+ ✓ tests/unit/hardening/csrf-contract.test.ts (64 tests) 40ms
 stdout | tests/unit/audit-fallback.test.ts > logAuditEvent — JSONL fallback > writes to fallback file when DB insert fails
-[00:13:16.377] ERROR (#1): [audit] Failed to log event {
+[12:26:42.616] ERROR (#1): [audit] Failed to log event {
   message: 'An error occurred in Effect.tryPromise',
   cause: Error: DB connection lost
-      at Object.<anonymous> (/workspace/polyweb-einvoice/tests/unit/audit-fallback.test.ts:24:35)
-      at Object.Mock [as values] (file:///workspace/polyweb-einvoice/node_modules/.pnpm/vitest@5.1.2_@opentelemetry+api@1.10.0_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_js_d67b6cb3972e86d48d5185c21aff5bbc/node_modules/vitest/dist/chunks/spy.BO0hTE3G.js:377:25)
-      at /workspace/polyweb-einvoice/src/lib/audit.ts:72:41
-      at MixedScheduler.<anonymous> (file:///workspace/polyweb-einvoice/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:896:7)
-      at ~effect/Effect/evaluate (file:///workspace/polyweb-einvoice/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:915:38)
-      at FiberImpl.runLoop (file:///workspace/polyweb-einvoice/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:526:99)
-      at FiberImpl.evaluate (file:///workspace/polyweb-einvoice/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:455:23)
-      at runFiber (file:///workspace/polyweb-einvoice/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:2707:9)
-      at file:///workspace/polyweb-einvoice/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:2726:60
-      at file:///workspace/polyweb-einvoice/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:2761:19,
+      at Object.<anonymous> (/workspace/polyweb-screenshots/tests/unit/audit-fallback.test.ts:24:35)
+      at Object.Mock [as values] (file:///workspace/polyweb-screenshots/node_modules/.pnpm/vitest@5.1.2_@opentelemetry+api@1.10.0_@types+node@26.6.12_@vitest+coverage-v8@5.1.2_js_d67b6cb3972e86d48d5185c21aff5bbc/node_modules/vitest/dist/chunks/spy.BO0hTE3G.js:377:25)
+      at /workspace/polyweb-screenshots/src/lib/audit.ts:72:41
+      at MixedScheduler.<anonymous> (file:///workspace/polyweb-screenshots/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:896:7)
+      at ~effect/Effect/evaluate (file:///workspace/polyweb-screenshots/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:915:38)
+      at FiberImpl.runLoop (file:///workspace/polyweb-screenshots/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:526:99)
+      at FiberImpl.evaluate (file:///workspace/polyweb-screenshots/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:455:23)
+      at runFiber (file:///workspace/polyweb-screenshots/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:2707:9)
+      at file:///workspace/polyweb-screenshots/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:2726:60
+      at file:///workspace/polyweb-screenshots/node_modules/.pnpm/effect@4.2.2/node_modules/effect/dist/internal/effect.js:2761:19,
   _tag: 'UnknownError',
   '~effect/Cause/UnknownError': '~effect/Cause/UnknownError'
 }
 
- ✓ tests/unit/audit-fallback.test.ts (1 test) 36ms
- ✓ tests/unit/webhooks/signing-ssrf.test.ts (7 tests) 18ms
- ✓ tests/unit/hardening/queues-media.test.ts (5 tests) 31ms
- ✓ tests/unit/blog-profile.test.ts (3 tests) 29ms
- ✓ tests/unit/shop/checkout-domain.test.ts (12 tests) 69ms
- ✓ tests/unit/cms-i18n.test.ts (16 tests) 18ms
- ✓ tests/unit/contact-api.test.ts (12 tests) 30ms
- ✓ tests/unit/sections-sanitize.test.ts (10 tests) 29ms
- ✓ tests/unit/search-fts.test.ts (21 tests) 29ms
- ✓ tests/unit/blog-newsletter-service.test.ts (9 tests) 29ms
- ✓ tests/unit/core/documents.test.ts (9 tests) 12ms
- ✓ tests/unit/cms/resource-contract.test.ts (6 tests) 6ms
- ✓ tests/unit/platform/fields.test.ts (5 tests) 18ms
- ✓ tests/unit/blog-loader.test.ts (14 tests) 29ms
- ✓ tests/unit/blog-link.test.ts (6 tests) 42ms
- ✓ tests/unit/hardening/scheduling.test.ts (5 tests) 24ms
- ✓ tests/unit/sales/pdf-template.test.ts (7 tests) 38ms
- ✓ tests/unit/subscriptions/lifecycle.test.ts (8 tests) 31ms
- ✓ tests/unit/cms-schemas.test.ts (85 tests) 11ms
- ✓ tests/unit/hardening/ops-manage.test.ts (4 tests) 23ms
- ✓ tests/unit/services/validation.test.ts (6 tests) 13ms
- ✓ tests/unit/services-contract.test.ts (16 tests) 25ms
- ✓ tests/unit/services-validation.test.ts (7 tests) 18ms
- ✓ tests/unit/media-loader.test.ts (12 tests) 20ms
- ✓ tests/unit/site-loader.test.ts (13 tests) 15ms
- ✓ tests/unit/modules/tax-domain.test.ts (16 tests) 20ms
- ✓ tests/unit/exports/legacy-csv.test.ts (6 tests) 5ms
- ✓ tests/unit/cms/module-boundaries.test.ts (2 tests) 6ms
- ✓ tests/unit/crud-engine.test.ts (8 tests) 14ms
- ✓ tests/unit/section-schemas.test.ts (48 tests) 16ms
- ✓ tests/unit/sales/domain.test.ts (12 tests) 30ms
- ✓ tests/unit/content-import-schema.test.ts (10 tests) 17ms
- ✓ tests/unit/navigation-loader.test.ts (7 tests) 23ms
- ✓ tests/unit/notifications-i18n.test.ts (4 tests) 27ms
- ✓ tests/unit/platform/blocks.test.ts (5 tests) 16ms
-stdout | tests/unit/event-outbox-helpers.test.ts > afterCommit > une erreur de hook n'altère pas le résultat validé
-[00:13:19.369] ERROR (#5): [db] after-commit hook failed Error: boom
-    at db.tx.t (/workspace/polyweb-einvoice/src/lib/effect/transaction.ts:49:12)
+ ✓ tests/unit/modules/sales-fec.test.ts (18 tests) 31ms
+ ✓ tests/unit/audit-fallback.test.ts (1 test) 20ms
+ ✓ tests/unit/blog-loader.test.ts (14 tests) 36ms
+ ✓ tests/unit/permissions-registry.test.ts (3 tests) 21ms
+ ✓ tests/unit/cache.test.ts (12 tests) 19ms
+stdout | tests/unit/smtp-send-effect.test.ts > sendEmailEffect > retries transient errors then succeeds
+[12:26:42.912] WARN (#3): [SMTP] Attempt 1 failed, retrying Error: conn
 
- ✓ tests/unit/event-outbox-helpers.test.ts (9 tests) 21ms
- ✓ tests/unit/core-bulk.test.ts (10 tests) 20ms
- ✓ tests/unit/audit-query.test.ts (6 tests) 15ms
- ✓ tests/unit/cli-utils.test.ts (12 tests) 10ms
- ✓ tests/unit/forums/i18n.test.ts (1 test) 26ms
- ✓ tests/unit/hardening/backup-schedule.test.ts (4 tests) 14ms
- ✓ tests/unit/hardening/headers-boot.test.ts (14 tests) 24ms
- ✓ tests/unit/effect/foundation.test.ts (4 tests) 14ms
- ✓ tests/unit/core-locks.test.ts (8 tests) 17ms
- ✓ tests/unit/internal-link-effect.test.ts (3 tests) 9ms
- ✓ tests/unit/navigation-tree.test.ts (10 tests) 10ms
- ✓ tests/unit/classifieds/i18n.test.ts (1 test) 15ms
- ✓ tests/unit/bookings/admin-resource.test.ts (3 tests) 8ms
- ✓ tests/unit/purchasing/domain.test.ts (6 tests) 32ms
- ✓ tests/unit/seo.test.ts (32 tests) 10ms
- ✓ tests/unit/tenant-roles.test.ts (5 tests) 7ms
- ✓ tests/unit/bookings/guest.test.ts (7 tests) 16ms
- ✓ tests/unit/pdf-chromium.test.ts (9 tests) 30ms
- ✓ tests/unit/logistics/domain.test.ts (9 tests) 16ms
- ✓ tests/unit/core-filters-facets.test.ts (5 tests) 13ms
- ✓ tests/unit/services-workflow-restore.test.ts (2 tests) 7ms
- ✓ tests/unit/banking/fec-ledger.test.ts (6 tests) 15ms
- ✓ tests/unit/pdf-puppeteer.test.ts (3 tests) 15ms
- ✓ tests/unit/shop/returns-domain.test.ts (7 tests) 8ms
- ✓ tests/unit/effect-action.test.ts (6 tests) 18ms
- ✓ tests/unit/purchasing/matching-reorder.test.ts (8 tests) 12ms
- ✓ tests/unit/logistics/inventory-ledger.test.ts (11 tests) 27ms
- ✓ tests/unit/moderation/core.test.ts (6 tests) 13ms
- ✓ tests/unit/forums/rules.test.ts (11 tests) 12ms
- ✓ tests/unit/blog-validation.test.ts (3 tests) 12ms
- ✓ tests/unit/blog-public-visibility.test.ts (1 test) 4ms
- ✓ tests/unit/payments/providers.test.ts (4 tests) 15ms
- ✓ tests/unit/dashboard/period.test.ts (8 tests) 14ms
- ✓ tests/unit/internal-link-resolvers-effect.test.ts (4 tests) 13ms
- ✓ tests/unit/classifieds/rules.test.ts (7 tests) 8ms
- ✓ tests/unit/seo-meta.test.ts (5 tests) 7ms
- ✓ tests/unit/sepa/pain001.test.ts (4 tests) 9ms
- ✓ tests/unit/database/seed-manifest.test.ts (3 tests) 12ms
- ✓ tests/unit/csp-hash.test.ts (2 tests) 6ms
+stdout | tests/unit/smtp-send-effect.test.ts > sendEmailEffect > gives up after 3 attempts and writes a dead-letter record
+[12:26:42.922] WARN (#4): [SMTP] Attempt 1 failed, retrying Error: HTTP 503
+
+stdout | tests/unit/smtp-send-effect.test.ts > sendEmailEffect > gives up after 3 attempts and writes a dead-letter record
+[12:26:42.923] WARN (#4): [SMTP] Attempt 2 failed, retrying Error: HTTP 503
+
+ ✓ tests/unit/smtp-send-effect.test.ts (5 tests) 28ms
  ✓ tests/unit/approvals/policy.test.ts (8 tests) 9ms
- ✓ tests/unit/tenancy-rls-solo-deployment.test.ts (5 tests) 12ms
- ✓ tests/unit/dashboard/metrics.test.ts (3 tests) 6ms
- ✓ tests/unit/contact-form-template.test.ts (15 tests) 10ms
- ✓ tests/unit/core/category-taxonomy.test.ts (5 tests) 9ms
- ✓ tests/unit/cms/admin-module-contract.test.ts (3 tests) 4ms
+ ✓ tests/unit/bookings/domain.test.ts (5 tests) 28ms
+ ✓ tests/unit/core-bulk.test.ts (10 tests) 24ms
+ ✓ tests/unit/blog-newsletter-service.test.ts (9 tests) 26ms
+ ✓ tests/unit/search-fts.test.ts (21 tests) 26ms
+ ✓ tests/unit/effect-run.test.ts (4 tests) 7ms
+ ✓ tests/unit/core-filters-facets.test.ts (5 tests) 10ms
+ ✓ tests/unit/hardening/scheduling.test.ts (5 tests) 47ms
+ ✓ tests/unit/sales/pdf-template.test.ts (7 tests) 23ms
+ ✓ tests/unit/core-secrets.test.ts (12 tests) 14ms
+ ✓ tests/unit/hardening/queues-media.test.ts (5 tests) 33ms
+ ✓ tests/unit/banking/domain.test.ts (18 tests) 21ms
+ ✓ tests/unit/media-loader.test.ts (12 tests) 27ms
+ ✓ tests/unit/hardening/ops-manage.test.ts (4 tests) 22ms
+ ✓ tests/unit/phase-0b-tenancy-compliance.test.ts (7 tests) 21ms
+ ✓ tests/unit/section-schemas.test.ts (48 tests) 16ms
+ ✓ tests/unit/hardening/ops-core.test.ts (24 tests) 19ms
+ ✓ tests/unit/site-loader.test.ts (13 tests) 18ms
+ ✓ tests/unit/theme-tokens.test.ts (34 tests) 18ms
+ ✓ tests/unit/cms-i18n.test.ts (16 tests) 23ms
+ ✓ tests/unit/webhooks/signing-ssrf.test.ts (7 tests) 24ms
+ ✓ tests/unit/platform/blocks.test.ts (5 tests) 18ms
+ ✓ tests/unit/forums/i18n.test.ts (1 test) 18ms
+ ✓ tests/unit/purchasing/matching-reorder.test.ts (8 tests) 8ms
+ ✓ tests/unit/permissions.test.ts (37 tests) 11ms
+ ✓ tests/unit/search/searchables-contract.test.ts (9 tests) 30ms
+ ✓ tests/unit/classifieds/i18n.test.ts (1 test) 12ms
+ ✓ tests/unit/crud-engine.test.ts (8 tests) 15ms
+ ✓ tests/unit/sales/domain.test.ts (12 tests) 14ms
+ ✓ tests/unit/navigation-loader.test.ts (7 tests) 15ms
+ ✓ tests/unit/platform/fields.test.ts (5 tests) 26ms
+ ✓ tests/unit/hardening/headers-boot.test.ts (14 tests) 16ms
+ ✓ tests/unit/notifications-i18n.test.ts (4 tests) 18ms
  ✓ tests/unit/fx/fx.test.ts (6 tests) 10ms
- ✓ tests/unit/content-editor-helpers.test.ts (14 tests) 15ms
- ✓ tests/unit/effect-run.test.ts (4 tests) 15ms
- ✓ tests/unit/attributes/validation.test.ts (2 tests) 20ms
- ✓ tests/unit/hardening/deliverability.test.ts (7 tests) 8ms
- ✓ tests/unit/notifications-unsubscribe.test.ts (3 tests) 8ms
- ✓ tests/unit/platform/revisions-diff.test.ts (4 tests) 9ms
- ✓ tests/unit/auth-guards.test.ts (5 tests) 12ms
- ✓ tests/unit/portal-ownership.test.ts (6 tests) 11ms
- ✓ tests/unit/services/admin-contract.test.ts (2 tests) 10ms
+ ✓ tests/unit/moderation/core.test.ts (6 tests) 10ms
+ ✓ tests/unit/effect-action.test.ts (6 tests) 12ms
+ ✓ tests/unit/banking/fec-ledger.test.ts (6 tests) 13ms
+ ✓ tests/unit/core-locks.test.ts (8 tests) 14ms
+ ✓ tests/unit/notifications-registry.test.ts (9 tests) 13ms
+ ✓ tests/unit/logistics/inventory-ledger.test.ts (11 tests) 11ms
+ ✓ tests/unit/hardening/backup-schedule.test.ts (4 tests) 12ms
+ ✓ tests/unit/services/validation.test.ts (6 tests) 12ms
+ ✓ tests/unit/purchasing/domain.test.ts (6 tests) 12ms
+ ✓ tests/unit/internal-link-effect.test.ts (3 tests) 10ms
+ ✓ tests/unit/bookings/guest.test.ts (7 tests) 11ms
+ ✓ tests/unit/content-import-schema.test.ts (10 tests) 16ms
+ ✓ tests/unit/pdf-puppeteer.test.ts (3 tests) 5ms
+ ✓ tests/unit/seo.test.ts (32 tests) 10ms
+ ✓ tests/unit/pdf-chromium.test.ts (9 tests) 19ms
+ ✓ tests/unit/crm/domain.test.ts (9 tests) 15ms
  ✓ tests/unit/mask-utils.test.ts (10 tests) 9ms
- ✓ tests/unit/blog/status-transitions.test.ts (17 tests) 9ms
- ✓ tests/unit/loaders.test.ts (9 tests) 10ms
- ✓ tests/unit/core/numbering.test.ts (3 tests) 6ms
- ✓ tests/unit/section-content-xss.test.ts (18 tests) 6ms
- ✓ tests/unit/cms/capabilities.test.ts (2 tests) 6ms
- ✓ tests/unit/cms/workflow.test.ts (4 tests) 5ms
- ✓ tests/unit/media-list.test.ts (4 tests) 8ms
- ✓ tests/unit/routing/content-routes.test.ts (4 tests) 8ms
- ✓ tests/unit/blog-lifecycle.test.ts (2 tests) 6ms
+ ✓ tests/unit/forums/rules.test.ts (11 tests) 23ms
+ ✓ tests/unit/blog-validation.test.ts (3 tests) 9ms
+ ✓ tests/unit/effect/foundation.test.ts (4 tests) 14ms
+ ✓ tests/unit/blog/status-transitions.test.ts (17 tests) 10ms
+ ✓ tests/unit/payments/providers.test.ts (4 tests) 13ms
+ ✓ tests/unit/logistics/domain.test.ts (9 tests) 24ms
+ ✓ tests/unit/contact-form-template.test.ts (15 tests) 7ms
+ ✓ tests/unit/core/documents.test.ts (9 tests) 10ms
+ ✓ tests/unit/dashboard/period.test.ts (8 tests) 9ms
+ ✓ tests/unit/internal-link-resolvers-effect.test.ts (4 tests) 9ms
+ ✓ tests/unit/sepa/pain001.test.ts (4 tests) 17ms
+ ✓ tests/unit/database/seed-manifest.test.ts (3 tests) 9ms
+ ✓ tests/unit/platform/revisions-diff.test.ts (4 tests) 9ms
+ ✓ tests/unit/content-editor-helpers.test.ts (14 tests) 13ms
+ ✓ tests/unit/tenancy-rls-solo-deployment.test.ts (5 tests) 9ms
+ ✓ tests/unit/attributes/validation.test.ts (2 tests) 11ms
+ ✓ tests/unit/services/admin-contract.test.ts (3 tests) 8ms
+ ✓ tests/unit/navigation-tree.test.ts (10 tests) 15ms
+ ✓ tests/unit/media-list.test.ts (4 tests) 7ms
+ ✓ tests/unit/cms-schemas.test.ts (85 tests) 10ms
+ ✓ tests/unit/classifieds/rules.test.ts (7 tests) 6ms
+ ✓ tests/unit/hardening/deliverability.test.ts (7 tests) 10ms
+ ✓ tests/unit/audit-query.test.ts (6 tests) 8ms
+ ✓ tests/unit/loaders.test.ts (9 tests) 17ms
+ ✓ tests/unit/seo-meta.test.ts (5 tests) 7ms
+ ✓ tests/unit/core/category-taxonomy.test.ts (5 tests) 8ms
  ✓ tests/unit/core-bulk-ui.test.ts (4 tests) 7ms
- ✓ tests/unit/core-filters-url-state.test.ts (6 tests) 13ms
- ✓ tests/unit/services/workflow.test.ts (3 tests) 11ms
- ✓ tests/unit/services/module-contract.test.ts (3 tests) 6ms
- ✓ tests/unit/editor-dom-safety.test.ts (4 tests) 7ms
- ✓ tests/unit/schema-validation.test.ts (12 tests) 6ms
- ✓ tests/unit/upload-api.test.ts (9 tests) 12ms
- ✓ tests/unit/auth-providers.test.ts (4 tests) 7ms
- ✓ tests/unit/cms/admin-filter-contract.test.ts (2 tests) 4ms
+ ✓ tests/unit/hardening/privacy-contract.test.ts (4 tests) 6ms
+ ✓ tests/unit/shop/returns-domain.test.ts (7 tests) 8ms
+ ✓ tests/unit/cms/capabilities.test.ts (2 tests) 7ms
+ ✓ tests/unit/portal-ownership.test.ts (6 tests) 8ms
+ ✓ tests/unit/auth-guards.test.ts (5 tests) 7ms
+ ✓ tests/unit/notifications-unsubscribe.test.ts (3 tests) 7ms
+ ✓ tests/unit/core-filters-url-state.test.ts (6 tests) 7ms
  ✓ tests/unit/logistics/admin-resource.test.ts (3 tests) 6ms
- ✓ tests/unit/services/admin-resource.test.ts (3 tests) 5ms
- ✓ tests/unit/hardening/privacy-contract.test.ts (4 tests) 7ms
- ✓ tests/unit/cms/module-registry.test.ts (2 tests) 4ms
- ✓ tests/unit/i18n-utils.test.ts (6 tests) 5ms
+ ✓ tests/unit/core/numbering.test.ts (3 tests) 11ms
+ ✓ tests/unit/cms/module-registry.test.ts (2 tests) 7ms
+ ✓ tests/unit/upload-api.test.ts (9 tests) 5ms
  ✓ tests/unit/lighthouse-redact.test.ts (4 tests) 6ms
+ ✓ tests/unit/bookings/admin-resource.test.ts (3 tests) 6ms
+ ✓ tests/unit/crm/admin-resource.test.ts (3 tests) 6ms
+ ✓ tests/unit/pa11y-run.test.ts (3 tests) 6ms
+ ✓ tests/unit/section-content-xss.test.ts (18 tests) 7ms
+ ✓ tests/unit/cms/resource-contract.test.ts (6 tests) 8ms
+ ✓ tests/unit/cms/workflow.test.ts (4 tests) 4ms
+ ✓ tests/unit/csp-hash.test.ts (2 tests) 5ms
+ ✓ tests/unit/auth-providers.test.ts (4 tests) 5ms
+ ✓ tests/unit/dashboard/metrics.test.ts (3 tests) 6ms
+ ✓ tests/unit/exports/legacy-csv.test.ts (6 tests) 6ms
+ ✓ tests/unit/tenant-roles.test.ts (5 tests) 6ms
+ ✓ tests/unit/blog-lifecycle.test.ts (2 tests) 6ms
+ ✓ tests/unit/cms/module-boundaries.test.ts (2 tests) 8ms
+ ✓ tests/unit/loaders-effect.test.ts (2 tests) 6ms
+ ✓ tests/unit/sales/pay-link.test.ts (4 tests) 11ms
+ ✓ tests/unit/services/module-contract.test.ts (3 tests) 6ms
+ ✓ tests/unit/purchasing/admin-resource.test.ts (3 tests) 5ms
+ ✓ tests/unit/i18n-utils.test.ts (6 tests) 7ms
+ ✓ tests/unit/scripts/public-pagination.test.ts (2 tests) 4ms
+ ✓ tests/unit/cms/module-contract.test.ts (4 tests) 5ms
+ ✓ tests/unit/cli-utils.test.ts (12 tests) 5ms
+ ✓ tests/unit/services-workflow-restore.test.ts (2 tests) 6ms
+ ✓ tests/unit/editor-dom-safety.test.ts (4 tests) 6ms
+ ✓ tests/unit/cms/admin-module-contract.test.ts (3 tests) 4ms
+ ✓ tests/unit/services/workflow.test.ts (3 tests) 6ms
+ ✓ tests/unit/services/urls.test.ts (3 tests) 4ms
+ ✓ tests/unit/site-access.test.ts (5 tests) 7ms
+ ✓ tests/unit/cms/admin-filter-contract.test.ts (2 tests) 4ms
+ ✓ tests/unit/blog-public-visibility.test.ts (1 test) 5ms
+ ✓ tests/unit/routing/content-routes.test.ts (4 tests) 4ms
  ✓ tests/unit/api-tokens-labels.test.ts (2 tests) 4ms
- ✓ tests/unit/cms-audit.test.ts (1 test) 3ms
- ✓ tests/unit/purchasing/admin-resource.test.ts (3 tests) 8ms
- ✓ tests/unit/loaders-effect.test.ts (2 tests) 18ms
- ✓ tests/unit/crm/admin-resource.test.ts (3 tests) 11ms
- ✓ tests/unit/sales/pay-link.test.ts (4 tests) 23ms
- ✓ tests/unit/site-access.test.ts (5 tests) 14ms
- ✓ tests/unit/readme-builder/node-requirement.test.ts (3 tests) 6ms
- ✓ tests/unit/services/urls.test.ts (3 tests) 5ms
- ✓ tests/unit/purchasing/po-send-email.test.ts (2 tests) 12ms
- ✓ tests/unit/audit-retention.test.ts (1 test) 6ms
- ✓ tests/unit/messaging/core.test.ts (2 tests) 6ms
- ✓ tests/unit/cms/module-contract.test.ts (4 tests) 8ms
+ ✓ tests/unit/schema-validation.test.ts (12 tests) 5ms
+ ✓ tests/unit/readme-builder/node-requirement.test.ts (3 tests) 4ms
+ ✓ tests/unit/cms-audit.test.ts (1 test) 4ms
+ ✓ tests/unit/purchasing/po-send-email.test.ts (2 tests) 4ms
+ ✓ tests/unit/audit-retention.test.ts (1 test) 4ms
+ ✓ tests/unit/services/admin-resource.test.ts (3 tests) 4ms
+ ✓ tests/unit/messaging/core.test.ts (2 tests) 3ms
 
- Test Files  312 passed (312)
-      Tests  2819 passed | 1 skipped (2820)
-   Start at  00:12:27
-   Duration  59.93s (tests 53%, import 45%, transform 2%)
+ Test Files  315 passed (315)
+      Tests  2845 passed | 1 skipped (2846)
+   Start at  12:25:58
+   Duration  52.59s (tests 56%, import 42%, transform 2%)
 
-     Import  1404 modules were evaluated 5580 times · 165.40s total, 45% of tracked time
-             ~7.33s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+     Import  1468 modules were evaluated 5604 times · 138.01s total, 42% of tracked time
+             ~5.97s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
              learn more: https://vitest.dev/guide/improving-performance#test-isolation
 
-JSON report written to /workspace/polyweb-einvoice/tests/reports/vitest-results.json
+JSON report written to /workspace/polyweb-screenshots/tests/reports/vitest-results.json

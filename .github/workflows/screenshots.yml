@@ -1,0 +1,171 @@
+name: Screenshots gallery (informational)
+
+# Galerie informative : aucune erreur ni aucun avertissement ne remonte à la CI.
+# Pull requests hors brouillon : artefact uniquement, lecture seule.
+# Main : génération puis synchronisation uniquement après une CI réussie.
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+concurrency:
+  group: screenshots-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'main' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  screenshots:
+    name: Screenshots gallery (informational)
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.draft == false) ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       !contains(github.event.workflow_run.head_commit.message, '[skip ci]'))
+    continue-on-error: true
+    timeout-minutes: 40
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      published: ${{ steps.generate.outputs.published }}
+    defaults:
+      run:
+        shell: bash scripts/screenshots/ci-step.sh {0}
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: polyweb_screenshots
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL_LOCAL: postgresql://test:test@localhost:5432/polyweb_screenshots
+      DB_ENV: LOCAL
+      BETTER_AUTH_URL: http://localhost:4337
+      SITE_URL: http://localhost:4337
+      SMTP_PROVIDER: NODEMAILER
+      SMTP_FROM_EMAIL: ci@test.local
+      SMTP_HOST: localhost
+      SCREENSHOTS_PORT: 4337
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - id: checkout
+        continue-on-error: true
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - id: pnpm
+        if: steps.checkout.outcome == 'success'
+        continue-on-error: true
+        uses: pnpm/action-setup@v6
+        with:
+          version: 10
+
+      - id: node
+        if: steps.pnpm.outcome == 'success'
+        continue-on-error: true
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: Install dependencies
+        if: steps.node.outcome == 'success'
+        continue-on-error: true
+        run: |
+          secret="$(openssl rand -hex 32)"
+          echo "BETTER_AUTH_SECRET=$secret" >> "$GITHUB_ENV"
+          pnpm install --frozen-lockfile
+
+      - name: Install Chromium
+        if: steps.node.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 15
+        run: bash .github/scripts/playwright-install.sh full chromium
+
+      - name: Prepare database (migrate, infra, seed Annecy)
+        if: steps.node.outcome == 'success'
+        continue-on-error: true
+        run: pnpm db:migrate && pnpm db:infra && pnpm db:seed
+
+      - name: Generate screenshots gallery through reports
+        id: generate
+        if: steps.node.outcome == 'success'
+        continue-on-error: true
+        run: |
+          pnpm qa:report --screenshots --require-complete || echo "Information : agrégation des autres rapports non concluante sur ce runner isolé."
+
+      - name: Upload gallery artifact
+        if: steps.generate.outputs.published == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots-gallery
+          path: docs/screenshots
+          retention-days: 7
+          if-no-files-found: ignore
+
+  sync:
+    name: Sync screenshots to main (informational)
+    needs: screenshots
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      needs.screenshots.outputs.published == 'true'
+    continue-on-error: true
+    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash scripts/screenshots/ci-step.sh {0}
+    steps:
+      - id: checkout
+        continue-on-error: true
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+
+      - id: download
+        if: steps.checkout.outcome == 'success'
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: screenshots-gallery
+          path: /tmp/screenshots-gallery
+
+      - name: Sync gallery into docs (main, after CI success)
+        if: steps.download.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERIFIED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: bash scripts/screenshots/sync.sh /tmp/screenshots-gallery "$VERIFIED_SHA"

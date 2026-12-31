@@ -1,0 +1,6 @@
+// Données fictives complémentaires de la Cité d’Annecy.
+export default [
+  { id: "ctype-lieux-annecy", siteId: "site-default", slug: "lieux-annecy", name: "Lieux et équipements municipaux", description: "Bibliothèques, maisons de quartier et lieux culturels accessibles aux habitants.", fields: [{ name: "address", label: "Adresse", type: "text", required: true, localized: false }, { name: "opening", label: "Horaires", type: "text", required: false, localized: true }, { name: "description", label: "Description", type: "textarea", required: false, localized: true }], settings: { publicRead: true, hasBlocks: false, icon: "mdi:map-marker" } },
+  { id: "ctype-marches-annecy", siteId: "site-default", slug: "marches-annecy", name: "Marchés de producteurs", description: "Les marchés hebdomadaires du bassin annécien.", fields: [{ name: "description", label: "Description", type: "textarea", required: false, localized: true }], settings: { publicRead: true, hasBlocks: false, icon: "mdi:store" } },
+  { id: "ctype-tourisme-patrimoine", siteId: "site-tourisme-annecy", slug: "patrimoine-annecy", name: "Patrimoine du lac", description: "Monuments et points de vue à découvrir.", fields: [{ name: "description", label: "Description", type: "textarea", required: false, localized: true }], settings: { publicRead: true, hasBlocks: false } },
+];

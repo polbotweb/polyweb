@@ -24,6 +24,17 @@ const program = Effect.gen(function* () {
   }
   const counts = yield* reindex(ids);
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  if (process.argv.includes('--include-admin')) {
+    const { ensureSearchRegistered } = yield* Effect.promise(() => import('@/modules/search'));
+    const { catchUp } = yield* Effect.promise(() => import('@/core/search/server/indexer'));
+    ensureSearchRegistered();
+    // Les données du seed peuvent être antérieures au dernier point de contrôle.
+    const { searchIndexState } = yield* Effect.promise(() => import('@/core/search/schema'));
+    yield* query('search.admin.reset', (db) => db.update(searchIndexState).set({ checkpointAt: null, checkpointId: null, reindexRequestedAt: null }));
+    const admin = yield* catchUp();
+    if (admin.failed > 0) return yield* Effect.fail(new Error('Réindexation de la recherche du back-office incomplète'));
+    yield* Effect.log('[search:reindex] back-office documents=' + admin.indexed);
+  }
   yield* Effect.log(`[search:reindex] pilote=${search.driver} sites=${Object.keys(counts).length} documents=${total}`);
 });
 

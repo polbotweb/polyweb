@@ -21,6 +21,8 @@
  *                                                  their on-disk reports would be
  *                                                  stale)
  *
+ *   node tests/helpers/qa-report.cjs --screenshots   # régénère aussi la galerie (informatif)
+ *
  * Exit code is 0 when every available report is green, 1 otherwise. This lets
  * the `qa` / `qa:offline` scripts fail loudly when something is broken.
  */
@@ -29,6 +31,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const args = process.argv.slice(2);
+const { generateFromReports, readScreenshotsInfo } = require('./screenshots-report.cjs');
+// pnpm qa:report --screenshots : régénère la galerie à la demande, sans effet sur le verdict.
+generateFromReports(args);
 const SCOPE = args.includes('--scope=offline') || args.includes('--offline') ? 'offline' : 'all';
 
 const REPORTS_DIR = path.resolve(__dirname, '../reports');
@@ -296,6 +301,14 @@ lines.push(hr);
 lines.push('  GLOBAL STATUS');
 lines.push(hr);
 lines.push('');
+const screenshots = readScreenshotsInfo(REPORTS_DIR);
+if (screenshots) {
+  lines.push(`  i  Galerie des captures (informatif) : ${screenshots.captured}/${screenshots.total} captures, ${screenshots.missing} non disponibles`);
+  if (screenshots.note) lines.push('     ' + screenshots.note);
+  lines.push('     Index : docs/screenshots/README.md');
+  lines.push('');
+}
+
 const scopeLabel = SCOPE === 'offline'
   ? '3/6 (check, lint, vitest — offline scope)'
   : '6/6 (check, lint, vitest, playwright, pa11y, lighthouse)';
@@ -338,6 +351,7 @@ const globalJson = {
   generatedAt: now,
   overall: allOk ? 'green' : 'red',
   reportsAvailable: present.length,
+  ...(screenshots ? { screenshots } : {}),
   sections: sections.map((s) => ({ key: s.key, title: s.title, ok: s.ok, summary: s.summary, metrics: s.metrics })),
 };
 fs.writeFileSync(GLOBAL_JSON_PATH, JSON.stringify(globalJson, null, 2), 'utf-8');

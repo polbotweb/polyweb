@@ -98,7 +98,7 @@ const loadingAttr = priority === "eager" ? ("eager" as const) : ("lazy" as const
             class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
             loading={loadingAttr}
             decoding="async"
-            inferSize
+            inferSize={false} width={1200} height={800}
           />
         ) : (
           <div class="flex h-full w-full items-center justify-center bg-muted">
@@ -115,7 +115,7 @@ const loadingAttr = priority === "eager" ? ("eager" as const) : ("lazy" as const
             class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
             loading={loadingAttr}
             decoding="async"
-            inferSize
+            inferSize={false} width={1200} height={800}
           />
         ) : (
           <div class="flex h-full min-h-44 w-full items-center justify-center bg-muted">

@@ -1,16 +1,16 @@
 ══════════════════════════════════════════════════════════════════════════════════
   POLYWEB — GLOBAL QA REPORT
-  Generated: 2026-12-31 06:28:39
+  Generated: 2026-12-31 14:01:43
 ══════════════════════════════════════════════════════════════════════════════════
 
   ✅ Type & Template Check (astro check)
-     0 errors, 0 warnings, 125 hints
+     0 errors, 0 warnings, 122 hints
 
   ✅ Lint (ESLint)
      0 errors, 0 warnings
 
   ✅ Unit & Integration Tests (Vitest)
-     2819/2820 passed, 1 skipped
+     2845/2846 passed, 1 skipped
 
   ✅ End-to-End Tests (Playwright)
      337/453 passed, 116 skipped
@@ -25,6 +25,9 @@
   GLOBAL STATUS
 ══════════════════════════════════════════════════════════════════════════════════
 
+  i  Galerie des captures (informatif) : 201/201 captures, 0 non disponibles
+     Index : docs/screenshots/README.md
+
   Reports in scope: 6/6 (check, lint, vitest, playwright, pa11y, lighthouse)
   Overall:           ✅ ALL GREEN
 
@@ -33,7 +36,7 @@
   ├─────────────────────────────────────────────┼──────────────┼─────────┤
   │ Astro check                                 │ GREEN        │ 0 error │
   │ ESLint                                      │ GREEN        │ 0 error │
-  │ Vitest (unit/integration)                   │ GREEN        │ 2819/28 │
+  │ Vitest (unit/integration)                   │ GREEN        │ 2845/28 │
   │ Playwright (e2e)                            │ GREEN        │ 337/453 │
   │ Pa11y (a11y)                                │ GREEN        │ 412/412 │
   │ Lighthouse (perf)                           │ GREEN        │ 368 pag │

@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import path from 'path';
 import { getTableColumns, type Table } from 'drizzle-orm';
@@ -71,6 +73,12 @@ const program = Effect.gen(function* () {
     })),
   );
 
+  // Après validation de la transaction : reconstruit la recherche publique et celle du back-office.
+  yield* step('indexation de la recherche', async () => {
+    const script = fileURLToPath(new URL('./search.reindex.ts', import.meta.url));
+    execFileSync(process.execPath, [...process.execArgv, script, '--include-admin'], { cwd: process.cwd(), env: process.env, stdio: 'inherit' });
+  });
+
   console.log(c.green(c.bold('\n✔️  Seed terminé.')));
 });
 
@@ -91,10 +99,10 @@ export function stableSeedId(dataFile: string, index: number): string {
 }
 
 function normalizeRow(table: unknown, row: Record<string, unknown>): Record<string, unknown> {
-  const cols = getTableColumns(table as Table) as Record<string, { dataType?: string } | undefined>;
+  const cols = getTableColumns(table as Table) as Record<string, { dataType?: string; columnType?: string } | undefined>;
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(row)) {
-    if (Array.isArray(v) && cols[k]?.dataType !== 'json') out[k] = JSON.stringify(v);
+    if (Array.isArray(v) && cols[k]?.dataType !== 'json' && cols[k]?.columnType !== 'PgArray') out[k] = JSON.stringify(v);
     else out[k] = v;
   }
   return out;

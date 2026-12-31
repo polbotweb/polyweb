@@ -260,6 +260,7 @@ molecules/
   DataView/
   ExportButton/
   ModulePermissionGrid/
+  PublicPagination.astro
   ScrollRegion/
 notifications/
   NotificationsView.astro
@@ -358,14 +359,14 @@ images/
 ### المكونات
 
 - **atoms/** — 48 components
-- **molecules/** — 6 components
+- **molecules/** — 7 components
 - **organisms/** — 18 components
 - **pages/** — 12 components
 - **wow/** — 9 components
 
 ### الأنماط والرموز
 
-`global.css` — 86 CSS custom properties
+`global.css` — 87 CSS custom properties
 
 ```css
 --animate-accordion-down: accordion-down 0.2s ease-out;
@@ -374,7 +375,7 @@ images/
 --color-foreground: var(--foreground);
 --color-card: var(--card);
 --color-card-foreground: var(--card-foreground);
-/* ... 80 more */
+/* ... 81 more */
 ```
 
 ### الاختبارات
@@ -437,7 +438,28 @@ data/
   09-legal-pages.data.ts
   09b-legal-sections.data.ts
   10-consent-settings.data.ts
+  100-annecy-order-lines.data.ts
+  101-annecy-refunds.data.ts
+  102-annecy-order-returns.data.ts
+  103-annecy-order-return-lines.data.ts
+  104-annecy-contract-withdrawals.data.ts
+  105-annecy-subscriptions.data.ts
+  106-annecy-export-jobs.data.ts
+  107-annecy-import-jobs.data.ts
+  108-annecy-carts.data.ts
+  109-annecy-cart-lines.data.ts
   11-blog-categories.data.ts
+  110-annecy-api-tokens.data.ts
+  111-annecy-webhooks.data.ts
+  112-annecy-forum-tags.data.ts
+  113-annecy-forum-topic-tags.data.ts
+  114-annecy-form-submissions.data.ts
+  115-annecy-search-synonyms.data.ts
+  116-annecy-einvoice-settings.data.ts
+  116b-annecy-einvoice-transmissions.data.ts
+  116c-annecy-einvoice-status-events.data.ts
+  116d-annecy-ereporting-batches.data.ts
+  116e-annecy-einvoice-directory.data.ts
   11b-blog-category-translations.data.ts
   12-blog-tags.data.ts
   12b-blog-tag-translations.data.ts
@@ -509,6 +531,7 @@ data/
   55-annecy-sales-documents.data.ts
   55b-annecy-sales-document-lines.data.ts
   56-annecy-subscription-plans.data.ts
+  56b-annecy-subscription-prices.data.ts
   57-annecy-forums.data.ts
   57b-annecy-forum-categories.data.ts
   57c-annecy-forum-topics.data.ts
@@ -520,11 +543,44 @@ data/
   59c-annecy-org-staff-profiles.data.ts
   59d-annecy-org-roles.data.ts
   60-annecy-org-legal-profiles.data.ts
-  61-annecy-einvoice-settings.data.ts
-  61b-annecy-einvoice-transmissions.data.ts
-  61c-annecy-einvoice-status-events.data.ts
-  61d-annecy-ereporting-batches.data.ts
-  61e-annecy-einvoice-directory.data.ts
+  61-annecy-content-types.data.ts
+  62-annecy-content-entries.data.ts
+  63-annecy-content-entry-translations.data.ts
+  64-annecy-classified-favorites.data.ts
+  65-annecy-classified-saved-searches.data.ts
+  66-annecy-course-lessons.data.ts
+  67-annecy-course-lesson-translations.data.ts
+  68-annecy-forum-posts.data.ts
+  69-annecy-forum-sanctions.data.ts
+  70-annecy-messaging-conversations.data.ts
+  71-annecy-messaging-messages.data.ts
+  72-annecy-messaging-conversation-states.data.ts
+  73-annecy-crm-activities.data.ts
+  74-annecy-logistics.data.ts
+  75-annecy-logistics-shipment-lines.data.ts
+  76-annecy-logistics-inventory-counts.data.ts
+  77-annecy-logistics-stock-movements.data.ts
+  78-annecy-logistics-inventory-count-lines.data.ts
+  79-annecy-purchasing-order-lines.data.ts
+  80-annecy-purchasing-supplier-items.data.ts
+  81-annecy-purchasing-receipts.data.ts
+  82-annecy-purchasing-receipt-lines.data.ts
+  83-annecy-purchasing-invoices.data.ts
+  84-annecy-purchasing-invoice-lines.data.ts
+  85-annecy-purchasing-reorder-rules.data.ts
+  86-annecy-purchasing-reorder-suggestions.data.ts
+  87-annecy-bank-imports.data.ts
+  88-annecy-bank-statements.data.ts
+  89-annecy-bank-transactions.data.ts
+  90-annecy-bank-reconciliations.data.ts
+  91-annecy-bank-reconciliation-lines.data.ts
+  92-annecy-bank-ledger-entries.data.ts
+  93-annecy-bank-ledger-lines.data.ts
+  94-annecy-bank-rules.data.ts
+  96-annecy-sales-payments.data.ts
+  97-annecy-product-variants.data.ts
+  98-annecy-payments.data.ts
+  99-annecy-orders.data.ts
   manifest.ts
 drizzle.ts
 env.ts
@@ -1140,6 +1196,7 @@ privacy/
   registry.ts
   server/
     data.ts
+public-pagination.ts
 reconciliation/
   candidates.ts
   index.ts
@@ -1211,6 +1268,7 @@ tenancy/
   legal.ts
   modules.ts
   personal.ts
+  public-scope.ts
   rls.ts
   schema.ts
   scope.ts
@@ -1536,7 +1594,6 @@ einvoicing/
   capabilities.ts
   client/
     init.ts
-  domain/
   exports.ts
   i18n/
     ar.ts
@@ -2358,6 +2415,7 @@ favicon.ico
 favicon.svg
 uploads/
   images/
+  media/
 ```
 
 ### الرفع والمعالجة
@@ -2525,6 +2583,7 @@ workflows/
   ci.yml
   codeql.yml
   preview.yml
+  screenshots.yml
 ```
 
 ### خط الأنابيب
@@ -2542,6 +2601,75 @@ workflows/
 - **Pa11y** — توافق WCAG AAA
 - **Lighthouse CI** — الأداء وإمكانية الوصول والأفضليات و SEO
 
+### معرض لقطات الشاشة لكل وحدة
+
+دليل حي ولطيف على الواجهة: يعرض [المعرض حسب الوحدة](docs/screenshots/README.md) باللغة الفرنسية الواجهة العامة (القوائم والفئات وصفحات التفاصيل وترقيم الصفحات والتمرير حسب الوحدة)، والميزات المرتبطة بها (معرض صور المدونة والتعليقات والتقييمات وتقييمات الخدمات...) بالإضافة إلى لوحة إدارة المنظمة والمشرف العام. تستخدم الصور البيانات التجريبية لمدينة آنسي. الصيغة: PNG محسّن، بدقة 1440×900 على الحاسوب و390×844 على الهاتف.
+
+<details>
+<summary>إنشاء المعرض وتوثيقه وصيانته</summary>
+
+#### البدء
+
+استخدم قاعدة بيانات PostgreSQL محلية مخصصة للعرض التجريبي، وليس قاعدة بيانات الإنتاج أبداً. ثبّت الاعتماديات باستخدام `pnpm install`، ثم جهّز قاعدة البيانات وChromium:
+
+```bash
+pnpm db:migrate
+pnpm db:infra
+pnpm db:seed
+pnpm exec playwright install chromium
+pnpm qa:report --screenshots
+pnpm screenshots:generate
+pnpm qa:report --screenshots --module=blog --skip-build
+SCREENSHOTS_PORT=4338 pnpm screenshots:generate --out=/tmp/polyweb-gallery --require-complete
+pnpm screenshots:generate --base-url=http://localhost:4338 --informational
+pnpm exec vitest run tests/unit/scripts/screenshots-gallery.test.ts tests/unit/scripts/new-module.test.ts
+```
+
+يُعد `pnpm qa:report --screenshots` نقطة الدخول عبر سكربت التقارير. بدون هذا الخيار، يكتفي `pnpm qa:report` بإدراج آخر تقرير متاح للقطات الشاشة. يضيف اختبار الجودة الكامل أيضاً المعرض في الوضع الإعلامي. يُكتب التقرير في `tests/reports/screenshots-report.txt` و`tests/reports/screenshots-report.json`.
+
+#### الخيارات
+
+- `--module=<id>`: يعيد إنشاء وحدة واحدة ويحتفظ بلقطات الوحدات الأخرى.
+- `--skip-build`: يعيد استخدام البناء الموجود `dist/`؛ وإلا يبني المولّد التطبيق.
+- `--base-url=<url>`: يستخدم خادماً يعمل بالفعل ومتصلاً بقاعدة البيانات التجريبية (أو المتغير `SCREENSHOTS_BASE_URL`).
+- `SCREENSHOTS_PORT`: منفذ الخادم المؤقت، 4337 افتراضياً. يُرفض المنفذ المشغول.
+- `--out=<dir>`: مجلد الإخراج، `docs/screenshots` افتراضياً.
+- `--summary=<file>`: يكتب ملخصاً بصيغة Markdown.
+- `--informational`: لا يعيد خطأً عند حدوث مشكلة أثناء الإنشاء.
+- `--require-complete`: يحتفظ بالمعرض السابق إذا كانت صفحة من وحدة قائمة مفقودة.
+- `SCREENSHOTS_DEMO_PASSWORD`: يستبدل كلمة المرور الافتراضية لحسابات البيانات التجريبية.
+
+#### الملفات الشخصية
+
+- **المستخدمون والعملاء والمحررون**: تصفح الفهرس المرئي لاكتشاف الصفحات العامة وواجهات المستخدمين المسجلين والتفاعلات.
+- **مسؤولو المنظمة والمشرف العام**: تعرض الأقسام المنفصلة لكل وحدة الشاشات المتاحة لكل دور.
+- **المطورون**: أضف مدخلات أو عدّلها في `scripts/screenshots/manifest.ts`. تحدد كل صفحة معرّفاً وتسمية ومساراً ومساحة وملفاً شخصياً، وعند الحاجة نقرات أو تمرير المؤشر أو انتظاراً أو تمرير الصفحة.
+- **القائمون على الصيانة والمدققون**: يسرد `docs/screenshots/index.json` كل مسار وملف شخصي وحالة وملف؛ وتتيح اختلافات Git مراجعة التغييرات المرئية.
+
+#### الوحدات الجديدة
+
+ينشئ `pnpm module:new <name>` الملف `src/modules/<name>/screenshots.ts` متضمناً القائمة العامة وترقيم الصفحات والفئة عند استخدام `--taxonomy` وصفحة التفاصيل ولوحة المنظمة والمشرف العام. يُدمج هذا الملف تلقائياً. عدّل المسارات لتطابق الصفحات المسجلة فعلياً واحذف `stub: true` عندما تصبح الوحدة نشطة.
+
+#### الواجهات العامة للمنظمات
+
+تقبل قوائم وصفحات تفاصيل المتجر والفعاليات والدروس والتكوينات `?org=<slug>` لعرض المحتوى العام لمنظمة واحدة فقط، مثل `/fr/events?org=mairie-annecy`. بدون هذا المعامل تعرض المحتوى العام المشترك. تعيد المنظمة غير المعروفة أو الموقوفة، أو الوحدة المعطلة، الاستجابة 404.
+
+تعرض القوائم العامة للمتجر والفعاليات والدروس والتكوينات 12 عنصراً في الصفحة افتراضياً. يحدد `?page=<n>&perPage=<n>` الصفحة وعدد العناصر (48 كحد أقصى)، مع الحفاظ على المنظمة المحددة. يقبل فهرس المدونة أيضاً `perPage` (100 كحد أقصى). تقبل الاشتراكات العامة `?org=<slug>`. يفعّل خادم لقطات الشاشة المؤقت وحدة الدفع الاختيارية باستخدام المزود التجريبي فقط.
+
+#### التكامل المستمر والمزامنة
+
+سير العمل `.github/workflows/screenshots.yml` إعلامي فقط. لا يعمل على طلبات السحب المسودة. في طلب السحب الجاهز، يرفع مرفقاً باسم `screenshots-gallery` يُحتفظ به لمدة سبعة أيام، بنفس مستوى ظهور المستودع، ولا يكتب شيئاً في الفروع.
+
+بعد نجاح التكامل المستمر لدفع إلى `main`، تُعد مهمة الالتقاط قاعدة بيانات معزولة وتعيد إنشاء المعرض. تستبدل مهمة منفصلة، وهي الوحيدة المسموح لها بالكتابة، المجلد `docs/screenshots` فقط. تتحقق من حماية `main` وقواعده، وتتوقف إذا تقدّم `main`، وتدفع إيداعاً يحمل `[skip ci]` دون فرض. إذا كان الفرع محمياً، فلا يتم تجاوز أي حماية: زامن الصور عبر طلب سحب.
+
+#### الأمان والأداء واستكشاف الأخطاء
+
+استخدم البيانات التجريبية فقط: لقطات الشاشة محفوظة في نظام الإصدارات. تُكتب الصور في مجلد مؤقت ثم تُنشر في النهاية؛ ويحافظ الانقطاع على المعرض السابق. يُشار إلى عمليات إعادة التوجيه غير المتوقعة وصفحات الأخطاء على أنها غير متاحة بدلاً من عرضها كلقطات صالحة. تُنشأ رسوم الوسائط التجريبية المفقودة مؤقتاً ثم تُحذف. تبقى أسماء الملفات ثابتة لتسهيل المراجعة.
+
+إذا فشل تسجيل الدخول، تحقق من وجود البيانات التجريبية ومن استخدام الخادم لقاعدة البيانات الصحيحة. إذا كان المنفذ مشغولاً، اختر `SCREENSHOTS_PORT` آخر. بالنسبة إلى صفحة مفقودة، اقرأ التقرير وصحّح المسار أو البيانات التجريبية. بعد إضافة صفحة، أعد إنشاء المعرض وتحقق من الصور وأودع `docs/screenshots` مع الميزة. أنشئ ملف README هذا باستخدام `pnpm readme:generate`.
+
+</details>
+
 ### الأوامر
 
 | Command |
@@ -2549,6 +2677,7 @@ workflows/
 | `pnpm lint` |
 | `pnpm lint:fix` |
 | `pnpm check` |
+| `pnpm screenshots:generate` |
 | `pnpm test` |
 | `pnpm test:watch` |
 | `pnpm test:report` |

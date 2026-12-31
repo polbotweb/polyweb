@@ -260,6 +260,7 @@ molecules/
   DataView/
   ExportButton/
   ModulePermissionGrid/
+  PublicPagination.astro
   ScrollRegion/
 notifications/
   NotificationsView.astro
@@ -358,14 +359,14 @@ images/
 ### Components
 
 - **atoms/** — 48 components
-- **molecules/** — 6 components
+- **molecules/** — 7 components
 - **organisms/** — 18 components
 - **pages/** — 12 components
 - **wow/** — 9 components
 
 ### Styles & Tokens
 
-`global.css` — 86 CSS custom properties
+`global.css` — 87 CSS custom properties
 
 ```css
 --animate-accordion-down: accordion-down 0.2s ease-out;
@@ -374,7 +375,7 @@ images/
 --color-foreground: var(--foreground);
 --color-card: var(--card);
 --color-card-foreground: var(--card-foreground);
-/* ... 80 more */
+/* ... 81 more */
 ```
 
 ### Tests
@@ -437,7 +438,28 @@ data/
   09-legal-pages.data.ts
   09b-legal-sections.data.ts
   10-consent-settings.data.ts
+  100-annecy-order-lines.data.ts
+  101-annecy-refunds.data.ts
+  102-annecy-order-returns.data.ts
+  103-annecy-order-return-lines.data.ts
+  104-annecy-contract-withdrawals.data.ts
+  105-annecy-subscriptions.data.ts
+  106-annecy-export-jobs.data.ts
+  107-annecy-import-jobs.data.ts
+  108-annecy-carts.data.ts
+  109-annecy-cart-lines.data.ts
   11-blog-categories.data.ts
+  110-annecy-api-tokens.data.ts
+  111-annecy-webhooks.data.ts
+  112-annecy-forum-tags.data.ts
+  113-annecy-forum-topic-tags.data.ts
+  114-annecy-form-submissions.data.ts
+  115-annecy-search-synonyms.data.ts
+  116-annecy-einvoice-settings.data.ts
+  116b-annecy-einvoice-transmissions.data.ts
+  116c-annecy-einvoice-status-events.data.ts
+  116d-annecy-ereporting-batches.data.ts
+  116e-annecy-einvoice-directory.data.ts
   11b-blog-category-translations.data.ts
   12-blog-tags.data.ts
   12b-blog-tag-translations.data.ts
@@ -509,6 +531,7 @@ data/
   55-annecy-sales-documents.data.ts
   55b-annecy-sales-document-lines.data.ts
   56-annecy-subscription-plans.data.ts
+  56b-annecy-subscription-prices.data.ts
   57-annecy-forums.data.ts
   57b-annecy-forum-categories.data.ts
   57c-annecy-forum-topics.data.ts
@@ -520,11 +543,44 @@ data/
   59c-annecy-org-staff-profiles.data.ts
   59d-annecy-org-roles.data.ts
   60-annecy-org-legal-profiles.data.ts
-  61-annecy-einvoice-settings.data.ts
-  61b-annecy-einvoice-transmissions.data.ts
-  61c-annecy-einvoice-status-events.data.ts
-  61d-annecy-ereporting-batches.data.ts
-  61e-annecy-einvoice-directory.data.ts
+  61-annecy-content-types.data.ts
+  62-annecy-content-entries.data.ts
+  63-annecy-content-entry-translations.data.ts
+  64-annecy-classified-favorites.data.ts
+  65-annecy-classified-saved-searches.data.ts
+  66-annecy-course-lessons.data.ts
+  67-annecy-course-lesson-translations.data.ts
+  68-annecy-forum-posts.data.ts
+  69-annecy-forum-sanctions.data.ts
+  70-annecy-messaging-conversations.data.ts
+  71-annecy-messaging-messages.data.ts
+  72-annecy-messaging-conversation-states.data.ts
+  73-annecy-crm-activities.data.ts
+  74-annecy-logistics.data.ts
+  75-annecy-logistics-shipment-lines.data.ts
+  76-annecy-logistics-inventory-counts.data.ts
+  77-annecy-logistics-stock-movements.data.ts
+  78-annecy-logistics-inventory-count-lines.data.ts
+  79-annecy-purchasing-order-lines.data.ts
+  80-annecy-purchasing-supplier-items.data.ts
+  81-annecy-purchasing-receipts.data.ts
+  82-annecy-purchasing-receipt-lines.data.ts
+  83-annecy-purchasing-invoices.data.ts
+  84-annecy-purchasing-invoice-lines.data.ts
+  85-annecy-purchasing-reorder-rules.data.ts
+  86-annecy-purchasing-reorder-suggestions.data.ts
+  87-annecy-bank-imports.data.ts
+  88-annecy-bank-statements.data.ts
+  89-annecy-bank-transactions.data.ts
+  90-annecy-bank-reconciliations.data.ts
+  91-annecy-bank-reconciliation-lines.data.ts
+  92-annecy-bank-ledger-entries.data.ts
+  93-annecy-bank-ledger-lines.data.ts
+  94-annecy-bank-rules.data.ts
+  96-annecy-sales-payments.data.ts
+  97-annecy-product-variants.data.ts
+  98-annecy-payments.data.ts
+  99-annecy-orders.data.ts
   manifest.ts
 drizzle.ts
 env.ts
@@ -1161,6 +1217,7 @@ privacy/
   registry.ts
   server/
     data.ts
+public-pagination.ts
 reconciliation/
   candidates.ts
   index.ts
@@ -1232,6 +1289,7 @@ tenancy/
   legal.ts
   modules.ts
   personal.ts
+  public-scope.ts
   rls.ts
   schema.ts
   scope.ts
@@ -1557,7 +1615,6 @@ einvoicing/
   capabilities.ts
   client/
     init.ts
-  domain/
   exports.ts
   i18n/
     ar.ts
@@ -2379,6 +2436,7 @@ favicon.ico
 favicon.svg
 uploads/
   images/
+  media/
 ```
 
 ### Upload & Processing
@@ -2546,6 +2604,7 @@ workflows/
   ci.yml
   codeql.yml
   preview.yml
+  screenshots.yml
 ```
 
 ### CI/CD Pipeline
@@ -2563,6 +2622,75 @@ GitHub Actions pipeline on every push/PR to `main`:
 - **Pa11y** — WCAG AAA compliance
 - **Lighthouse CI** — performance, accessibility, best practices, SEO
 
+### Screenshots gallery per module
+
+Living, benevolent proof of the UI: the [gallery per module](docs/screenshots/README.md) shows, in French, the public front (lists, categories, detail pages, pagination and scrolling depending on the module), related features (blog galleries, comments and reviews, service reviews...) as well as the organisation back-office and Super-Admin. Images use the City of Annecy demo data. Format: optimised PNG, 1440×900 on desktop and 390×844 for mobile views.
+
+<details>
+<summary>Generate, document and maintain the gallery</summary>
+
+#### Getting started
+
+Use a local PostgreSQL database dedicated to demonstration, never a production database. Install dependencies with `pnpm install`, then prepare the database and Chromium:
+
+```bash
+pnpm db:migrate
+pnpm db:infra
+pnpm db:seed
+pnpm exec playwright install chromium
+pnpm qa:report --screenshots
+pnpm screenshots:generate
+pnpm qa:report --screenshots --module=blog --skip-build
+SCREENSHOTS_PORT=4338 pnpm screenshots:generate --out=/tmp/polyweb-gallery --require-complete
+pnpm screenshots:generate --base-url=http://localhost:4338 --informational
+pnpm exec vitest run tests/unit/scripts/screenshots-gallery.test.ts tests/unit/scripts/new-module.test.ts
+```
+
+`pnpm qa:report --screenshots` is the entry point through the reports script. Without this option, `pnpm qa:report` only includes the latest available screenshot report. The full QA also adds the gallery in informational mode. The report is written to `tests/reports/screenshots-report.txt` and `tests/reports/screenshots-report.json`.
+
+#### Options
+
+- `--module=<id>`: regenerates a single module and keeps the other modules' screenshots.
+- `--skip-build`: reuses the existing `dist/` build; otherwise the generator builds the application.
+- `--base-url=<url>`: uses an already running server connected to the demo database (or `SCREENSHOTS_BASE_URL` variable).
+- `SCREENSHOTS_PORT`: port of the temporary server, 4337 by default. An occupied port is refused.
+- `--out=<dir>`: output directory, `docs/screenshots` by default.
+- `--summary=<file>`: writes a Markdown summary.
+- `--informational`: does not return an error if generation encounters a problem.
+- `--require-complete`: keeps the previous gallery if a page of an established module is missing.
+- `SCREENSHOTS_DEMO_PASSWORD`: overrides the default password of the demo seed accounts.
+
+#### Profiles
+
+- **Users, customers and editors**: browse the visual index to discover public pages, signed-in views and interactions.
+- **Organisation administrators and Super-Admin**: separate sections for each module show the screens available to each role.
+- **Developers**: add or edit entries in `scripts/screenshots/manifest.ts`. Each page defines an identifier, a label, a route, an area, a profile and, when needed, clicks, hovers, waits or scrolling.
+- **Maintainers and auditors**: `docs/screenshots/index.json` lists every route, profile, status and file; Git diffs make visual changes auditable.
+
+#### New modules
+
+`pnpm module:new <name>` creates `src/modules/<name>/screenshots.ts`, with the public list, pagination, category when `--taxonomy` is used, detail page, organisation back-office and Super-Admin. This file is merged automatically. Adapt the routes to the pages actually registered and remove `stub: true` once the module is active.
+
+#### Public organisation views
+
+Shop, event, course and training lists and detail pages accept `?org=<slug>` to show only one organisation's public content, for example `/fr/events?org=mairie-annecy`. Without this parameter, they show global content. An unknown or suspended organisation, or a disabled module, returns 404.
+
+The public lists for the shop, events, courses and trainings display 12 items per page by default. `?page=<n>&perPage=<n>` selects a page and the number of items (up to 48), while preserving the selected organisation. The blog index also accepts `perPage` (up to 100). Public subscriptions accept `?org=<slug>`. The temporary screenshot server enables the optional payments module with the simulated provider only.
+
+#### CI and synchronisation
+
+The `.github/workflows/screenshots.yml` workflow is informational only. It does not run on draft PRs. On a ready PR, it uploads a `screenshots-gallery` artifact retained for seven days, with the same visibility as the repository, and writes nothing to branches.
+
+After a successful CI run for a push to `main`, a capture job prepares an isolated database and regenerates the gallery. A separate job, the only one allowed to write, replaces only `docs/screenshots`. It checks `main` protection and rules, stops if `main` has advanced, and pushes a `[skip ci]` commit without forcing. If the branch is protected, no protection is bypassed: synchronise the images through a PR instead.
+
+#### Security, performance and troubleshooting
+
+Use demo data only: screenshots are versioned. Images are written to a temporary directory and published at the end; an interruption keeps the previous gallery. Unexpected redirects and error pages are reported as unavailable instead of being presented as valid screenshots. Missing demo media illustrations are created temporarily and then removed. File names remain stable to make reviews easier.
+
+If sign-in fails, check that the seed is present and that the server uses the correct database. If the port is occupied, choose another `SCREENSHOTS_PORT`. For a missing page, read the report and fix the route or demo data. After adding a page, regenerate, check the images and commit `docs/screenshots` with the feature. Generate this README with `pnpm readme:generate`.
+
+</details>
+
 ### Commands
 
 | Command |
@@ -2570,6 +2698,7 @@ GitHub Actions pipeline on every push/PR to `main`:
 | `pnpm lint` |
 | `pnpm lint:fix` |
 | `pnpm check` |
+| `pnpm screenshots:generate` |
 | `pnpm test` |
 | `pnpm test:watch` |
 | `pnpm test:report` |

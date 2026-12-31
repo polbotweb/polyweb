@@ -15,6 +15,7 @@
     "lint:fix": "eslint \"src/**/*.{js,ts,astro}\" --fix",
     "check": "NODE_OPTIONS=--max-old-space-size=4096 astro check",
     "readme:generate": "tsx readme-builder/readme-generate.ts",
+    "screenshots:generate": "tsx scripts/screenshots/generate.ts",
     "db:check": "npx tsx src/database/commands/db.check.ts",
     "db:compare": "npx tsx src/database/commands/db.compare.ts",
     "db:generate": "npx tsx src/database/commands/db.generate.ts",

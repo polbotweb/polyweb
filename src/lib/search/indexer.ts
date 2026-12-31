@@ -1,6 +1,6 @@
 /** Indexation (brique k) : réindexation complète et mises à jour sur événements. */
 import { Effect } from 'effect';
-import { inArray } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import { schema } from '@database/drizzle';
 import { DEFAULT_SITE_ID } from '@database/schemas/content.schema';
 import { query } from '@/lib/effect/db';
@@ -17,10 +17,15 @@ export const reindex = (siteIds?: readonly string[]) =>
     const sites = yield* query('search.sites', (db) =>
       siteIds?.length ? db.select({ id: schema.sites.id }).from(schema.sites).where(inArray(schema.sites.id, [...siteIds])) : db.select({ id: schema.sites.id }).from(schema.sites),
     );
-    const legacy = sites.some((s) => s.id === DEFAULT_SITE_ID) ? yield* legacyDocuments : [];
+    // Le site par défaut peut avoir été créé sous un autre identifiant par le seed.
+    const [defaultSite] = yield* query('search.defaultSite', (db) =>
+      db.select({ id: schema.sites.id }).from(schema.sites).where(eq(schema.sites.isDefault, true)).limit(1),
+    );
+    const legacySiteId = defaultSite?.id ?? DEFAULT_SITE_ID;
+    const legacy = sites.some((s) => s.id === legacySiteId) ? yield* legacyDocuments : [];
     const counts: Record<string, number> = {};
     for (const site of sites) {
-      const docs: SearchDocument[] = [...(yield* contentDocumentsForSite(site.id)), ...(site.id === DEFAULT_SITE_ID ? legacy : [])];
+      const docs: SearchDocument[] = [...(yield* contentDocumentsForSite(site.id)), ...(site.id === legacySiteId ? legacy.map((d) => ({ ...d, siteId: site.id })) : [])];
       yield* search.clear(site.id);
       yield* search.upsert(docs);
       counts[site.id] = docs.length;

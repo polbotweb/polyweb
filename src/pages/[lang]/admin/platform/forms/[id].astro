@@ -9,7 +9,7 @@ import { getAdminSite, userCan } from '@/lib/platform/admin';
 import { logAuditEvent, extractIp } from '@/lib/audit';
 import { runAppResult } from '@/lib/effect/http';
 import { ForbiddenError } from '@/lib/effect/errors';
-import { getForm, updateForm, deleteForm } from '@/modules/forms/domain/forms';
+import { getAdminForm, updateForm, deleteForm } from '@/modules/forms/domain/forms';
 import { FORM_FIELD_TYPES } from '@/core/content-types/fields';
 
 export const prerender = false;
@@ -18,7 +18,7 @@ if ('redirect' in result) return result.redirect;
 const { locale, authT, user } = result;
 const site = await getAdminSite(Astro);
 const listUrl = getPlatformAdminUrl(locale, 'forms');
-const loaded = await runAppResult(getForm(site.id, Astro.params.id!));
+const loaded = await runAppResult(getAdminForm(site.id, Astro.params.id!));
 if (!loaded.ok) return Astro.redirect(listUrl);
 let form = loaded.value;
 const [canUpdate, canDelete] = await Promise.all([userCan(user.id, { form: ['update'] }), userCan(user.id, { form: ['delete'] })]);
