@@ -38,7 +38,7 @@
     "qa:report": "node tests/helpers/qa-report.cjs",
     "a11y:setup": "tsx tests/a11y/setup.ts",
     "a11y:teardown": "tsx tests/a11y/setup.ts --teardown",
-    "a11y:pa11y": "pa11y-ci --config .pa11yci.cjs",
+    "a11y:pa11y": "node tests/a11y/pa11y-run.cjs --config .pa11yci.cjs",
     "a11y:lighthouse": "node tests/a11y/lhci-guard.cjs --config lighthouserc.cjs --label public",
     "a11y:lighthouse:authed": "node tests/a11y/lhci-authed.cjs",
     "a11y:lighthouse:rename": "node tests/a11y/lhci-rename.cjs",

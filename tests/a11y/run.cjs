@@ -111,9 +111,15 @@ function savePa11yReport(rawJson) {
   // « non propre » dès que son tableau est non vide, quelle que soit la cause.
   const nonCleanUrls = urls.filter(u => Array.isArray(results[u]) && results[u].length > 0);
   const runErrorUrls = nonCleanUrls.filter(u => results[u].some(i => !i.code));
-  const allClean = urls.length > 0 && nonCleanUrls.length === 0 && passes === urls.length;
+  const expectedUrls = typeof data.total === 'number' ? data.total : urls.length;
+  const missingCount = Math.max(0, expectedUrls - urls.length);
+  const allClean = urls.length > 0 && nonCleanUrls.length === 0 && passes === urls.length && missingCount === 0;
 
   lines.push(`  Total URLs tested:  ${urls.length}`);
+  if (missingCount > 0) {
+    lines.push(`  Missing URLs:       ${missingCount} / ${expectedUrls}`);
+    logError(`Pa11y incomplet : ${missingCount} URL sur ${expectedUrls} non auditées.`);
+  }
   lines.push(`  Passed:             ${passes}/${urls.length}  ${allClean ? '✅' : '❌'}`);
   lines.push(`  Failed:             ${nonCleanUrls.length}/${urls.length}${runErrorUrls.length ? `  (dont ${runErrorUrls.length} non auditée(s) : erreur d'exécution)` : ''}`);
   lines.push('');
@@ -292,7 +298,7 @@ async function main() {
 
     if (runPa11y) {
       log('─── Pa11y-ci ───');
-      const pa11yJson = runCapture('npx pa11y-ci --config .pa11yci.cjs --json', 'pa11y-ci --json');
+      const pa11yJson = runCapture('node tests/a11y/pa11y-run.cjs --config .pa11yci.cjs --json', 'pa11y-ci --json');
       if (pa11yJson) {
         const hasFailures = savePa11yReport(pa11yJson);
         if (hasFailures) exitCode = 1;

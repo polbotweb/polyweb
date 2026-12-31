@@ -250,7 +250,7 @@ module.exports = {
     wait: 1000,
     chromeLaunchConfig: {
       executablePath: findChrome(),
-      args: ['--no-sandbox', '--disable-setuid-sandbox'],
+      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
     },
     // Hide animated marquee sections from axe contrast analysis.
     // CSS mask-image fades edge cards to transparent, causing axe to report
