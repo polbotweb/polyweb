@@ -70,7 +70,7 @@ test("admin banque : compte, import, ligne, règle, réglages, grand livre, comp
   expect((await download).suggestedFilename()).toMatch(/^grand-livre-banque-.*\.csv$/);
 
   await page.goto("/fr/admin/accounting/settings", { waitUntil: "networkidle" });
-  await expect(page.getByRole("heading", { name: "Comptabilité", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Paramètres comptables", level: 1 })).toBeVisible();
   await page.locator("form[data-banking-form=saveAccountingSettings]").getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.locator("form[data-banking-form=saveAccountingSettings] [data-form-error]")).toBeHidden();
 });

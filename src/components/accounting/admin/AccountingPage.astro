@@ -45,7 +45,7 @@ const tabs: { id: AccountingTab; href: string; label: string }[] = [
 <BaseLayout title={title} description={t.subtitle}>
   <AuthLayout title={title}>
     <AdminSidebar slot="sidebar" t={authT} locale={locale} activeItem="accounting" />
-    <main
+    <div
       class="mx-auto flex w-full max-w-7xl flex-col gap-6 bg-background text-foreground px-4 py-8 sm:px-6 lg:px-8"
       data-accounting-root
       data-organization-id={Astro.locals.orgAdmin?.organizationId ?? ""}
@@ -78,7 +78,7 @@ const tabs: { id: AccountingTab; href: string; label: string }[] = [
 
       <p data-acc-global-feedback class="text-sm font-medium" aria-live="polite" hidden></p>
       <slot />
-    </main>
+    </div>
   </AuthLayout>
 </BaseLayout>
 
