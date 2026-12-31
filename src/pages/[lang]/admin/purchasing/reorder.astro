@@ -31,7 +31,7 @@ const canUpdate = await hasPurchasingPermission(Astro, ["update"]);
           <Button type="submit">{t.admin.runReorder}</Button>
         </form>
       )}
-      <h2 class="text-lg font-semibold">{t.admin.emptyReorder && board.suggestions.length === 0 ? t.admin.emptyReorder : t.admin.reorder}</h2>
+      {board.suggestions.length === 0 && <h2 class="text-lg font-semibold">{t.admin.emptyReorder}</h2>}
       {board.suggestions.length === 0 ? <p>{t.admin.emptyReorder}</p> : (
         <ul class="flex flex-col gap-2">
           {board.suggestions.map((s) => <li class="min-h-11">SKU {s.itemId} — qty {s.suggestedQty} (on hand {s.onHand})</li>)}
