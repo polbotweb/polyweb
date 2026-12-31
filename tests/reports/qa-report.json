@@ -1,17 +1,23 @@
 {
-  "generatedAt": "2026-12-31 06:28:39",
+  "generatedAt": "2026-12-31 14:01:43",
   "overall": "green",
   "reportsAvailable": 6,
+  "screenshots": {
+    "informational": true,
+    "captured": 201,
+    "missing": 0,
+    "total": 201
+  },
   "sections": [
     {
       "key": "check",
       "title": "Type & Template Check (astro check)",
       "ok": true,
-      "summary": "0 errors, 0 warnings, 125 hints",
+      "summary": "0 errors, 0 warnings, 122 hints",
       "metrics": {
         "errors": 0,
         "warnings": 0,
-        "hints": 125
+        "hints": 122
       }
     },
     {
@@ -28,10 +34,10 @@
       "key": "vitest",
       "title": "Unit & Integration Tests (Vitest)",
       "ok": true,
-      "summary": "2819/2820 passed, 1 skipped",
+      "summary": "2845/2846 passed, 1 skipped",
       "metrics": {
-        "total": 2820,
-        "passed": 2819,
+        "total": 2846,
+        "passed": 2845,
         "failed": 0,
         "skipped": 1
       }

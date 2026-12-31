@@ -1,4 +1,4 @@
 
-> polyweb@0.0.1 lint /workspace/polyweb-einvoice
+> polyweb@0.0.1 lint /workspace/polyweb-screenshots
 > eslint "src/**/*.{js,ts,astro}" --max-warnings 0
 
