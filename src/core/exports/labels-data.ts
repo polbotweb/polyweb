@@ -17,6 +17,15 @@ const parse = (table: string): Readonly<Record<string, Labels>> => {
 };
 
 export const KEY_LABELS = parse(`
+taxableBase|Base taxable|Taxable base|Base imponible|الوعاء الخاضع
+exemptBase|Base exonérée|Exempt base|Base exenta|الوعاء المعفى
+vatCollected|TVA collectée|Output VAT|IVA repercutido|الضريبة المحصلة
+vatDeductibleGoods|TVA déductible ABS|Input VAT goods|IVA soportado bienes|ضريبة السلع القابلة للخصم
+vatDeductibleAssets|TVA déductible immo|Input VAT assets|IVA soportado immo|ضريبة الأصول القابلة للخصم
+vatNetDue|TVA nette due|Net VAT due|IVA neto a ingresar|صافي الضريبة المستحقة
+vatCredit|Crédit TVA|VAT credit|Crédito IVA|رصيد الضريبة
+totalDebit|Total débit|Total debit|Total debe|إجمالي المدين
+totalCredit|Total crédit|Total credit|Total haber|إجمالي الدائن
 sourceId|ID source|Source ID|ID origen|معرّف المصدر
 startDate|Date de début|Start date|Fecha de inicio|تاريخ البداية
 endDate|Date de fin|End date|Fecha de fin|تاريخ النهاية

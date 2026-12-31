@@ -28,7 +28,7 @@ export const accountingExports: ExportDefinition[] = [
     },
   }),
   tableExport({
-    id: "accounting.fiscal-years",
+    id: "accounting.fiscalyears",
     label: L("Exercices comptables", "Fiscal years", "Ejercicios fiscales", "السنوات المالية"),
     permission,
     table: fiscalYears,
