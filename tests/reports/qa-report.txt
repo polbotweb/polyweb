@@ -1,6 +1,6 @@
 ══════════════════════════════════════════════════════════════════════════════════
   POLYWEB — GLOBAL QA REPORT
-  Generated: 2026-12-31 17:50:17
+  Generated: 2026-12-31 17:55:35
 ══════════════════════════════════════════════════════════════════════════════════
 
   ✅ Type & Template Check (astro check)
@@ -66,7 +66,7 @@
      412/412 URLs clean
 
   ✅ Performance & Quality Audit (Lighthouse CI)
-     8 page(s) audited, all ≥90
+     6 page(s) audited, all ≥90
 
 ══════════════════════════════════════════════════════════════════════════════════
   GLOBAL STATUS
@@ -86,7 +86,7 @@
   │ Vitest (unit/integration)                   │ RED          │ 2821/28 │
   │ Playwright (e2e)                            │ GREEN        │ 0/0 pas │
   │ Pa11y (a11y)                                │ GREEN        │ 412/412 │
-  │ Lighthouse (perf)                           │ GREEN        │ 8 page( │
+  │ Lighthouse (perf)                           │ GREEN        │ 6 page( │
   └─────────────────────────────────────────────┴──────────────┴─────────┘
 
 ══════════════════════════════════════════════════════════════════════════════════

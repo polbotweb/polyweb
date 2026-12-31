@@ -462,6 +462,14 @@ data/
   116c-annecy-einvoice-status-events.data.ts
   116d-annecy-ereporting-batches.data.ts
   116e-annecy-einvoice-directory.data.ts
+  117-annecy-accounting-settings.data.ts
+  117b-annecy-fiscal-years.data.ts
+  117c-annecy-accounting-periods.data.ts
+  117d-annecy-accounting-entries.data.ts
+  117e-annecy-accounting-lines.data.ts
+  117f-annecy-accounting-od-templates.data.ts
+  117g-annecy-vat-declarations.data.ts
+  117h-annecy-fec-exports.data.ts
   11b-blog-category-translations.data.ts
   12-blog-tags.data.ts
   12b-blog-tag-translations.data.ts
@@ -1321,6 +1329,7 @@ accounting/
     ar.ts
     en.ts
     es.ts
+    format.ts
     fr.ts
     index.ts
   module.ts
@@ -2479,6 +2488,7 @@ favicon.ico
 favicon.svg
 uploads/
   images/
+  media/
 ```
 
 ### Upload & Processing
