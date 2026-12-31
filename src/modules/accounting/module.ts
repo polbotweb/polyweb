@@ -12,7 +12,7 @@ export const accountingModule: PolywebModuleDefinition = {
   id: "accounting",
   entity: "journal-entry",
   capabilities: defineModuleCapabilities({
-    content: true, localization: false, media: false, seo: false, taxonomy: false, attributes: false, search: true,
+    content: true, localization: false, media: false, seo: false, taxonomy: false, attributes: false, search: false,
     publication: false, revisions: false, locks: false, engagement: false, moderation: false, notifications: true, audit: true, cache: false,
   }),
   capabilityProviders: defineModuleCapabilityProviders(accountingCapabilityProviders satisfies PolywebModuleCapabilityProviders),

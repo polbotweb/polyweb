@@ -4,7 +4,7 @@ import { accountingEntries } from "@/modules/accounting/schema";
 
 export const accountingSearchables = [
   defineSearchable({
-    entity: "accounting.journal-entry",
+    entity: "accounting.entry",
     label: L("Écritures comptables", "Journal entries", "Asientos contables", "القيود المحاسبية"),
     table: accountingEntries,
     permission: "accounting:read",
