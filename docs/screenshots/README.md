@@ -2,7 +2,7 @@
 
 > Preuve vivante et bienveillante de l'interface de polyweb : chaque image montre l'état réel d'une page, sans jugement. Générée par `pnpm screenshots:generate` à partir du manifeste `scripts/screenshots/manifest.ts` (seed Cité d'Annecy, français, bureau 1440×900). Ne pas modifier à la main.
 
-**201 captures** sur 201 pages du manifeste. Index machine : [index.json](./index.json).
+**213 captures** sur 213 pages du manifeste. Index machine : [index.json](./index.json).
 
 ## Sommaire
 
@@ -40,6 +40,7 @@
 - [Modération](#moderation) (moderation)
 - [Permissions, rôles et équipes](#permissions) (permissions)
 - [Exports et imports](#exports) (exports)
+- [Comptabilité générale & FEC](#accounting) (accounting)
 
 ## Socle : accueil, authentification, site public d'organisation
 
@@ -1528,4 +1529,84 @@
 `/fr/admin/imports` · profil `super-admin`
 
 ![Super-Admin imports](./exports/admin-imports.png)
+
+## Comptabilité générale & FEC
+
+<a id="accounting"></a>
+
+### Back-office organisation (Mairie d'Annecy)
+
+#### Tableau de bord comptable (Mairie d'Annecy M57)
+
+`/fr/organizations/mairie-annecy/admin/accounting` · profil `org-admin`
+
+![Tableau de bord comptable (Mairie d'Annecy M57)](./accounting/org-index.png)
+
+#### Journal & saisie d'écritures (OD)
+
+`/fr/organizations/mairie-annecy/admin/accounting/entries` · profil `org-admin`
+
+![Journal & saisie d'écritures (OD)](./accounting/org-entries.png)
+
+#### Plan comptable & référentiels PCG / M57
+
+`/fr/organizations/mairie-annecy/admin/accounting/chart` · profil `org-admin`
+
+![Plan comptable & référentiels PCG / M57](./accounting/org-chart.png)
+
+#### Exercices comptables, périodes et clôture
+
+`/fr/organizations/mairie-annecy/admin/accounting/fiscal-years` · profil `org-admin`
+
+![Exercices comptables, périodes et clôture](./accounting/org-fiscal-years.png)
+
+#### Lettrage des comptes de tiers (411 / 401)
+
+`/fr/organizations/mairie-annecy/admin/accounting/lettrage` · profil `org-admin`
+
+![Lettrage des comptes de tiers (411 / 401)](./accounting/org-lettrage.png)
+
+#### Déclarations de TVA (CA3 / CA12 / 293 B)
+
+`/fr/organizations/mairie-annecy/admin/accounting/vat` · profil `org-admin`
+
+![Déclarations de TVA (CA3 / CA12 / 293 B)](./accounting/org-vat.png)
+
+#### États financiers — Balance générale
+
+`/fr/organizations/mairie-annecy/admin/accounting/reports?view=trial-balance` · profil `org-admin`
+
+![États financiers — Balance générale](./accounting/org-reports-tb.png)
+
+#### États financiers — Bilan (Actif / Passif)
+
+`/fr/organizations/mairie-annecy/admin/accounting/reports?view=balance-sheet` · profil `org-admin`
+
+![États financiers — Bilan (Actif / Passif)](./accounting/org-reports-bs.png)
+
+#### Export FEC officiel (art. A47 A-1 LPF)
+
+`/fr/organizations/mairie-annecy/admin/accounting/fec` · profil `org-admin`
+
+![Export FEC officiel (art. A47 A-1 LPF)](./accounting/org-fec.png)
+
+#### Paramètres comptables
+
+`/fr/organizations/mairie-annecy/admin/accounting/settings` · profil `org-admin`
+
+![Paramètres comptables](./accounting/org-settings.png)
+
+### Super-Admin
+
+#### Super-Admin : comptabilité plateforme
+
+`/fr/admin/accounting` · profil `super-admin`
+
+![Super-Admin : comptabilité plateforme](./accounting/admin-index.png)
+
+#### Super-Admin : supervision comptable multi-organisations
+
+`/fr/admin/accounting/supervision` · profil `super-admin`
+
+![Super-Admin : supervision comptable multi-organisations](./accounting/admin-supervision.png)
 
