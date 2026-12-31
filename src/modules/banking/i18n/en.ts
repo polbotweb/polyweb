@@ -92,7 +92,7 @@ export const en: BankingTranslations = {
       bankFees: "Bank fees", writeOffLoss: "Write-off losses", writeOffGain: "Write-off gains", fxLoss: "Exchange losses", fxGain: "Exchange gains", discountGiven: "Discounts given",
       discountReceived: "Discounts received", suspense: "Suspense account", internalTransfer: "Internal transfers", customerAdvance: "Customer advances", supplierAdvance: "Supplier advances", paymentClearing: "Card receipts",
     },
-    journalKinds: { sales: "Sales", purchases: "Purchases", bank: "Bank", misc: "Miscellaneous" }, code: "Number", label: "Label", kind: "Class",
+    journalKinds: { sales: "Sales", purchases: "Purchases", bank: "Bank", misc: "Miscellaneous", opening: "Opening balances", closing: "Closing" }, code: "Number", label: "Label", kind: "Class",
     kinds: { asset: "Asset", liability: "Liability", equity: "Equity", income: "Income", expense: "Expense" }, addAccount: "Add / edit an account", active: "Active", inactive: "Inactive", activate: "Activate", deactivate: "Deactivate",
     defaultValue: "Default: {value}",
   },

@@ -21,6 +21,7 @@ import { forumsPermissions } from "@/modules/forums/permissions/statements";
 import { classifiedsPermissions } from "@/modules/classifieds/permissions/statements";
 import { bankingPermissions } from "@/modules/banking/permissions/statements";
 import { einvoicingPermissions } from "@/modules/einvoicing/permissions/statements";
+import { accountingPermissions } from "@/modules/accounting/permissions/statements";
 // @module-permissions:imports
 
 export const MODULE_PERMISSIONS = [
@@ -44,6 +45,7 @@ export const MODULE_PERMISSIONS = [
   classifiedsPermissions,
   bankingPermissions,
   einvoicingPermissions,
+  accountingPermissions,
   // @module-permissions:list
 ] as const;
 

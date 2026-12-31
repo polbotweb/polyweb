@@ -92,7 +92,7 @@ export const ar: BankingTranslations = {
       bankFees: "رسوم بنكية", writeOffLoss: "خسائر الفروقات", writeOffGain: "أرباح الفروقات", fxLoss: "خسائر الصرف", fxGain: "أرباح الصرف", discountGiven: "خصومات ممنوحة",
       discountReceived: "خصومات مكتسبة", suspense: "حساب معلّق", internalTransfer: "تحويلات داخلية", customerAdvance: "سلف العملاء", supplierAdvance: "سلف الموردين", paymentClearing: "تحصيلات البطاقات",
     },
-    journalKinds: { sales: "المبيعات", purchases: "المشتريات", bank: "البنك", misc: "عمليات متنوعة" }, code: "الرقم", label: "الاسم", kind: "الفئة",
+    journalKinds: { sales: "المبيعات", purchases: "المشتريات", bank: "البنك", misc: "عمليات متنوعة", opening: "أرصدة افتتاحية", closing: "إقفال" }, code: "الرقم", label: "الاسم", kind: "الفئة",
     kinds: { asset: "أصول", liability: "خصوم", equity: "حقوق ملكية", income: "إيرادات", expense: "مصروفات" }, addAccount: "إضافة / تعديل حساب", active: "نشط", inactive: "غير نشط", activate: "تفعيل", deactivate: "تعطيل",
     defaultValue: "الافتراضي: {value}",
   },
