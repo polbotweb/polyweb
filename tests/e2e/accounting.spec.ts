@@ -1,9 +1,9 @@
 import { test, expect } from "@playwright/test";
-import { loginAsAdmin } from "./helpers/auth";
+import { signInAsAdmin } from "./helpers/admin";
 
 test.describe("Comptabilité générale & FEC", () => {
   test("Mairie d'Annecy (M57) : tableau de bord, écritures, plan comptable, exercices, lettrage, TVA, états financiers, FEC et supervision", async ({ page }) => {
-    await loginAsAdmin(page);
+    await signInAsAdmin(page);
 
     // Tableau de bord organisation Mairie d'Annecy
     await page.goto("/fr/organizations/mairie-annecy/admin/accounting", { waitUntil: "networkidle" });
@@ -46,7 +46,7 @@ test.describe("Comptabilité générale & FEC", () => {
   });
 
   test("Boulangerie de Meythet (Solo Micro, Franchise 293 B) et Librairie des Arcades (TVA CA3)", async ({ page }) => {
-    await loginAsAdmin(page);
+    await signInAsAdmin(page);
 
     await page.goto("/fr/organizations/perso-boulangerie-meythet/admin/accounting/vat", { waitUntil: "networkidle" });
     await expect(page.locator("main")).toContainText("FRANCHISE_293B");
